@@ -1,0 +1,3455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>语序塔防 · Syntax Defense</title>
+  <style>
+    :root {
+      --bg-deep: #0f1d1b;
+      --bg-panel: #172724;
+      --bg-panel-hi: #1f3430;
+      --border-gold: rgba(246, 203, 108, 0.35);
+      --border-gold-strong: rgba(246, 203, 108, 0.72);
+      --gold: #f6cb6c;
+      --gold-bright: #ffe699;
+      --emerald: #34d399;
+      --emerald-deep: #059669;
+      --cyan: #38bdf8;
+      --violet: #c084fc;
+      --crimson: #f87171;
+      --parchment: #fff9eb;
+      --ink: #24190d;
+      --text: #f3f7f4;
+      --muted: #9eb7ad;
+      --shadow-lg: 0 14px 36px rgba(0, 0, 0, 0.45);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1d3932 0%, #0d1816 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    }
+
+    /* Main App Frame */
+    #app {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100dvh;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      gap: 8px;
+      position: relative;
+    }
+
+    /* Top HUD */
+    .hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 12px;
+      background: linear-gradient(180deg, rgba(28, 48, 43, 0.96), rgba(18, 32, 29, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+      min-height: 52px;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--parchment);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
+    }
+    .back-btn:hover {
+      background: rgba(246, 203, 108, 0.16);
+      border-color: var(--border-gold-strong);
+      transform: translateY(-1px);
+    }
+
+    .wave-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 10px;
+      background: rgba(12, 25, 22, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+    }
+    .wave-badge {
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--emerald);
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+    }
+    .wave-theme {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .wave-dots {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+    .wave-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+      transition: all 0.25s ease;
+    }
+    .wave-dot.cleared {
+      background: var(--emerald);
+      box-shadow: 0 0 6px var(--emerald);
+    }
+    .wave-dot.active {
+      background: var(--gold);
+      box-shadow: 0 0 7px var(--gold);
+      transform: scale(1.25);
+    }
+    .wave-dot.breached {
+      background: var(--crimson);
+    }
+
+    /* Castle HP Bar */
+    .hp-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 11px;
+      border-radius: 10px;
+      background: rgba(12, 25, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .hp-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--parchment);
+      white-space: nowrap;
+    }
+    .hp-track {
+      width: 118px;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      position: relative;
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399, #6ee7b7);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      position: relative;
+    }
+    .hp-fill.mid {
+      background: linear-gradient(90deg, #d97706, #fbbf24, #fde68a);
+    }
+    .hp-fill.low {
+      background: linear-gradient(90deg, #dc2626, #f87171, #fca5a5);
+    }
+    .hp-text {
+      font-size: 12px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 52px;
+      text-align: right;
+      color: var(--gold-bright);
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: rgba(12, 25, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .stat-pill.streak-hot {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(217, 119, 6, 0.12));
+      color: #fde68a;
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.22);
+    }
+    .stat-pill.score-pill {
+      color: var(--gold-bright);
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--parchment);
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.14s ease;
+    }
+    .icon-btn:hover {
+      background: rgba(246, 203, 108, 0.18);
+      border-color: var(--border-gold-strong);
+      transform: translateY(-1px);
+    }
+
+    /* Battlefield Stage */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 220px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--border-gold);
+      box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      background: #225438;
+    }
+
+    #battleCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Banner inside Canvas */
+    .canvas-banner {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42);
+      z-index: 5;
+    }
+    .canvas-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .canvas-banner.info {
+      background: linear-gradient(135deg, rgba(20, 42, 36, 0.94), rgba(14, 30, 26, 0.94));
+      border: 1px solid var(--gold);
+      color: var(--gold-bright);
+    }
+    .canvas-banner.freeze {
+      background: linear-gradient(135deg, rgba(14, 70, 110, 0.94), rgba(12, 46, 78, 0.94));
+      border: 1px solid #7dd3fc;
+      color: #e0f2fe;
+    }
+    .canvas-banner.streak {
+      background: linear-gradient(135deg, rgba(161, 67, 10, 0.95), rgba(120, 42, 8, 0.95));
+      border: 1px solid #fde047;
+      color: #fef08a;
+    }
+    .canvas-banner.danger {
+      background: linear-gradient(135deg, rgba(153, 27, 27, 0.95), rgba(99, 17, 17, 0.95));
+      border: 1px solid #fca5a5;
+      color: #fee2e2;
+    }
+
+    /* Arcane Spell-Weaving Tray */
+    .spell-tray {
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #1b2f2b 0%, #12201d 100%);
+      border: 1.5px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 10px 14px 12px;
+      box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    .tray-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .target-display {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    .target-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(246, 203, 108, 0.22), rgba(246, 203, 108, 0.08));
+      border: 1px solid rgba(246, 203, 108, 0.45);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .target-zh {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fffef9;
+      letter-spacing: 0.2px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      line-height: 1.25;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tray-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .skill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+      white-space: nowrap;
+    }
+    .skill-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .skill-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.4);
+    }
+    .skill-btn.freeze {
+      background: linear-gradient(180deg, #1b4f72, #123650);
+      border-color: rgba(125, 211, 252, 0.55);
+      color: #e0f2fe;
+      box-shadow: 0 3px 10px rgba(56, 189, 248, 0.22);
+    }
+    .skill-btn.freeze:hover:not(:disabled) {
+      background: linear-gradient(180deg, #21618c, #164466);
+      border-color: #7dd3fc;
+      transform: translateY(-1px);
+    }
+    .skill-btn.hint {
+      background: linear-gradient(180deg, #5b4114, #3d2b0c);
+      border-color: rgba(251, 191, 36, 0.55);
+      color: #fef3c7;
+      box-shadow: 0 3px 10px rgba(251, 191, 36, 0.2);
+    }
+    .skill-btn.hint:hover:not(:disabled) {
+      background: linear-gradient(180deg, #74531a, #4d3610);
+      border-color: #fcd34d;
+      transform: translateY(-1px);
+    }
+    .skill-btn.util {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.16);
+      color: #d7e4df;
+    }
+    .skill-btn.util:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .charge-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.38);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Feedback Tip Strip */
+    .tip-strip {
+      min-height: 28px;
+      padding: 5px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(8, 17, 15, 0.52);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--muted);
+      transition: all 0.2s ease;
+    }
+    .tip-strip.error {
+      background: linear-gradient(90deg, rgba(136, 19, 55, 0.55), rgba(88, 28, 135, 0.48));
+      border-color: rgba(248, 113, 113, 0.65);
+      color: #ffe4e6;
+      box-shadow: 0 0 18px rgba(244, 63, 94, 0.22);
+    }
+    .tip-strip.success {
+      background: linear-gradient(90deg, rgba(6, 95, 70, 0.62), rgba(16, 185, 129, 0.28));
+      border-color: rgba(52, 211, 153, 0.65);
+      color: #d1fae5;
+    }
+    .tip-kbd {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.45);
+      white-space: nowrap;
+    }
+
+    /* Assembly Rail */
+    .assembly-rail {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 10px;
+      min-height: 58px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(9, 19, 17, 0.84), rgba(13, 27, 24, 0.84));
+      border: 1.5px dashed rgba(246, 203, 108, 0.34);
+      box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.42);
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .assembly-rail.charging {
+      border-color: rgba(52, 211, 153, 0.55);
+    }
+    .assembly-rail.shake {
+      animation: railShake 0.42s ease;
+      border-color: rgba(248, 113, 113, 0.85);
+      background: rgba(74, 15, 36, 0.55);
+    }
+    .assembly-rail.fire {
+      border-color: #fde047;
+      background: rgba(16, 85, 62, 0.62);
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.35), inset 0 0 18px rgba(253, 224, 71, 0.2);
+    }
+
+    @keyframes railShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .slot-box {
+      min-width: 112px;
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.03);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: rgba(255, 255, 255, 0.32);
+      transition: all 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative;
+    }
+    .slot-box.next-slot {
+      border-color: rgba(246, 203, 108, 0.62);
+      background: rgba(246, 203, 108, 0.07);
+      color: rgba(246, 203, 108, 0.72);
+    }
+    .slot-box.filled {
+      border-style: solid;
+      border-color: rgba(52, 211, 153, 0.78);
+      background: linear-gradient(180deg, #1a5443, #113b30);
+      color: #ecfdf5;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), 0 0 12px rgba(52, 211, 153, 0.18);
+      animation: popIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slot-box.filled:hover {
+      transform: translateY(-2px);
+      border-color: #fde68a;
+    }
+    .slot-box.filled.slot-ok {
+      border-color: #34d399;
+      background: linear-gradient(180deg, #059669, #047857);
+      color: #fff;
+      box-shadow: 0 0 16px rgba(52, 211, 153, 0.5);
+    }
+    .slot-box.filled.slot-bad {
+      border-color: #f87171;
+      background: linear-gradient(180deg, #991b1b, #7f1d1d);
+      color: #fee2e2;
+      box-shadow: 0 0 14px rgba(248, 113, 113, 0.5);
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.84); opacity: 0.4; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Word Chunk Runes Bank */
+    .rune-bank {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 9px;
+      min-height: 48px;
+      padding: 2px 4px;
+    }
+
+    .rune-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(246, 203, 108, 0.55);
+      background: linear-gradient(180deg, #334e47 0%, #213732 60%, #192b27 100%);
+      color: #fffdf7;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #0d1816, 0 8px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .rune-chip:hover:not(.used) {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, #3d5f56 0%, #27423c 60%, #1e332f 100%);
+      box-shadow: 0 7px 0 #0d1816, 0 12px 22px rgba(0, 0, 0, 0.4), 0 0 14px rgba(246, 203, 108, 0.24);
+    }
+    .rune-chip:active:not(.used) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #0d1816, 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    .rune-chip.used {
+      opacity: 0.22;
+      pointer-events: none;
+      transform: scale(0.95);
+      box-shadow: none;
+      border-style: dashed;
+    }
+    .rune-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(246, 203, 108, 0.32);
+      color: var(--gold);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(circle at 50% 35%, rgba(15, 36, 31, 0.84), rgba(6, 13, 12, 0.92));
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1d342f 0%, #12211e 100%);
+      border: 2px solid var(--border-gold-strong);
+      border-radius: 22px;
+      padding: 24px 26px 22px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      position: relative;
+      text-align: center;
+    }
+
+    .modal-title {
+      margin: 6px 0 6px;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(180deg, #fff6d6 0%, #f6cb6c 55%, #d99b38 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: 0.5px;
+    }
+    .modal-sub {
+      margin: 0 0 16px;
+      color: #c5dad1;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .hero-emblem {
+      width: 240px;
+      height: 112px;
+      margin: 0 auto 4px;
+      display: block;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 16px;
+      text-align: left;
+    }
+    .step-card {
+      background: rgba(10, 20, 18, 0.58);
+      border: 1px solid rgba(246, 203, 108, 0.24);
+      border-radius: 13px;
+      padding: 11px 12px;
+    }
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #1f1405;
+      font-size: 12px;
+      font-weight: 900;
+      margin-bottom: 6px;
+    }
+    .step-card h4 {
+      margin: 0 0 4px;
+      font-size: 13.5px;
+      color: var(--parchment);
+    }
+    .step-card p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+    .speed-label {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .speed-btn {
+      padding: 7px 15px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(12, 24, 21, 0.66);
+      color: #d3e5dd;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .speed-btn.selected {
+      border-color: var(--gold);
+      background: linear-gradient(135deg, rgba(246, 203, 108, 0.28), rgba(52, 211, 153, 0.2));
+      color: var(--gold-bright);
+      box-shadow: 0 0 14px rgba(246, 203, 108, 0.25);
+    }
+
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 30px;
+      border-radius: 13px;
+      border: 1.5px solid #fef08a;
+      background: linear-gradient(180deg, #10b981 0%, #059669 65%, #047857 100%);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #064e3b, 0 12px 26px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .primary-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 #064e3b, 0 16px 32px rgba(16, 185, 129, 0.45);
+    }
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #064e3b;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--parchment);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    /* Unlocked Sentences List in Wave Clear / Victory */
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 12px 0 14px;
+    }
+    .summary-stat {
+      background: rgba(9, 19, 17, 0.6);
+      border: 1px solid rgba(246, 203, 108, 0.22);
+      border-radius: 11px;
+      padding: 9px 6px;
+    }
+    .summary-stat .val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+    .summary-stat .lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sentence-list {
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin: 10px 0 6px;
+    }
+    .sentence-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .sentence-list::-webkit-scrollbar-thumb {
+      background: rgba(246, 203, 108, 0.35);
+      border-radius: 999px;
+    }
+
+    .sentence-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(9, 19, 17, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sentence-item:hover {
+      border-color: var(--gold);
+      background: rgba(20, 42, 36, 0.85);
+      transform: translateX(2px);
+    }
+    .sentence-item .en {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #ecfdf5;
+      margin-bottom: 3px;
+    }
+    .sentence-item .en .chunk-sep {
+      display: inline-block;
+      padding: 1px 6px;
+      margin: 1px 2px 1px 0;
+      border-radius: 6px;
+      background: rgba(52, 211, 153, 0.16);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+    }
+    .sentence-item .zh {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .sentence-item .pattern-tag {
+      font-size: 11px;
+      color: var(--gold);
+      margin-left: 6px;
+      font-weight: 700;
+    }
+    .tts-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(246, 203, 108, 0.15);
+      border: 1px solid rgba(246, 203, 108, 0.45);
+      color: var(--gold-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 15px;
+    }
+
+    .stars-row {
+      font-size: 32px;
+      letter-spacing: 6px;
+      margin: 4px 0 2px;
+      text-shadow: 0 4px 14px rgba(246, 203, 108, 0.45);
+    }
+
+    .next-preview {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      font-size: 12.5px;
+      color: #bae6fd;
+    }
+
+    /* Responsive Tweaks */
+    @media (max-width: 900px) {
+      #app { padding: 6px; gap: 6px; }
+      .hud { padding: 6px 8px; min-height: auto; }
+      .wave-theme { display: none; }
+      .hp-track { width: 74px; }
+      .target-zh { font-size: 15.5px; }
+      .rune-chip { padding: 8px 13px; font-size: 14.5px; }
+      .slot-box { min-width: 82px; padding: 5px 10px; font-size: 13px; }
+      .slot-box.filled { font-size: 13.5px; }
+      .tip-kbd { display: none; }
+      .steps-grid { grid-template-columns: 1fr; }
+      .summary-stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-height: 700px) {
+      .spell-tray { padding: 7px 10px 8px; gap: 6px; }
+      .assembly-rail { min-height: 46px; padding: 6px 8px; }
+      .rune-chip { padding: 7px 13px; font-size: 14.5px; }
+      .tip-strip { min-height: 24px; padding: 3px 10px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Top HUD -->
+    <header class="hud">
+      <div class="hud-group">
+        <a class="back-btn" href="../../index.html">← 返回大厅</a>
+        <div class="wave-pill">
+          <span class="wave-badge" id="hudWave">Wave 1/5</span>
+          <span class="wave-theme" id="hudTheme">时间与地点后置</span>
+          <div class="wave-dots" id="hudDots"></div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hp-box" title="水晶城堡生命值">
+          <span class="hp-label">🏰</span>
+          <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
+          <span class="hp-text" id="hpText">100/100</span>
+        </div>
+        <div class="stat-pill" id="streakPill" title="连击达3次触发溅射击退并补充技能">🔥 x<span id="hudStreak">0</span></div>
+        <div class="stat-pill score-pill">✦ <span id="hudScore">0</span></div>
+        <button class="icon-btn" id="btnSound" title="开关音效与英语朗读">🔊</button>
+        <button class="icon-btn" id="btnPause" title="暂停 / 继续">⏸</button>
+      </div>
+    </header>
+
+    <!-- Canvas Battlefield -->
+    <main class="stage-wrap" id="stageWrap">
+      <canvas id="battleCanvas"></canvas>
+      <div class="canvas-banner info" id="canvasBanner">⚔️ Wave 1 开始！</div>
+    </main>
+
+    <!-- Arcane Spell-Weaving Tray -->
+    <section class="spell-tray" aria-label="奥术语序编织台">
+      <div class="tray-top">
+        <div class="target-display">
+          <span class="target-tag" id="targetPattern">🎯 目标语义</span>
+          <div class="target-zh" id="targetZh">准备迎战第一波语序魔物...</div>
+        </div>
+        <div class="tray-actions">
+          <button class="skill-btn freeze" id="btnFreeze" title="冻结全场魔物 6 秒 (快捷键 Space)">
+            ❄️ 冰霜减速 <span class="charge-badge" id="freezeCharges">2</span>
+          </button>
+          <button class="skill-btn hint" id="btnHint" title="自动填入下一块正确语序 (快捷键 H)">
+            💡 揭示下一块 <span class="charge-badge" id="hintCharges">3</span>
+          </button>
+          <button class="skill-btn util" id="btnClear" title="清空当前编织栏 (快捷键 Backspace)">↩ 清空</button>
+        </div>
+      </div>
+
+      <div class="tip-strip" id="tipStrip">
+        <span id="tipText">按<strong>地道英语语序</strong>依次点击下方符文词块，集齐句式即可触发四座水晶塔齐射！</span>
+        <span class="tip-kbd">快捷键: 1-5选词 · Backspace退格 · Space冰霜 · H提示</span>
+      </div>
+
+      <div class="assembly-rail" id="assemblyRail"></div>
+      <div class="rune-bank" id="runeBank"></div>
+    </section>
+  </div>
+
+  <!-- Start Modal -->
+  <div class="overlay active" id="startOverlay">
+    <div class="modal">
+      <svg class="hero-emblem" viewBox="0 0 260 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="gGem" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="50%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#0ea5e9"/>
+          </linearGradient>
+        </defs>
+        <ellipse cx="130" cy="64" rx="108" ry="44" fill="url(#gGlow)"/>
+        <!-- Winding road hint -->
+        <path d="M22 96 Q 90 74, 130 88 T 238 82" stroke="#d4af77" stroke-width="10" stroke-linecap="round" opacity="0.65"/>
+        <!-- Left & Right Arcane Towers -->
+        <g transform="translate(46,42)">
+          <rect x="6" y="24" width="22" height="30" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <polygon points="17,2 27,18 17,26 7,18" fill="#34d399" stroke="#ecfdf5" stroke-width="1.5"/>
+          <line x1="25" y1="16" x2="72" y2="28" stroke="#fde047" stroke-width="2.5" stroke-dasharray="4 3"/>
+        </g>
+        <!-- Central Crystal Citadel -->
+        <g transform="translate(96,14)">
+          <rect x="14" y="42" width="40" height="44" rx="4" fill="#64748b" stroke="#e2e8f0" stroke-width="1.8"/>
+          <rect x="4" y="52" width="16" height="34" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <rect x="48" y="52" width="16" height="34" rx="3" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <polygon points="4,52 12,34 20,52" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>
+          <polygon points="48,52 56,34 64,52" fill="#2563eb" stroke="#93c5fd" stroke-width="1.2"/>
+          <path d="M26 86 V68 A8 8 0 0 1 42 68 V86 Z" fill="#1e293b" stroke="#f6cb6c" stroke-width="1.8"/>
+          <polygon points="34,4 46,24 34,38 22,24" fill="url(#gGem)" stroke="#fff" stroke-width="1.8"/>
+        </g>
+        <!-- Right Arcane Tower -->
+        <g transform="translate(178,44)">
+          <rect x="6" y="24" width="22" height="28" rx="4" fill="#475569" stroke="#cbd5e1" stroke-width="1.5"/>
+          <polygon points="17,2 27,18 17,26 7,18" fill="#c084fc" stroke="#faf5ff" stroke-width="1.5"/>
+          <line x1="9" y1="16" x2="-34" y2="26" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="4 3"/>
+        </g>
+      </svg>
+
+      <h1 class="modal-title">语序塔防 · Syntax Defense</h1>
+      <p class="modal-sub">中式语序魔物大军正逼近水晶城堡！按纯正英语语序拼接奥术符文，驱动四座水晶塔齐射激光净化敌军。</p>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <h4>锁定中文语义</h4>
+          <p>最前方的魔物头顶会浮现中文句意，留意中英语序的关键差异。</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <h4>拼接英语语序</h4>
+          <p>按正确英文顺序点击符文词块。中式语序会导致炮塔短路冒烟并给出纠错提示！</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <h4>四塔齐射与连击</h4>
+          <p>拼对瞬间四塔齐射彩虹激光并朗读整句；连击触发击退溅射并补充冰霜/提示技能！</p>
+        </div>
+      </div>
+
+      <div class="speed-row">
+        <span class="speed-label">行军速度：</span>
+        <button class="speed-btn" data-speed="easy">🐢 轻松</button>
+        <button class="speed-btn selected" data-speed="normal">⚔️ 标准</button>
+        <button class="speed-btn" data-speed="fast">⚡ 极速</button>
+      </div>
+
+      <div class="btn-row">
+        <button class="primary-btn" id="btnStartGame">开始守城 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pause Modal -->
+  <div class="overlay" id="pauseOverlay">
+    <div class="modal" style="max-width: 420px;">
+      <h2 class="modal-title">⏸ 战斗已暂停</h2>
+      <p class="modal-sub">奥术水晶塔正在待命，随时可以继续守卫城堡。</p>
+      <div class="btn-row">
+        <button class="primary-btn" id="btnResume">继续守城 ▶</button>
+        <button class="secondary-btn" id="btnPauseRestart">重新开始 ↻</button>
+        <a class="secondary-btn" href="../../index.html">返回大厅</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave Clear Modal -->
+  <div class="overlay" id="waveClearOverlay">
+    <div class="modal">
+      <h2 class="modal-title" id="wcTitle">✨ 第 1 波防守成功！</h2>
+      <p class="modal-sub" id="wcSub">水晶城堡恢复 +10 HP！点击下方任意句式可重听自然英语朗读：</p>
+      <div class="sentence-list" id="wcSentenceList"></div>
+      <div class="next-preview" id="wcNextPreview">下一波预告：介词短语与定语后置</div>
+      <div class="btn-row">
+        <button class="primary-btn" id="btnNextWave">迎接下一波 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory / Game Over Modal -->
+  <div class="overlay" id="endOverlay">
+    <div class="modal">
+      <div class="stars-row" id="endStars">⭐⭐⭐</div>
+      <h2 class="modal-title" id="endTitle">🏆 城堡大捷！语法大师</h2>
+      <p class="modal-sub" id="endSub">你已击退全部 5 波语序魔物大军！点击下方已解锁句式可随时收听英语朗读：</p>
+
+      <div class="summary-stats">
+        <div class="summary-stat"><div class="val" id="endScore">0</div><div class="lbl">总得分</div></div>
+        <div class="summary-stat"><div class="val" id="endHp">100</div><div class="lbl">剩余城堡HP</div></div>
+        <div class="summary-stat"><div class="val" id="endMaxStreak">0</div><div class="lbl">最高连击</div></div>
+        <div class="summary-stat"><div class="val" id="endAccuracy">100%</div><div class="lbl">一次通过率</div></div>
+      </div>
+
+      <div class="sentence-list" id="endSentenceList"></div>
+
+      <div class="btn-row">
+        <button class="primary-btn" id="btnPlayAgain">再战一局 ↻</button>
+        <a class="secondary-btn" href="../../index.html">返回大厅</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* =========================================================================
+       1. CURRICULUM DATA (5 WAVES · 21 HANDCRAFTED ENGLISH VS CHINESE CONTRASTS)
+       ========================================================================= */
+    const WAVES = [
+      {
+        id: 1,
+        name: '时间与地点状语后置',
+        desc: '英文先说「谁做了什么」，再补「地点 + 时间」！',
+        monsterType: 'goblin',
+        baseSpeed: 0.0255,
+        spawnInterval: 10.5,
+        sentences: [
+          {
+            zh: '我昨天在公园看到一只狗。',
+            chunks: ['I saw', 'a dog', 'in the park', 'yesterday.'],
+            pattern: '主谓宾 + 地点 + 时间',
+            tip: '英语中「地点 + 时间」通常放在句末，且先地点后时间！'
+          },
+          {
+            zh: '她每天早上在图书馆读书。',
+            chunks: ['She reads', 'books', 'in the library', 'every morning.'],
+            pattern: '主谓宾 + 地点 + 时间',
+            tip: '先交代动作(She reads books)，再放地点(in the library)和时间！'
+          },
+          {
+            zh: '我们上周六在海滩踢了足球。',
+            chunks: ['We played', 'soccer', 'on the beach', 'last Saturday.'],
+            pattern: '主谓宾 + 地点 + 时间',
+            tip: '别把 last Saturday 放在主语后！英文习惯：动作 → 地点 → 时间。'
+          },
+          {
+            zh: '汤姆今晚会在家里做晚饭。',
+            chunks: ['Tom will cook', 'dinner', 'at home', 'tonight.'],
+            pattern: '主谓宾 + 地点 + 时间',
+            tip: '英文先说「汤姆会做晚饭」，at home 和 tonight 放句尾！'
+          }
+        ]
+      },
+      {
+        id: 2,
+        name: '介词短语与定语后置',
+        desc: '修饰名词的介词短语紧跟在名词后面，不要放前面！',
+        monsterType: 'mushroom',
+        baseSpeed: 0.0275,
+        spawnInterval: 10.0,
+        sentences: [
+          {
+            zh: '穿红裙子的女孩是我妹妹。',
+            chunks: ['The girl', 'in a red dress', 'is', 'my sister.'],
+            pattern: '名词 + 介词后置定语',
+            tip: '中文「穿红裙子的」在前，英文介词短语 in a red dress 必须放在 The girl 后面！'
+          },
+          {
+            zh: '桌上的那本书属于汤姆。',
+            chunks: ['The book', 'on the desk', 'belongs', 'to Tom.'],
+            pattern: '名词 + 地点后置定语',
+            tip: '先锁定核心词 The book，再用 on the desk 后置修饰它！'
+          },
+          {
+            zh: '戴眼镜的男孩喜欢音乐。',
+            chunks: ['The boy', 'with glasses', 'likes', 'music.'],
+            pattern: '名词 + with 后置特征',
+            tip: '英文用「名词 + with...」把外貌特征紧贴在名词后面！'
+          },
+          {
+            zh: '窗边的那只猫现在正在睡觉。',
+            chunks: ['The cat', 'by the window', 'is sleeping', 'now.'],
+            pattern: '名词 + 位置后置定语',
+            tip: '先说 The cat，再补位置 by the window，最后接谓语 is sleeping now！'
+          }
+        ]
+      },
+      {
+        id: 3,
+        name: '疑问句助动词提前',
+        desc: '英文特殊疑问句：疑问词领头，助动词紧跟在主语前！',
+        monsterType: 'wisp',
+        baseSpeed: 0.029,
+        spawnInterval: 9.6,
+        sentences: [
+          {
+            zh: '你昨天去哪儿了？',
+            chunks: ['Where', 'did you', 'go', 'yesterday?'],
+            pattern: '疑问词 + 助动词 + 主语 + 动原',
+            tip: '疑问词 Where 放最前，立刻接 did you，再接动词原形 go 和时间 yesterday！'
+          },
+          {
+            zh: '她平时几点起床？',
+            chunks: ['What time', 'does she', 'usually', 'get up?'],
+            pattern: '疑问词 + does + 主语 + 动原',
+            tip: '中文疑问词在中间，英文必须把 What time 和助动词 does 提到句首！'
+          },
+          {
+            zh: '他们为什么没来参加派对？',
+            chunks: ['Why', "didn't they", 'come', 'to the party?'],
+            pattern: 'Why + 否定助动词 + 主语',
+            tip: "Why 领头，紧接否定助动词 didn't they，后面用动词原形 come！"
+          },
+          {
+            zh: '你多久去一次健身房？',
+            chunks: ['How often', 'do you', 'go', 'to the gym?'],
+            pattern: 'How often + do you + 动原',
+            tip: '询问频率用 How often 放开头，紧跟助动词 do you！'
+          }
+        ]
+      },
+      {
+        id: 4,
+        name: '定语从句 (that / who)',
+        desc: '中文「……的+名词」在英文中要倒过来：名词 + that/who从句！',
+        monsterType: 'golem',
+        baseSpeed: 0.0285,
+        spawnInterval: 10.2,
+        sentences: [
+          {
+            zh: '我昨天买的那本书很棒。',
+            chunks: ['The book', 'that I bought', 'yesterday', 'is great.'],
+            pattern: '名词 + that 定语从句',
+            tip: '英文先把中心名词 The book 放最前，再接 that I bought yesterday，最后接 is great！'
+          },
+          {
+            zh: '刚才帮我的那个女孩很善良。',
+            chunks: ['The girl', 'who helped me', 'just now', 'is very kind.'],
+            pattern: '名词 + who 定语从句',
+            tip: '修饰人用 who 引导从句紧跟 The girl，主句谓语 is very kind 放句末！'
+          },
+          {
+            zh: '我们去年看的那部电影很感人。',
+            chunks: ['The movie', 'that we watched', 'last year', 'was moving.'],
+            pattern: '名词 + that 定语从句',
+            tip: '先说 The movie，用 that we watched last year 后置限定，再接 was moving！'
+          },
+          {
+            zh: '教我们英语的老师来自伦敦。',
+            chunks: ['The teacher', 'who teaches us', 'English', 'is from London.'],
+            pattern: '名词 + who 定语从句',
+            tip: '先把 The teacher 和从句 who teaches us English 说完，最后接 is from London！'
+          }
+        ]
+      },
+      {
+        id: 5,
+        name: '混合 Boss 波 · 长句与转折',
+        desc: '注意英语不能同时用 Although+but 或 Because+so，迎战最终语法巨龙！',
+        monsterType: 'dragon',
+        baseSpeed: 0.027,
+        spawnInterval: 10.5,
+        sentences: [
+          {
+            zh: '虽然下雨了，但我们还是出去了。',
+            chunks: ['Although', 'it rained,', 'we still', 'went out.'],
+            pattern: 'Although 让步 (不加 but)',
+            tip: '英语中 Although 和 but 不能同时出现！逗号后直接接主句 we still went out。'
+          },
+          {
+            zh: '因为太晚了，所以我打车回家了。',
+            chunks: ['Because', 'it was late,', 'I took', 'a taxi home.'],
+            pattern: 'Because 因果 (不加 so)',
+            tip: '英语中 Because 和 so 不能连用！从句后直接接主句 I took a taxi home。'
+          },
+          {
+            zh: '我一到家就会给你打电话。',
+            chunks: ['I will call', 'you', 'as soon as', 'I get home.'],
+            pattern: '主句 + as soon as 从句',
+            tip: '先说主句 I will call you，再用 as soon as I get home 引出时间从句！'
+          },
+          {
+            zh: '如果明天不下雨，我们就去徒步。',
+            chunks: ["If it doesn't", 'rain tomorrow,', 'we will', 'go hiking.'],
+            pattern: 'If 条件从句 + 主句',
+            tip: "条件从句 If it doesn't rain tomorrow 在前，主句 we will go hiking 在后！"
+          },
+          {
+            zh: '【BOSS】尽管旅途很累，但山顶的日出令人难忘。',
+            chunks: ['Although the trip', 'was tiring,', 'the sunrise', 'on the peak', 'was unforgettable.'],
+            pattern: 'Boss · 让步从句 + 后置定语',
+            tip: '终极Boss句！让步从句(Although...) + 主语(the sunrise) + 介词后置(on the peak) + 谓语！',
+            isBoss: true
+          }
+        ]
+      }
+    ];
+
+    const SPEED_PRESETS = {
+      easy: { mult: 0.72, label: '轻松' },
+      normal: { mult: 1.0, label: '标准' },
+      fast: { mult: 1.38, label: '极速' }
+    };
+
+    /* =========================================================================
+       2. PROCEDURAL WEB AUDIO & SPEECH SYNTHESIS
+       ========================================================================= */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.voice = null;
+        this.loadVoices();
+      }
+      loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const pick = () => {
+          const list = window.speechSynthesis.getVoices() || [];
+          this.voice =
+            list.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Google|Natural|Aria|Jenny/i.test(v.name)) ||
+            list.find(v => /en[-_]US/i.test(v.lang)) ||
+            list.find(v => /^en/i.test(v.lang)) ||
+            null;
+        };
+        pick();
+        window.speechSynthesis.onvoiceschanged = pick;
+      }
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          this.ctx = new AC();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+      tone(freq, dur, type = 'sine', vol = 0.12, delay = 0, slideTo = null) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+      playRuneTap(slotIndex) {
+        const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+        const f = scale[slotIndex % scale.length];
+        this.tone(f, 0.16, 'triangle', 0.13);
+        this.tone(f * 2, 0.12, 'sine', 0.05, 0.02);
+      }
+      playRuneRemove() {
+        this.tone(360, 0.09, 'sine', 0.08, 0, 260);
+      }
+      playLaserFire(streak) {
+        const boost = Math.min(streak, 6) * 28;
+        this.tone(440 + boost, 0.28, 'sawtooth', 0.07, 0, 980 + boost);
+        this.tone(659.25, 0.36, 'triangle', 0.12, 0.03);
+        this.tone(880, 0.38, 'sine', 0.11, 0.06);
+        this.tone(1318.5, 0.32, 'sine', 0.08, 0.1);
+      }
+      playShortCircuit() {
+        this.tone(210, 0.18, 'sawtooth', 0.09, 0, 130);
+        this.tone(175, 0.22, 'square', 0.06, 0.08, 105);
+      }
+      playFreeze() {
+        [1046.5, 1318.5, 1567.98, 2093].forEach((f, i) => {
+          this.tone(f, 0.35, 'sine', 0.08, i * 0.055);
+        });
+      }
+      playHint() {
+        this.tone(698.46, 0.14, 'triangle', 0.11, 0);
+        this.tone(1046.5, 0.2, 'sine', 0.11, 0.07);
+      }
+      playCastleHit() {
+        this.tone(140, 0.32, 'sawtooth', 0.15, 0, 58);
+        this.tone(95, 0.38, 'triangle', 0.16, 0.02, 48);
+      }
+      playWaveClear() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 0.38, 'triangle', 0.13, i * 0.09);
+        });
+      }
+      playVictory() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+          this.tone(f, 0.45, 'triangle', 0.13, i * 0.085);
+        });
+      }
+      speak(text) {
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          if (this.voice) u.voice = this.voice;
+          u.rate = 0.96;
+          u.pitch = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (_) {}
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    /* =========================================================================
+       3. LOGICAL BATTLEFIELD GEOMETRY (1280 x 500)
+       ========================================================================= */
+    const LOGICAL_W = 1280;
+    const LOGICAL_H = 500;
+
+    // Winding emerald canyon path control points
+    const PATH_CONTROL = [
+      { x: -35, y: 215 },
+      { x: 120, y: 215 },
+      { x: 245, y: 125 },
+      { x: 390, y: 125 },
+      { x: 475, y: 245 },
+      { x: 545, y: 375 },
+      { x: 695, y: 382 },
+      { x: 785, y: 255 },
+      { x: 860, y: 145 },
+      { x: 985, y: 165 },
+      { x: 1055, y: 295 },
+      { x: 1120, y: 312 }
+    ];
+
+    // Sample smooth Catmull-Rom spline with uniform arc-length table
+    function buildSplinePath(ctrl, samplesPerSeg = 28) {
+      const raw = [];
+      const n = ctrl.length;
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = ctrl[Math.max(0, i - 1)];
+        const p1 = ctrl[i];
+        const p2 = ctrl[i + 1];
+        const p3 = ctrl[Math.min(n - 1, i + 2)];
+        for (let s = 0; s < samplesPerSeg; s++) {
+          const t = s / samplesPerSeg;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          const x = 0.5 * (
+            (2 * p1.x) +
+            (-p0.x + p2.x) * t +
+            (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+            (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+          );
+          const y = 0.5 * (
+            (2 * p1.y) +
+            (-p0.y + p2.y) * t +
+            (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+            (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+          );
+          raw.push({ x, y });
+        }
+      }
+      raw.push(ctrl[n - 1]);
+
+      // Arc-length parameterization
+      const dists = [0];
+      let total = 0;
+      for (let i = 1; i < raw.length; i++) {
+        total += Math.hypot(raw[i].x - raw[i - 1].x, raw[i].y - raw[i - 1].y);
+        dists.push(total);
+      }
+      return { raw, dists, total };
+    }
+
+    const PATH_DATA = buildSplinePath(PATH_CONTROL);
+
+    function samplePath(progress) {
+      const p = Math.max(0, Math.min(1, progress));
+      const targetDist = p * PATH_DATA.total;
+      const { raw, dists } = PATH_DATA;
+      let lo = 0, hi = dists.length - 1;
+      while (lo < hi - 1) {
+        const mid = (lo + hi) >> 1;
+        if (dists[mid] <= targetDist) lo = mid; else hi = mid;
+      }
+      const segLen = dists[hi] - dists[lo] || 1;
+      const t = (targetDist - dists[lo]) / segLen;
+      const x = raw[lo].x + (raw[hi].x - raw[lo].x) * t;
+      const y = raw[lo].y + (raw[hi].y - raw[lo].y) * t;
+      const angle = Math.atan2(raw[hi].y - raw[lo].y, raw[hi].x - raw[lo].x);
+      return { x, y, angle };
+    }
+
+    // 4 Arcane Crystal Turrets flanking the winding road
+    const TOWERS = [
+      { id: 0, name: 'Emerald Spire', x: 315, y: 222, color: '#34d399', glow: '#6ee7b7', recoil: 0, phase: 0.0 },
+      { id: 1, name: 'Sapphire Prism', x: 618, y: 274, color: '#38bdf8', glow: '#bae6fd', recoil: 0, phase: 1.5 },
+      { id: 2, name: 'Amethyst Obelisk', x: 750, y: 112, color: '#c084fc', glow: '#e9d5ff', recoil: 0, phase: 3.1 },
+      { id: 3, name: 'Solar Beacon', x: 942, y: 288, color: '#fbbf24', glow: '#fef08a', recoil: 0, phase: 4.6 }
+    ];
+
+    const CASTLE_POS = { x: 1178, y: 295 };
+
+    // Deterministic decorative props (avoiding road & towers)
+    function makeProps() {
+      const trees = [
+        [72, 82, 1.05], [148, 66, 0.88], [488, 72, 1.08], [575, 112, 0.9], [632, 62, 0.85],
+        [1055, 76, 1.02], [1135, 92, 0.86], [78, 365, 1.1], [176, 405, 0.96], [282, 378, 1.05],
+        [375, 438, 0.92], [442, 420, 0.78], [848, 424, 1.04], [935, 438, 0.95], [1038, 432, 0.9],
+        [204, 298, 0.78], [678, 185, 0.76], [965, 62, 0.82], [118, 444, 0.86]
+      ];
+      const rocks = [
+        [192, 198, 18], [435, 315, 22], [728, 315, 16], [855, 265, 19],
+        [520, 170, 15], [310, 62, 20], [820, 355, 17], [1052, 212, 15]
+      ];
+      const flowers = [
+        [115, 145, '#fde047'], [238, 250, '#f472b6'], [358, 308, '#93c5fd'], [492, 140, '#fde047'],
+        [560, 210, '#f9a8d4'], [670, 442, '#fde047'], [775, 425, '#a7f3d0'], [895, 215, '#fde047'],
+        [980, 368, '#f472b6'], [165, 322, '#93c5fd'], [415, 202, '#fde047'], [625, 152, '#f9a8d4']
+      ];
+      return { trees, rocks, flowers };
+    }
+    const PROPS = makeProps();
+
+    /* =========================================================================
+       4. GAME STATE
+       ========================================================================= */
+    const state = {
+      runId: 0,
+      phase: 'start', // 'start' | 'playing' | 'paused' | 'wave_clear' | 'victory' | 'gameover'
+      speedKey: 'normal',
+      waveIndex: 0,
+      hp: 100,
+      maxHp: 100,
+      score: 0,
+      streak: 0,
+      maxStreak: 0,
+      totalAttempts: 0,
+      firstTryClears: 0,
+      freezeCharges: 2,
+      hintCharges: 3,
+      freezeTimer: 0,
+      time: 0,
+      shake: 0,
+      castleHitFlash: 0,
+
+      // Wave progression
+      spawnQueue: [],
+      spawnTimer: 0,
+      monsters: [],
+      monsterResults: [], // 'pending' | 'active' | 'cleared' | 'breached'
+      nextMonsterId: 1,
+      activeMonsterId: null,
+      unlockedSentences: [],
+
+      // Spell-weaving tray state
+      shuffledChunks: [], // [{ idx, text, used }]
+      placedSlots: [],    // array of shuffledChunks indices or null
+      slotStatus: [],     // '' | 'ok' | 'bad'
+      hadWrongOnCurrent: false,
+      resolvingLock: false,
+
+      // Visual FX
+      beams: [],
+      particles: [],
+      shockwaves: [],
+      floatTexts: [],
+      ambientMotes: Array.from({ length: 28 }, () => ({
+        x: Math.random() * LOGICAL_W,
+        y: Math.random() * LOGICAL_H,
+        r: 1.4 + Math.random() * 2.2,
+        vx: 8 + Math.random() * 14,
+        vy: -5 + Math.random() * 10,
+        phase: Math.random() * Math.PI * 2
+      }))
+    };
+
+    /* =========================================================================
+       5. DOM REFERENCES & CANVAS SETUP
+       ========================================================================= */
+    const canvas = document.getElementById('battleCanvas');
+    const ctx = canvas.getContext('2d');
+    const stageWrap = document.getElementById('stageWrap');
+
+    // Offscreen static terrain cache
+    const terrainCanvas = document.createElement('canvas');
+    terrainCanvas.width = LOGICAL_W;
+    terrainCanvas.height = LOGICAL_H;
+    const tCtx = terrainCanvas.getContext('2d');
+
+    const elHudWave = document.getElementById('hudWave');
+    const elHudTheme = document.getElementById('hudTheme');
+    const elHudDots = document.getElementById('hudDots');
+    const elHpFill = document.getElementById('hpFill');
+    const elHpText = document.getElementById('hpText');
+    const elStreakPill = document.getElementById('streakPill');
+    const elHudStreak = document.getElementById('hudStreak');
+    const elHudScore = document.getElementById('hudScore');
+    const elBanner = document.getElementById('canvasBanner');
+    const elTargetPattern = document.getElementById('targetPattern');
+    const elTargetZh = document.getElementById('targetZh');
+    const elTipStrip = document.getElementById('tipStrip');
+    const elTipText = document.getElementById('tipText');
+    const elRail = document.getElementById('assemblyRail');
+    const elBank = document.getElementById('runeBank');
+    const elBtnFreeze = document.getElementById('btnFreeze');
+    const elFreezeCharges = document.getElementById('freezeCharges');
+    const elBtnHint = document.getElementById('btnHint');
+    const elHintCharges = document.getElementById('hintCharges');
+    const elBtnClear = document.getElementById('btnClear');
+    const elBtnSound = document.getElementById('btnSound');
+    const elBtnPause = document.getElementById('btnPause');
+
+    const startOverlay = document.getElementById('startOverlay');
+    const pauseOverlay = document.getElementById('pauseOverlay');
+    const waveClearOverlay = document.getElementById('waveClearOverlay');
+    const endOverlay = document.getElementById('endOverlay');
+
+    let bannerTimeout = null;
+    function showBanner(text, kind = 'info', duration = 2400) {
+      elBanner.textContent = text;
+      elBanner.className = `canvas-banner ${kind} show`;
+      clearTimeout(bannerTimeout);
+      bannerTimeout = setTimeout(() => {
+        elBanner.classList.remove('show');
+      }, duration);
+    }
+
+    function resizeCanvas() {
+      const rect = stageWrap.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    /* =========================================================================
+       6. PRE-RENDER LUSH STORYBOOK TERRAIN (OFFSCREEN BUFFER)
+       ========================================================================= */
+    function renderStaticTerrain() {
+      const c = tCtx;
+      // Rich emerald meadow sky-to-valley gradient
+      const bg = c.createLinearGradient(0, 0, 0, LOGICAL_H);
+      bg.addColorStop(0, '#3a8855');
+      bg.addColorStop(0.45, '#4aa05d');
+      bg.addColorStop(1, '#2b6a44');
+      c.fillStyle = bg;
+      c.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      // Soft rolling hillside contours
+      c.save();
+      c.fillStyle = 'rgba(132, 214, 118, 0.22)';
+      c.beginPath();
+      c.ellipse(260, 80, 310, 120, -0.08, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = 'rgba(132, 214, 118, 0.18)';
+      c.beginPath();
+      c.ellipse(860, 110, 340, 130, 0.06, 0, Math.PI * 2);
+      c.fill();
+
+      c.fillStyle = 'rgba(20, 62, 42, 0.22)';
+      c.beginPath();
+      c.ellipse(540, 480, 420, 110, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+
+      // Subtle storybook grass tufts
+      c.strokeStyle = 'rgba(25, 77, 45, 0.35)';
+      c.lineWidth = 2;
+      c.lineCap = 'round';
+      for (let i = 0; i < 68; i++) {
+        const gx = ((i * 197 + 43) % (LOGICAL_W - 140)) + 20;
+        const gy = ((i * 131 + 29) % (LOGICAL_H - 40)) + 20;
+        c.beginPath();
+        c.moveTo(gx, gy); c.lineTo(gx - 4, gy - 8);
+        c.moveTo(gx, gy); c.lineTo(gx + 1, gy - 10);
+        c.moveTo(gx, gy); c.lineTo(gx + 5, gy - 7);
+        c.stroke();
+      }
+
+      // Winding canyon path (multi-layered: shadow -> rim -> warm cobblestone base -> sunlit center)
+      const tracePath = () => {
+        c.beginPath();
+        const pts = PATH_DATA.raw;
+        c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          c.lineTo(pts[i].x, pts[i].y);
+        }
+      };
+
+      c.save();
+      c.lineJoin = 'round';
+      c.lineCap = 'round';
+
+      // Deep grassy bank shadow
+      tracePath();
+      c.strokeStyle = 'rgba(18, 52, 34, 0.45)';
+      c.lineWidth = 76;
+      c.stroke();
+
+      // Earth border
+      tracePath();
+      c.strokeStyle = '#997142';
+      c.lineWidth = 64;
+      c.stroke();
+
+      // Main ochre road
+      tracePath();
+      c.strokeStyle = '#d6b17b';
+      c.lineWidth = 54;
+      c.stroke();
+
+      // Sunlit center lane
+      tracePath();
+      c.strokeStyle = '#e7ca98';
+      c.lineWidth = 34;
+      c.stroke();
+
+      // Pebbles & stepping stones along path
+      for (let p = 0.02; p < 0.98; p += 0.022) {
+        const pt = samplePath(p);
+        const side = ((Math.round(p * 1000) % 2) === 0 ? 1 : -1) * (10 + (Math.round(p * 777) % 10));
+        const nx = -Math.sin(pt.angle) * side;
+        const ny = Math.cos(pt.angle) * side;
+        c.fillStyle = 'rgba(148, 108, 60, 0.32)';
+        c.beginPath();
+        c.ellipse(pt.x + nx, pt.y + ny, 6, 3.8, pt.angle, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // Left canyon portal arch indicator
+      c.fillStyle = '#334155';
+      c.beginPath();
+      c.arc(10, 215, 38, -Math.PI * 0.5, Math.PI * 0.5);
+      c.fill();
+      c.strokeStyle = '#64748b';
+      c.lineWidth = 4;
+      c.stroke();
+      c.restore();
+
+      // Decorative mossy rocks
+      PROPS.rocks.forEach(([x, y, r]) => {
+        c.save();
+        c.fillStyle = 'rgba(12, 36, 24, 0.32)';
+        c.beginPath();
+        c.ellipse(x + 3, y + r * 0.42, r * 1.05, r * 0.5, 0, 0, Math.PI * 2);
+        c.fill();
+
+        const rg = c.createLinearGradient(x - r, y - r, x + r, y + r);
+        rg.addColorStop(0, '#94a3b8');
+        rg.addColorStop(1, '#475569');
+        c.fillStyle = rg;
+        c.beginPath();
+        c.moveTo(x - r, y + r * 0.25);
+        c.quadraticCurveTo(x - r * 0.7, y - r * 0.8, x + r * 0.1, y - r * 0.75);
+        c.quadraticCurveTo(x + r * 0.95, y - r * 0.45, x + r, y + r * 0.3);
+        c.closePath();
+        c.fill();
+
+        // Moss cap
+        c.fillStyle = '#4ade80';
+        c.beginPath();
+        c.ellipse(x - r * 0.15, y - r * 0.45, r * 0.45, r * 0.2, -0.2, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      });
+
+      // Wildflowers
+      PROPS.flowers.forEach(([x, y, col]) => {
+        c.fillStyle = '#14532d';
+        c.beginPath(); c.arc(x, y + 3, 4.5, 0, Math.PI * 2); c.fill();
+        c.fillStyle = col;
+        for (let a = 0; a < 5; a++) {
+          const ang = (a / 5) * Math.PI * 2;
+          c.beginPath();
+          c.arc(x + Math.cos(ang) * 3.4, y + Math.sin(ang) * 3.4, 2.3, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.fillStyle = '#fffbeb';
+        c.beginPath(); c.arc(x, y, 2, 0, Math.PI * 2); c.fill();
+      });
+
+      // Stylized Storybook Pine Trees
+      PROPS.trees.forEach(([x, y, sc]) => {
+        c.save();
+        c.translate(x, y);
+        c.scale(sc, sc);
+        // Shadow
+        c.fillStyle = 'rgba(10, 34, 22, 0.35)';
+        c.beginPath(); c.ellipse(5, 16, 22, 9, 0, 0, Math.PI * 2); c.fill();
+        // Trunk
+        c.fillStyle = '#6b4423';
+        c.fillRect(-5, 0, 10, 18);
+        // Layered foliage tiers
+        const layers = [
+          { y: 6, w: 26, h: 24, col: '#1b5e3a' },
+          { y: -8, w: 22, h: 23, col: '#247548' },
+          { y: -21, w: 16, h: 20, col: '#34995d' }
+        ];
+        layers.forEach(l => {
+          c.fillStyle = l.col;
+          c.beginPath();
+          c.moveTo(0, l.y - l.h);
+          c.lineTo(l.w, l.y);
+          c.lineTo(-l.w, l.y);
+          c.closePath();
+          c.fill();
+          // Sunlit highlight edge
+          c.fillStyle = 'rgba(187, 247, 208, 0.18)';
+          c.beginPath();
+          c.moveTo(0, l.y - l.h);
+          c.lineTo(-3, l.y);
+          c.lineTo(-l.w, l.y);
+          c.closePath();
+          c.fill();
+        });
+        c.restore();
+      });
+
+      // Stone pedestal pads under each of the 4 towers
+      TOWERS.forEach(tw => {
+        c.save();
+        c.fillStyle = 'rgba(12, 34, 24, 0.38)';
+        c.beginPath();
+        c.ellipse(tw.x + 2, tw.y + 18, 34, 15, 0, 0, Math.PI * 2);
+        c.fill();
+
+        c.fillStyle = '#475569';
+        c.beginPath();
+        c.ellipse(tw.x, tw.y + 13, 30, 13, 0, 0, Math.PI * 2);
+        c.fill();
+        c.strokeStyle = '#94a3b8';
+        c.lineWidth = 2;
+        c.stroke();
+        c.restore();
+      });
+
+      // Citadel hilltop plateau on the right
+      c.save();
+      c.fillStyle = 'rgba(12, 34, 24, 0.32)';
+      c.beginPath();
+      c.ellipse(1182, 355, 118, 56, 0, 0, Math.PI * 2);
+      c.fill();
+      c.fillStyle = '#526576';
+      c.beginPath();
+      c.ellipse(1182, 342, 108, 46, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = '#94a3b8';
+      c.lineWidth = 3;
+      c.stroke();
+      c.restore();
+    }
+
+    renderStaticTerrain();
+
+    /* =========================================================================
+       7. GAME LOGIC & SPELL-WEAVING CONTROLLER
+       ========================================================================= */
+    function shuffleDeranged(chunks) {
+      const items = chunks.map((text, idx) => ({ idx, text, used: false }));
+      if (items.length <= 1) return items;
+      for (let attempt = 0; attempt < 20; attempt++) {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        const same = items.every((it, pos) => it.idx === pos);
+        if (!same) break;
+      }
+      if (items.every((it, pos) => it.idx === pos)) {
+        [items[0], items[items.length - 1]] = [items[items.length - 1], items[0]];
+      }
+      return items;
+    }
+
+    function getActiveMonster() {
+      if (state.activeMonsterId == null) return null;
+      return state.monsters.find(m => m.id === state.activeMonsterId && m.alive) || null;
+    }
+
+    function selectNextTarget() {
+      const alive = state.monsters.filter(m => m.alive);
+      if (alive.length === 0) {
+        state.activeMonsterId = null;
+        renderTrayForMonster(null);
+        return;
+      }
+      // Lock onto frontmost marching monster
+      alive.sort((a, b) => b.progress - a.progress);
+      const front = alive[0];
+      if (front.id !== state.activeMonsterId) {
+        state.activeMonsterId = front.id;
+        setupSpellForMonster(front);
+      }
+    }
+
+    function setupSpellForMonster(monster) {
+      state.shuffledChunks = shuffleDeranged(monster.sentence.chunks);
+      state.placedSlots = new Array(monster.sentence.chunks.length).fill(null);
+      state.slotStatus = new Array(monster.sentence.chunks.length).fill('');
+      state.hadWrongOnCurrent = false;
+      state.resolvingLock = false;
+      renderTrayForMonster(monster);
+      setTip(`按<strong>地道英语语序</strong>依次点击符文词块（${monster.sentence.pattern}）`, 'neutral');
+    }
+
+    function setTip(html, mode = 'neutral') {
+      elTipStrip.className = 'tip-strip' + (mode === 'error' ? ' error' : mode === 'success' ? ' success' : '');
+      elTipText.innerHTML = html;
+    }
+
+    function renderTrayForMonster(monster) {
+      if (!monster) {
+        elTargetPattern.textContent = '✨ 战场肃清';
+        elTargetZh.textContent = '等待下一只语序魔物现身...';
+        elRail.innerHTML = '';
+        elBank.innerHTML = '';
+        return;
+      }
+      elTargetPattern.textContent = (monster.sentence.isBoss ? '👑 ' : '🎯 ') + monster.sentence.pattern;
+      elTargetZh.textContent = monster.sentence.zh;
+
+      // Assembly Rail
+      const nextEmpty = state.placedSlots.indexOf(null);
+      const filledCount = state.placedSlots.filter(v => v !== null).length;
+      elRail.classList.toggle('charging', filledCount > 0 && !state.resolvingLock);
+      elRail.innerHTML = '';
+
+      state.placedSlots.forEach((bankIndex, slotIdx) => {
+        const slotEl = document.createElement('div');
+        slotEl.className = 'slot-box';
+        if (bankIndex === null) {
+          if (slotIdx === nextEmpty) slotEl.classList.add('next-slot');
+          slotEl.textContent = `Slot ${slotIdx + 1}`;
+        } else {
+          const item = state.shuffledChunks[bankIndex];
+          slotEl.classList.add('filled');
+          if (state.slotStatus[slotIdx] === 'ok') slotEl.classList.add('slot-ok');
+          if (state.slotStatus[slotIdx] === 'bad') slotEl.classList.add('slot-bad');
+          slotEl.textContent = item.text;
+          slotEl.title = '点击退回词块';
+          slotEl.addEventListener('click', () => removeSlot(slotIdx));
+        }
+        elRail.appendChild(slotEl);
+      });
+
+      // Rune Bank
+      elBank.innerHTML = '';
+      state.shuffledChunks.forEach((item, bankIndex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rune-chip' + (item.used ? ' used' : '');
+        btn.innerHTML = `<span class="rune-key">${bankIndex + 1}</span><span>${item.text}</span>`;
+        btn.addEventListener('click', () => pickRune(bankIndex));
+        elBank.appendChild(btn);
+      });
+    }
+
+    function pickRune(bankIndex) {
+      if (state.phase !== 'playing' || state.resolvingLock) return;
+      const monster = getActiveMonster();
+      if (!monster) return;
+      const item = state.shuffledChunks[bankIndex];
+      if (!item || item.used) return;
+      const emptyIdx = state.placedSlots.indexOf(null);
+      if (emptyIdx === -1) return;
+
+      item.used = true;
+      state.placedSlots[emptyIdx] = bankIndex;
+      state.slotStatus[emptyIdx] = '';
+      sound.playRuneTap(emptyIdx);
+
+      // Subtle charge sparkle on towers
+      TOWERS.forEach(tw => {
+        spawnBurst(tw.x, tw.y - 36, tw.color, 4, 48);
+      });
+
+      renderTrayForMonster(monster);
+
+      // Auto-evaluate when rail is complete
+      if (!state.placedSlots.includes(null)) {
+        evaluateAssembly(monster);
+      }
+    }
+
+    function removeSlot(slotIdx) {
+      if (state.phase !== 'playing' || state.resolvingLock) return;
+      const monster = getActiveMonster();
+      if (!monster) return;
+      const bankIndex = state.placedSlots[slotIdx];
+      if (bankIndex === null) return;
+      state.shuffledChunks[bankIndex].used = false;
+      state.placedSlots[slotIdx] = null;
+      state.slotStatus[slotIdx] = '';
+      sound.playRuneRemove();
+      renderTrayForMonster(monster);
+    }
+
+    function clearRail() {
+      if (state.phase !== 'playing' || state.resolvingLock) return;
+      const monster = getActiveMonster();
+      if (!monster) return;
+      let removed = false;
+      for (let i = 0; i < state.placedSlots.length; i++) {
+        if (state.placedSlots[i] !== null) {
+          state.shuffledChunks[state.placedSlots[i]].used = false;
+          state.placedSlots[i] = null;
+          state.slotStatus[i] = '';
+          removed = true;
+        }
+      }
+      if (removed) {
+        sound.playRuneRemove();
+        renderTrayForMonster(monster);
+      }
+    }
+
+    function evaluateAssembly(monster) {
+      state.resolvingLock = true;
+      state.totalAttempts++;
+      const expected = monster.sentence.chunks;
+      const chosenIndices = state.placedSlots.map(bi => state.shuffledChunks[bi].idx);
+      const isAllCorrect = chosenIndices.every((idx, pos) => idx === pos);
+
+      if (isAllCorrect) {
+        state.slotStatus = expected.map(() => 'ok');
+        elRail.classList.add('fire');
+        renderTrayForMonster(monster);
+        onSpellSuccess(monster);
+      } else {
+        state.hadWrongOnCurrent = true;
+        state.streak = 0;
+        state.slotStatus = chosenIndices.map((idx, pos) => (idx === pos ? 'ok' : 'bad'));
+        elRail.classList.remove('shake');
+        void elRail.offsetWidth;
+        elRail.classList.add('shake');
+        renderTrayForMonster(monster);
+
+        sound.playShortCircuit();
+        // Towers sputter purple smoke!
+        TOWERS.forEach(tw => {
+          tw.recoil = 0.45;
+          spawnSmoke(tw.x, tw.y - 38, 9);
+        });
+        state.shake = Math.max(state.shake, 5);
+        showBanner('⚡ 语序短路！魔物仍在逼近！', 'danger', 1700);
+        setTip(`<strong>⚡ 语序短路！</strong> ${monster.sentence.tip}`, 'error');
+        updateHUD();
+
+        // Automatically bounce ONLY misplaced chunks back so player can rapidly fix!
+        setTimeout(() => {
+          elRail.classList.remove('shake');
+          if (state.phase !== 'playing' || state.activeMonsterId !== monster.id || !monster.alive) {
+            state.resolvingLock = false;
+            return;
+          }
+          for (let i = 0; i < state.placedSlots.length; i++) {
+            if (state.slotStatus[i] !== 'ok' && state.placedSlots[i] !== null) {
+              state.shuffledChunks[state.placedSlots[i]].used = false;
+              state.placedSlots[i] = null;
+            }
+            state.slotStatus[i] = '';
+          }
+          state.resolvingLock = false;
+          renderTrayForMonster(monster);
+        }, 620);
+      }
+    }
+
+    function onSpellSuccess(monster) {
+      const fullEnglish = monster.sentence.chunks.join(' ');
+      if (!state.hadWrongOnCurrent) state.firstTryClears++;
+      state.streak++;
+      if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+
+      const basePoints = monster.sentence.isBoss ? 350 : 120;
+      const streakBonus = (state.streak - 1) * 35;
+      const speedBonus = Math.round((1 - monster.progress) * 60);
+      const earned = basePoints + streakBonus + speedBonus;
+      state.score += earned;
+
+      // Record unlocked sentence
+      if (!state.unlockedSentences.some(s => s.en === fullEnglish)) {
+        state.unlockedSentences.push({
+          wave: WAVES[state.waveIndex].id,
+          zh: monster.sentence.zh,
+          en: fullEnglish,
+          chunks: monster.sentence.chunks,
+          pattern: monster.sentence.pattern
+        });
+      }
+
+      // Refill 1 skill every 3-streak
+      let refilledMsg = '';
+      if (state.streak >= 3 && state.streak % 3 === 0) {
+        if (state.freezeCharges < 3) {
+          state.freezeCharges++;
+          refilledMsg = ' · ❄️+1';
+        } else if (state.hintCharges < 4) {
+          state.hintCharges++;
+          refilledMsg = ' · 💡+1';
+        }
+      }
+
+      // Fire all 4 arcane towers!
+      const pos = samplePath(monster.progress);
+      sound.playLaserFire(state.streak);
+      sound.speak(fullEnglish);
+
+      const rainbowColors = ['#34d399', '#38bdf8', '#c084fc', '#fbbf24'];
+      TOWERS.forEach((tw, i) => {
+        tw.recoil = 1.0;
+        state.beams.push({
+          x1: tw.x,
+          y1: tw.y - 38,
+          x2: pos.x,
+          y2: pos.y - 16,
+          color: state.streak >= 3 ? rainbowColors[i] : tw.color,
+          life: 0.46,
+          maxLife: 0.46
+        });
+      });
+
+      // Vaporize monster + particles + screen shake
+      monster.alive = false;
+      state.monsterResults[monster.waveOrder] = 'cleared';
+      state.shake = Math.max(state.shake, monster.sentence.isBoss ? 14 : 9);
+
+      spawnBurst(pos.x, pos.y - 14, '#fde047', 22, 190);
+      spawnBurst(pos.x, pos.y - 14, '#34d399', 16, 150);
+      spawnBurst(pos.x, pos.y - 14, '#38bdf8', 12, 130);
+      state.shockwaves.push({
+        x: pos.x, y: pos.y - 12,
+        r: 12, maxR: state.streak >= 3 ? 165 : 88,
+        color: state.streak >= 3 ? '#fde047' : '#34d399',
+        life: 0.45, maxLife: 0.45
+      });
+
+      // Streak Splash Knockback!
+      if (state.streak >= 3) {
+        let splashed = 0;
+        state.monsters.forEach(other => {
+          if (other.alive) {
+            const oPos = samplePath(other.progress);
+            const dist = Math.hypot(oPos.x - pos.x, oPos.y - pos.y);
+            if (dist < 260) {
+              other.progress = Math.max(0.02, other.progress - 0.085);
+              other.slowTimer = Math.max(other.slowTimer, 2.6);
+              spawnBurst(oPos.x, oPos.y - 10, '#fde047', 8, 90);
+              splashed++;
+            }
+          }
+        });
+        showBanner(
+          `🔥 ${state.streak} 连击！${splashed > 0 ? '奥术溅射击退周围魔物！' : '四塔彩虹齐射！'}${refilledMsg}`,
+          'streak',
+          2100
+        );
+      }
+
+      state.floatTexts.push({
+        x: pos.x,
+        y: pos.y - 36,
+        text: `+${earned}${state.streak >= 2 ? ` 🔥x${state.streak}` : ''}`,
+        color: '#fef08a',
+        life: 1.15,
+        maxLife: 1.15
+      });
+
+      setTip(`<strong>✨ 齐射命中！</strong> ${fullEnglish}`, 'success');
+      updateHUD();
+
+      // Advance to next monster swiftly
+      const runSnap = state.runId;
+      const waveSnap = state.waveIndex;
+      setTimeout(() => {
+        if (state.runId !== runSnap || state.waveIndex !== waveSnap) return;
+        elRail.classList.remove('fire');
+        state.resolvingLock = false;
+        if (state.phase !== 'playing') return;
+
+        // If battlefield is empty but queue remains, spawn next monster immediately!
+        if (state.monsters.filter(m => m.alive).length === 0 && state.spawnQueue.length > 0) {
+          spawnNextFromQueue();
+        }
+        selectNextTarget();
+        checkWaveCompletion();
+      }, 360);
+    }
+
+    function activateFreeze() {
+      if (state.phase !== 'playing' || state.freezeCharges <= 0) return;
+      state.freezeCharges--;
+      state.freezeTimer = 6.0;
+      sound.playFreeze();
+      showBanner('❄️ 冰霜领域展开！全场魔物减速 6 秒', 'freeze', 2300);
+      for (let i = 0; i < 34; i++) {
+        state.particles.push({
+          x: Math.random() * LOGICAL_W,
+          y: Math.random() * LOGICAL_H * 0.7,
+          vx: -25 + Math.random() * 50,
+          vy: 45 + Math.random() * 65,
+          size: 3 + Math.random() * 4,
+          color: i % 2 === 0 ? '#e0f2fe' : '#38bdf8',
+          life: 1.2 + Math.random() * 0.8,
+          maxLife: 2.0,
+          kind: 'ice'
+        });
+      }
+      updateHUD();
+    }
+
+    function activateHint() {
+      if (state.phase !== 'playing' || state.resolvingLock || state.hintCharges <= 0) return;
+      const monster = getActiveMonster();
+      if (!monster) return;
+
+      // Find first slot that is either empty or holds a wrong chunk
+      let targetSlot = -1;
+      for (let i = 0; i < state.placedSlots.length; i++) {
+        const bi = state.placedSlots[i];
+        if (bi === null || state.shuffledChunks[bi].idx !== i) {
+          targetSlot = i;
+          break;
+        }
+      }
+      if (targetSlot === -1) return;
+
+      // Clear targetSlot and any misplaced chunk holding the needed piece
+      const neededBankIdx = state.shuffledChunks.findIndex(item => item.idx === targetSlot);
+      if (neededBankIdx === -1) return;
+
+      // If needed chunk is currently placed in a wrong slot, vacate that slot
+      const prevSlot = state.placedSlots.indexOf(neededBankIdx);
+      if (prevSlot !== -1) {
+        state.placedSlots[prevSlot] = null;
+        state.slotStatus[prevSlot] = '';
+      }
+      // If targetSlot currently holds another chunk, return it to bank
+      if (state.placedSlots[targetSlot] !== null) {
+        state.shuffledChunks[state.placedSlots[targetSlot]].used = false;
+      }
+
+      state.hintCharges--;
+      state.shuffledChunks[neededBankIdx].used = true;
+      state.placedSlots[targetSlot] = neededBankIdx;
+      state.slotStatus[targetSlot] = 'ok';
+      sound.playHint();
+      setTip(`💡 已为你填入第 ${targetSlot + 1} 块：<strong>${state.shuffledChunks[neededBankIdx].text}</strong>`, 'neutral');
+      updateHUD();
+      renderTrayForMonster(monster);
+
+      if (!state.placedSlots.includes(null)) {
+        evaluateAssembly(monster);
+      }
+    }
+
+    /* =========================================================================
+       8. WAVE MANAGEMENT
+       ========================================================================= */
+    function startNewGame() {
+      state.runId++;
+      state.waveIndex = 0;
+      state.hp = 100;
+      state.score = 0;
+      state.streak = 0;
+      state.maxStreak = 0;
+      state.totalAttempts = 0;
+      state.firstTryClears = 0;
+      state.freezeCharges = 2;
+      state.hintCharges = 3;
+      state.freezeTimer = 0;
+      state.unlockedSentences = [];
+      state.beams = [];
+      state.particles = [];
+      state.shockwaves = [];
+      state.floatTexts = [];
+
+      closeAllOverlays();
+      startWave(0);
+    }
+
+    function startWave(waveIdx) {
+      state.waveIndex = waveIdx;
+      const wave = WAVES[waveIdx];
+      state.phase = 'playing';
+      state.monsters = [];
+      state.activeMonsterId = null;
+      state.resolvingLock = false;
+      state.freezeTimer = 0;
+      state.spawnQueue = wave.sentences.map((s, idx) => ({ sentence: s, waveOrder: idx }));
+      state.monsterResults = wave.sentences.map(() => 'pending');
+      state.spawnTimer = 0;
+
+      spawnNextFromQueue();
+      selectNextTarget();
+      updateHUD();
+      showBanner(`⚔️ Wave ${wave.id}/5 · ${wave.name}`, 'info', 2800);
+    }
+
+    function spawnNextFromQueue() {
+      if (state.spawnQueue.length === 0) return;
+      const wave = WAVES[state.waveIndex];
+      const next = state.spawnQueue.shift();
+      const speedMult = SPEED_PRESETS[state.speedKey].mult;
+      const bossSlow = next.sentence.isBoss ? 0.78 : 1.0;
+
+      const monster = {
+        id: state.nextMonsterId++,
+        waveOrder: next.waveOrder,
+        sentence: next.sentence,
+        type: next.sentence.isBoss ? 'dragon' : wave.monsterType,
+        progress: 0.015,
+        speed: wave.baseSpeed * speedMult * bossSlow,
+        alive: true,
+        slowTimer: 0,
+        bobPhase: Math.random() * Math.PI * 2,
+        scale: next.sentence.isBoss ? 1.38 : 1.0
+      };
+      state.monsters.push(monster);
+      state.monsterResults[next.waveOrder] = 'active';
+      state.spawnTimer = wave.spawnInterval / speedMult;
+      updateHUD();
+    }
+
+    function checkWaveCompletion() {
+      if (state.phase !== 'playing') return;
+      const aliveCount = state.monsters.filter(m => m.alive).length;
+      if (aliveCount === 0 && state.spawnQueue.length === 0) {
+        if (state.waveIndex < WAVES.length - 1) {
+          // Wave Clear!
+          state.phase = 'wave_clear';
+          const healed = Math.min(10, state.maxHp - state.hp);
+          state.hp += healed;
+          sound.playWaveClear();
+          updateHUD();
+          openWaveClearModal(healed);
+        } else {
+          // Victory!
+          state.phase = 'victory';
+          sound.playVictory();
+          updateHUD();
+          openEndModal(true);
+        }
+      }
+    }
+
+    function onMonsterBreach(monster) {
+      monster.alive = false;
+      state.monsterResults[monster.waveOrder] = 'breached';
+      const dmg = monster.sentence.isBoss ? 35 : 20;
+      state.hp = Math.max(0, state.hp - dmg);
+      state.streak = 0;
+      state.castleHitFlash = 0.55;
+      state.shake = 14;
+      sound.playCastleHit();
+
+      spawnSmoke(CASTLE_POS.x - 42, CASTLE_POS.y + 8, 16);
+      state.floatTexts.push({
+        x: CASTLE_POS.x - 36,
+        y: CASTLE_POS.y - 45,
+        text: `-${dmg} HP!`,
+        color: '#fca5a5',
+        life: 1.25,
+        maxLife: 1.25
+      });
+      showBanner(`💥 魔物撞击城门！城堡失去 ${dmg} HP`, 'danger', 2100);
+      updateHUD();
+
+      if (state.hp <= 0) {
+        state.phase = 'gameover';
+        openEndModal(false);
+        return;
+      }
+
+      if (state.activeMonsterId === monster.id) {
+        state.activeMonsterId = null;
+        state.resolvingLock = false;
+        elRail.classList.remove('shake', 'fire');
+        if (state.monsters.filter(m => m.alive).length === 0 && state.spawnQueue.length > 0) {
+          spawnNextFromQueue();
+        }
+        selectNextTarget();
+      }
+      checkWaveCompletion();
+    }
+
+    /* =========================================================================
+       9. HUD & MODALS RENDERING
+       ========================================================================= */
+    function updateHUD() {
+      const wave = WAVES[state.waveIndex];
+      elHudWave.textContent = `Wave ${wave.id}/${WAVES.length}`;
+      elHudTheme.textContent = wave.name;
+
+      elHudDots.innerHTML = '';
+      state.monsterResults.forEach(status => {
+        const dot = document.createElement('span');
+        dot.className = 'wave-dot' + (status !== 'pending' ? ` ${status}` : '');
+        elHudDots.appendChild(dot);
+      });
+
+      const hpPct = Math.max(0, Math.min(100, (state.hp / state.maxHp) * 100));
+      elHpFill.style.width = `${hpPct}%`;
+      elHpFill.className = 'hp-fill' + (hpPct <= 35 ? ' low' : hpPct <= 65 ? ' mid' : '');
+      elHpText.textContent = `${state.hp}/${state.maxHp}`;
+
+      elHudStreak.textContent = state.streak;
+      elStreakPill.classList.toggle('streak-hot', state.streak >= 3);
+      elHudScore.textContent = state.score;
+
+      elFreezeCharges.textContent = state.freezeCharges;
+      elBtnFreeze.disabled = state.freezeCharges <= 0 || state.phase !== 'playing';
+      elHintCharges.textContent = state.hintCharges;
+      elBtnHint.disabled = state.hintCharges <= 0 || state.phase !== 'playing';
+    }
+
+    function buildSentenceListHTML(container, items) {
+      container.innerHTML = '';
+      if (!items.length) {
+        container.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:10px;">本局暂未解锁句式，再来挑战一次吧！</div>';
+        return;
+      }
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'sentence-item';
+        const chunksHtml = item.chunks.map(c => `<span class="chunk-sep">${c}</span>`).join(' ');
+        card.innerHTML = `
+          <div>
+            <div class="en">${chunksHtml}</div>
+            <div class="zh">${item.zh} <span class="pattern-tag">[Wave ${item.wave} · ${item.pattern}]</span></div>
+          </div>
+          <div class="tts-chip" title="点击朗读英语句子">🔊</div>
+        `;
+        card.addEventListener('click', () => sound.speak(item.en));
+        container.appendChild(card);
+      });
+    }
+
+    function closeAllOverlays() {
+      startOverlay.classList.remove('active');
+      pauseOverlay.classList.remove('active');
+      waveClearOverlay.classList.remove('active');
+      endOverlay.classList.remove('active');
+    }
+
+    function openWaveClearModal(healed) {
+      const wave = WAVES[state.waveIndex];
+      const nextWave = WAVES[state.waveIndex + 1];
+      document.getElementById('wcTitle').textContent = `✨ 第 ${wave.id} 波防守成功！`;
+      document.getElementById('wcSub').textContent =
+        (healed > 0 ? `水晶城堡恢复 +${healed} HP！` : '水晶城堡保持满血！') +
+        `本波核心：「${wave.name}」— 点击下方句式收听英语朗读：`;
+
+      const waveItems = wave.sentences.map(s => ({
+        wave: wave.id,
+        zh: s.zh,
+        en: s.chunks.join(' '),
+        chunks: s.chunks,
+        pattern: s.pattern
+      }));
+      buildSentenceListHTML(document.getElementById('wcSentenceList'), waveItems);
+      document.getElementById('wcNextPreview').textContent =
+        `🔮 下一波预告 (Wave ${nextWave.id}/5)：${nextWave.name} — ${nextWave.desc}`;
+      waveClearOverlay.classList.add('active');
+    }
+
+    function openEndModal(isVictory) {
+      const stars = !isVictory ? '💔' : (state.hp >= 80 ? '⭐⭐⭐' : state.hp >= 45 ? '⭐⭐' : '⭐');
+      document.getElementById('endStars').textContent = stars;
+      document.getElementById('endTitle').textContent = isVictory
+        ? '🏆 城堡大捷！纯正语序大师'
+        : '🏰 城门失守 · 魔物突破防线';
+      document.getElementById('endSub').textContent = isVictory
+        ? '全部 5 波语序魔物已被净化！下方是你的完整《奥术语序法典》，点击任意句子即可朗读：'
+        : `你在第 ${WAVES[state.waveIndex].id} 波（${WAVES[state.waveIndex].name}）遭遇强敌，复习下方句式再战！`;
+
+      document.getElementById('endScore').textContent = state.score;
+      document.getElementById('endHp').textContent = `${state.hp}/${state.maxHp}`;
+      document.getElementById('endMaxStreak').textContent = `x${state.maxStreak}`;
+      const acc = state.totalAttempts > 0 ? Math.round((state.firstTryClears / state.totalAttempts) * 100) : 0;
+      document.getElementById('endAccuracy').textContent = `${acc}%`;
+
+      buildSentenceListHTML(document.getElementById('endSentenceList'), state.unlockedSentences);
+      endOverlay.classList.add('active');
+    }
+
+    /* =========================================================================
+       10. PARTICLE HELPERS
+       ========================================================================= */
+    function spawnBurst(x, y, color, count, speed) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = speed * (0.3 + Math.random() * 0.85);
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 20,
+          size: 2.5 + Math.random() * 4,
+          color,
+          life: 0.35 + Math.random() * 0.45,
+          maxLife: 0.8,
+          kind: 'spark'
+        });
+      }
+    }
+
+    function spawnSmoke(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        state.particles.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: (Math.random() - 0.5) * 45,
+          vy: -35 - Math.random() * 45,
+          size: 7 + Math.random() * 9,
+          color: i % 3 === 0 ? '#c084fc' : '#6b21a8',
+          life: 0.55 + Math.random() * 0.4,
+          maxLife: 0.95,
+          kind: 'smoke'
+        });
+      }
+    }
+
+    /* =========================================================================
+       11. CANVAS DRAWING — CITADEL, TOWERS, MONSTERS, SPEECH BUBBLES, LASERS
+       ========================================================================= */
+    function drawCastle(c, t) {
+      c.save();
+      c.translate(CASTLE_POS.x, CASTLE_POS.y);
+
+      const hpRatio = state.hp / state.maxHp;
+      const crystalColor = hpRatio > 0.5 ? '#38bdf8' : hpRatio > 0.25 ? '#fbbf24' : '#f87171';
+
+      // Ambient magic aura behind citadel
+      const aura = c.createRadialGradient(0, -18, 12, 0, -18, 115);
+      aura.addColorStop(0, hpRatio > 0.35 ? 'rgba(56, 189, 248, 0.35)' : 'rgba(248, 113, 113, 0.38)');
+      aura.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      c.fillStyle = aura;
+      c.beginPath();
+      c.arc(0, -18, 115, 0, Math.PI * 2);
+      c.fill();
+
+      // Rear keep wall
+      c.fillStyle = '#cbd5e1';
+      c.strokeStyle = '#334155';
+      c.lineWidth = 2.5;
+      roundRect(c, -56, -42, 112, 92, 6);
+      c.fill();
+      c.stroke();
+
+      // Stone brick shading
+      c.fillStyle = '#94a3b8';
+      c.fillRect(-52, 8, 104, 40);
+
+      // Left & Right side turrets
+      [-58, 36].forEach((tx, idx) => {
+        c.fillStyle = '#e2e8f0';
+        roundRect(c, tx, -58, 28, 108, 4);
+        c.fill();
+        c.stroke();
+
+        // Pointed royal blue spire roof
+        c.fillStyle = '#1d4ed8';
+        c.beginPath();
+        c.moveTo(tx - 5, -58);
+        c.lineTo(tx + 14, -98);
+        c.lineTo(tx + 33, -58);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // Roof highlight
+        c.fillStyle = 'rgba(147, 197, 253, 0.32)';
+        c.beginPath();
+        c.moveTo(tx + 14, -98);
+        c.lineTo(tx + 12, -58);
+        c.lineTo(tx - 5, -58);
+        c.closePath();
+        c.fill();
+
+        // Fluttering gold pennant
+        const waveY = Math.sin(t * 5 + idx) * 3.5;
+        c.strokeStyle = '#fbbf24';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(tx + 14, -98);
+        c.lineTo(tx + 14, -114);
+        c.stroke();
+        c.fillStyle = '#f59e0b';
+        c.beginPath();
+        c.moveTo(tx + 14, -114);
+        c.quadraticCurveTo(tx + 26, -112 + waveY, tx + 34, -108 + waveY);
+        c.lineTo(tx + 14, -104);
+        c.closePath();
+        c.fill();
+
+        // Glowing warm window
+        c.fillStyle = '#fde68a';
+        c.beginPath();
+        c.arc(tx + 14, -26, 5.5, Math.PI, 0);
+        c.lineTo(tx + 19.5, -16);
+        c.lineTo(tx + 8.5, -16);
+        c.closePath();
+        c.fill();
+      });
+
+      // Battlements along top wall
+      for (let bx = -32; bx <= 20; bx += 16) {
+        c.fillStyle = '#f1f5f9';
+        c.fillRect(bx, -52, 11, 13);
+        c.strokeRect(bx, -52, 11, 13);
+      }
+
+      // Grand Arched Gate facing left-front road
+      c.fillStyle = '#1e293b';
+      c.beginPath();
+      c.moveTo(-24, 50);
+      c.lineTo(-24, 8);
+      c.arc(0, 8, 24, Math.PI, 0);
+      c.lineTo(24, 50);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = '#f6cb6c';
+      c.lineWidth = 3;
+      c.stroke();
+
+      // Inner gate portal glow
+      const gateGrad = c.createRadialGradient(0, 26, 4, 0, 26, 26);
+      gateGrad.addColorStop(0, '#fef08a');
+      gateGrad.addColorStop(0.55, crystalColor);
+      gateGrad.addColorStop(1, 'rgba(30, 41, 59, 0.2)');
+      c.fillStyle = gateGrad;
+      c.beginPath();
+      c.moveTo(-18, 48);
+      c.lineTo(-18, 10);
+      c.arc(0, 10, 18, Math.PI, 0);
+      c.lineTo(18, 48);
+      c.closePath();
+      c.fill();
+
+      // Floating Crown Crystal Spire above keep
+      const bob = Math.sin(t * 3.1) * 5;
+      c.save();
+      c.translate(0, -86 + bob);
+
+      // Rotating arcane halo behind crystal
+      c.strokeStyle = crystalColor;
+      c.globalAlpha = 0.65;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(0, 0, 28, 10, Math.sin(t * 1.2) * 0.25, 0, Math.PI * 2);
+      c.stroke();
+      c.globalAlpha = 1;
+
+      const cg = c.createLinearGradient(-12, -24, 12, 24);
+      cg.addColorStop(0, '#ffffff');
+      cg.addColorStop(0.4, crystalColor);
+      cg.addColorStop(1, '#1e3a8a');
+      c.fillStyle = cg;
+      c.beginPath();
+      c.moveTo(0, -26);
+      c.lineTo(15, 0);
+      c.lineTo(0, 24);
+      c.lineTo(-15, 0);
+      c.closePath();
+      c.fill();
+      c.strokeStyle = '#fff';
+      c.lineWidth = 1.6;
+      c.stroke();
+      c.restore();
+
+      // Hit Flash Overlay
+      if (state.castleHitFlash > 0) {
+        c.fillStyle = `rgba(248, 113, 113, ${state.castleHitFlash * 0.7})`;
+        c.beginPath();
+        c.arc(0, 0, 88, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      c.restore();
+    }
+
+    function drawTowers(c, t) {
+      const totalSlots = state.placedSlots.length || 1;
+      const filled = state.placedSlots.filter(v => v !== null).length;
+      const chargeRatio = filled / totalSlots;
+
+      TOWERS.forEach(tw => {
+        c.save();
+        const recoilY = tw.recoil * 6;
+        c.translate(tw.x, tw.y + recoilY);
+
+        // Charge rune circle around stone pad
+        if (chargeRatio > 0 || state.phase === 'playing') {
+          c.save();
+          c.translate(0, 12);
+          c.strokeStyle = tw.color;
+          c.globalAlpha = 0.25 + chargeRatio * 0.65;
+          c.lineWidth = 2 + chargeRatio * 1.5;
+          c.setLineDash([7, 5]);
+          c.lineDashOffset = -t * (22 + chargeRatio * 48);
+          c.beginPath();
+          c.ellipse(0, 0, 32 + chargeRatio * 6, 14 + chargeRatio * 3, 0, 0, Math.PI * 2);
+          c.stroke();
+          c.restore();
+        }
+
+        // Stone obelisk base
+        c.fillStyle = '#cbd5e1';
+        c.strokeStyle = '#334155';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(-16, 12);
+        c.lineTo(-12, -20);
+        c.lineTo(12, -20);
+        c.lineTo(16, 12);
+        c.closePath();
+        c.fill();
+        c.stroke();
+
+        // Tower side shading + rune stripe
+        c.fillStyle = '#94a3b8';
+        c.beginPath();
+        c.moveTo(2, 12);
+        c.lineTo(2, -20);
+        c.lineTo(12, -20);
+        c.lineTo(16, 12);
+        c.closePath();
+        c.fill();
+
+        c.fillStyle = tw.color;
+        c.globalAlpha = 0.45 + chargeRatio * 0.55;
+        c.fillRect(-3, -15, 6, 20);
+        c.globalAlpha = 1;
+
+        // Collar ring
+        c.fillStyle = '#f6cb6c';
+        roundRect(c, -15, -24, 30, 6, 3);
+        c.fill();
+        c.strokeStyle = '#78350f';
+        c.lineWidth = 1.4;
+        c.stroke();
+
+        // Floating Arcane Crystal
+        const bob = Math.sin(t * (3.2 + chargeRatio * 4) + tw.phase) * 4.5;
+        const cy = -42 + bob;
+        const glowR = 20 + chargeRatio * 18 + tw.recoil * 16;
+
+        const glow = c.createRadialGradient(0, cy, 3, 0, cy, glowR);
+        glow.addColorStop(0, tw.glow);
+        glow.addColorStop(0.5, tw.color);
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = glow;
+        c.globalAlpha = 0.5 + chargeRatio * 0.45;
+        c.beginPath();
+        c.arc(0, cy, glowR, 0, Math.PI * 2);
+        c.fill();
+        c.globalAlpha = 1;
+
+        c.fillStyle = tw.color;
+        c.beginPath();
+        c.moveTo(0, cy - 16);
+        c.lineTo(11, cy);
+        c.lineTo(0, cy + 14);
+        c.lineTo(-11, cy);
+        c.closePath();
+        c.fill();
+
+        // Bright crystal facet
+        c.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        c.beginPath();
+        c.moveTo(0, cy - 16);
+        c.lineTo(-11, cy);
+        c.lineTo(0, cy + 2);
+        c.closePath();
+        c.fill();
+
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 1.4;
+        c.beginPath();
+        c.moveTo(0, cy - 16);
+        c.lineTo(11, cy);
+        c.lineTo(0, cy + 14);
+        c.lineTo(-11, cy);
+        c.closePath();
+        c.stroke();
+
+        c.restore();
+      });
+    }
+
+    function drawMonster(c, m, isTarget, t) {
+      const pos = samplePath(m.progress);
+      const frozen = state.freezeTimer > 0 || m.slowTimer > 0;
+      const bounce = Math.abs(Math.sin(t * (frozen ? 3.2 : 7.5) + m.bobPhase)) * 7;
+      const squash = 1 + Math.sin(t * (frozen ? 6.4 : 15) + m.bobPhase) * 0.05;
+
+      c.save();
+      c.translate(pos.x, pos.y);
+
+      // Targeted pulsing golden rune ring under frontmost monster
+      if (isTarget) {
+        c.save();
+        c.strokeStyle = '#fde047';
+        c.lineWidth = 2.6;
+        c.setLineDash([8, 5]);
+        c.lineDashOffset = -t * 36;
+        c.beginPath();
+        c.ellipse(0, 6, 30 * m.scale, 13 * m.scale, 0, 0, Math.PI * 2);
+        c.stroke();
+
+        const tGlow = c.createRadialGradient(0, 6, 4, 0, 6, 32 * m.scale);
+        tGlow.addColorStop(0, 'rgba(253, 224, 71, 0.36)');
+        tGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+        c.fillStyle = tGlow;
+        c.beginPath();
+        c.ellipse(0, 6, 32 * m.scale, 14 * m.scale, 0, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+
+      // Ground shadow
+      c.fillStyle = 'rgba(0, 0, 0, 0.3)';
+      c.beginPath();
+      c.ellipse(0, 8, 20 * m.scale, 8 * m.scale, 0, 0, Math.PI * 2);
+      c.fill();
+
+      // Monster body transform
+      c.save();
+      c.translate(0, -bounce);
+      c.scale(m.scale * (2 - squash), m.scale * squash);
+
+      if (m.type === 'goblin') {
+        // Cute horned moss slime-goblin
+        c.fillStyle = '#22c55e';
+        c.strokeStyle = '#14532d';
+        c.lineWidth = 2.2;
+        c.beginPath();
+        c.arc(0, -14, 19, Math.PI, 0);
+        c.quadraticCurveTo(21, 5, 13, 6);
+        c.lineTo(-13, 6);
+        c.quadraticCurveTo(-21, 5, -19, -14);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // Little amber horns
+        c.fillStyle = '#fbbf24';
+        c.beginPath(); c.moveTo(-11, -28); c.lineTo(-16, -40); c.lineTo(-4, -31); c.closePath(); c.fill(); c.stroke();
+        c.beginPath(); c.moveTo(11, -28); c.lineTo(16, -40); c.lineTo(4, -31); c.closePath(); c.fill(); c.stroke();
+
+        // Expressive eyes
+        drawCuteEyes(c, 4, -15, '#1e293b');
+      } else if (m.type === 'mushroom') {
+        // Spotted storybook mushroom sprite
+        c.fillStyle = '#fef3c7';
+        c.strokeStyle = '#78350f';
+        c.lineWidth = 2.2;
+        roundRect(c, -11, -16, 22, 22, 8);
+        c.fill(); c.stroke();
+
+        // Red mushroom cap
+        c.fillStyle = '#ef4444';
+        c.beginPath();
+        c.arc(0, -16, 22, Math.PI, 0);
+        c.quadraticCurveTo(22, -10, 0, -10);
+        c.quadraticCurveTo(-22, -10, -22, -16);
+        c.closePath();
+        c.fill(); c.stroke();
+
+        // Cream spots
+        c.fillStyle = '#fef9c3';
+        c.beginPath(); c.arc(-9, -24, 4.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(7, -26, 5, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.arc(0, -18, 3, 0, Math.PI * 2); c.fill();
+
+        drawCuteEyes(c, 3, -6, '#451a03');
+      } else if (m.type === 'wisp') {
+        // Winged violet arcane imp
+        const wingFlap = Math.sin(t * 16 + m.bobPhase) * 8;
+        c.fillStyle = '#a855f7';
+        c.strokeStyle = '#3b0764';
+        c.lineWidth = 2;
+        // Left & right bat wings
+        c.beginPath();
+        c.moveTo(-12, -16);
+        c.quadraticCurveTo(-30, -32 + wingFlap, -26, -10 + wingFlap * 0.4);
+        c.closePath(); c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(12, -16);
+        c.quadraticCurveTo(30, -32 + wingFlap, 26, -10 + wingFlap * 0.4);
+        c.closePath(); c.fill(); c.stroke();
+
+        // Core body
+        const wg = c.createRadialGradient(-3, -20, 3, 0, -16, 20);
+        wg.addColorStop(0, '#e9d5ff');
+        wg.addColorStop(1, '#7e22ce');
+        c.fillStyle = wg;
+        c.beginPath(); c.arc(0, -16, 17, 0, Math.PI * 2); c.fill(); c.stroke();
+        drawCuteEyes(c, 3, -17, '#fef08a');
+      } else if (m.type === 'golem') {
+        // Mossy rune stone golem
+        c.fillStyle = '#64748b';
+        c.strokeStyle = '#1e293b';
+        c.lineWidth = 2.4;
+        roundRect(c, -20, -34, 40, 36, 9);
+        c.fill(); c.stroke();
+        // Glowing rune core
+        c.fillStyle = '#38bdf8';
+        c.beginPath(); c.moveTo(0, -14); c.lineTo(7, -6); c.lineTo(0, 0); c.lineTo(-7, -6); c.closePath(); c.fill();
+        // Moss shoulders
+        c.fillStyle = '#4ade80';
+        c.beginPath(); c.ellipse(-10, -33, 9, 4, -0.2, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(10, -32, 8, 3.5, 0.2, 0, Math.PI * 2); c.fill();
+        drawCuteEyes(c, 4, -22, '#fde047');
+      } else {
+        // Dragon / Boss Wyrm
+        const flap = Math.sin(t * 11 + m.bobPhase) * 10;
+        c.fillStyle = '#991b1b';
+        c.strokeStyle = '#450a0a';
+        c.lineWidth = 2.2;
+        // Wings
+        c.beginPath();
+        c.moveTo(-10, -22);
+        c.lineTo(-34, -44 + flap);
+        c.lineTo(-28, -14 + flap * 0.4);
+        c.closePath(); c.fill(); c.stroke();
+        c.beginPath();
+        c.moveTo(10, -22);
+        c.lineTo(34, -44 + flap);
+        c.lineTo(28, -14 + flap * 0.4);
+        c.closePath(); c.fill(); c.stroke();
+
+        // Body
+        const dg = c.createLinearGradient(0, -38, 0, 8);
+        dg.addColorStop(0, '#dc2626');
+        dg.addColorStop(1, '#7f1d1d');
+        c.fillStyle = dg;
+        c.beginPath();
+        c.ellipse(0, -16, 22, 20, 0, 0, Math.PI * 2);
+        c.fill(); c.stroke();
+
+        // Belly plate
+        c.fillStyle = '#fbbf24';
+        c.beginPath();
+        c.ellipse(4, -10, 12, 11, 0, 0, Math.PI * 2);
+        c.fill();
+
+        // Golden Crown for Boss
+        if (m.sentence.isBoss) {
+          c.fillStyle = '#facc15';
+          c.strokeStyle = '#854d0e';
+          c.lineWidth = 1.6;
+          c.beginPath();
+          c.moveTo(-12, -34);
+          c.lineTo(-14, -47);
+          c.lineTo(-4, -39);
+          c.lineTo(0, -50);
+          c.lineTo(4, -39);
+          c.lineTo(14, -47);
+          c.lineTo(12, -34);
+          c.closePath();
+          c.fill(); c.stroke();
+        }
+        drawCuteEyes(c, 5, -21, '#fef08a');
+      }
+
+      // Ice encasement if frozen
+      if (frozen) {
+        c.fillStyle = 'rgba(125, 211, 252, 0.36)';
+        c.strokeStyle = '#bae6fd';
+        c.lineWidth = 2;
+        roundRect(c, -23, -38, 46, 46, 10);
+        c.fill(); c.stroke();
+      }
+      c.restore();
+
+      c.restore();
+    }
+
+    function drawCuteEyes(c, offsetX, y, pupilColor) {
+      [-5, 6].forEach(dx => {
+        c.fillStyle = '#ffffff';
+        c.beginPath();
+        c.arc(dx + offsetX * 0.6, y, 4.4, 0, Math.PI * 2);
+        c.fill();
+        c.fillStyle = pupilColor;
+        c.beginPath();
+        c.arc(dx + offsetX * 0.85, y, 2.3, 0, Math.PI * 2);
+        c.fill();
+      });
+    }
+
+    function drawMonsterSpeechBubbles(c) {
+      const alive = state.monsters.filter(m => m.alive);
+      // Draw non-target bubbles first, then target bubble on top so it's always crystal clear
+      alive.sort((a, b) => (a.id === state.activeMonsterId ? 1 : b.id === state.activeMonsterId ? -1 : 0));
+
+      alive.forEach(m => {
+        const isTarget = m.id === state.activeMonsterId;
+        const pos = samplePath(m.progress);
+        const text = m.sentence.zh;
+
+        c.save();
+        c.font = isTarget ? '800 16px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif'
+                          : '600 12.5px -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif';
+        const padX = isTarget ? 14 : 9;
+        const boxH = isTarget ? 34 : 25;
+        const maxW = isTarget ? 340 : 210;
+        let display = text;
+        if (!isTarget && c.measureText(display).width > maxW - padX * 2) {
+          display = display.slice(0, 10) + '…';
+        }
+        const textW = Math.min(maxW - padX * 2, c.measureText(display).width);
+        const boxW = textW + padX * 2;
+
+        // Clamp within logical canvas bounds
+        let bx = pos.x - boxW / 2;
+        bx = Math.max(12, Math.min(LOGICAL_W - boxW - 12, bx));
+        let by = pos.y - (isTarget ? 78 : 66) * m.scale - boxH;
+        by = Math.max(10, by);
+
+        // Drop shadow
+        c.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        roundRect(c, bx + 2, by + 3, boxW, boxH, 10);
+        c.fill();
+
+        // Bubble background
+        c.fillStyle = isTarget ? '#fffbeb' : 'rgba(255, 251, 235, 0.86)';
+        c.strokeStyle = isTarget ? (m.sentence.isBoss ? '#ef4444' : '#f59e0b') : 'rgba(120, 82, 34, 0.45)';
+        c.lineWidth = isTarget ? 2.6 : 1.5;
+        roundRect(c, bx, by, boxW, boxH, 10);
+        c.fill();
+        c.stroke();
+
+        // Pointer triangle (seamless speech bubble tail without double-line top seam)
+        const tipX = Math.max(bx + 14, Math.min(bx + boxW - 14, pos.x));
+        c.fillStyle = isTarget ? '#fffbeb' : 'rgba(255, 251, 235, 0.86)';
+        c.beginPath();
+        c.moveTo(tipX - 6, by + boxH - 2);
+        c.lineTo(tipX + 6, by + boxH - 2);
+        c.lineTo(tipX, by + boxH + 8);
+        c.closePath();
+        c.fill();
+        c.beginPath();
+        c.moveTo(tipX - 6, by + boxH);
+        c.lineTo(tipX, by + boxH + 8);
+        c.lineTo(tipX + 6, by + boxH);
+        c.stroke();
+
+        // Text
+        c.fillStyle = isTarget ? '#1c1208' : '#3f2e18';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(display, bx + boxW / 2, by + boxH / 2 + 0.5, maxW - padX * 2);
+        c.restore();
+      });
+    }
+
+    function drawBeams(c) {
+      state.beams.forEach(b => {
+        const alpha = Math.max(0, b.life / b.maxLife);
+        c.save();
+        c.globalCompositeOperation = 'lighter';
+        c.lineCap = 'round';
+
+        // Outer vibrant glow
+        c.strokeStyle = b.color;
+        c.globalAlpha = alpha * 0.55;
+        c.lineWidth = 18 * alpha + 4;
+        c.beginPath();
+        c.moveTo(b.x1, b.y1);
+        c.lineTo(b.x2, b.y2);
+        c.stroke();
+
+        // Mid colored beam
+        c.strokeStyle = b.color;
+        c.globalAlpha = alpha * 0.92;
+        c.lineWidth = 8 * alpha + 2;
+        c.beginPath();
+        c.moveTo(b.x1, b.y1);
+        c.lineTo(b.x2, b.y2);
+        c.stroke();
+
+        // Pure white laser core
+        c.strokeStyle = '#ffffff';
+        c.globalAlpha = alpha;
+        c.lineWidth = 3.5 * alpha + 1;
+        c.beginPath();
+        c.moveTo(b.x1, b.y1);
+        c.lineTo(b.x2, b.y2);
+        c.stroke();
+
+        // Crackling lightning arc around beam
+        c.strokeStyle = '#fef08a';
+        c.lineWidth = 1.6;
+        c.beginPath();
+        const segs = 6;
+        for (let i = 0; i <= segs; i++) {
+          const frac = i / segs;
+          const jitter = (i === 0 || i === segs) ? 0 : (Math.random() - 0.5) * 16;
+          const lx = b.x1 + (b.x2 - b.x1) * frac + jitter;
+          const ly = b.y1 + (b.y2 - b.y1) * frac + jitter;
+          if (i === 0) c.moveTo(lx, ly); else c.lineTo(lx, ly);
+        }
+        c.stroke();
+        c.restore();
+      });
+    }
+
+    function drawFX(c) {
+      // Shockwaves
+      state.shockwaves.forEach(sw => {
+        const p = 1 - sw.life / sw.maxLife;
+        const r = sw.r + (sw.maxR - sw.r) * p;
+        c.save();
+        c.strokeStyle = sw.color;
+        c.globalAlpha = (1 - p) * 0.85;
+        c.lineWidth = 5 * (1 - p) + 1;
+        c.beginPath();
+        c.arc(sw.x, sw.y, r, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      });
+
+      // Particles
+      state.particles.forEach(pt => {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        c.save();
+        c.globalAlpha = alpha;
+        c.fillStyle = pt.color;
+        if (pt.kind === 'smoke') {
+          c.beginPath();
+          c.arc(pt.x, pt.y, pt.size * (1.4 - alpha * 0.5), 0, Math.PI * 2);
+          c.fill();
+        } else {
+          c.beginPath();
+          c.arc(pt.x, pt.y, pt.size * alpha + 1, 0, Math.PI * 2);
+          c.fill();
+        }
+        c.restore();
+      });
+
+      // Floating Score / Damage Popups
+      state.floatTexts.forEach(ft => {
+        const alpha = Math.max(0, ft.life / ft.maxLife);
+        c.save();
+        c.globalAlpha = Math.min(1, alpha * 1.4);
+        c.font = '900 20px -apple-system, "PingFang SC", sans-serif';
+        c.textAlign = 'center';
+        c.strokeStyle = 'rgba(0, 0, 0, 0.72)';
+        c.lineWidth = 4;
+        c.strokeText(ft.text, ft.x, ft.y);
+        c.fillStyle = ft.color;
+        c.fillText(ft.text, ft.x, ft.y);
+        c.restore();
+      });
+    }
+
+    function roundRect(c, x, y, w, h, r) {
+      c.beginPath();
+      c.moveTo(x + r, y);
+      c.lineTo(x + w - r, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + r);
+      c.lineTo(x + w, y + h - r);
+      c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      c.lineTo(x + r, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - r);
+      c.lineTo(x, y + r);
+      c.quadraticCurveTo(x, y, x + r, y);
+      c.closePath();
+    }
+
+    /* =========================================================================
+       12. MAIN ANIMATION & SIMULATION LOOP
+       ========================================================================= */
+    let lastTs = performance.now();
+
+    function update(dt) {
+      state.time += dt;
+
+      // Ambient fireflies
+      state.ambientMotes.forEach(m => {
+        m.x += m.vx * dt;
+        m.y += (m.vy + Math.sin(state.time * 1.6 + m.phase) * 9) * dt;
+        if (m.x > LOGICAL_W + 10) m.x = -10;
+        if (m.y < -10) m.y = LOGICAL_H + 10;
+        if (m.y > LOGICAL_H + 10) m.y = -10;
+      });
+
+      // Decay screen shake & tower recoil
+      if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 26);
+      if (state.castleHitFlash > 0) state.castleHitFlash = Math.max(0, state.castleHitFlash - dt * 1.5);
+      TOWERS.forEach(tw => {
+        if (tw.recoil > 0) tw.recoil = Math.max(0, tw.recoil - dt * 3.8);
+      });
+
+      // Update FX
+      state.beams.forEach(b => { b.life -= dt; });
+      state.beams = state.beams.filter(b => b.life > 0);
+
+      state.shockwaves.forEach(sw => { sw.life -= dt; });
+      state.shockwaves = state.shockwaves.filter(sw => sw.life > 0);
+
+      state.particles.forEach(pt => {
+        pt.life -= dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        if (pt.kind === 'spark') pt.vy += 120 * dt;
+      });
+      state.particles = state.particles.filter(pt => pt.life > 0);
+
+      state.floatTexts.forEach(ft => {
+        ft.life -= dt;
+        ft.y -= 36 * dt;
+      });
+      state.floatTexts = state.floatTexts.filter(ft => ft.life > 0);
+
+      if (state.phase === 'victory' && Math.random() < 0.08) {
+        const colors = ['#fde047', '#34d399', '#38bdf8', '#c084fc', '#fb7185'];
+        spawnBurst(
+          160 + Math.random() * (LOGICAL_W - 320),
+          60 + Math.random() * 200,
+          colors[Math.floor(Math.random() * colors.length)],
+          14,
+          140
+        );
+      }
+
+      if (state.phase !== 'playing') return;
+
+      // Global freeze timer
+      if (state.freezeTimer > 0) {
+        state.freezeTimer = Math.max(0, state.freezeTimer - dt);
+        if (Math.random() < 0.35) {
+          state.particles.push({
+            x: Math.random() * LOGICAL_W,
+            y: -6,
+            vx: -18 + Math.random() * 36,
+            vy: 55 + Math.random() * 45,
+            size: 2.5 + Math.random() * 2.5,
+            color: '#e0f2fe',
+            life: 1.5,
+            maxLife: 1.5,
+            kind: 'ice'
+          });
+        }
+      }
+
+      // Spawn timer for remaining wave monsters
+      if (state.spawnQueue.length > 0) {
+        const aliveCount = state.monsters.filter(m => m.alive).length;
+        state.spawnTimer -= dt;
+        if (state.spawnTimer <= 0 && aliveCount < 3) {
+          spawnNextFromQueue();
+          if (!getActiveMonster()) selectNextTarget();
+        }
+      }
+
+      // Advance marching monsters
+      for (let i = 0; i < state.monsters.length; i++) {
+        const m = state.monsters[i];
+        if (!m.alive) continue;
+        if (m.slowTimer > 0) m.slowTimer = Math.max(0, m.slowTimer - dt);
+        const slowFactor = state.freezeTimer > 0 ? 0.22 : (m.slowTimer > 0 ? 0.42 : 1.0);
+        m.progress += m.speed * slowFactor * dt;
+        if (m.progress >= 0.995) {
+          onMonsterBreach(m);
+          if (state.phase !== 'playing') break;
+        }
+      }
+    }
+
+    function render() {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      if (cw === 0 || ch === 0) return;
+
+      ctx.save();
+      // Seamless lush emerald valley fill behind uniform-aspect battlefield
+      const bgFill = ctx.createLinearGradient(0, 0, 0, ch);
+      bgFill.addColorStop(0, '#3a8855');
+      bgFill.addColorStop(0.5, '#4aa05d');
+      bgFill.addColorStop(1, '#2b6a44');
+      ctx.fillStyle = bgFill;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // Preserve aspect ratio cleanly on both 1280x800 desktop and portrait mobile
+      const ratio = cw / ch;
+      const logicalRatio = LOGICAL_W / LOGICAL_H;
+      if (ratio >= logicalRatio * 0.85 && ratio <= logicalRatio * 1.18) {
+        ctx.scale(cw / LOGICAL_W, ch / LOGICAL_H);
+      } else {
+        const scale = Math.min(cw / LOGICAL_W, ch / LOGICAL_H);
+        const ox = (cw - LOGICAL_W * scale) * 0.5;
+        const oy = (ch - LOGICAL_H * scale) * 0.5;
+        ctx.translate(ox, oy);
+        ctx.scale(scale, scale);
+      }
+
+      // Screen shake
+      if (state.shake > 0.2) {
+        const sx = (Math.random() - 0.5) * state.shake;
+        const sy = (Math.random() - 0.5) * state.shake;
+        ctx.translate(sx, sy);
+      }
+
+      // 1. Pre-rendered Storybook Emerald Canyon Terrain
+      ctx.drawImage(terrainCanvas, 0, 0);
+
+      // 2. Icy tint overlay during Freeze Wave
+      if (state.freezeTimer > 0) {
+        const frostAlpha = Math.min(0.24, state.freezeTimer * 0.08);
+        ctx.fillStyle = `rgba(56, 189, 248, ${frostAlpha})`;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      }
+
+      // 3. Ambient Firefly Pollen Motes
+      state.ambientMotes.forEach(m => {
+        const pulse = 0.35 + 0.45 * Math.sin(state.time * 2.6 + m.phase);
+        ctx.fillStyle = `rgba(254, 249, 195, ${pulse})`;
+        ctx.beginPath();
+        ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // 4. Crystal Citadel & 4 Arcane Towers
+      drawCastle(ctx, state.time);
+      drawTowers(ctx, state.time);
+
+      // 5. Marching Monsters (depth-sorted by y)
+      const aliveMonsters = state.monsters.filter(m => m.alive);
+      aliveMonsters.sort((a, b) => samplePath(a.progress).y - samplePath(b.progress).y);
+      aliveMonsters.forEach(m => {
+        drawMonster(ctx, m, m.id === state.activeMonsterId, state.time);
+      });
+
+      // 6. Synchronized 4-Tower Arcane Lasers & Explosions
+      drawBeams(ctx);
+      drawFX(ctx);
+
+      // 7. Crisp Floating Chinese Speech Bubbles (always on top of monsters & lasers)
+      drawMonsterSpeechBubbles(ctx);
+
+      ctx.restore();
+    }
+
+    function loop(ts) {
+      const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+      lastTs = ts;
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    /* =========================================================================
+       13. EVENT BINDINGS & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    document.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        state.speedKey = btn.dataset.speed;
+      });
+    });
+
+    document.getElementById('btnStartGame').addEventListener('click', () => {
+      sound.ensure();
+      startNewGame();
+    });
+
+    document.getElementById('btnNextWave').addEventListener('click', () => {
+      closeAllOverlays();
+      startWave(state.waveIndex + 1);
+    });
+
+    document.getElementById('btnPlayAgain').addEventListener('click', () => {
+      startNewGame();
+    });
+
+    elBtnFreeze.addEventListener('click', activateFreeze);
+    elBtnHint.addEventListener('click', activateHint);
+    elBtnClear.addEventListener('click', clearRail);
+
+    elBtnSound.addEventListener('click', () => {
+      sound.enabled = !sound.enabled;
+      elBtnSound.textContent = sound.enabled ? '🔊' : '🔇';
+      if (!sound.enabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    function togglePause() {
+      if (state.phase === 'playing') {
+        state.phase = 'paused';
+        elBtnPause.textContent = '▶';
+        pauseOverlay.classList.add('active');
+      } else if (state.phase === 'paused') {
+        state.phase = 'playing';
+        elBtnPause.textContent = '⏸';
+        pauseOverlay.classList.remove('active');
+      }
+    }
+
+    elBtnPause.addEventListener('click', togglePause);
+    document.getElementById('btnResume').addEventListener('click', togglePause);
+    document.getElementById('btnPauseRestart').addEventListener('click', () => {
+      elBtnPause.textContent = '⏸';
+      startNewGame();
+    });
+
+    window.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (state.phase === 'playing' || state.phase === 'paused') togglePause();
+        return;
+      }
+      if (state.phase !== 'playing') return;
+      if (e.key >= '1' && e.key <= '6') {
+        const idx = parseInt(e.key, 10) - 1;
+        if (idx < state.shuffledChunks.length) {
+          e.preventDefault();
+          pickRune(idx);
+        }
+      } else if (e.key === 'Backspace') {
+        e.preventDefault();
+        // Remove last filled slot
+        for (let i = state.placedSlots.length - 1; i >= 0; i--) {
+          if (state.placedSlots[i] !== null) {
+            removeSlot(i);
+            break;
+          }
+        }
+      } else if (e.code === 'Space') {
+        e.preventDefault();
+        activateFreeze();
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        activateHint();
+      }
+    });
+
+    // Boot
+    resizeCanvas();
+    updateHUD();
+    requestAnimationFrame(loop);
+  })();
+  </script>
+</body>
+</html>

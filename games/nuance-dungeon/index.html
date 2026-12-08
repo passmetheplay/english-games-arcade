@@ -1,0 +1,3661 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>词义地下城 · Nuance Dungeon</title>
+<style>
+  :root {
+    --bg-deep: #0b0a12;
+    --bg-stone: #151320;
+    --bg-panel: rgba(20, 17, 32, 0.86);
+    --border-gold: #d4a652;
+    --border-gold-dim: rgba(212, 166, 82, 0.35);
+    --gold-bright: #ffd97d;
+    --gold-glow: rgba(255, 200, 87, 0.45);
+    --amber-torch: #ff8c3a;
+    --crimson: #e04654;
+    --crimson-glow: rgba(224, 70, 84, 0.5);
+    --emerald: #38c98b;
+    --azure: #4aa8ff;
+    --violet: #a970ff;
+    --text-main: #f4efe6;
+    --text-muted: #b2a7c4;
+    --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", "Songti SC", "STSong", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+  }
+
+  /* ================= DUNGEON CHAMBER BACKDROP ================= */
+  .dungeon-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 42% 55% at 8% 36%, rgba(255, 134, 48, 0.22), transparent 68%),
+      radial-gradient(ellipse 42% 55% at 92% 36%, rgba(255, 134, 48, 0.22), transparent 68%),
+      radial-gradient(ellipse 65% 50% at 50% 42%, rgba(88, 56, 148, 0.22), transparent 72%),
+      radial-gradient(ellipse 90% 40% at 50% 98%, rgba(16, 12, 26, 0.95), transparent 75%),
+      linear-gradient(180deg, #0d0b16 0%, #171325 48%, #0e0c16 100%);
+    pointer-events: none;
+  }
+
+  /* Stone brickwork subtle texture */
+  .dungeon-bg::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0.16;
+    background-image:
+      linear-gradient(rgba(255, 235, 200, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 235, 200, 0.04) 1px, transparent 1px);
+    background-size: 84px 44px;
+    mask-image: radial-gradient(ellipse 85% 80% at 50% 45%, #000 35%, transparent 95%);
+  }
+
+  /* Gothic arches + torches SVG backdrop */
+  .dungeon-arch-svg {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.72;
+  }
+
+  .torch-glow {
+    animation: torchFlicker 2.8s ease-in-out infinite alternate;
+    transform-origin: center;
+  }
+  .torch-glow.right { animation-delay: -1.3s; }
+
+  @keyframes torchFlicker {
+    0%   { opacity: 0.72; transform: scale(0.96); }
+    35%  { opacity: 0.95; transform: scale(1.04); }
+    65%  { opacity: 0.80; transform: scale(0.98); }
+    100% { opacity: 1.00; transform: scale(1.06); }
+  }
+
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 40;
+    pointer-events: none;
+  }
+
+  .vignette-hit {
+    position: fixed;
+    inset: 0;
+    z-index: 39;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, transparent 48%, rgba(224, 48, 64, 0.58) 100%);
+    transition: opacity 0.25s ease;
+  }
+  .vignette-hit.active { opacity: 1; }
+
+  .app-shell {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .screen-shake {
+    animation: shakeAnim 0.42s cubic-bezier(.36,.07,.19,.97) both;
+  }
+  @keyframes shakeAnim {
+    10%, 90% { transform: translate3d(-3px, 1px, 0); }
+    20%, 80% { transform: translate3d(6px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-7px, 3px, 0); }
+    40%, 60% { transform: translate3d(7px, -2px, 0); }
+  }
+
+  .screen-shake-light {
+    animation: shakeLight 0.28s ease both;
+  }
+  @keyframes shakeLight {
+    20% { transform: translate3d(-4px, 0, 0); }
+    50% { transform: translate3d(4px, 2px, 0); }
+    80% { transform: translate3d(-2px, -1px, 0); }
+  }
+
+  /* ================= TOP HUD BAR ================= */
+  .top-bar {
+    height: 58px;
+    padding: 0 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(12, 10, 20, 0.94) 0%, rgba(18, 15, 29, 0.82) 100%);
+    border-bottom: 1px solid var(--border-gold-dim);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+    flex-shrink: 0;
+    z-index: 30;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-gold-dim);
+    background: rgba(30, 25, 46, 0.85);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .btn-pill:hover {
+    border-color: var(--gold-bright);
+    background: rgba(54, 42, 78, 0.92);
+    box-shadow: 0 0 14px rgba(212, 166, 82, 0.28);
+    transform: translateY(-1px);
+  }
+
+  /* Floor Map */
+  .floor-map {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(14, 12, 22, 0.78);
+    border: 1px solid rgba(212, 166, 82, 0.24);
+  }
+
+  .floor-node {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    transition: all 0.25s ease;
+  }
+  .floor-node.boss {
+    width: auto;
+    padding: 0 8px;
+    border-radius: 13px;
+    gap: 3px;
+  }
+  .floor-node.done {
+    background: rgba(56, 201, 139, 0.22);
+    border-color: var(--emerald);
+    color: #9bf2ca;
+  }
+  .floor-node.current {
+    background: linear-gradient(135deg, #f3be5c, #c98126);
+    border-color: #fff0c2;
+    color: #1c1204;
+    box-shadow: 0 0 14px rgba(255, 200, 87, 0.65);
+    transform: scale(1.1);
+  }
+  .floor-arrow {
+    font-size: 11px;
+    color: rgba(212, 166, 82, 0.45);
+  }
+
+  /* Player HP & Shield */
+  .hp-widget {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(14, 12, 22, 0.78);
+    border: 1px solid rgba(224, 70, 84, 0.35);
+  }
+  .hp-bar-outer {
+    width: 108px;
+    height: 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    position: relative;
+  }
+  .hp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b8253b, #ef5362);
+    transition: width 0.35s cubic-bezier(.22,1,.36,1);
+  }
+  .hp-text {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffd0d5;
+    min-width: 48px;
+    text-align: right;
+  }
+
+  .shield-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(40, 102, 178, 0.26);
+    border: 1px solid rgba(74, 168, 255, 0.45);
+    color: #a6d8ff;
+    font-size: 13px;
+    font-weight: 700;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .shield-pill.pulse {
+    transform: scale(1.14);
+    box-shadow: 0 0 16px rgba(74, 168, 255, 0.6);
+  }
+
+  .gold-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(212, 166, 82, 0.14);
+    border: 1px solid rgba(212, 166, 82, 0.4);
+    color: var(--gold-bright);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .combo-pill {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(255, 160, 48, 0.28), rgba(224, 70, 84, 0.28));
+    border: 1px solid rgba(255, 198, 92, 0.6);
+    color: #ffe399;
+    font-size: 12px;
+    font-weight: 800;
+    animation: popIn 0.25s ease;
+  }
+  .combo-pill.visible { display: inline-flex; }
+
+  @keyframes popIn {
+    0% { transform: scale(0.7); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ================= SCREENS ================= */
+  .screen {
+    display: none;
+    flex: 1;
+    min-height: 0;
+    position: relative;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  /* ================= TITLE SCREEN ================= */
+  #title-screen {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 24px 28px;
+    gap: 16px;
+    text-align: center;
+  }
+
+  .crest-wrap {
+    position: relative;
+    width: 112px;
+    height: 112px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatGentle 4s ease-in-out infinite;
+  }
+  .crest-wrap::before {
+    content: "";
+    position: absolute;
+    inset: -14px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 196, 86, 0.26), transparent 68%);
+    filter: blur(6px);
+  }
+
+  @keyframes floatGentle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+
+  .title-main {
+    font-family: var(--font-serif);
+    font-size: clamp(34px, 4.4vw, 52px);
+    font-weight: 800;
+    letter-spacing: 3px;
+    background: linear-gradient(180deg, #fff6da 0%, #f0c060 52%, #b57724 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.85));
+    line-height: 1.15;
+  }
+
+  .title-sub-en {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: #d6b67c;
+    margin-top: -6px;
+  }
+
+  .title-tagline {
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 560px;
+    line-height: 1.5;
+  }
+
+  /* 3-card preview fan on Title Screen */
+  .preview-fan {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 215px;
+    margin: 8px 0 4px;
+    position: relative;
+  }
+
+  .preview-card {
+    width: 156px;
+    height: 204px;
+    border-radius: 14px;
+    padding: 12px 11px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.28s cubic-bezier(.22,1,.36,1), box-shadow 0.28s ease;
+    margin: 0 -16px;
+    text-align: left;
+  }
+  .preview-card:nth-child(1) { transform: rotate(-11deg) translateY(14px); z-index: 1; }
+  .preview-card:nth-child(2) { transform: rotate(0deg) translateY(-4px); z-index: 3; }
+  .preview-card:nth-child(3) { transform: rotate(11deg) translateY(14px); z-index: 2; }
+  .preview-card:hover {
+    transform: rotate(0deg) translateY(-20px) scale(1.08) !important;
+    z-index: 10 !important;
+  }
+
+  .btn-start {
+    position: relative;
+    padding: 14px 44px;
+    border-radius: 14px;
+    border: 2px solid #ffe4a1;
+    background: linear-gradient(180deg, #e5a93c 0%, #b56d18 100%);
+    color: #1a0f02;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow:
+      0 8px 28px rgba(229, 169, 60, 0.36),
+      inset 0 2px 0 rgba(255, 250, 224, 0.55);
+    transition: all 0.2s ease;
+  }
+  .btn-start:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow:
+      0 12px 36px rgba(255, 198, 84, 0.55),
+      inset 0 2px 0 rgba(255, 250, 224, 0.8);
+  }
+  .btn-start:active { transform: translateY(1px) scale(0.99); }
+
+  .legend-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 2px;
+  }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 10px;
+    background: rgba(24, 20, 38, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12.5px;
+    color: #d8cfe6;
+  }
+
+  /* ================= BATTLE SCREEN ================= */
+  #battle-screen {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 10px 22px 14px;
+    gap: 6px;
+  }
+
+  /* Upper Context Shield + Enemy Intent */
+  .context-zone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    flex-shrink: 0;
+    z-index: 15;
+  }
+
+  .context-shield-card {
+    position: relative;
+    min-width: 440px;
+    max-width: 660px;
+    padding: 12px 24px 13px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, rgba(31, 24, 52, 0.94), rgba(18, 15, 32, 0.94));
+    border: 1.5px solid rgba(169, 112, 255, 0.65);
+    box-shadow:
+      0 0 28px rgba(132, 82, 232, 0.28),
+      inset 0 1px 0 rgba(235, 214, 255, 0.22);
+    text-align: center;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .context-shield-card.shattered {
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 36px rgba(255, 209, 102, 0.55);
+    transform: scale(1.03);
+  }
+  .context-shield-card.immune-flash {
+    border-color: var(--azure);
+    box-shadow: 0 0 32px rgba(74, 168, 255, 0.55);
+  }
+
+  .shield-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #c8a8ff;
+    margin-bottom: 4px;
+  }
+
+  .shield-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(169, 112, 255, 0.2);
+    border: 1px solid rgba(169, 112, 255, 0.45);
+    font-size: 11px;
+    color: #e2d1ff;
+    letter-spacing: 0.5px;
+  }
+
+  .shield-prompt {
+    font-family: var(--font-serif);
+    font-size: clamp(19px, 2.2vw, 24px);
+    font-weight: 700;
+    color: #fff8ea;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    line-height: 1.3;
+  }
+
+  .intent-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 112px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(64, 20, 30, 0.9), rgba(32, 12, 18, 0.94));
+    border: 1.5px solid rgba(224, 70, 84, 0.65);
+    box-shadow: 0 0 20px rgba(224, 70, 84, 0.22);
+    transition: all 0.25s ease;
+  }
+  .intent-badge.stunned {
+    background: linear-gradient(180deg, rgba(68, 52, 18, 0.9), rgba(34, 26, 10, 0.94));
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 22px rgba(255, 208, 96, 0.4);
+  }
+  .intent-label {
+    font-size: 11px;
+    color: #f3a6ae;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+  }
+  .intent-badge.stunned .intent-label { color: #ffe29a; }
+  .intent-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffdfe3;
+    margin-top: 2px;
+  }
+  .intent-badge.stunned .intent-val { color: #fff1c2; font-size: 14px; }
+
+  /* Center Monster Arena */
+  .arena-stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .rune-floor {
+    position: absolute;
+    bottom: 26px;
+    width: 310px;
+    height: 76px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(154, 102, 255, 0.28) 0%, rgba(154, 102, 255, 0.06) 55%, transparent 72%);
+    border: 1px dashed rgba(212, 166, 82, 0.34);
+    transform: perspective(260px) rotateX(62deg);
+    pointer-events: none;
+    animation: runePulse 3.5s ease-in-out infinite;
+  }
+  .rune-floor.boss {
+    width: 370px;
+    background: radial-gradient(ellipse at center, rgba(235, 78, 62, 0.35) 0%, rgba(255, 166, 48, 0.1) 55%, transparent 72%);
+    border-color: rgba(255, 198, 92, 0.55);
+  }
+
+  @keyframes runePulse {
+    0%, 100% { opacity: 0.65; }
+    50% { opacity: 1; }
+  }
+
+  .monster-container {
+    position: relative;
+    width: 240px;
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+  }
+
+  .monster-svg-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: monsterBreathe 3.2s ease-in-out infinite;
+    filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.72));
+    transition: filter 0.18s ease;
+  }
+
+  @keyframes monsterBreathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-7px) scaleY(1.025); }
+  }
+
+  .monster-svg-wrap.hit-crit {
+    animation: monsterRecoilCrit 0.52s cubic-bezier(.22,1,.36,1) !important;
+    filter: drop-shadow(0 0 28px rgba(255, 210, 92, 0.95)) brightness(1.65);
+  }
+  @keyframes monsterRecoilCrit {
+    0% { transform: translateX(0) rotate(0deg); }
+    20% { transform: translateX(26px) translateY(-10px) rotate(11deg) scale(0.92); }
+    45% { transform: translateX(-14px) rotate(-6deg); }
+    70% { transform: translateX(8px) rotate(3deg); }
+    100% { transform: translateX(0) rotate(0deg); }
+  }
+
+  .monster-svg-wrap.hit-weak {
+    animation: monsterRecoilWeak 0.32s ease !important;
+    filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.45)) brightness(1.22);
+  }
+  @keyframes monsterRecoilWeak {
+    25% { transform: translateX(9px) rotate(3deg); }
+    65% { transform: translateX(-4px); }
+    100% { transform: translateX(0); }
+  }
+
+  .monster-svg-wrap.attack-lunge {
+    animation: monsterAttack 0.44s cubic-bezier(.36,.07,.19,.97) !important;
+    filter: drop-shadow(0 0 28px rgba(224, 70, 84, 0.85));
+  }
+  @keyframes monsterAttack {
+    0% { transform: scale(1) translateY(0); }
+    35% { transform: scale(1.18) translateY(24px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  .monster-svg-wrap.defeated {
+    animation: monsterDefeat 0.7s ease forwards !important;
+  }
+  @keyframes monsterDefeat {
+    0% { opacity: 1; transform: scale(1); filter: brightness(1.5); }
+    100% { opacity: 0; transform: scale(0.6) translateY(28px); filter: blur(8px) brightness(0.3); }
+  }
+
+  /* Monster Nameplate & HP */
+  .monster-hud {
+    position: relative;
+    z-index: 8;
+    margin-top: 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    width: 280px;
+  }
+
+  .monster-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: #f9ebd0;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+  }
+  .monster-floor-tag {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(212, 166, 82, 0.18);
+    border: 1px solid rgba(212, 166, 82, 0.45);
+    color: var(--gold-bright);
+  }
+  .monster-floor-tag.boss {
+    background: rgba(224, 70, 84, 0.25);
+    border-color: #ff7582;
+    color: #ffd3d7;
+  }
+
+  .monster-hp-bar {
+    width: 100%;
+    height: 15px;
+    border-radius: 999px;
+    background: rgba(10, 8, 16, 0.88);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  }
+  .monster-hp-trail {
+    position: absolute;
+    inset: 0;
+    background: #ffd166;
+    border-radius: 999px;
+    transition: width 0.65s ease 0.18s;
+  }
+  .monster-hp-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #b62039, #e94a59 70%, #ff7961);
+    border-radius: 999px;
+    transition: width 0.28s cubic-bezier(.22,1,.36,1);
+  }
+  .monster-hp-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+    letter-spacing: 0.5px;
+  }
+
+  /* Nuance Feedback Banner */
+  .feedback-slot {
+    height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    z-index: 20;
+  }
+
+  .nuance-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 820px;
+    padding: 8px 18px;
+    border-radius: 12px;
+    background: rgba(20, 16, 33, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    font-size: 13.5px;
+    line-height: 1.38;
+    color: #f3ede4;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    pointer-events: none;
+  }
+  .nuance-banner.visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .nuance-banner.crit {
+    border-color: rgba(255, 209, 102, 0.75);
+    background: linear-gradient(90deg, rgba(64, 46, 14, 0.94), rgba(26, 20, 38, 0.94));
+  }
+  .nuance-banner.weak {
+    border-color: rgba(255, 166, 77, 0.65);
+    background: linear-gradient(90deg, rgba(62, 34, 16, 0.94), rgba(26, 20, 38, 0.94));
+  }
+  .nuance-banner.immune {
+    border-color: rgba(74, 168, 255, 0.72);
+    background: linear-gradient(90deg, rgba(20, 38, 66, 0.94), rgba(24, 18, 38, 0.94));
+  }
+  .nuance-banner.relic {
+    border-color: rgba(169, 112, 255, 0.72);
+    background: linear-gradient(90deg, rgba(44, 24, 72, 0.94), rgba(24, 18, 38, 0.94));
+  }
+  .nuance-badge {
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .nuance-banner.crit .nuance-badge { background: rgba(255, 209, 102, 0.22); color: #ffe08a; }
+  .nuance-banner.weak .nuance-badge { background: rgba(255, 166, 77, 0.22); color: #ffc587; }
+  .nuance-banner.immune .nuance-badge { background: rgba(74, 168, 255, 0.22); color: #9cd4ff; }
+  .nuance-banner.relic .nuance-badge { background: rgba(169, 112, 255, 0.25); color: #dcc2ff; }
+
+  /* Floating Damage Numbers */
+  .float-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .float-num {
+    position: absolute;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    white-space: nowrap;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.95);
+    animation: floatUpPop 1.15s cubic-bezier(.16,1,.3,1) forwards;
+    transform: translate(-50%, -50%);
+  }
+  .float-num.crit { font-size: 34px; color: #ffe074; filter: drop-shadow(0 0 12px rgba(255, 196, 56, 0.85)); }
+  .float-num.weak { font-size: 24px; color: #ffb37b; }
+  .float-num.immune { font-size: 26px; color: #8ad0ff; }
+  .float-num.shield { font-size: 24px; color: #7cc6ff; }
+  .float-num.heal { font-size: 24px; color: #67ebb0; }
+  .float-num.player-hit { font-size: 28px; color: #ff6b78; }
+
+  @keyframes floatUpPop {
+    0%   { opacity: 0; transform: translate(-50%, -30%) scale(0.55); }
+    18%  { opacity: 1; transform: translate(-50%, -70%) scale(1.18); }
+    35%  { opacity: 1; transform: translate(-50%, -88%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -155%) scale(0.95); }
+  }
+
+  /* ================= BOTTOM HAND & RELICS ZONE ================= */
+  .bottom-dock {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    height: 232px;
+    padding: 0 8px 4px;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 25;
+  }
+
+  /* Relic Buttons */
+  .relic-btn {
+    width: 144px;
+    padding: 12px 12px 11px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(32, 26, 52, 0.92), rgba(18, 14, 30, 0.96));
+    border: 1.5px solid rgba(212, 166, 82, 0.42);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    transition: all 0.2s ease;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+  .relic-btn:hover:not(:disabled) {
+    transform: translateY(-4px);
+    border-color: var(--gold-bright);
+    box-shadow: 0 12px 28px rgba(212, 166, 82, 0.3);
+  }
+  .relic-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    filter: grayscale(0.6);
+  }
+  .relic-icon {
+    font-size: 26px;
+    line-height: 1;
+    filter: drop-shadow(0 0 10px rgba(169, 112, 255, 0.5));
+  }
+  .relic-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fff2d4;
+  }
+  .relic-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.3;
+  }
+  .relic-charges {
+    display: flex;
+    gap: 5px;
+    margin-top: 2px;
+  }
+  .charge-orb {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+  .charge-orb.filled.purple {
+    background: #c18cff;
+    border-color: #f0ddff;
+    box-shadow: 0 0 8px #a970ff;
+  }
+  .charge-orb.filled.blue {
+    background: #6cc2ff;
+    border-color: #dbf0ff;
+    box-shadow: 0 0 8px #4aa8ff;
+  }
+
+  /* Fanned Hand of Word Cards */
+  .hand-fan {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    padding-bottom: 6px;
+  }
+
+  .word-card {
+    width: 158px;
+    height: 212px;
+    margin: 0 -10px;
+    border-radius: 15px;
+    padding: 10px 11px 11px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    transform-origin: center bottom;
+    transform: translateY(var(--fan-y, 0px)) rotate(var(--fan-rot, 0deg));
+    transition:
+      transform 0.24s cubic-bezier(.22,1,.36,1),
+      box-shadow 0.24s ease,
+      opacity 0.28s ease,
+      filter 0.25s ease;
+    z-index: var(--fan-z, 2);
+    overflow: hidden;
+  }
+
+  /* Foil sheen overlay */
+  .word-card::before, .preview-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(125deg, transparent 22%, rgba(255, 255, 255, 0.13) 45%, transparent 66%);
+    pointer-events: none;
+    opacity: 0.65;
+    transition: opacity 0.25s ease;
+  }
+  .word-card:hover:not(.eliminated):not(.disabled-card) {
+    transform: translateY(-34px) rotate(0deg) scale(1.11) !important;
+    z-index: 60 !important;
+  }
+  .word-card:hover::before { opacity: 1; }
+
+  /* Card Rarities */
+  .rarity-common {
+    background: linear-gradient(165deg, #2b273b 0%, #191626 56%, #13111d 100%);
+    border: 2px solid #969bb2;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+  .rarity-common:hover:not(.eliminated) {
+    border-color: #d6dcf0;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.78), 0 0 22px rgba(190, 202, 240, 0.35);
+  }
+
+  .rarity-rare {
+    background: linear-gradient(165deg, #1b3152 0%, #151e38 56%, #101426 100%);
+    border: 2px solid #59b3ff;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.68), 0 0 14px rgba(74, 168, 255, 0.22), inset 0 0 0 1px rgba(162, 220, 255, 0.22);
+  }
+  .rarity-rare:hover:not(.eliminated) {
+    border-color: #a8dcff;
+    box-shadow: 0 18px 36px rgba(0, 0, 0, 0.8), 0 0 28px rgba(89, 179, 255, 0.55);
+  }
+
+  .rarity-epic {
+    background: linear-gradient(165deg, #3c2254 0%, #241638 55%, #1a1126 100%);
+    border: 2px solid #f0be59;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), 0 0 18px rgba(240, 190, 89, 0.28), inset 0 0 0 1px rgba(255, 232, 166, 0.32);
+  }
+  .rarity-epic:hover:not(.eliminated) {
+    border-color: #fff0b8;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.82), 0 0 32px rgba(255, 204, 88, 0.62);
+  }
+
+  .word-card.eliminated {
+    opacity: 0.34;
+    filter: grayscale(0.85);
+    cursor: not-allowed;
+    border-style: dashed;
+    border-color: #7c5c9c;
+  }
+  .word-card.eliminated::after {
+    content: "🔮 已洞察排除";
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 10, 28, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    color: #d9b6ff;
+    letter-spacing: 1px;
+  }
+
+  .word-card.playing-launch {
+    transform: translateY(-130px) scale(0.84) rotate(0deg) !important;
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+
+  .card-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    z-index: 2;
+  }
+
+  .rarity-gem {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+  .gem-common { background: rgba(158, 166, 196, 0.2); color: #d6dcf0; border: 1px solid rgba(190, 200, 230, 0.35); }
+  .gem-rare   { background: rgba(74, 168, 255, 0.22); color: #9cd6ff; border: 1px solid rgba(114, 196, 255, 0.48); }
+  .gem-epic   { background: rgba(240, 190, 89, 0.24); color: #ffe49c; border: 1px solid rgba(255, 214, 118, 0.58); }
+
+  .tts-mini {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(12, 10, 20, 0.55);
+    color: #e9e2f5;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    flex-shrink: 0;
+  }
+  .tts-mini:hover {
+    background: rgba(240, 190, 89, 0.32);
+    border-color: var(--gold-bright);
+    transform: scale(1.12);
+  }
+
+  .card-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+    padding: 4px 2px;
+    z-index: 2;
+  }
+
+  .card-word {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 800;
+    color: #fffaf0;
+    line-height: 1.22;
+    word-break: break-word;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.7);
+  }
+  .card-word.long-phrase { font-size: 14.5px; }
+
+  .card-ipa {
+    font-size: 11px;
+    color: #b7add1;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  .card-divider {
+    width: 68%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 224, 150, 0.45), transparent);
+    margin: 2px 0;
+  }
+
+  .card-hint-tag {
+    width: 100%;
+    padding: 5px 7px;
+    border-radius: 8px;
+    background: rgba(8, 7, 15, 0.62);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 11.5px;
+    color: #d7cee8;
+    text-align: center;
+    line-height: 1.28;
+    z-index: 2;
+  }
+
+  /* ================= MODALS (REWARD / DECK / SUMMARY) ================= */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    background: rgba(7, 5, 13, 0.84);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.24s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .modal-panel {
+    width: 100%;
+    max-width: 820px;
+    max-height: 88vh;
+    overflow-y: auto;
+    border-radius: 20px;
+    padding: 24px 26px;
+    background: linear-gradient(170deg, rgba(28, 22, 46, 0.98), rgba(14, 11, 24, 0.98));
+    border: 1.5px solid var(--border-gold);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 40px rgba(212, 166, 82, 0.16);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 800;
+    text-align: center;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+  }
+  .modal-sub {
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-top: -8px;
+  }
+
+  /* Reward 3 Cards Grid */
+  .reward-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 4px 0;
+  }
+
+  .reward-card {
+    border-radius: 16px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.22s ease, box-shadow 0.22s ease;
+    min-height: 250px;
+  }
+  .reward-card:hover {
+    transform: translateY(-8px) scale(1.03);
+  }
+  .reward-meaning {
+    font-size: 14px;
+    font-weight: 700;
+    color: #ffe9b8;
+    text-align: center;
+  }
+  .reward-example {
+    font-size: 12px;
+    color: #c5bcd8;
+    background: rgba(8, 7, 15, 0.55);
+    padding: 8px 9px;
+    border-radius: 9px;
+    line-height: 1.4;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .reward-pick-cta {
+    text-align: center;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: rgba(240, 190, 89, 0.2);
+    border: 1px solid rgba(240, 190, 89, 0.55);
+    color: #ffe6a8;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* Deck Viewer Grid */
+  .deck-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 11px;
+  }
+  .deck-item {
+    padding: 12px 13px;
+    border-radius: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.16s ease;
+  }
+  .deck-item:hover { transform: translateY(-2px); }
+  .deck-item-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .deck-item-word {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 800;
+    color: #fffaf0;
+  }
+  .deck-item-zh {
+    font-size: 12.5px;
+    color: #f3dfb0;
+    font-weight: 600;
+  }
+  .deck-item-note {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  /* Victory / Defeat Summary */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .stat-box {
+    padding: 12px 10px;
+    border-radius: 12px;
+    background: rgba(14, 11, 24, 0.72);
+    border: 1px solid rgba(212, 166, 82, 0.25);
+    text-align: center;
+  }
+  .stat-val {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+  .stat-lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .mastered-section-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #e8d8b5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .summary-actions {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 6px;
+  }
+
+  .btn-secondary {
+    padding: 11px 24px;
+    border-radius: 12px;
+    border: 1px solid var(--border-gold-dim);
+    background: rgba(34, 28, 52, 0.9);
+    color: var(--text-main);
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.18s ease;
+  }
+  .btn-secondary:hover {
+    border-color: var(--gold-bright);
+    background: rgba(54, 42, 78, 0.95);
+  }
+
+  /* Scrollbar styling */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: rgba(0,0,0,0.25); }
+  ::-webkit-scrollbar-thumb { background: rgba(212,166,82,0.45); border-radius: 3px; }
+
+  /* ================= RESPONSIVE MOBILE & COMPACT VIEWPORTS ================= */
+  @media (max-width: 960px) {
+    html, body {
+      overflow-y: auto;
+    }
+    .top-bar {
+      height: auto;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      gap: 6px;
+    }
+    .context-zone {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .context-shield-card {
+      min-width: 0;
+      width: 100%;
+      padding: 9px 14px;
+    }
+    .intent-badge {
+      flex-direction: row;
+      gap: 8px;
+      padding: 6px 14px;
+    }
+    .bottom-dock {
+      flex-direction: row;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      height: auto;
+      gap: 8px;
+      padding: 0 4px 10px;
+    }
+    .relic-btn {
+      width: auto;
+      min-width: 146px;
+      flex-direction: row;
+      padding: 7px 12px;
+      margin-bottom: 0;
+      gap: 8px;
+      order: 1;
+    }
+    .relic-desc { display: none; }
+    .hand-fan {
+      order: 2;
+      flex-basis: 100%;
+      width: 100%;
+      overflow-x: auto;
+      justify-content: flex-start;
+      padding: 18px 12px 6px;
+      height: 205px;
+    }
+    .word-card {
+      width: 136px;
+      height: 178px;
+      margin: 0 4px;
+      flex-shrink: 0;
+      transform: none !important;
+    }
+    .word-card:hover:not(.eliminated) {
+      transform: translateY(-14px) scale(1.04) !important;
+    }
+    .monster-container { width: 170px; height: 156px; }
+    .reward-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .preview-fan { transform: scale(0.84); height: 180px; }
+  }
+
+  @media (max-height: 740px) and (min-width: 961px) {
+    .monster-container { width: 196px; height: 176px; }
+    .bottom-dock { height: 214px; }
+    .word-card { width: 150px; height: 198px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="dungeon-bg"></div>
+
+<!-- Gothic Stone Arch & Flickering Wall Torches SVG -->
+<svg class="dungeon-arch-svg" viewBox="0 0 1280 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <radialGradient id="torchGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4b8" stop-opacity="0.95"/>
+      <stop offset="35%" stop-color="#ff9933" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ff5500" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pillarGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#090810"/>
+      <stop offset="50%" stop-color="#1d182d"/>
+      <stop offset="100%" stop-color="#0a0912"/>
+    </linearGradient>
+  </defs>
+  <!-- Vaulted Stone Arch Silhouette -->
+  <path d="M0,0 L1280,0 L1280,800 L1155,800 L1155,270 Q1155,68 640,42 Q125,68 125,270 L125,800 L0,800 Z" fill="rgba(7,6,13,0.58)"/>
+  <!-- Side Pillars -->
+  <rect x="64" y="130" width="52" height="670" fill="url(#pillarGrad)" opacity="0.72"/>
+  <rect x="1164" y="130" width="52" height="670" fill="url(#pillarGrad)" opacity="0.72"/>
+  <!-- Arcane Wall Runes -->
+  <g stroke="rgba(212,166,82,0.16)" stroke-width="1.5" fill="none">
+    <circle cx="640" cy="340" r="215" stroke-dasharray="6 10"/>
+    <circle cx="640" cy="340" r="175" stroke-dasharray="2 14"/>
+    <polygon points="640,140 812,440 468,440" opacity="0.32"/>
+  </g>
+  <!-- Left Wall Torch -->
+  <g transform="translate(116, 290)">
+    <circle class="torch-glow" cx="0" cy="-16" r="88" fill="url(#torchGrad)"/>
+    <path d="M-8,8 L8,8 L4,46 L-4,46 Z" fill="#46352b" stroke="#221814" stroke-width="1.5"/>
+    <path d="M-12,4 L12,4 L9,12 L-9,12 Z" fill="#8b693c"/>
+    <path class="torch-glow" d="M0,-38 C11,-22 14,-8 6,4 C2,8 -2,8 -6,4 C-14,-8 -11,-22 0,-38 Z" fill="#ff9e2c"/>
+    <path class="torch-glow" d="M0,-24 C6,-14 7,-5 2,3 C0,5 0,5 -2,3 C-7,-5 -6,-14 0,-24 Z" fill="#fff3b0"/>
+  </g>
+  <!-- Right Wall Torch -->
+  <g transform="translate(1164, 290)">
+    <circle class="torch-glow right" cx="0" cy="-16" r="88" fill="url(#torchGrad)"/>
+    <path d="M-8,8 L8,8 L4,46 L-4,46 Z" fill="#46352b" stroke="#221814" stroke-width="1.5"/>
+    <path d="M-12,4 L12,4 L9,12 L-9,12 Z" fill="#8b693c"/>
+    <path class="torch-glow right" d="M0,-38 C11,-22 14,-8 6,4 C2,8 -2,8 -6,4 C-14,-8 -11,-22 0,-38 Z" fill="#ff9e2c"/>
+    <path class="torch-glow right" d="M0,-24 C6,-14 7,-5 2,3 C0,5 0,5 -2,3 C-7,-5 -6,-14 0,-24 Z" fill="#fff3b0"/>
+  </g>
+</svg>
+
+<canvas id="fx-canvas"></canvas>
+<div class="vignette-hit" id="vignette-hit"></div>
+<div class="float-layer" id="float-layer"></div>
+
+<div class="app-shell" id="app-shell">
+  <!-- TOP HUD BAR -->
+  <header class="top-bar">
+    <div class="hud-group">
+      <a class="btn-pill" href="../../index.html">← 返回大厅</a>
+      <div class="floor-map" id="floor-map" aria-label="地下城楼层进度"></div>
+    </div>
+
+    <div class="hud-group" id="battle-hud-stats">
+      <div class="hp-widget" title="冒险者生命值">
+        <span>❤️</span>
+        <div class="hp-bar-outer"><div class="hp-bar-fill" id="player-hp-fill" style="width:100%"></div></div>
+        <span class="hp-text" id="player-hp-text">80/80</span>
+      </div>
+      <div class="shield-pill" id="player-shield-pill" title="当前护盾，可抵挡怪物反击">
+        <span>🛡️</span><span id="player-shield-text">0</span>
+      </div>
+      <div class="combo-pill" id="combo-pill">🔥 <span id="combo-text">2 连暴击</span></div>
+    </div>
+
+    <div class="hud-group">
+      <button class="btn-pill" id="btn-open-deck" type="button" title="查看已收集词牌并听发音">
+        🃏 牌库 <span id="deck-count">12</span>
+      </button>
+      <div class="gold-pill" title="金币与积分">🪙 <span id="gold-text">0</span></div>
+      <button class="btn-pill" id="btn-mute" type="button" title="开关音效与英文朗读">🔊</button>
+    </div>
+  </header>
+
+  <!-- TITLE SCREEN -->
+  <section class="screen active" id="title-screen">
+    <div class="crest-wrap">
+      <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+        <defs>
+          <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff0b5"/>
+            <stop offset="50%" stop-color="#e3a93e"/>
+            <stop offset="100%" stop-color="#8c5412"/>
+          </linearGradient>
+          <linearGradient id="crestCore" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c225c"/>
+            <stop offset="100%" stop-color="#160f28"/>
+          </linearGradient>
+        </defs>
+        <!-- Crossed Blades -->
+        <path d="M22,20 L98,96" stroke="url(#crestGold)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M98,20 L22,96" stroke="url(#crestGold)" stroke-width="5" stroke-linecap="round"/>
+        <!-- Ornate Shield -->
+        <path d="M60,12 L98,26 L94,68 C91,88 76,102 60,110 C44,102 29,88 26,68 L22,26 Z"
+              fill="url(#crestCore)" stroke="url(#crestGold)" stroke-width="3.5"/>
+        <path d="M60,22 L88,33 L85,66 C82,81 72,92 60,99 C48,92 38,81 35,66 L32,33 Z"
+              fill="none" stroke="rgba(255,232,166,0.35)" stroke-width="1.2"/>
+        <!-- Arcane Book & Quill Rune -->
+        <path d="M40,56 Q50,48 60,55 Q70,48 80,56 L80,76 Q70,69 60,75 Q50,69 40,76 Z"
+              fill="rgba(255,212,118,0.18)" stroke="#ffd97d" stroke-width="2"/>
+        <circle cx="60" cy="40" r="6" fill="#ffd97d"/>
+        <path d="M60,30 L60,50 M50,40 L70,40" stroke="#fff7d6" stroke-width="1.6"/>
+      </svg>
+    </div>
+
+    <h1 class="title-main">词义地下城</h1>
+    <div class="title-sub-en">NUANCE DUNGEON</div>
+    <p class="title-tagline">
+      闯过 5 层符文地牢，迎战终极古龙。读懂怪物的<strong>语境护盾</strong>，打出最地道精准的英文词牌触发<strong>暴击破盾</strong>，并在战利品中构筑你的史诗习语牌库！
+    </p>
+
+    <div class="preview-fan" id="title-preview-fan"></div>
+
+    <button class="btn-start" id="btn-start-run" type="button">踏入地下城 ▶</button>
+
+    <div class="legend-row">
+      <div class="legend-chip">💥 <strong>精准地道词</strong> = 暴击破盾 + 眩晕怪物 + 获得护盾</div>
+      <div class="legend-chip">🔸 <strong>基础笼统词</strong> = 刮痧 -10 + 遭怪物反击</div>
+      <div class="legend-chip">🛡️ <strong>词义误用</strong> = 护盾弹反 + 精准辨析</div>
+    </div>
+  </section>
+
+  <!-- BATTLE SCREEN -->
+  <section class="screen" id="battle-screen">
+    <!-- Upper: Context Shield + Enemy Intent -->
+    <div class="context-zone">
+      <div class="context-shield-card" id="context-shield-card">
+        <div class="shield-header">
+          <span>🔮 语境护盾 · CONTEXT SHIELD</span>
+          <span class="shield-tag" id="shield-category">气象 · 程度</span>
+        </div>
+        <div class="shield-prompt" id="shield-prompt">形容一场倾盆大雨</div>
+      </div>
+
+      <div class="intent-badge" id="enemy-intent-badge" title="若未能暴击破盾，怪物将发动此攻击">
+        <div class="intent-label" id="intent-label">敌方意图</div>
+        <div class="intent-val" id="intent-val">⚔️ 准备攻击 12</div>
+      </div>
+    </div>
+
+    <!-- Center: Illustrated SVG Monster -->
+    <div class="arena-stage">
+      <div class="rune-floor" id="rune-floor"></div>
+      <div class="monster-container" id="monster-anchor">
+        <div class="monster-svg-wrap" id="monster-svg-wrap"></div>
+      </div>
+      <div class="monster-hud">
+        <div class="monster-title-row">
+          <span class="monster-floor-tag" id="monster-floor-tag">第 1 层</span>
+          <span id="monster-name">雾沼史莱姆</span>
+        </div>
+        <div class="monster-hp-bar">
+          <div class="monster-hp-trail" id="monster-hp-trail" style="width:100%"></div>
+          <div class="monster-hp-fill" id="monster-hp-fill" style="width:100%"></div>
+          <div class="monster-hp-label" id="monster-hp-text">75 / 75</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mid: Nuance Insight Feedback Bar -->
+    <div class="feedback-slot">
+      <div class="nuance-banner" id="nuance-banner">
+        <span class="nuance-badge" id="nuance-badge">💥 CRIT</span>
+        <span id="nuance-text">准备出牌！选择最契合上方语境的地道英文词牌。</span>
+      </div>
+    </div>
+
+    <!-- Bottom: Relics + Fanned Hand -->
+    <div class="bottom-dock">
+      <button class="relic-btn" id="btn-relic-inspect" type="button" title="高亮并排除手牌中的一张干扰词牌">
+        <div class="relic-icon">🔮</div>
+        <div class="relic-name">词义洞察</div>
+        <div class="relic-desc">排除 1 张错误干扰牌</div>
+        <div class="relic-charges" id="inspect-charges"></div>
+      </button>
+
+      <div class="hand-fan" id="hand-fan" aria-label="手牌区"></div>
+
+      <button class="relic-btn" id="btn-relic-redraw" type="button" title="立即获得护盾并重抽语境与手牌">
+        <div class="relic-icon">🛡️</div>
+        <div class="relic-name">护盾重抽</div>
+        <div class="relic-desc">+8 护盾并换一组手牌</div>
+        <div class="relic-charges" id="redraw-charges"></div>
+      </button>
+    </div>
+  </section>
+</div>
+
+<!-- REWARD DRAFT MODAL -->
+<div class="modal-overlay" id="reward-modal">
+  <div class="modal-panel">
+    <div class="modal-title" id="reward-title">⚔️ 击败怪物！战利品三选一</div>
+    <div class="modal-sub" id="reward-sub">已恢复 ❤️ +15 生命值 · 选择 1 张高阶习语/精良词牌加入你的牌库，下层立刻可用！</div>
+    <div class="reward-grid" id="reward-grid"></div>
+    <div class="summary-actions">
+      <button class="btn-secondary" id="btn-skip-reward" type="button">跳过选牌 (+30 🪙)</button>
+    </div>
+  </div>
+</div>
+
+<!-- DECK INSPECTOR MODAL -->
+<div class="modal-overlay" id="deck-modal">
+  <div class="modal-panel">
+    <div class="modal-title">🃏 我的地下城词牌库</div>
+    <div class="modal-sub">点击任意词牌即可收听地道英文发音 · ★ 表示本次冒险已打出暴击掌握</div>
+    <div class="deck-grid" id="deck-grid"></div>
+    <div class="summary-actions">
+      <button class="btn-secondary" id="btn-close-deck" type="button">关闭牌库</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY / DEFEAT SUMMARY MODAL -->
+<div class="modal-overlay" id="summary-modal">
+  <div class="modal-panel">
+    <div class="modal-title" id="summary-title">👑 征服词义地下城！</div>
+    <div class="modal-sub" id="summary-sub">你以精准的词义之刃斩破了古龙的终极护盾！</div>
+    <div class="stats-row" id="summary-stats"></div>
+    <div class="mastered-section-title">
+      <span>📖 本局掌握的高阶词汇与习语（点击听英文发音）</span>
+      <span id="mastered-count-label" style="color:var(--gold-bright)">0 词</span>
+    </div>
+    <div class="deck-grid" id="summary-words-grid"></div>
+    <div class="summary-actions">
+      <button class="btn-start" id="btn-restart-run" type="button" style="padding:11px 30px;font-size:17px;">⚔️ 再战地下城</button>
+      <a class="btn-secondary" href="../../index.html">← 返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ================================================================
+     1. VOCABULARY & NUANCE DATABASE (27 Authentic Scenarios)
+     ================================================================ */
+  const RARITY_META = {
+    common: { label: '普通', gemClass: 'gem-common', cardClass: 'rarity-common', critDmg: 36, shieldGain: 8 },
+    rare:   { label: '精良', gemClass: 'gem-rare',   cardClass: 'rarity-rare',   critDmg: 42, shieldGain: 11 },
+    epic:   { label: '史诗', gemClass: 'gem-epic',   cardClass: 'rarity-epic',   critDmg: 48, shieldGain: 14 }
+  };
+
+  // Starter deck cards (12) + Reward pool cards (15)
+  const SCENARIOS = [
+    // ---------- STARTER DECK (12) ----------
+    {
+      id: 'pouring', starter: true,
+      category: '气象 · 程度',
+      prompt: '形容一场倾盆大雨',
+      precise: {
+        word: 'pouring', ipa: '/ˈpɔːrɪŋ/', rarity: 'rare',
+        hint: '动词 · 极端气象',
+        zh: '倾盆而下、瓢泼大雨',
+        example: "Take an umbrella—it's pouring outside!",
+        critNote: 'pouring 精准传达“倾倒般的大雨”，地道度满分！'
+      },
+      vague: {
+        word: 'very big rain', ipa: '/ˈveri bɪɡ reɪn/', rarity: 'common',
+        hint: '名词短语 · 天气',
+        zh: '很大的雨（中式直译）',
+        note: '“very big rain” 是典型的中式表达，母语者说 pouring 或 pouring rain。'
+      },
+      wrongs: [
+        { word: 'drizzling', ipa: '/ˈdrɪzlɪŋ/', rarity: 'rare', hint: '动词 · 气象', zh: '下毛毛细雨', why: 'drizzling 指“下毛毛雨”，雨势与倾盆大雨截然相反！' },
+        { word: 'humid', ipa: '/ˈhjuːmɪd/', rarity: 'common', hint: '形容词 · 体感', zh: '潮湿闷热的', why: 'humid 形容空气潮湿闷热，并非下大雨。' },
+        { word: 'chilly', ipa: '/ˈtʃɪli/', rarity: 'common', hint: '形容词 · 气温', zh: '微冷、凉飕飕的', why: 'chilly 指气温偏凉，和雨势大小无关。' }
+      ]
+    },
+    {
+      id: 'starving', starter: true,
+      category: '体感 · 极度',
+      prompt: '形容饿得前胸贴后背',
+      precise: {
+        word: 'starving', ipa: '/ˈstɑːrvɪŋ/', rarity: 'common',
+        hint: '形容词 · 极致饥饿',
+        zh: '饿坏了、快饿扁了',
+        example: "I skipped lunch and now I'm starving.",
+        critNote: 'starving 比 very hungry 更有画面感，精准表达极度饥饿！'
+      },
+      vague: {
+        word: 'very hungry', ipa: '/ˈveri ˈhʌŋɡri/', rarity: 'common',
+        hint: '短语 · 身体感受',
+        zh: '非常饿（过于基础）',
+        note: 'very hungry 虽能听懂，但缺乏程度张力；用 starving 更地道！'
+      },
+      wrongs: [
+        { word: 'stuffed', ipa: '/stʌft/', rarity: 'rare', hint: '形容词 · 饱腹', zh: '吃得撑爆了', why: 'stuffed 意思是“吃太饱撑住了”，与极度饥饿完全相反！' },
+        { word: 'peckish', ipa: '/ˈpekɪʃ/', rarity: 'epic', hint: '形容词 · 食欲', zh: '有点嘴馋微饿', why: 'peckish 只是“有点小饿想吃零食”，远远达不到前胸贴后背。' },
+        { word: 'picky', ipa: '/ˈpɪki/', rarity: 'common', hint: '形容词 · 习惯', zh: '挑食、挑剔的', why: 'picky 形容人挑食或挑剔，不表示饥饿。' }
+      ]
+    },
+    {
+      id: 'stubborn', starter: true,
+      category: '性格 · 态度',
+      prompt: '形容人非常固执、死活听不进劝',
+      precise: {
+        word: 'stubborn', ipa: '/ˈstʌbərn/', rarity: 'common',
+        hint: '形容词 · 性格特质',
+        zh: '固执的、倔强的',
+        example: "He's too stubborn to admit he made a mistake.",
+        critNote: 'stubborn 精准命中“固执己见、不肯妥协”的语境！'
+      },
+      vague: {
+        word: 'not listening', ipa: '/nɒt ˈlɪsnɪŋ/', rarity: 'common',
+        hint: '短语 · 行为描述',
+        zh: '不听话（笼统表述）',
+        note: 'not listening 只描述表面动作，无法概括“性格固执”，应用 stubborn。'
+      },
+      wrongs: [
+        { word: 'determined', ipa: '/dɪˈtɜːrmɪnd/', rarity: 'rare', hint: '形容词 · 品质', zh: '意志坚定的（褒义）', why: 'determined 偏褒义，夸人有决心；形容不听劝的固执应用 stubborn。' },
+        { word: 'slim', ipa: '/slɪm/', rarity: 'common', hint: '形容词 · 外形', zh: '苗条的、纤细的', why: 'slim 形容身材苗条或机会渺茫，与性格固执无关。' },
+        { word: 'timid', ipa: '/ˈtɪmɪd/', rarity: 'rare', hint: '形容词 · 性格', zh: '胆小羞怯的', why: 'timid 表示胆小怯懦，和固执倔强恰恰相反。' }
+      ]
+    },
+    {
+      id: 'spot_on', starter: true,
+      category: '对话 · 赞同',
+      prompt: '表示完全同意：说得太准了！',
+      precise: {
+        word: 'spot on', ipa: '/spɒt ɒn/', rarity: 'rare',
+        hint: '短语 · 高度赞同',
+        zh: '一针见血、完全正确',
+        example: "Your prediction about the launch was spot on!",
+        critNote: 'spot on 是高频地道口语，表达“准到点子上、完全同意”！'
+      },
+      vague: {
+        word: 'very right', ipa: '/ˈveri raɪt/', rarity: 'common',
+        hint: '短语 · 评价',
+        zh: '非常对（中式生硬）',
+        note: '母语者很少说 very right，用 spot on 或 exactly 才地道！'
+      },
+      wrongs: [
+        { word: 'off the mark', ipa: '/ɒf ðə mɑːrk/', rarity: 'epic', hint: '习语 · 评价', zh: '偏离目标、说错了', why: 'off the mark 表示“没说到点子上、猜错了”，意思完全相反！' },
+        { word: 'close enough', ipa: '/kloʊs ɪˈnʌf/', rarity: 'common', hint: '短语 · 妥协', zh: '差不多凑合吧', why: 'close enough 带“勉强差不多”的妥协感，不是完全赞同。' },
+        { word: 'out of line', ipa: '/aʊt əv laɪn/', rarity: 'rare', hint: '短语 · 礼仪', zh: '越界失礼的', why: 'out of line 指言行过分越界，不是表示赞同。' }
+      ]
+    },
+    {
+      id: 'decline_overtime', starter: true,
+      category: '职场 · 委婉',
+      prompt: '委婉礼貌地拒绝老板周末加班',
+      precise: {
+        word: "I'm swamped this weekend", ipa: '/swɑːmpt/', rarity: 'rare',
+        hint: '职场口语 · 礼貌婉拒',
+        zh: '这周末实在安排满了（抽不开身）',
+        example: "Sorry, I'm swamped this weekend, but I can tackle it first thing Monday.",
+        critNote: 'swamped 既表达“实在忙不过来”又保持职场礼貌，完美化解！'
+      },
+      vague: {
+        word: "I can't work", ipa: '/aɪ kænt wɜːrk/', rarity: 'common',
+        hint: '直白拒绝 · 口语',
+        zh: '我不能工作（过于生硬）',
+        note: '“I can\'t work” 太干瘪缺乏缓冲，职场拒绝更推荐说明 swamped 或 prior commitments。'
+      },
+      wrongs: [
+        { word: 'No way!', ipa: '/noʊ weɪ/', rarity: 'common', hint: '感叹 · 强烈拒绝', zh: '门都没有！', why: 'No way! 语气过于冲动粗鲁，对老板说容易直接踩雷。' },
+        { word: 'Sounds great!', ipa: '/saʊndz ɡreɪt/', rarity: 'common', hint: '回应 · 积极同意', zh: '听起来太棒了！', why: 'Sounds great! 是爽快答应了，你不仅没拒绝还愉快加班了！' },
+        { word: 'Whatever', ipa: '/wʌtˈevər/', rarity: 'rare', hint: '口语 · 敷衍态度', zh: '随便吧、爱咋咋地', why: 'Whatever 带有明显的抵触和敷衍感，职场大忌。' }
+      ]
+    },
+    {
+      id: 'exhausted', starter: true,
+      category: '体感 · 精力',
+      prompt: '形容连轴转后筋疲力尽、彻底虚脱',
+      precise: {
+        word: 'exhausted', ipa: '/ɪɡˈzɔːstɪd/', rarity: 'common',
+        hint: '形容词 · 精力透支',
+        zh: '精疲力尽的、筋疲力竭',
+        example: "After three back-to-back meetings, I'm completely exhausted.",
+        critNote: 'exhausted 准确刻画精力被彻底榨干的疲惫感！'
+      },
+      vague: {
+        word: 'very tired', ipa: '/ˈveri ˈtaɪərd/', rarity: 'common',
+        hint: '短语 · 基础表达',
+        zh: '很累（程度偏平淡）',
+        note: 'very tired 过于平淡，表达筋疲力尽用 exhausted 或 wiped out 更精准。'
+      },
+      wrongs: [
+        { word: 'drowsy', ipa: '/ˈdraʊzi/', rarity: 'rare', hint: '形容词 · 睡意', zh: '昏昏欲睡、犯困的', why: 'drowsy 侧重“眼皮打架想睡觉”（如吃药犯困），不是体力透支。' },
+        { word: 'bored', ipa: '/bɔːrd/', rarity: 'common', hint: '形容词 · 情绪', zh: '无聊乏味的', why: 'bored 表示没事干觉得无聊，并非劳累虚脱。' },
+        { word: 'sluggish', ipa: '/ˈslʌɡɪʃ/', rarity: 'epic', hint: '形容词 · 状态', zh: '行动迟缓、没精神', why: 'sluggish 侧重反应迟钝、运转缓慢，不强调彻底虚脱。' }
+      ]
+    },
+    {
+      id: 'furious', starter: true,
+      category: '情绪 · 愤怒',
+      prompt: '形容气得暴跳如雷、怒不可遏',
+      precise: {
+        word: 'furious', ipa: '/ˈfjʊəriəs/', rarity: 'common',
+        hint: '形容词 · 极度愤怒',
+        zh: '狂怒的、暴跳如雷的',
+        example: "She was furious when she found out they lied to her.",
+        critNote: 'furious 爆发力十足，完美对应“怒不可遏”！'
+      },
+      vague: {
+        word: 'very angry', ipa: '/ˈveri ˈæŋɡri/', rarity: 'common',
+        hint: '短语 · 基础情绪',
+        zh: '非常生气（平铺直叙）',
+        note: 'very angry 过于平庸，升级成 furious 瞬间让情绪烈度拉满！'
+      },
+      wrongs: [
+        { word: 'annoyed', ipa: '/əˈnɔɪd/', rarity: 'common', hint: '形容词 · 轻度情绪', zh: '有点烦躁恼火', why: 'annoyed 只是轻微烦躁（如被噪音打扰），远不如暴跳如雷。' },
+        { word: 'grumpy', ipa: '/ˈɡrʌmpi/', rarity: 'rare', hint: '形容词 · 脾气', zh: '爱发牢骚、起床气', why: 'grumpy 指脾气别扭爱嘟囔，不是怒不可遏。' },
+        { word: 'anxious', ipa: '/ˈæŋkʃəs/', rarity: 'common', hint: '形容词 · 情绪', zh: '焦虑不安的', why: 'anxious 表示紧张担忧，而非暴怒。' }
+      ]
+    },
+    {
+      id: 'hilarious', starter: true,
+      category: '评价 · 幽默',
+      prompt: '形容脱口秀好笑到令人捧腹大笑',
+      precise: {
+        word: 'hilarious', ipa: '/hɪˈleəriəs/', rarity: 'common',
+        hint: '形容词 · 极度好笑',
+        zh: '爆笑的、令人捧腹的',
+        example: "That comedian's story about airport security was hilarious!",
+        critNote: 'hilarious 专治“笑到停不下来”，比 very funny 传神十倍！'
+      },
+      vague: {
+        word: 'very funny', ipa: '/ˈveri ˈfʌni/', rarity: 'common',
+        hint: '短语 · 基础评价',
+        zh: '很好笑（略显平淡）',
+        note: 'very funny 力度不够，赞叹“爆笑捧腹”一定要用 hilarious。'
+      },
+      wrongs: [
+        { word: 'amusing', ipa: '/əˈmjuːzɪŋ/', rarity: 'rare', hint: '形容词 · 趣味', zh: '饶有趣味、让人微笑', why: 'amusing 程度温和，只是让人会心一笑，达不到捧腹爆笑。' },
+        { word: 'ridiculous', ipa: '/rɪˈdɪkjələs/', rarity: 'rare', hint: '形容词 · 贬义评价', zh: '荒谬可笑、离谱的', why: 'ridiculous 含“荒唐离谱”的贬义，不是夸幽默好笑。' },
+        { word: 'sarcastic', ipa: '/sɑːrˈkæstɪk/', rarity: 'epic', hint: '形容词 · 语气', zh: '冷嘲热讽、阴阳怪气', why: 'sarcastic 指反话讽刺，不等于爆笑。' }
+      ]
+    },
+    {
+      id: 'freezing', starter: true,
+      category: '气象 · 温度',
+      prompt: '形容寒风刺骨、冷得快冻僵了',
+      precise: {
+        word: 'freezing', ipa: '/ˈfriːzɪŋ/', rarity: 'common',
+        hint: '形容词 · 刺骨严寒',
+        zh: '极冷的、快冻僵的',
+        example: "Turn up the heater—my hands are freezing!",
+        critNote: 'freezing 精准传递“冷到发抖、刺骨严寒”的体感！'
+      },
+      vague: {
+        word: 'very cold', ipa: '/ˈveri koʊld/', rarity: 'common',
+        hint: '短语 · 温度',
+        zh: '非常冷（基础表达）',
+        note: 'very cold 偏教科书感，日常口语表达冻僵了直接说 freezing！'
+      },
+      wrongs: [
+        { word: 'crisp', ipa: '/krɪsp/', rarity: 'rare', hint: '形容词 · 气候', zh: '清爽微凉的（舒适）', why: 'crisp 形容秋高气爽、凉得舒服，不是冷到冻僵。' },
+        { word: 'lukewarm', ipa: '/ˌluːkˈwɔːrm/', rarity: 'epic', hint: '形容词 · 温度', zh: '微温的、不冷不热', why: 'lukewarm 指温吞微热，既不烫也不冷。' },
+        { word: 'breezy', ipa: '/ˈbriːzi/', rarity: 'common', hint: '形容词 · 微风', zh: '微风拂面的', why: 'breezy 形容惬意的微风，与刺骨严寒无关。' }
+      ]
+    },
+    {
+      id: 'awkward', starter: true,
+      category: '社交 · 氛围',
+      prompt: '形容说错话后全场死寂、尴尬到脚趾抠地',
+      precise: {
+        word: 'awkward', ipa: '/ˈɔːkwərd/', rarity: 'common',
+        hint: '形容词 · 社交场面',
+        zh: '尴尬难堪的、令人不自在的',
+        example: "There was an awkward silence after he asked about her ex.",
+        critNote: 'awkward 是描述“社死、冷场尴尬”的第一精确词！'
+      },
+      vague: {
+        word: 'bad feeling', ipa: '/bæd ˈfiːlɪŋ/', rarity: 'common',
+        hint: '短语 · 笼统感受',
+        zh: '不好的感觉（太模糊）',
+        note: 'bad feeling 范围太广，表达“社交尴尬冷场”要用 awkward。'
+      },
+      wrongs: [
+        { word: 'weird', ipa: '/wɪrd/', rarity: 'common', hint: '形容词 · 怪异', zh: '古怪离奇的', why: 'weird 侧重奇怪反常，不专指冷场尴尬。' },
+        { word: 'humble', ipa: '/ˈhʌmbl/', rarity: 'rare', hint: '形容词 · 品格', zh: '谦逊低调的', why: 'humble 是夸人谦虚，和尴尬毫无关连。' },
+        { word: 'hostile', ipa: '/ˈhɒstaɪl/', rarity: 'epic', hint: '形容词 · 敌意', zh: '充满敌意的', why: 'hostile 指充满敌意和对抗，而不仅是冷场尴尬。' }
+      ]
+    },
+    {
+      id: 'thrilled', starter: true,
+      category: '情绪 · 喜悦',
+      prompt: '形容收到梦校录取通知、激动得心花怒放',
+      precise: {
+        word: 'thrilled', ipa: '/θrɪld/', rarity: 'rare',
+        hint: '形容词 · 狂喜兴奋',
+        zh: '兴奋不已的、欣喜若狂的',
+        example: "I'm thrilled to announce that I got the scholarship!",
+        critNote: 'thrilled 充满雀跃与兴奋感，比 very happy 高级太多！'
+      },
+      vague: {
+        word: 'very happy', ipa: '/ˈveri ˈhæpi/', rarity: 'common',
+        hint: '短语 · 基础情绪',
+        zh: '非常开心（缺少张力）',
+        note: 'very happy 太平淡，表达激动雀跃推荐 thrilled 或 over the moon。'
+      },
+      wrongs: [
+        { word: 'content', ipa: '/kənˈtent/', rarity: 'rare', hint: '形容词 · 心境', zh: '平静知足的', why: 'content 是岁月静好式的满足，缺乏激动兴奋的火花。' },
+        { word: 'relieved', ipa: '/rɪˈliːvd/', rarity: 'common', hint: '形容词 · 释然', zh: '松了一口气的', why: 'relieved 强调“警报解除、如释重负”，不是心花怒放。' },
+        { word: 'smug', ipa: '/smʌɡ/', rarity: 'epic', hint: '形容词 · 贬义神态', zh: '沾沾自喜、洋洋得意的', why: 'smug 含贬义，形容令人反感的自鸣得意。' }
+      ]
+    },
+    {
+      id: 'procrastinate', starter: true,
+      category: '行为 · 效率',
+      prompt: '形容明知死线将至却疯狂刷手机、一再拖延',
+      precise: {
+        word: 'procrastinate', ipa: '/prəˈkræstɪneɪt/', rarity: 'rare',
+        hint: '动词 · 行为习惯',
+        zh: '拖延、磨蹭逃避任务',
+        example: "I always procrastinate by cleaning my desk before writing a report.",
+        critNote: 'procrastinate 精准打击“拖延症”，区分于客观安排延期！'
+      },
+      vague: {
+        word: 'do it later', ipa: '/duː ɪt ˈleɪtər/', rarity: 'common',
+        hint: '短语 · 动作',
+        zh: '晚点再做（丢失语义）',
+        note: 'do it later 只是中性安排，没传达“明知该做却拖延”的心理，应用 procrastinate。'
+      },
+      wrongs: [
+        { word: 'postpone', ipa: '/poʊstˈpoʊn/', rarity: 'common', hint: '动词 · 正式日程', zh: '（客观决定）推迟延期', why: 'postpone 指正式把会议/活动改期，不是个人拖延症。' },
+        { word: 'abandon', ipa: '/əˈbændən/', rarity: 'rare', hint: '动词 · 放弃', zh: '彻底抛弃、放弃', why: 'abandon 是直接撂挑子不干了，而不是拖着没做。' },
+        { word: 'rush', ipa: '/rʌʃ/', rarity: 'common', hint: '动词 · 速度', zh: '仓促赶工', why: 'rush 是火急火燎赶工，往往是拖延之后的后果。' }
+      ]
+    },
+
+    // ---------- REWARD POOL: RARE & EPIC IDIOMS / ADVANCED VOCAB (15) ----------
+    {
+      id: 'break_the_ice', starter: false,
+      category: '习语 · 社交',
+      prompt: '在满屋陌生人的聚会上讲个笑话打破冷场',
+      precise: {
+        word: 'break the ice', ipa: '/breɪk ði aɪs/', rarity: 'epic',
+        hint: '史诗习语 · 社交破冰',
+        zh: '破冰、打破僵局与冷场',
+        example: "She told a quick joke to break the ice at the workshop.",
+        critNote: 'break the ice 完美对应“社交破冰”，史诗级暴击！'
+      },
+      vague: {
+        word: 'start talking', ipa: '/stɑːrt ˈtɔːkɪŋ/', rarity: 'common',
+        hint: '短语 · 基础动作',
+        zh: '开始说话（毫无画面感）',
+        note: 'start talking 太直白，用 break the ice 才精准表达“化解初见尴尬”。'
+      },
+      wrongs: [
+        { word: 'walk on thin ice', ipa: '/wɔːk ɒn θɪn aɪs/', rarity: 'epic', hint: '习语 · 风险', zh: '如履薄冰、处境危险', why: 'walk on thin ice 指行事极度冒险，和社交破冰完全不同！' },
+        { word: 'cold shoulder', ipa: '/koʊld ˈʃoʊldər/', rarity: 'rare', hint: '习语 · 冷漠', zh: '冷落某人、吃闭门羹', why: 'give someone the cold shoulder 是故意冷落，反而更冷场了！' },
+        { word: 'burn bridges', ipa: '/bɜːrn ˈbrɪdʒɪz/', rarity: 'rare', hint: '习语 · 关系', zh: '过河拆桥、自断后路', why: 'burn bridges 指彻底闹翻断绝关系。' }
+      ]
+    },
+    {
+      id: 'call_it_a_day', starter: false,
+      category: '习语 · 职场',
+      prompt: '忙碌到傍晚，招呼大家“今天就到这儿，收工下班吧”',
+      precise: {
+        word: 'call it a day', ipa: '/kɔːl ɪt ə deɪ/', rarity: 'epic',
+        hint: '史诗习语 · 收工结束',
+        zh: '今天就到此为止、收工下班',
+        example: "We've fixed all the critical bugs—let's call it a day.",
+        critNote: 'call it a day 是欧美职场最高频的“收工啦”地道表达！'
+      },
+      vague: {
+        word: 'stop work now', ipa: '/stɒp wɜːrk naʊ/', rarity: 'common',
+        hint: '短语 · 命令感',
+        zh: '现在停止工作（偏生硬）',
+        note: 'stop work now 像机器指令，地道自然的收工说法是 call it a day。'
+      },
+      wrongs: [
+        { word: 'take a rain check', ipa: '/teɪk ə reɪn tʃek/', rarity: 'epic', hint: '习语 · 邀约', zh: '改天再约、这次先谢绝', why: 'take a rain check 用于婉拒邀约并希望改日再聚，不是下班收工。' },
+        { word: 'start from scratch', ipa: '/stɑːrt frəm skrætʃ/', rarity: 'rare', hint: '习语 · 重来', zh: '从零开始、白手起家', why: 'start from scratch 是从头再来，和你准备下班相反！' },
+        { word: 'pull an all-nighter', ipa: '/pʊl ən ɔːl ˈnaɪtər/', rarity: 'rare', hint: '习语 · 熬夜', zh: '通宵熬夜干活', why: 'pull an all-nighter 是通宵不睡，彻底告别下班了。' }
+      ]
+    },
+    {
+      id: 'piece_of_cake', starter: false,
+      category: '习语 · 难度',
+      prompt: '形容这道考题轻而易举、简直小菜一碟',
+      precise: {
+        word: 'piece of cake', ipa: '/piːs əv keɪk/', rarity: 'rare',
+        hint: '经典习语 · 轻松拿捏',
+        zh: '小菜一碟、轻而易举',
+        example: "With enough practice, that interview will be a piece of cake.",
+        critNote: 'piece of cake 轻松俏皮，瞬间打破“太简单”语境盾！'
+      },
+      vague: {
+        word: 'very easy', ipa: '/ˈveri ˈiːzi/', rarity: 'common',
+        hint: '短语 · 基础评价',
+        zh: '非常简单（过于朴素）',
+        note: 'very easy 太单调，换上 piece of cake 或 a breeze 立刻鲜活！'
+      },
+      wrongs: [
+        { word: 'cup of tea', ipa: '/kʌp əv tiː/', rarity: 'rare', hint: '习语 · 喜好', zh: '合某人口味、心头好', why: 'cup of tea 指“某人喜欢/擅长的事”，并不直接表示任务简单。' },
+        { word: 'icing on the cake', ipa: '/ˈaɪsɪŋ ɒn ðə keɪk/', rarity: 'epic', hint: '习语 · 加分项', zh: '锦上添花', why: 'icing on the cake 意思是“好上加好、锦上添花”，不是小菜一碟。' },
+        { word: 'tough nut to crack', ipa: '/tʌf nʌt/', rarity: 'epic', hint: '习语 · 棘手', zh: '难啃的硬骨头', why: 'tough nut to crack 表示极难解决的问题，意思刚好相反！' }
+      ]
+    },
+    {
+      id: 'under_the_weather', starter: false,
+      category: '习语 · 健康',
+      prompt: '委婉告诉同事自己今天有点不舒服、略感抱恙',
+      precise: {
+        word: 'under the weather', ipa: '/ˈʌndər ðə ˈweðər/', rarity: 'epic',
+        hint: '史诗习语 · 身体欠佳',
+        zh: '身体有点不舒服、略感抱恙',
+        example: "I'm feeling a bit under the weather, so I'll work from home today.",
+        critNote: 'under the weather 委婉地道，既不夸张又清晰表达身体欠佳！'
+      },
+      vague: {
+        word: 'a little sick', ipa: '/ə ˈlɪtl sɪk/', rarity: 'common',
+        hint: '短语 · 直白表达',
+        zh: '有一点生病（偏直白）',
+        note: 'a little sick 略显生硬（且英式里 sick 常指想吐），under the weather 更自然得体。'
+      },
+      wrongs: [
+        { word: 'on cloud nine', ipa: '/ɒn klaʊd naɪn/', rarity: 'rare', hint: '习语 · 心情', zh: '欣喜若狂、乐上云霄', why: 'on cloud nine 形容极度开心，和生病抱恙完全相反！' },
+        { word: 'in hot water', ipa: '/ɪn hɒt ˈwɔːtər/', rarity: 'rare', hint: '习语 · 麻烦', zh: '陷入大麻烦、水深火热', why: 'in hot water 指惹上麻烦被问责，不是身体不适。' },
+        { word: 'storm in a teacup', ipa: '/stɔːrm ɪn ə ˈtiːkʌp/', rarity: 'epic', hint: '习语 · 夸张', zh: '小题大做、大惊小怪', why: 'storm in a teacup 指为小事大吵大闹，与健康无关。' }
+      ]
+    },
+    {
+      id: 'hit_the_nail', starter: false,
+      category: '习语 · 洞察',
+      prompt: '称赞对方分析一针见血、正好说到最核心的点子上',
+      precise: {
+        word: 'hit the nail on the head', ipa: '/hɪt ðə neɪl/', rarity: 'epic',
+        hint: '史诗习语 · 精准洞察',
+        zh: '一针见血、正中要害',
+        example: "You really hit the nail on the head with that diagnosis.",
+        critNote: 'hit the nail on the head 如同神兵利器，精准破盾！'
+      },
+      vague: {
+        word: 'say the right thing', ipa: '/seɪ ðə raɪt θɪŋ/', rarity: 'common',
+        hint: '短语 · 笼统赞扬',
+        zh: '说了正确的话（欠火候）',
+        note: 'say the right thing 太平淡，夸人“一针见血”应用 hit the nail on the head！'
+      },
+      wrongs: [
+        { word: 'beat around the bush', ipa: '/biːt əˈraʊnd ðə bʊʃ/', rarity: 'epic', hint: '习语 · 表达方式', zh: '拐弯抹角、旁敲侧击', why: 'beat around the bush 是兜圈子不直说，与一针见血完全相反！' },
+        { word: 'bark up the wrong tree', ipa: '/bɑːrk ʌp ðə rɒŋ triː/', rarity: 'rare', hint: '习语 · 误判', zh: '找错方向、错怪对象', why: 'bark up the wrong tree 指方向搞错了。' },
+        { word: 'miss the boat', ipa: '/mɪs ðə boʊt/', rarity: 'rare', hint: '习语 · 机会', zh: '错失良机', why: 'miss the boat 指错过好机会，不是说到点子上。' }
+      ]
+    },
+    {
+      id: 'bite_the_bullet', starter: false,
+      category: '习语 · 勇气',
+      prompt: '明知看牙医很痛苦，还是决定硬着头皮上',
+      precise: {
+        word: 'bite the bullet', ipa: '/baɪt ðə ˈbʊlɪt/', rarity: 'epic',
+        hint: '史诗习语 · 迎难而上',
+        zh: '咬紧牙关、硬着头皮去做',
+        example: "I hate public speaking, but I'll bite the bullet and present.",
+        critNote: 'bite the bullet 源于战地典故，精准表达“硬着头皮直面困难”！'
+      },
+      vague: {
+        word: 'do the hard thing', ipa: '/duː ðə hɑːrd θɪŋ/', rarity: 'common',
+        hint: '短语 · 直译',
+        zh: '做困难的事（偏干瘪）',
+        note: 'do the hard thing 过于直白，表达“咬牙硬上”用 bite the bullet 极具感染力！'
+      },
+      wrongs: [
+        { word: 'chicken out', ipa: '/ˈtʃɪkɪn aʊt/', rarity: 'rare', hint: '短语 · 怯场', zh: '临阵退缩、认怂', why: 'chicken out 是害怕退缩了，和硬着头皮上截然相反！' },
+        { word: 'dodge a bullet', ipa: '/dɒdʒ ə ˈbʊlɪt/', rarity: 'epic', hint: '习语 · 运气', zh: '侥幸躲过一劫', why: 'dodge a bullet 指运气好避开了灾难，不是主动迎难而上。' },
+        { word: 'jump the gun', ipa: '/dʒʌmp ðə ɡʌn/', rarity: 'rare', hint: '习语 · 节奏', zh: '抢跑、操之过急', why: 'jump the gun 指时机未到就仓促行动。' }
+      ]
+    },
+    {
+      id: 'burn_midnight_oil', starter: false,
+      category: '习语 · 奋斗',
+      prompt: '形容考试前夜挑灯夜战、熬夜苦读赶工',
+      precise: {
+        word: 'burn the midnight oil', ipa: '/bɜːrn ðə ˈmɪdnaɪt ɔɪl/', rarity: 'epic',
+        hint: '史诗习语 · 熬夜苦战',
+        zh: '挑灯夜战、开夜车赶工',
+        example: "The design team burned the midnight oil to ship on time.",
+        critNote: 'burn the midnight oil 充满画面感，精准命中挑灯夜战！'
+      },
+      vague: {
+        word: 'work very late', ipa: '/wɜːrk ˈveri leɪt/', rarity: 'common',
+        hint: '短语 · 基础描述',
+        zh: '工作到很晚（偏平淡）',
+        note: 'work very late 略显平庸，用 burn the midnight oil 文采瞬间提升！'
+      },
+      wrongs: [
+        { word: 'hit the sack', ipa: '/hɪt ðə sæk/', rarity: 'rare', hint: '习语 · 作息', zh: '倒头大睡、上床睡觉', why: 'hit the sack 是去睡觉了，和熬夜苦读正好相反！' },
+        { word: 'sleep on it', ipa: '/sliːp ɒn ɪt/', rarity: 'rare', hint: '习语 · 决策', zh: '睡一觉明早再决定', why: 'sleep on it 指先放一放仔细考虑，不是挑灯夜战。' },
+        { word: 'call the shots', ipa: '/kɔːl ðə ʃɒts/', rarity: 'epic', hint: '习语 · 权力', zh: '发号施令、拍板做主', why: 'call the shots 指掌握主导权做决定。' }
+      ]
+    },
+    {
+      id: 'on_the_same_page', starter: false,
+      category: '习语 · 协作',
+      prompt: '开会前确认团队所有人达成共识、步调一致',
+      precise: {
+        word: 'on the same page', ipa: '/ɒn ðə seɪm peɪdʒ/', rarity: 'rare',
+        hint: '职场习语 · 对齐共识',
+        zh: '达成共识、步调一致',
+        example: "Let's review the timeline so everyone is on the same page.",
+        critNote: 'on the same page 是英语会议中“对齐认知”的王牌表达！'
+      },
+      vague: {
+        word: 'think the same', ipa: '/θɪŋk ðə seɪm/', rarity: 'common',
+        hint: '短语 · 基础表达',
+        zh: '想得一样（不够专业）',
+        note: 'think the same 略显稚嫩，职场同步目标用 on the same page 最地道。'
+      },
+      wrongs: [
+        { word: 'out of the loop', ipa: '/aʊt əv ðə luːp/', rarity: 'rare', hint: '习语 · 信息差', zh: '被蒙在鼓里、不知情', why: 'out of the loop 是没收到消息脱节了，与达成共识相反！' },
+        { word: 'read between the lines', ipa: '/riːd bɪˈtwiːn/', rarity: 'epic', hint: '习语 · 领悟', zh: '听出弦外之音', why: 'read between the lines 指领会言外之意，不是团队对齐。' },
+        { word: 'turn over a new leaf', ipa: '/tɜːrn ˈoʊvər/', rarity: 'epic', hint: '习语 · 改变', zh: '洗心革面、重新做人', why: 'turn over a new leaf 指改过自新开启新篇章。' }
+      ]
+    },
+    {
+      id: 'out_of_the_blue', starter: false,
+      category: '习语 · 意外',
+      prompt: '形容多年未见的老友毫无征兆、突然来电',
+      precise: {
+        word: 'out of the blue', ipa: '/aʊt əv ðə bluː/', rarity: 'rare',
+        hint: '经典习语 · 突如其来',
+        zh: '毫无征兆地、冷不防地',
+        example: "An old college friend texted me completely out of the blue.",
+        critNote: 'out of the blue 意如“晴空霹雳般突然”，地道极了！'
+      },
+      vague: {
+        word: 'very suddenly', ipa: '/ˈveri ˈsʌdnli/', rarity: 'common',
+        hint: '短语 · 副词',
+        zh: '非常突然地（略显单调）',
+        note: 'very suddenly 较生硬，母语者描述意料之外的突发事件常用 out of the blue。'
+      },
+      wrongs: [
+        { word: 'once in a blue moon', ipa: '/wʌns ɪn ə bluː muːn/', rarity: 'epic', hint: '习语 · 频率', zh: '千载难逢、极少发生', why: 'once in a blue moon 强调频率极低，而非“毫无征兆地突然”。' },
+        { word: 'feeling blue', ipa: '/ˈfiːlɪŋ bluː/', rarity: 'common', hint: '短语 · 情绪', zh: '情绪低落忧郁', why: 'feeling blue 是心情郁闷，和突发事件无关。' },
+        { word: 'in the nick of time', ipa: '/nɪk əv taɪm/', rarity: 'rare', hint: '习语 · 时机', zh: '千钧一发、刚好赶上', why: 'in the nick of time 强调最后一刻惊险赶上。' }
+      ]
+    },
+    {
+      id: 'spill_the_beans', starter: false,
+      category: '习语 · 秘密',
+      prompt: '形容没憋住说漏嘴，把惊喜派对的秘密抖了出来',
+      precise: {
+        word: 'spill the beans', ipa: '/spɪl ðə biːnz/', rarity: 'rare',
+        hint: '经典习语 · 泄密',
+        zh: '说漏嘴、泄露秘密',
+        example: "Don't spill the beans about the surprise party!",
+        critNote: 'spill the beans 生动俏皮，一击粉碎护盾！'
+      },
+      vague: {
+        word: 'tell the secret', ipa: '/tel ðə ˈsiːkrət/', rarity: 'common',
+        hint: '短语 · 直白表达',
+        zh: '说出秘密（缺少风趣）',
+        note: 'tell the secret 过于直白，spill the beans 才带“不小心抖出来”的生动感。'
+      },
+      wrongs: [
+        { word: 'keep it under wraps', ipa: '/ˈʌndər ræps/', rarity: 'epic', hint: '习语 · 保密', zh: '严格保密、秘而不宣', why: 'keep it under wraps 是藏严实保密，与说漏嘴完全相反！' },
+        { word: 'bite your tongue', ipa: '/baɪt jʊr tʌŋ/', rarity: 'rare', hint: '习语 · 克制', zh: '强忍住没说出口', why: 'bite your tongue 是硬生生把话咽回去，没有泄密。' },
+        { word: 'cry over spilled milk', ipa: '/spɪld mɪlk/', rarity: 'epic', hint: '习语 · 后悔', zh: '为无法挽回的事懊悔', why: 'cry over spilled milk 指事后徒劳后悔，不是说漏嘴。' }
+      ]
+    },
+    {
+      id: 'cost_arm_leg', starter: false,
+      category: '习语 · 消费',
+      prompt: '夸张吐槽这台新款相机贵得离谱、肉疼到不行',
+      precise: {
+        word: 'cost an arm and a leg', ipa: '/kɒst ən ɑːrm/', rarity: 'epic',
+        hint: '史诗习语 · 天价昂贵',
+        zh: '贵得离谱、花大价钱',
+        example: "Renting near downtown costs an arm and a leg these days.",
+        critNote: 'cost an arm and a leg 把“贵到肉疼”演绎得淋漓尽致！'
+      },
+      vague: {
+        word: 'very expensive', ipa: '/ˈveri ɪkˈspensɪv/', rarity: 'common',
+        hint: '短语 · 价格',
+        zh: '非常贵（不够生动）',
+        note: 'very expensive 只是陈述事实，吐槽贵得离谱用 cost an arm and a leg 更传神！'
+      },
+      wrongs: [
+        { word: 'a dime a dozen', ipa: '/ə daɪm ə ˈdʌzn/', rarity: 'epic', hint: '习语 · 廉价', zh: '烂大街、不值钱', why: 'a dime a dozen 形容到处都是非常便宜，和天价昂贵完全相反！' },
+        { word: 'break even', ipa: '/breɪk ˈiːvn/', rarity: 'rare', hint: '商业 · 盈亏', zh: '收支平衡、不赚不赔', why: 'break even 指生意保本不亏，不是东西太贵。' },
+        { word: 'foot the bill', ipa: '/fʊt ðə bɪl/', rarity: 'rare', hint: '习语 · 买单', zh: '买单付账', why: 'foot the bill 指承担费用结账，不形容价格离谱。' }
+      ]
+    },
+    {
+      id: 'meticulous', starter: false,
+      category: '高阶词 · 专业',
+      prompt: '称赞工匠做事一丝不苟、连 1 毫米细节都极尽考究',
+      precise: {
+        word: 'meticulous', ipa: '/məˈtɪkjələs/', rarity: 'rare',
+        hint: '高阶形容词 · 匠心',
+        zh: '一丝不苟的、极其注重细节的',
+        example: "Her meticulous research uncovered three hidden flaws.",
+        critNote: 'meticulous 是 C1 级优雅褒义词，精准致敬极致细节控！'
+      },
+      vague: {
+        word: 'very careful', ipa: '/ˈveri ˈkerfl/', rarity: 'common',
+        hint: '短语 · 基础品质',
+        zh: '非常小心（格局偏小）',
+        note: 'very careful 只表示小心谨慎，缺乏 meticulous 的“精密考究”之美。'
+      },
+      wrongs: [
+        { word: 'fussy', ipa: '/ˈfʌsi/', rarity: 'rare', hint: '形容词 · 贬义', zh: '吹毛求疵、爱挑剔的', why: 'fussy 带贬义，形容让人心烦的过分挑剔，不是夸一丝不苟。' },
+        { word: 'reckless', ipa: '/ˈrekləs/', rarity: 'common', hint: '形容词 · 行为', zh: '鲁莽草率、不计后果', why: 'reckless 是毛躁鲁莽，和一丝不苟完全相反！' },
+        { word: 'cautious', ipa: '/ˈkɔːʃəs/', rarity: 'common', hint: '形容词 · 防备', zh: '小心翼翼防备风险', why: 'cautious 强调躲避风险的谨慎，不强调打磨细节。' }
+      ]
+    },
+    {
+      id: 'overwhelmed', starter: false,
+      category: '高阶词 · 压力',
+      prompt: '形容十件事同时砸来，压力山大、压得喘不过气',
+      precise: {
+        word: 'overwhelmed', ipa: '/ˌoʊvərˈwelmd/', rarity: 'rare',
+        hint: '高阶形容词 · 承压',
+        zh: '不堪重负的、压得喘不过气',
+        example: "With deadlines piling up, he felt completely overwhelmed.",
+        critNote: 'overwhelmed 精准传递“被浪潮淹没般的不堪重负”！'
+      },
+      vague: {
+        word: 'too much work', ipa: '/tuː mʌtʃ wɜːrk/', rarity: 'common',
+        hint: '短语 · 客观陈述',
+        zh: '工作太多（未触及感受）',
+        note: 'too much work 只是描述任务量，用 overwhelmed 才能精准说出心理窒息感。'
+      },
+      wrongs: [
+        { word: 'indifferent', ipa: '/ɪnˈdɪfrənt/', rarity: 'rare', hint: '形容词 · 态度', zh: '漠不关心、无动于衷', why: 'indifferent 是毫不在意，与压力山大完全相反！' },
+        { word: 'distracted', ipa: '/dɪˈstræktɪd/', rarity: 'common', hint: '形容词 · 专注度', zh: '走神分心的', why: 'distracted 指注意力被分散，并非不堪重负。' },
+        { word: 'serene', ipa: '/səˈriːn/', rarity: 'epic', hint: '形容词 · 心境', zh: '宁静安详的', why: 'serene 形容心如止水般宁静。' }
+      ]
+    },
+    {
+      id: 'skeptical', starter: false,
+      category: '高阶词 · 思辨',
+      prompt: '听到“三天暴富”广告时，心中半信半疑、持怀疑态度',
+      precise: {
+        word: 'skeptical', ipa: '/ˈskeptɪkəl/', rarity: 'rare',
+        hint: '高阶形容词 · 理性质疑',
+        zh: '持怀疑态度的、半信半疑的',
+        example: "Investors remain skeptical about the overnight growth claim.",
+        critNote: 'skeptical 精准传达冷静理性的质疑，一剑破盾！'
+      },
+      vague: {
+        word: 'not sure', ipa: '/nɒt ʃʊr/', rarity: 'common',
+        hint: '短语 · 模糊态',
+        zh: '不确定（缺乏质疑感）',
+        note: 'not sure 只是拿不准，skeptical 才包含“明显觉得不太靠谱”的审慎质疑。'
+      },
+      wrongs: [
+        { word: 'gullible', ipa: '/ˈɡʌləbl/', rarity: 'epic', hint: '形容词 · 性格', zh: '轻信易骗的', why: 'gullible 指别人说什么都傻信，和持怀疑态度完全相反！' },
+        { word: 'convinced', ipa: '/kənˈvɪnst/', rarity: 'common', hint: '形容词 · 信念', zh: '深信不疑的', why: 'convinced 是完全被说服相信了！' },
+        { word: 'cynical', ipa: '/ˈsɪnɪkl/', rarity: 'epic', hint: '形容词 · 贬义', zh: '愤世嫉俗、认定人皆自私', why: 'cynical 偏愤世嫉俗地揣测人性阴暗，比单纯怀疑某事重得多。' }
+      ]
+    },
+    {
+      id: 'blessing_disguise', starter: false,
+      category: '习语 · 哲理',
+      prompt: '没赶上航班却躲过暴雪延误，感慨真是“塞翁失马、因祸得福”',
+      precise: {
+        word: 'a blessing in disguise', ipa: '/ˈblesɪŋ ɪn dɪsˈɡaɪz/', rarity: 'epic',
+        hint: '史诗习语 · 峰回路转',
+        zh: '因祸得福、塞翁失马',
+        example: "Losing that toxic job turned out to be a blessing in disguise.",
+        critNote: 'a blessing in disguise 意境绝佳，史诗级暴击贯穿护盾！'
+      },
+      vague: {
+        word: 'bad becomes good', ipa: '/bæd bɪˈkʌmz ɡʊd/', rarity: 'common',
+        hint: '短语 · 逐字翻译',
+        zh: '坏事变好事（过于生硬）',
+        note: 'bad becomes good 太生硬，地道表达“因祸得福”就是 a blessing in disguise！'
+      },
+      wrongs: [
+        { word: 'the last straw', ipa: '/ðə læst strɔː/', rarity: 'rare', hint: '习语 · 崩溃点', zh: '压垮骆驼的最后一根稻草', why: 'the last straw 指彻底让人忍无可忍的最后一件坏事，不是因祸得福！' },
+        { word: 'double-edged sword', ipa: '/ˌdʌbl edʒd sɔːrd/', rarity: 'rare', hint: '习语 · 利弊', zh: '双刃剑（有利有弊）', why: 'double-edged sword 指同时存在好处和隐患，不强调先祸后福。' },
+        { word: 'silver spoon', ipa: '/ˈsɪlvər spuːn/', rarity: 'epic', hint: '习语 · 出身', zh: '含着金汤匙出生', why: 'born with a silver spoon 指家境优渥。' }
+      ]
+    }
+  ];
+
+  const SCENARIO_MAP = Object.fromEntries(SCENARIOS.map(s => [s.id, s]));
+
+  /* ================================================================
+     2. 5 ESCALATING DUNGEON MONSTERS (Custom Illustrated SVGs)
+     ================================================================ */
+  const MONSTERS = [
+    {
+      floor: 1, name: '雾沼史莱姆', title: 'Miasma Slime', maxHp: 72, minAtk: 10, maxAtk: 12, gold: 45, boss: false,
+      svg: `
+        <svg viewBox="0 0 220 210" width="220" height="210">
+          <defs>
+            <radialGradient id="slimeBody" cx="42%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#8cf7cc"/>
+              <stop offset="52%" stop-color="#28b888"/>
+              <stop offset="100%" stop-color="#0f5348"/>
+            </radialGradient>
+            <radialGradient id="slimeGlow" cx="50%" cy="55%" r="50%">
+              <stop offset="0%" stop-color="#58ffc4" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#28b888" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="110" cy="186" rx="74" ry="14" fill="rgba(0,0,0,0.45)"/>
+          <circle cx="110" cy="116" r="88" fill="url(#slimeGlow)"/>
+          <!-- Floating Miasma Droplets -->
+          <circle cx="42" cy="74" r="7" fill="#63f0bc" opacity="0.72"/>
+          <circle cx="180" cy="64" r="9" fill="#4ce3b0" opacity="0.65"/>
+          <circle cx="164" cy="40" r="4.5" fill="#9bffdc" opacity="0.8"/>
+          <!-- Main Translucent Slime Body -->
+          <path d="M36,162 C26,118 46,56 108,48 C166,42 192,108 184,158 C178,184 148,188 110,188 C68,188 42,184 36,162 Z"
+                fill="url(#slimeBody)" stroke="#9affdc" stroke-width="2.5"/>
+          <!-- Internal Arcane Crystal & Bubbles -->
+          <polygon points="110,68 122,90 110,112 98,90" fill="rgba(255,235,148,0.42)" stroke="#ffe896" stroke-width="1.5"/>
+          <circle cx="68" cy="146" r="10" fill="rgba(195,255,236,0.22)"/>
+          <circle cx="150" cy="142" r="13" fill="rgba(195,255,236,0.18)"/>
+          <!-- Specular Highlight -->
+          <path d="M60,84 Q78,64 102,64" fill="none" stroke="rgba(255,255,255,0.6)" stroke-width="5" stroke-linecap="round"/>
+          <!-- Fierce Glowing Eyes -->
+          <path d="M72,116 L94,124 L76,134 Z" fill="#fff7c2" stroke="#0c3c33" stroke-width="2"/>
+          <path d="M148,116 L126,124 L144,134 Z" fill="#fff7c2" stroke="#0c3c33" stroke-width="2"/>
+          <!-- Jagged Grin -->
+          <path d="M84,150 Q110,164 136,150 Q124,154 110,152 Q96,154 84,150 Z" fill="#0d3b32"/>
+        </svg>`
+    },
+    {
+      floor: 2, name: '符文石像鬼', title: 'Runic Gargoyle', maxHp: 96, minAtk: 13, maxAtk: 15, gold: 65, boss: false,
+      svg: `
+        <svg viewBox="0 0 240 220" width="236" height="216">
+          <defs>
+            <linearGradient id="stoneGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7c7596"/>
+              <stop offset="55%" stop-color="#48425e"/>
+              <stop offset="100%" stop-color="#221e30"/>
+            </linearGradient>
+            <linearGradient id="wingGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#585075"/>
+              <stop offset="100%" stop-color="#241e36"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="120" cy="196" rx="72" ry="13" fill="rgba(0,0,0,0.48)"/>
+          <!-- Arcane Rune Halo -->
+          <circle cx="120" cy="76" r="56" fill="none" stroke="#b985ff" stroke-width="2" stroke-dasharray="6 7" opacity="0.65"/>
+          <!-- Left & Right Bat Stone Wings -->
+          <path d="M90,104 L18,46 L28,108 L46,98 L40,136 L86,128 Z" fill="url(#wingGrad)" stroke="#9a90bd" stroke-width="2"/>
+          <path d="M150,104 L222,46 L212,108 L194,98 L200,136 L154,128 Z" fill="url(#wingGrad)" stroke="#9a90bd" stroke-width="2"/>
+          <!-- Torso & Pedestal Claws -->
+          <path d="M84,102 L156,102 L148,176 L92,176 Z" fill="url(#stoneGrad)" stroke="#a9a1c9" stroke-width="2"/>
+          <!-- Glowing Chest Rune -->
+          <path d="M120,114 L132,134 L120,154 L108,134 Z" fill="rgba(185,133,255,0.28)" stroke="#d3b0ff" stroke-width="2"/>
+          <!-- Horned Gargoyle Head -->
+          <path d="M94,54 L80,26 L108,46 L132,46 L160,26 L146,54 L152,92 L120,106 L88,92 Z"
+                fill="url(#stoneGrad)" stroke="#b8b0d8" stroke-width="2"/>
+          <!-- Glowing Amethyst Eyes -->
+          <polygon points="98,72 114,77 102,84" fill="#d99bff"/>
+          <polygon points="142,72 126,77 138,84" fill="#d99bff"/>
+          <!-- Claws -->
+          <path d="M82,174 L96,192 L106,174 M134,174 L144,192 L158,174" stroke="#b8b0d8" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </svg>`
+    },
+    {
+      floor: 3, name: '暗影书灵', title: 'Tome Wraith', maxHp: 118, minAtk: 15, maxAtk: 17, gold: 85, boss: false,
+      svg: `
+        <svg viewBox="0 0 240 220" width="236" height="216">
+          <defs>
+            <linearGradient id="cloakGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3a2f6e"/>
+              <stop offset="60%" stop-color="#1b1638"/>
+              <stop offset="100%" stop-color="#0d0b1c" stop-opacity="0.25"/>
+            </linearGradient>
+            <radialGradient id="soulAura" cx="50%" cy="45%" r="52%">
+              <stop offset="0%" stop-color="#58dcff" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#58dcff" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="120" cy="108" r="90" fill="url(#soulAura)"/>
+          <!-- Floating Ethereal Cloak -->
+          <path d="M120,24 C86,28 70,56 64,104 L42,182 Q74,166 94,194 Q120,170 146,194 Q166,166 198,182 L176,104 C170,56 154,28 120,24 Z"
+                fill="url(#cloakGrad)" stroke="#70d6ff" stroke-width="2"/>
+          <!-- Deep Hood Void -->
+          <ellipse cx="120" cy="70" rx="28" ry="30" fill="#080612" stroke="#6cc8f5" stroke-width="1.5"/>
+          <!-- Piercing Cyan Spirit Eyes -->
+          <circle cx="109" cy="68" r="5" fill="#82f0ff"/>
+          <circle cx="131" cy="68" r="5" fill="#82f0ff"/>
+          <path d="M100,68 L118,68 M122,68 L140,68" stroke="#c7f9ff" stroke-width="1.5" opacity="0.7"/>
+          <!-- Floating Arcane Grimoire -->
+          <g transform="translate(120, 134)">
+            <path d="M-46,-14 Q-22,-26 0,-12 Q22,-26 46,-14 L42,20 Q20,8 0,20 Q-20,8 -42,20 Z"
+                  fill="#2d1e4a" stroke="#f0be59" stroke-width="2.5"/>
+            <path d="M-38,-8 Q-18,-18 0,-6 Q18,-18 38,-8 L35,14 Q18,4 0,14 Q-18,4 -35,14 Z"
+                  fill="#f7ecd2" opacity="0.9"/>
+            <line x1="0" y1="-10" x2="0" y2="18" stroke="#b57a28" stroke-width="2"/>
+            <!-- Glowing Runes rising from book -->
+            <text x="-22" y="-22" fill="#82f0ff" font-size="13" font-family="serif" font-weight="bold">A</text>
+            <text x="12" y="-26" fill="#ffd97d" font-size="14" font-family="serif" font-weight="bold">Ω</text>
+          </g>
+        </svg>`
+    },
+    {
+      floor: 4, name: '炼狱骑士', title: 'Cinder Knight', maxHp: 142, minAtk: 17, maxAtk: 20, gold: 110, boss: false,
+      svg: `
+        <svg viewBox="0 0 240 220" width="238" height="218">
+          <defs>
+            <linearGradient id="armorMetal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#5a4957"/>
+              <stop offset="50%" stop-color="#2b212b"/>
+              <stop offset="100%" stop-color="#140e15"/>
+            </linearGradient>
+            <linearGradient id="magmaBlade" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff0a8"/>
+              <stop offset="45%" stop-color="#ff8c2e"/>
+              <stop offset="100%" stop-color="#c92434"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="120" cy="198" rx="76" ry="13" fill="rgba(0,0,0,0.52)"/>
+          <!-- Fiery Cape -->
+          <path d="M74,90 L38,188 L120,174 L202,188 L166,90 Z" fill="#5e1622" opacity="0.88"/>
+          <!-- Molten Broadsword -->
+          <path d="M188,26 L200,38 L178,158 L164,154 Z" fill="url(#magmaBlade)" stroke="#ffe599" stroke-width="1.5"/>
+          <rect x="156" y="148" width="32" height="8" rx="3" fill="#d4a652" transform="rotate(10 172 152)"/>
+          <!-- Pauldrons & Chestplate -->
+          <path d="M56,96 Q84,74 120,88 Q156,74 184,96 L168,144 L154,186 L86,186 L72,144 Z"
+                fill="url(#armorMetal)" stroke="#d9773b" stroke-width="2.2"/>
+          <!-- Glowing Magma Chest Cracks -->
+          <path d="M120,104 L112,130 L126,144 L118,168" fill="none" stroke="#ff9a36" stroke-width="3" stroke-linecap="round"/>
+          <!-- Horned Greathelm -->
+          <path d="M90,46 Q70,22 64,46 Q74,64 88,68" fill="#d4a652" stroke="#ffe7a6" stroke-width="1.5"/>
+          <path d="M150,46 Q170,22 176,46 Q166,64 152,68" fill="#d4a652" stroke="#ffe7a6" stroke-width="1.5"/>
+          <path d="M90,46 L120,32 L150,46 L146,88 L120,98 L94,88 Z" fill="url(#armorMetal)" stroke="#e5a94c" stroke-width="2"/>
+          <!-- Glowing Visor Slit -->
+          <path d="M100,66 L140,66 L134,74 L106,74 Z" fill="#ff7326"/>
+          <circle cx="111" cy="70" r="3" fill="#fff4b8"/>
+          <circle cx="129" cy="70" r="3" fill="#fff4b8"/>
+        </svg>`
+    },
+    {
+      floor: 5, name: '词源古龙 · 莱克西昂', title: 'BOSS · Lexicon Wyrm', maxHp: 185, minAtk: 20, maxAtk: 24, gold: 220, boss: true,
+      svg: `
+        <svg viewBox="0 0 280 230" width="272" height="224">
+          <defs>
+            <linearGradient id="dragonScale" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c92e42"/>
+              <stop offset="55%" stop-color="#7a1529"/>
+              <stop offset="100%" stop-color="#330816"/>
+            </linearGradient>
+            <linearGradient id="dragonWing" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#9c1e34"/>
+              <stop offset="100%" stop-color="#2b0914"/>
+            </linearGradient>
+            <radialGradient id="bossHalo" cx="50%" cy="46%" r="52%">
+              <stop offset="0%" stop-color="#ffaa38" stop-opacity="0.46"/>
+              <stop offset="55%" stop-color="#e0364c" stop-opacity="0.18"/>
+              <stop offset="100%" stop-color="#e0364c" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="140" cy="112" r="108" fill="url(#bossHalo)"/>
+          <!-- Giant Dragon Wings -->
+          <path d="M110,112 L14,34 L26,118 L52,102 L48,154 L106,136 Z" fill="url(#dragonWing)" stroke="#f0be59" stroke-width="2"/>
+          <path d="M170,112 L266,34 L254,118 L228,102 L232,154 L174,136 Z" fill="url(#dragonWing)" stroke="#f0be59" stroke-width="2"/>
+          <!-- Coiled Tail & Chest -->
+          <path d="M104,114 C90,152 94,188 140,198 C186,188 190,152 176,114 Z" fill="url(#dragonScale)" stroke="#f0be59" stroke-width="2.2"/>
+          <!-- Golden Belly Plates -->
+          <path d="M122,126 L158,126 L152,182 L128,182 Z" fill="#e0a442" opacity="0.88"/>
+          <path d="M126,140 L154,140 M127,154 L153,154 M129,168 L151,168" stroke="#7a1529" stroke-width="2"/>
+          <!-- Crown & Swept Horns -->
+          <path d="M112,48 L88,16 L118,40 L140,18 L162,40 L192,16 L168,48" fill="none" stroke="#ffd97d" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Dragon Head -->
+          <path d="M104,56 L140,42 L176,56 L168,102 L140,118 L112,102 Z" fill="url(#dragonScale)" stroke="#ffd97d" stroke-width="2.4"/>
+          <!-- Blazing Golden Eyes -->
+          <polygon points="116,74 134,82 119,88" fill="#fff099"/>
+          <polygon points="164,74 146,82 161,88" fill="#fff099"/>
+          <!-- Fire Breath Core in Jaws -->
+          <path d="M124,102 Q140,114 156,102 Q148,120 140,122 Q132,120 124,102 Z" fill="#ffb838"/>
+          <circle cx="140" cy="110" r="4" fill="#fff9d6"/>
+        </svg>`
+    }
+  ];
+
+  /* ================================================================
+     3. WEB AUDIO SYNTHESIZER + ENGLISH TTS
+     ================================================================ */
+  const Sound = (() => {
+    let ctx = null;
+    let muted = false;
+
+    function ensureCtx() {
+      if (muted) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    }
+
+    function tone(freq, endFreq, dur, type = 'sine', gainVal = 0.14, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== freq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(gainVal, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    function noiseBurst(dur, filterFreq, gainVal = 0.16, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const bufSize = Math.floor(c.sampleRate * dur);
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(filterFreq, now);
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      src.start(now);
+    }
+
+    return {
+      isMuted: () => muted,
+      toggleMute() {
+        muted = !muted;
+        if (muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+        return muted;
+      },
+      hover() { tone(540, 680, 0.045, 'triangle', 0.035); },
+      cardPlay() { noiseBurst(0.09, 1400, 0.08); tone(320, 620, 0.09, 'sine', 0.06); },
+      crit() {
+        // Metallic sword slash + radiant golden chord
+        noiseBurst(0.18, 2800, 0.22, 0);
+        tone(180, 58, 0.24, 'sawtooth', 0.16, 0.02);
+        tone(523.25, 523.25, 0.38, 'triangle', 0.14, 0.04);
+        tone(659.25, 659.25, 0.42, 'triangle', 0.13, 0.08);
+        tone(783.99, 783.99, 0.48, 'triangle', 0.13, 0.12);
+        tone(1046.5, 1046.5, 0.55, 'sine', 0.12, 0.16);
+      },
+      weak() {
+        noiseBurst(0.1, 700, 0.11);
+        tone(210, 130, 0.14, 'square', 0.08);
+      },
+      immune() {
+        tone(760, 420, 0.22, 'sine', 0.13);
+        tone(1140, 880, 0.18, 'triangle', 0.09, 0.04);
+      },
+      monsterHit() {
+        noiseBurst(0.2, 420, 0.2);
+        tone(140, 44, 0.28, 'sawtooth', 0.18);
+      },
+      relic() {
+        tone(660, 990, 0.22, 'sine', 0.1);
+        tone(880, 1320, 0.28, 'triangle', 0.09, 0.08);
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          tone(f, f, 0.42, 'triangle', 0.13, i * 0.1);
+        });
+      },
+      defeat() {
+        [330, 293.66, 261.63, 196].forEach((f, i) => {
+          tone(f, f * 0.96, 0.36, 'sawtooth', 0.09, i * 0.14);
+        });
+      },
+      speak(text) {
+        if (muted || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 0.94;
+          u.pitch = 1.0;
+          const voices = window.speechSynthesis.getVoices();
+          const preferred = voices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Google|Natural|Aria|Guy/i.test(v.name))
+                         || voices.find(v => /en[-_]US/i.test(v.lang))
+                         || voices.find(v => /^en/i.test(v.lang));
+          if (preferred) u.voice = preferred;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    };
+  })();
+
+  /* ================================================================
+     4. CANVAS VFX ENGINE (Embers, Golden Crit Slashes, Shield Ripples)
+     ================================================================ */
+  const VFX = (() => {
+    const canvas = document.getElementById('fx-canvas');
+    const ctx = canvas.getContext('2d');
+    let w = window.innerWidth, h = window.innerHeight;
+    const embers = [];
+    const particles = [];
+    const slashes = [];
+    const rings = [];
+
+    function resize() {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Seed ambient torch embers
+    for (let i = 0; i < 34; i++) {
+      embers.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.25 - Math.random() * 0.65,
+        r: 1.1 + Math.random() * 2.2,
+        a: 0.25 + Math.random() * 0.55,
+        hue: Math.random() > 0.25 ? 32 : 268
+      });
+    }
+
+    function spawnCritSlash(cx, cy) {
+      slashes.push({ x: cx, y: cy, angle: -0.68, progress: 0, color: '#ffe382', width: 10 });
+      slashes.push({ x: cx, y: cy, angle: 0.52, progress: -0.15, color: '#ffae42', width: 7 });
+      rings.push({ x: cx, y: cy, r: 16, maxR: 155, alpha: 0.95, color: '#ffd97d' });
+      for (let i = 0; i < 42; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.6 + Math.random() * 8.5;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 1.5,
+          life: 1,
+          decay: 0.018 + Math.random() * 0.022,
+          size: 2.2 + Math.random() * 4.2,
+          color: i % 3 === 0 ? '#fff6cf' : (i % 3 === 1 ? '#ffc94d' : '#ff8a3d')
+        });
+      }
+    }
+
+    function spawnWeakSparks(cx, cy) {
+      for (let i = 0; i < 14; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.4 + Math.random() * 4.2;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: 0.032 + Math.random() * 0.025,
+          size: 1.8 + Math.random() * 2.4,
+          color: '#ffb978'
+        });
+      }
+    }
+
+    function spawnImmuneBounce(cx, cy) {
+      rings.push({ x: cx, y: cy, r: 22, maxR: 120, alpha: 0.9, color: '#64c2ff' });
+      for (let i = 0; i < 20; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 5;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: 0.026 + Math.random() * 0.02,
+          size: 2 + Math.random() * 3,
+          color: '#8ad4ff'
+        });
+      }
+    }
+
+    function spawnMonsterSwipe(cx, cy) {
+      slashes.push({ x: cx, y: cy, angle: 0.6, progress: 0, color: '#ff5263', width: 9 });
+      slashes.push({ x: cx + 24, y: cy - 12, angle: 0.6, progress: -0.08, color: '#ff8a75', width: 6 });
+      for (let i = 0; i < 22; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2 + Math.random() * 6;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: 0.028 + Math.random() * 0.02,
+          size: 2 + Math.random() * 3.5,
+          color: '#ff5c6c'
+        });
+      }
+    }
+
+    function spawnArcaneBurst(cx, cy, color = '#c490ff') {
+      rings.push({ x: cx, y: cy, r: 10, maxR: 90, alpha: 0.85, color });
+      for (let i = 0; i < 20; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1.5 + Math.random() * 4.5;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1,
+          decay: 0.024,
+          size: 2 + Math.random() * 2.5,
+          color
+        });
+      }
+    }
+
+    function loop() {
+      ctx.clearRect(0, 0, w, h);
+
+      // Ambient embers
+      for (const e of embers) {
+        e.x += e.vx + Math.sin(Date.now() * 0.001 + e.y * 0.02) * 0.2;
+        e.y += e.vy;
+        if (e.y < -10) { e.y = h + 10; e.x = Math.random() * w; }
+        if (e.x < -10) e.x = w + 10;
+        if (e.x > w + 10) e.x = -10;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ctx.fillStyle = `hsla(${e.hue}, 95%, 68%, ${e.a})`;
+        ctx.fill();
+      }
+
+      // Shockwave rings
+      for (let i = rings.length - 1; i >= 0; i--) {
+        const rg = rings[i];
+        rg.r += (rg.maxR - rg.r) * 0.16;
+        rg.alpha -= 0.04;
+        if (rg.alpha <= 0) { rings.splice(i, 1); continue; }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+        ctx.strokeStyle = rg.color;
+        ctx.globalAlpha = rg.alpha;
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Slash arcs
+      for (let i = slashes.length - 1; i >= 0; i--) {
+        const sl = slashes[i];
+        sl.progress += 0.11;
+        if (sl.progress > 1.25) { slashes.splice(i, 1); continue; }
+        if (sl.progress < 0) continue;
+        const p = Math.min(1, sl.progress);
+        const fade = sl.progress > 0.7 ? Math.max(0, 1 - (sl.progress - 0.7) / 0.55) : 1;
+        ctx.save();
+        ctx.translate(sl.x, sl.y);
+        ctx.rotate(sl.angle);
+        ctx.globalAlpha = fade;
+        const len = 185;
+        const x0 = -len * 0.55;
+        const x1 = x0 + len * p;
+        const grad = ctx.createLinearGradient(x0, 0, x1, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, sl.color);
+        grad.addColorStop(1, '#ffffff');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = sl.width * fade;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x0, 0);
+        ctx.quadraticCurveTo((x0 + x1) * 0.5, -24, x1, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.14;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) { particles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    return { spawnCritSlash, spawnWeakSparks, spawnImmuneBounce, spawnMonsterSwipe, spawnArcaneBurst };
+  })();
+
+  /* ================================================================
+     5. GAME STATE & CORE ENGINE
+     ================================================================ */
+  const state = {
+    phase: 'title', // title | battle | reward | summary
+    floor: 1,
+    playerHp: 80,
+    playerMaxHp: 80,
+    playerShield: 0,
+    gold: 0,
+    combo: 0,
+    maxCombo: 0,
+    totalPlays: 0,
+    totalCrits: 0,
+    deckIds: [],          // scenario IDs currently owned in deck
+    priorityQueue: [],    // newly drafted card IDs shown first on next floor
+    recentUsedIds: [],    // avoid repeating contexts back-to-back
+    masteredIds: new Set(),
+    missedIds: new Set(),
+    monster: null,
+    monsterHp: 0,
+    enemyIntentDmg: 10,
+    currentScenario: null,
+    hand: [],             // array of 5 playable card objects
+    inspectCharges: 2,
+    redrawCharges: 2,
+    busy: false
+  };
+
+  // DOM References
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    appShell: $('app-shell'),
+    vignetteHit: $('vignette-hit'),
+    floatLayer: $('float-layer'),
+    floorMap: $('floor-map'),
+    playerHpFill: $('player-hp-fill'),
+    playerHpText: $('player-hp-text'),
+    playerShieldPill: $('player-shield-pill'),
+    playerShieldText: $('player-shield-text'),
+    comboPill: $('combo-pill'),
+    comboText: $('combo-text'),
+    deckCount: $('deck-count'),
+    goldText: $('gold-text'),
+    btnMute: $('btn-mute'),
+    btnOpenDeck: $('btn-open-deck'),
+    titleScreen: $('title-screen'),
+    battleScreen: $('battle-screen'),
+    titlePreviewFan: $('title-preview-fan'),
+    btnStartRun: $('btn-start-run'),
+    contextShieldCard: $('context-shield-card'),
+    shieldCategory: $('shield-category'),
+    shieldPrompt: $('shield-prompt'),
+    enemyIntentBadge: $('enemy-intent-badge'),
+    intentLabel: $('intent-label'),
+    intentVal: $('intent-val'),
+    runeFloor: $('rune-floor'),
+    monsterAnchor: $('monster-anchor'),
+    monsterSvgWrap: $('monster-svg-wrap'),
+    monsterFloorTag: $('monster-floor-tag'),
+    monsterName: $('monster-name'),
+    monsterHpTrail: $('monster-hp-trail'),
+    monsterHpFill: $('monster-hp-fill'),
+    monsterHpText: $('monster-hp-text'),
+    nuanceBanner: $('nuance-banner'),
+    nuanceBadge: $('nuance-badge'),
+    nuanceText: $('nuance-text'),
+    handFan: $('hand-fan'),
+    btnInspect: $('btn-relic-inspect'),
+    btnRedraw: $('btn-relic-redraw'),
+    inspectCharges: $('inspect-charges'),
+    redrawCharges: $('redraw-charges'),
+    rewardModal: $('reward-modal'),
+    rewardTitle: $('reward-title'),
+    rewardSub: $('reward-sub'),
+    rewardGrid: $('reward-grid'),
+    btnSkipReward: $('btn-skip-reward'),
+    deckModal: $('deck-modal'),
+    deckGrid: $('deck-grid'),
+    btnCloseDeck: $('btn-close-deck'),
+    summaryModal: $('summary-modal'),
+    summaryTitle: $('summary-title'),
+    summarySub: $('summary-sub'),
+    summaryStats: $('summary-stats'),
+    masteredCountLabel: $('mastered-count-label'),
+    summaryWordsGrid: $('summary-words-grid'),
+    btnRestartRun: $('btn-restart-run')
+  };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function randInt(min, max) {
+    return min + Math.floor(Math.random() * (max - min + 1));
+  }
+
+  function showFloatText(text, type, x, y) {
+    const el = document.createElement('div');
+    el.className = `float-num ${type}`;
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    dom.floatLayer.appendChild(el);
+    setTimeout(() => el.remove(), 1200);
+  }
+
+  function getRectCenter(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  }
+
+  function triggerShake(heavy = true) {
+    const cls = heavy ? 'screen-shake' : 'screen-shake-light';
+    dom.appShell.classList.remove('screen-shake', 'screen-shake-light');
+    void dom.appShell.offsetWidth;
+    dom.appShell.classList.add(cls);
+    setTimeout(() => dom.appShell.classList.remove(cls), 460);
+  }
+
+  function setBanner(type, badge, htmlText) {
+    dom.nuanceBanner.className = `nuance-banner visible ${type}`;
+    dom.nuanceBadge.textContent = badge;
+    dom.nuanceText.innerHTML = htmlText;
+  }
+
+  /* ================================================================
+     6. RENDERING HUD, TITLE PREVIEW, MONSTER & FANNED HAND
+     ================================================================ */
+  function renderFloorMap() {
+    dom.floorMap.innerHTML = '';
+    MONSTERS.forEach((m, idx) => {
+      if (idx > 0) {
+        const arrow = document.createElement('span');
+        arrow.className = 'floor-arrow';
+        arrow.textContent = '→';
+        dom.floorMap.appendChild(arrow);
+      }
+      const node = document.createElement('div');
+      node.className = 'floor-node' + (m.boss ? ' boss' : '');
+      if (state.phase === 'title') {
+        node.textContent = m.boss ? '👑 5' : String(m.floor);
+      } else if (m.floor < state.floor || (state.phase === 'summary' && state.playerHp > 0)) {
+        node.classList.add('done');
+        node.textContent = m.boss ? '👑 ✓' : '✓';
+      } else if (m.floor === state.floor) {
+        node.classList.add('current');
+        node.textContent = m.boss ? '👑 5' : String(m.floor);
+      } else {
+        node.textContent = m.boss ? '👑 5' : String(m.floor);
+      }
+      dom.floorMap.appendChild(node);
+    });
+  }
+
+  function renderHud() {
+    const hpPct = Math.max(0, Math.min(100, (state.playerHp / state.playerMaxHp) * 100));
+    dom.playerHpFill.style.width = `${hpPct}%`;
+    dom.playerHpText.textContent = `${state.playerHp}/${state.playerMaxHp}`;
+    dom.playerShieldText.textContent = state.playerShield;
+    dom.goldText.textContent = state.gold;
+    dom.deckCount.textContent = state.deckIds.length;
+
+    if (state.combo >= 2) {
+      dom.comboPill.classList.add('visible');
+      dom.comboText.textContent = `${state.combo} 连暴击`;
+    } else {
+      dom.comboPill.classList.remove('visible');
+    }
+
+    renderFloorMap();
+    renderRelics();
+  }
+
+  function renderRelics() {
+    dom.inspectCharges.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      const orb = document.createElement('span');
+      orb.className = 'charge-orb' + (i < state.inspectCharges ? ' filled purple' : '');
+      dom.inspectCharges.appendChild(orb);
+    }
+    dom.redrawCharges.innerHTML = '';
+    for (let i = 0; i < 2; i++) {
+      const orb = document.createElement('span');
+      orb.className = 'charge-orb' + (i < state.redrawCharges ? ' filled blue' : '');
+      dom.redrawCharges.appendChild(orb);
+    }
+    const hasWrongAvailable = state.hand.some(c => c.kind === 'wrong' && !c.eliminated);
+    dom.btnInspect.disabled = state.busy || state.phase !== 'battle' || state.inspectCharges <= 0 || !hasWrongAvailable;
+    dom.btnRedraw.disabled = state.busy || state.phase !== 'battle' || state.redrawCharges <= 0;
+  }
+
+  function renderMonster() {
+    const m = state.monster;
+    if (!m) return;
+    dom.monsterSvgWrap.className = 'monster-svg-wrap';
+    dom.monsterSvgWrap.innerHTML = m.svg;
+    dom.monsterFloorTag.textContent = m.boss ? '👑 BOSS · 第 5 层' : `第 ${m.floor} 层`;
+    dom.monsterFloorTag.className = 'monster-floor-tag' + (m.boss ? ' boss' : '');
+    dom.monsterName.textContent = m.name;
+    dom.runeFloor.className = 'rune-floor' + (m.boss ? ' boss' : '');
+    updateMonsterHpBar();
+  }
+
+  function updateMonsterHpBar() {
+    const m = state.monster;
+    const pct = Math.max(0, Math.min(100, (state.monsterHp / m.maxHp) * 100));
+    dom.monsterHpFill.style.width = `${pct}%`;
+    dom.monsterHpTrail.style.width = `${pct}%`;
+    dom.monsterHpText.textContent = `${Math.max(0, state.monsterHp)} / ${m.maxHp}`;
+  }
+
+  function renderIntent(stunned = false) {
+    if (stunned) {
+      dom.enemyIntentBadge.classList.add('stunned');
+      dom.intentLabel.textContent = '护盾破碎';
+      dom.intentVal.textContent = '💫 眩晕跳过';
+    } else {
+      dom.enemyIntentBadge.classList.remove('stunned');
+      dom.intentLabel.textContent = '敌方意图';
+      dom.intentVal.textContent = `⚔️ 准备攻击 ${state.enemyIntentDmg}`;
+    }
+  }
+
+  function renderTitlePreview() {
+    const previewCards = [
+      SCENARIO_MAP['pouring'].precise,
+      SCENARIO_MAP['hit_the_nail'].precise,
+      SCENARIO_MAP['break_the_ice'].precise
+    ];
+    dom.titlePreviewFan.innerHTML = '';
+    previewCards.forEach((card) => {
+      const rm = RARITY_META[card.rarity];
+      const el = document.createElement('div');
+      el.className = `preview-card ${rm.cardClass}`;
+      el.innerHTML = `
+        <div class="card-top-row">
+          <span class="rarity-gem ${rm.gemClass}">◆ ${rm.label}</span>
+          <span class="tts-mini" title="点击听发音">🔊</span>
+        </div>
+        <div class="card-body">
+          <div class="card-word ${card.word.length > 14 ? 'long-phrase' : ''}">${card.word}</div>
+          <div class="card-ipa">${card.ipa}</div>
+          <div class="card-divider"></div>
+        </div>
+        <div class="card-hint-tag">${card.zh}</div>
+      `;
+      el.addEventListener('mouseenter', () => Sound.hover());
+      el.addEventListener('click', () => Sound.speak(card.word));
+      dom.titlePreviewFan.appendChild(el);
+    });
+  }
+
+  function renderHand() {
+    dom.handFan.innerHTML = '';
+    const n = state.hand.length;
+    const mid = (n - 1) / 2;
+
+    state.hand.forEach((card, idx) => {
+      const rm = RARITY_META[card.rarity];
+      const offset = idx - mid;
+      const rot = offset * 5.6;
+      const liftY = Math.abs(offset) * Math.abs(offset) * 5.2;
+
+      const el = document.createElement('div');
+      el.className = `word-card ${rm.cardClass}` + (card.eliminated ? ' eliminated' : '');
+      el.style.setProperty('--fan-rot', `${rot}deg`);
+      el.style.setProperty('--fan-y', `${liftY}px`);
+      el.style.setProperty('--fan-z', `${10 + idx}`);
+      el.dataset.idx = idx;
+
+      el.innerHTML = `
+        <div class="card-top-row">
+          <span class="rarity-gem ${rm.gemClass}">◆ ${rm.label}</span>
+          <button class="tts-mini" type="button" title="试听英文发音">🔊</button>
+        </div>
+        <div class="card-body">
+          <div class="card-word ${card.word.length > 13 ? 'long-phrase' : ''}">${card.word}</div>
+          <div class="card-ipa">${card.ipa}</div>
+          <div class="card-divider"></div>
+        </div>
+        <div class="card-hint-tag">${card.hint}</div>
+      `;
+
+      const ttsBtn = el.querySelector('.tts-mini');
+      ttsBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        Sound.speak(card.word);
+      });
+
+      el.addEventListener('mouseenter', () => {
+        if (!card.eliminated && !state.busy) Sound.hover();
+      });
+
+      el.addEventListener('click', () => {
+        if (state.busy || card.eliminated) return;
+        playCard(idx, el);
+      });
+
+      dom.handFan.appendChild(el);
+    });
+    renderRelics();
+  }
+
+  /* ================================================================
+     7. TURN & COMBAT FLOW
+     ================================================================ */
+  function startNewRun() {
+    state.phase = 'battle';
+    state.floor = 1;
+    state.playerHp = 80;
+    state.playerMaxHp = 80;
+    state.playerShield = 0;
+    state.gold = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.totalPlays = 0;
+    state.totalCrits = 0;
+    state.deckIds = SCENARIOS.filter(s => s.starter).map(s => s.id);
+    state.priorityQueue = [];
+    state.recentUsedIds = [];
+    state.masteredIds = new Set();
+    state.missedIds = new Set();
+    state.busy = false;
+
+    dom.summaryModal.classList.remove('open');
+    dom.rewardModal.classList.remove('open');
+    dom.titleScreen.classList.remove('active');
+    dom.battleScreen.classList.add('active');
+
+    startFloor(1);
+  }
+
+  function startFloor(floorNum) {
+    state.floor = floorNum;
+    state.monster = MONSTERS[floorNum - 1];
+    state.monsterHp = state.monster.maxHp;
+    state.inspectCharges = 2;
+    state.redrawCharges = 2;
+    state.playerShield = Math.min(state.playerShield, 12); // carry small shield buffer
+    state.busy = false;
+
+    renderMonster();
+    renderHud();
+    dealNextTurn(true);
+  }
+
+  function pickNextScenario() {
+    // 1. Prioritize newly drafted rare/epic cards so deck-building pays off immediately!
+    while (state.priorityQueue.length > 0) {
+      const id = state.priorityQueue.shift();
+      if (state.deckIds.includes(id)) {
+        state.recentUsedIds.push(id);
+        return SCENARIO_MAP[id];
+      }
+    }
+    // 2. Otherwise pick from owned deck excluding recently seen contexts
+    let pool = state.deckIds.filter(id => !state.recentUsedIds.includes(id));
+    if (pool.length === 0) {
+      const lastId = state.recentUsedIds[state.recentUsedIds.length - 1];
+      state.recentUsedIds = lastId ? [lastId] : [];
+      pool = state.deckIds.filter(id => id !== lastId);
+    }
+    const chosenId = pool[Math.floor(Math.random() * pool.length)];
+    state.recentUsedIds.push(chosenId);
+    if (state.recentUsedIds.length > Math.max(4, state.deckIds.length - 2)) {
+      state.recentUsedIds.shift();
+    }
+    return SCENARIO_MAP[chosenId];
+  }
+
+  function dealNextTurn(isFloorStart = false) {
+    const sc = pickNextScenario();
+    state.currentScenario = sc;
+    state.enemyIntentDmg = randInt(state.monster.minAtk, state.monster.maxAtk);
+
+    // Build 5-card hand: 1 precise + 1 vague + 3 wrong nuance distractors
+    const cards = [
+      { kind: 'precise', ...sc.precise, eliminated: false },
+      { kind: 'vague',   ...sc.vague,   eliminated: false },
+      ...sc.wrongs.map(w => ({ kind: 'wrong', ...w, eliminated: false }))
+    ];
+    state.hand = shuffle(cards);
+
+    // Update Context Shield UI
+    dom.contextShieldCard.classList.remove('shattered', 'immune-flash');
+    dom.shieldCategory.textContent = sc.category;
+    dom.shieldPrompt.textContent = sc.prompt;
+    renderIntent(false);
+    renderHand();
+
+    if (isFloorStart) {
+      const intro = state.monster.boss
+        ? `👑 终极古龙 <strong>${state.monster.name}</strong> 降临！读懂语境护盾，用最精准的词牌击碎它！`
+        : `⚔️ 遭遇第 ${state.floor} 层守卫 <strong>${state.monster.name}</strong>！挑选最地道的英文词牌破盾！`;
+      setBanner('relic', `第 ${state.floor} 层`, intro);
+    }
+  }
+
+  function playCard(idx, cardEl) {
+    state.busy = true;
+    state.totalPlays++;
+    const card = state.hand[idx];
+    const sc = state.currentScenario;
+
+    Sound.cardPlay();
+    Sound.speak(card.word);
+    cardEl.classList.add('playing-launch');
+    renderRelics();
+
+    const mPos = getRectCenter(dom.monsterAnchor);
+
+    setTimeout(() => {
+      if (card.kind === 'precise') {
+        handlePreciseCrit(card, sc, mPos);
+      } else if (card.kind === 'vague') {
+        handleVagueWeak(card, sc, mPos);
+      } else {
+        handleWrongImmune(card, sc, mPos);
+      }
+    }, 170);
+  }
+
+  function handlePreciseCrit(card, sc, mPos) {
+    state.combo++;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+    state.totalCrits++;
+    state.masteredIds.add(sc.id);
+
+    const rm = RARITY_META[card.rarity];
+    const comboBonus = Math.min(12, (state.combo - 1) * 4);
+    const dmg = rm.critDmg + comboBonus;
+    const shieldGain = rm.shieldGain;
+
+    state.monsterHp = Math.max(0, state.monsterHp - dmg);
+    state.playerShield += shieldGain;
+    state.gold += 15 + (state.combo >= 2 ? 5 : 0);
+
+    // VFX & SFX
+    Sound.crit();
+    triggerShake(true);
+    VFX.spawnCritSlash(mPos.x, mPos.y);
+    dom.contextShieldCard.classList.add('shattered');
+    dom.monsterSvgWrap.classList.remove('hit-crit', 'hit-weak');
+    void dom.monsterSvgWrap.offsetWidth;
+    dom.monsterSvgWrap.classList.add('hit-crit');
+    renderIntent(true);
+
+    // Pulse shield pill
+    dom.playerShieldPill.classList.add('pulse');
+    setTimeout(() => dom.playerShieldPill.classList.remove('pulse'), 320);
+
+    showFloatText(`💥 CRIT -${dmg}!`, 'crit', mPos.x, mPos.y - 26);
+    const shieldRect = getRectCenter(dom.playerShieldPill);
+    showFloatText(`🛡️ +${shieldGain}`, 'shield', shieldRect.x, shieldRect.y + 30);
+
+    setBanner(
+      'crit',
+      `💥 暴击破盾 -${dmg}`,
+      `<strong>${card.word}</strong>（${card.zh}）— ${card.critNote} 怪物陷入眩晕！`
+    );
+
+    updateMonsterHpBar();
+    renderHud();
+
+    setTimeout(() => {
+      if (state.monsterHp <= 0) {
+        onMonsterDefeated();
+      } else {
+        state.busy = false;
+        dealNextTurn(false);
+      }
+    }, 1050);
+  }
+
+  function handleVagueWeak(card, sc, mPos) {
+    state.combo = 0;
+    state.missedIds.add(sc.id);
+    const dmg = 10;
+    state.monsterHp = Math.max(0, state.monsterHp - dmg);
+
+    Sound.weak();
+    triggerShake(false);
+    VFX.spawnWeakSparks(mPos.x, mPos.y);
+    dom.monsterSvgWrap.classList.remove('hit-crit', 'hit-weak');
+    void dom.monsterSvgWrap.offsetWidth;
+    dom.monsterSvgWrap.classList.add('hit-weak');
+
+    showFloatText(`刮痧 -${dmg}`, 'weak', mPos.x, mPos.y - 18);
+    setBanner(
+      'weak',
+      '🔸 刮痧命中 -10',
+      `${card.note} <strong>精准破盾词：${sc.precise.word}</strong>（${sc.precise.zh}）`
+    );
+
+    updateMonsterHpBar();
+    renderHud();
+
+    setTimeout(() => {
+      if (state.monsterHp <= 0) {
+        onMonsterDefeated();
+      } else {
+        executeMonsterCounterattack();
+      }
+    }, 720);
+  }
+
+  function handleWrongImmune(card, sc, mPos) {
+    state.combo = 0;
+    state.missedIds.add(sc.id);
+
+    Sound.immune();
+    VFX.spawnImmuneBounce(mPos.x, mPos.y);
+    dom.contextShieldCard.classList.add('immune-flash');
+
+    showFloatText('🛡️ IMMUNE!', 'immune', mPos.x, mPos.y - 18);
+    setBanner(
+      'immune',
+      '🛡️ 词义免疫 0 伤',
+      `<strong>${card.word}</strong>（${card.zh}）：${card.why} <strong>正解：${sc.precise.word}</strong>`
+    );
+
+    renderHud();
+
+    setTimeout(() => {
+      executeMonsterCounterattack();
+    }, 780);
+  }
+
+  function executeMonsterCounterattack() {
+    const rawDmg = state.enemyIntentDmg;
+    const blocked = Math.min(state.playerShield, rawDmg);
+    const hpLoss = rawDmg - blocked;
+    state.playerShield -= blocked;
+    state.playerHp = Math.max(0, state.playerHp - hpLoss);
+
+    Sound.monsterHit();
+    dom.monsterSvgWrap.classList.remove('attack-lunge');
+    void dom.monsterSvgWrap.offsetWidth;
+    dom.monsterSvgWrap.classList.add('attack-lunge');
+
+    const hpRect = getRectCenter(dom.playerHpFill);
+    VFX.spawnMonsterSwipe(window.innerWidth * 0.5, window.innerHeight * 0.56);
+
+    if (hpLoss > 0) {
+      triggerShake(true);
+      dom.vignetteHit.classList.add('active');
+      setTimeout(() => dom.vignetteHit.classList.remove('active'), 320);
+      showFloatText(`-${hpLoss} HP`, 'player-hit', hpRect.x, hpRect.y + 42);
+    } else {
+      showFloatText(`🛡️ 完美格挡!`, 'shield', hpRect.x, hpRect.y + 42);
+    }
+
+    renderHud();
+
+    setTimeout(() => {
+      if (state.playerHp <= 0) {
+        showSummary(false);
+      } else {
+        state.busy = false;
+        dealNextTurn(false);
+      }
+    }, 860);
+  }
+
+  /* ================================================================
+     8. RELIC SKILLS: INSPECT & REDRAW
+     ================================================================ */
+  function useInspectRelic() {
+    if (state.busy || state.inspectCharges <= 0) return;
+    const candidates = state.hand
+      .map((c, idx) => ({ c, idx }))
+      .filter(x => x.c.kind === 'wrong' && !x.c.eliminated);
+    if (candidates.length === 0) return;
+
+    state.inspectCharges--;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    pick.c.eliminated = true;
+
+    Sound.relic();
+    const cardEls = dom.handFan.querySelectorAll('.word-card');
+    if (cardEls[pick.idx]) {
+      const pos = getRectCenter(cardEls[pick.idx]);
+      VFX.spawnArcaneBurst(pos.x, pos.y, '#c490ff');
+    }
+
+    setBanner(
+      'relic',
+      '🔮 词义洞察',
+      `已排除干扰牌 <strong>${pick.c.word}</strong>（意思是“${pick.c.zh}”），离真相更近一步！`
+    );
+    renderHand();
+  }
+
+  function useRedrawRelic() {
+    if (state.busy || state.redrawCharges <= 0) return;
+    state.redrawCharges--;
+    state.playerShield += 8;
+
+    Sound.relic();
+    const shieldPos = getRectCenter(dom.playerShieldPill);
+    VFX.spawnArcaneBurst(shieldPos.x, shieldPos.y, '#64c2ff');
+    showFloatText('🛡️ +8', 'shield', shieldPos.x, shieldPos.y + 32);
+
+    renderHud();
+    dealNextTurn(false);
+    setBanner('relic', '🛡️ 护盾重抽', '获得 <strong>+8 护盾</strong>，并刷新了一道新的语境护盾与全套手牌！');
+  }
+
+  /* ================================================================
+     9. VICTORY REWARD DRAFT (ROGUELIKE DECK-BUILDING)
+     ================================================================ */
+  function onMonsterDefeated() {
+    state.busy = true;
+    state.gold += state.monster.gold;
+    dom.monsterSvgWrap.classList.add('defeated');
+    Sound.victory();
+
+    const mPos = getRectCenter(dom.monsterAnchor);
+    VFX.spawnCritSlash(mPos.x, mPos.y);
+
+    setTimeout(() => {
+      if (state.floor >= MONSTERS.length) {
+        showSummary(true);
+      } else {
+        openRewardModal();
+      }
+    }, 860);
+  }
+
+  function openRewardModal() {
+    state.phase = 'reward';
+    const heal = Math.min(15, state.playerMaxHp - state.playerHp);
+    state.playerHp = Math.min(state.playerMaxHp, state.playerHp + 15);
+    renderHud();
+
+    if (heal > 0) {
+      const hpRect = getRectCenter(dom.playerHpFill);
+      showFloatText(`❤️ +${heal}`, 'heal', hpRect.x, hpRect.y + 38);
+    }
+
+    dom.rewardTitle.textContent = `⚔️ 击败 ${state.monster.name}！战利品三选一`;
+    dom.rewardSub.textContent = `已获得 +${state.monster.gold} 🪙 并回复 ❤️ +${heal || 15} HP · 挑选 1 张稀世词牌加入牌库，下层立刻可用！`;
+
+    const unowned = SCENARIOS.filter(s => !state.deckIds.includes(s.id));
+    const options = shuffle(unowned).slice(0, 3);
+
+    dom.rewardGrid.innerHTML = '';
+    options.forEach((sc) => {
+      const p = sc.precise;
+      const rm = RARITY_META[p.rarity];
+      const card = document.createElement('div');
+      card.className = `reward-card ${rm.cardClass}`;
+      card.innerHTML = `
+        <div class="card-top-row">
+          <span class="rarity-gem ${rm.gemClass}">◆ ${rm.label} · 暴击 ${rm.critDmg}</span>
+          <button class="tts-mini" type="button" title="听英文发音">🔊</button>
+        </div>
+        <div class="card-body">
+          <div class="card-word ${p.word.length > 13 ? 'long-phrase' : ''}">${p.word}</div>
+          <div class="card-ipa">${p.ipa}</div>
+          <div class="reward-meaning">${p.zh}</div>
+        </div>
+        <div class="reward-example">“${p.example}”</div>
+        <div class="reward-pick-cta">✨ 加入牌库</div>
+      `;
+
+      card.querySelector('.tts-mini').addEventListener('click', (e) => {
+        e.stopPropagation();
+        Sound.speak(p.word);
+      });
+      card.addEventListener('mouseenter', () => Sound.hover());
+      card.addEventListener('click', () => {
+        Sound.relic();
+        Sound.speak(p.word);
+        state.deckIds.push(sc.id);
+        state.priorityQueue.push(sc.id);
+        proceedNextFloor();
+      });
+
+      dom.rewardGrid.appendChild(card);
+    });
+
+    dom.rewardModal.classList.add('open');
+  }
+
+  function proceedNextFloor() {
+    dom.rewardModal.classList.remove('open');
+    state.phase = 'battle';
+    startFloor(state.floor + 1);
+  }
+
+  /* ================================================================
+     10. DECK INSPECTOR & VICTORY/DEFEAT SUMMARY
+     ================================================================ */
+  function openDeckModal() {
+    const ownedIds = state.deckIds.length ? state.deckIds : SCENARIOS.filter(s => s.starter).map(s => s.id);
+    const rankOrder = { epic: 0, rare: 1, common: 2 };
+    const sorted = ownedIds
+      .map(id => SCENARIO_MAP[id])
+      .sort((a, b) => rankOrder[a.precise.rarity] - rankOrder[b.precise.rarity]);
+
+    dom.deckGrid.innerHTML = '';
+    sorted.forEach(sc => {
+      const p = sc.precise;
+      const rm = RARITY_META[p.rarity];
+      const mastered = state.masteredIds.has(sc.id);
+      const el = document.createElement('div');
+      el.className = `deck-item ${rm.cardClass}`;
+      el.innerHTML = `
+        <div class="deck-item-head">
+          <span class="rarity-gem ${rm.gemClass}">◆ ${rm.label}</span>
+          <span style="font-size:12px;color:${mastered ? '#ffe07a' : '#8e84a8'}">${mastered ? '★ 已掌握' : '🔊 听发音'}</span>
+        </div>
+        <div class="deck-item-word">${p.word}</div>
+        <div class="card-ipa">${p.ipa}</div>
+        <div class="deck-item-zh">${p.zh}</div>
+        <div class="deck-item-note">适用语境：${sc.prompt}</div>
+      `;
+      el.addEventListener('click', () => Sound.speak(p.word));
+      dom.deckGrid.appendChild(el);
+    });
+    dom.deckModal.classList.add('open');
+  }
+
+  function showSummary(isVictory) {
+    state.phase = 'summary';
+    state.busy = true;
+    renderHud();
+
+    if (isVictory) {
+      Sound.victory();
+      dom.summaryTitle.textContent = '👑 征服词义地下城！';
+      dom.summarySub.textContent = '你以地道精准的英文表达斩破了词源古龙的终极护盾，成为真正的语境大师！';
+    } else {
+      Sound.defeat();
+      dom.summaryTitle.textContent = `💀 止步第 ${state.floor} 层 · ${state.monster.name}`;
+      dom.summarySub.textContent = '虽败犹荣！复盘下方词汇辨析，重整牌库再战地下城！';
+    }
+
+    const acc = state.totalPlays > 0 ? Math.round((state.totalCrits / state.totalPlays) * 100) : 0;
+    const cleared = isVictory ? 5 : state.floor - 1;
+    dom.summaryStats.innerHTML = `
+      <div class="stat-box"><div class="stat-val">${cleared} / 5</div><div class="stat-lbl">通关层数</div></div>
+      <div class="stat-box"><div class="stat-val">${state.gold}</div><div class="stat-lbl">金币积分</div></div>
+      <div class="stat-box"><div class="stat-val">${acc}%</div><div class="stat-lbl">精准暴击率</div></div>
+      <div class="stat-box"><div class="stat-val">${state.maxCombo}</div><div class="stat-lbl">最高连暴击</div></div>
+    `;
+
+    // Build word list: mastered first, then missed words to review
+    const reviewIds = [
+      ...Array.from(state.masteredIds),
+      ...Array.from(state.missedIds).filter(id => !state.masteredIds.has(id))
+    ];
+    dom.masteredCountLabel.textContent = `已暴击掌握 ${state.masteredIds.size} 词`;
+    dom.summaryWordsGrid.innerHTML = '';
+
+    if (reviewIds.length === 0) {
+      dom.summaryWordsGrid.innerHTML = '<div style="color:var(--text-muted);font-size:13px;">本局暂未记录词汇，点击下方按钮立刻再战！</div>';
+    } else {
+      reviewIds.forEach(id => {
+        const sc = SCENARIO_MAP[id];
+        const p = sc.precise;
+        const rm = RARITY_META[p.rarity];
+        const mastered = state.masteredIds.has(id);
+        const el = document.createElement('div');
+        el.className = `deck-item ${rm.cardClass}`;
+        el.innerHTML = `
+          <div class="deck-item-head">
+            <span class="rarity-gem ${rm.gemClass}">◆ ${rm.label}</span>
+            <span style="font-size:11.5px;color:${mastered ? '#7ef5bc' : '#ffb878'}">${mastered ? '✓ 已掌握 🔊' : '↺ 待巩固 🔊'}</span>
+          </div>
+          <div class="deck-item-word">${p.word}</div>
+          <div class="card-ipa">${p.ipa}</div>
+          <div class="deck-item-zh">${p.zh}</div>
+          <div class="deck-item-note">“${p.example}”</div>
+        `;
+        el.addEventListener('click', () => Sound.speak(p.word));
+        dom.summaryWordsGrid.appendChild(el);
+      });
+    }
+
+    dom.summaryModal.classList.add('open');
+  }
+
+  /* ================================================================
+     11. EVENT WIRING & INIT
+     ================================================================ */
+  dom.btnStartRun.addEventListener('click', () => {
+    Sound.relic();
+    startNewRun();
+  });
+  dom.btnRestartRun.addEventListener('click', () => {
+    Sound.relic();
+    startNewRun();
+  });
+  dom.btnInspect.addEventListener('click', useInspectRelic);
+  dom.btnRedraw.addEventListener('click', useRedrawRelic);
+
+  dom.btnSkipReward.addEventListener('click', () => {
+    state.gold += 30;
+    Sound.hover();
+    proceedNextFloor();
+  });
+
+  dom.btnOpenDeck.addEventListener('click', () => {
+    Sound.hover();
+    openDeckModal();
+  });
+  dom.btnCloseDeck.addEventListener('click', () => dom.deckModal.classList.remove('open'));
+  dom.deckModal.addEventListener('click', (e) => {
+    if (e.target === dom.deckModal) dom.deckModal.classList.remove('open');
+  });
+
+  dom.btnMute.addEventListener('click', () => {
+    const muted = Sound.toggleMute();
+    dom.btnMute.textContent = muted ? '🔇' : '🔊';
+  });
+
+  // Keyboard shortcuts: 1-5 to play cards, Q for Inspect, E for Redraw, Esc closes deck modal
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dom.deckModal.classList.contains('open')) {
+      dom.deckModal.classList.remove('open');
+      return;
+    }
+    if (state.phase !== 'battle' || state.busy) return;
+    if (dom.deckModal.classList.contains('open')) return;
+    const num = parseInt(e.key, 10);
+    if (num >= 1 && num <= state.hand.length) {
+      const idx = num - 1;
+      const cardEl = dom.handFan.children[idx];
+      if (cardEl && !state.hand[idx].eliminated) playCard(idx, cardEl);
+    } else if (e.key.toLowerCase() === 'q') {
+      useInspectRelic();
+    } else if (e.key.toLowerCase() === 'e') {
+      useRedrawRelic();
+    }
+  });
+
+  // Preload voices on browsers that populate asynchronously
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+  }
+
+  // Initial Title Render
+  state.deckIds = SCENARIOS.filter(s => s.starter).map(s => s.id);
+  renderTitlePreview();
+  renderHud();
+})();
+</script>
+</body>
+</html>

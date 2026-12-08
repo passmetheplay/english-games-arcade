@@ -1,0 +1,3743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>听音密室破案 · Audio Clue Detective</title>
+<style>
+  :root {
+    --wood-deep: #150e0a;
+    --wood-mid: #221610;
+    --wood-light: #312017;
+    --cork-bg: #543722;
+    --cork-dark: #3e2716;
+    --brass: #e5a94c;
+    --brass-bright: #ffd98a;
+    --brass-dim: #9e6c25;
+    --amber-glow: rgba(246, 185, 86, 0.24);
+    --paper: #f4ead6;
+    --paper-aged: #e5d4b4;
+    --paper-ink: #241a14;
+    --crimson: #b3262c;
+    --crimson-bright: #e03c42;
+    --emerald: #2f8f63;
+    --emerald-bright: #49c48a;
+    --deck-body: #1c1a19;
+    --deck-panel: #272320;
+    --lcd-bg: #181f1a;
+    --lcd-text: #f6c453;
+    --text-main: #f6ede0;
+    --text-muted: #baa892;
+    --shadow-heavy: 0 14px 36px rgba(0, 0, 0, 0.58);
+    --shadow-card: 0 8px 20px rgba(0, 0, 0, 0.42);
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-serif: Georgia, "Songti SC", "STSong", "Noto Serif SC", serif;
+    --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--wood-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  /* Cozy-Noir Walnut Desk Texture + Warm Brass Lamp Overhead Glow */
+  body {
+    background-color: var(--wood-deep);
+    background-image:
+      radial-gradient(ellipse 68% 55% at 22% 8%, rgba(245, 179, 77, 0.21) 0%, rgba(245, 179, 77, 0.06) 44%, transparent 74%),
+      radial-gradient(ellipse 52% 48% at 86% 18%, rgba(229, 148, 56, 0.11) 0%, transparent 68%),
+      repeating-linear-gradient(
+        92deg,
+        rgba(255, 214, 150, 0.014) 0px,
+        rgba(255, 214, 150, 0.014) 2px,
+        transparent 2px,
+        transparent 11px
+      ),
+      linear-gradient(180deg, #1f140e 0%, #170f0b 52%, #110b08 100%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Subtle vignette */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 45%, transparent 56%, rgba(6, 3, 2, 0.56) 100%);
+    z-index: 0;
+  }
+
+  /* Top Brass Navigation Bar */
+  .topbar {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    background: linear-gradient(180deg, rgba(35, 24, 17, 0.96), rgba(21, 14, 10, 0.96));
+    border-bottom: 1px solid rgba(229, 169, 76, 0.28);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    flex-wrap: wrap;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 7px;
+    text-decoration: none;
+    color: var(--brass-bright);
+    background: linear-gradient(180deg, #332317, #23170f);
+    border: 1px solid rgba(229, 169, 76, 0.42);
+    font-size: 13px;
+    font-weight: 600;
+    transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .back-btn:hover {
+    border-color: var(--brass-bright);
+    box-shadow: 0 0 12px rgba(229, 169, 76, 0.28);
+    transform: translateY(-1px);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-seal {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #dc3d43, #8f181d 72%, #5e0d11 100%);
+    border: 1.5px solid rgba(255, 217, 138, 0.55);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.45), inset 0 1px 2px rgba(255,255,255,0.28);
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+  }
+  .brand-text h1 {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--brass-bright);
+    letter-spacing: 0.4px;
+    line-height: 1.15;
+  }
+  .brand-text span {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1.4px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* Case Switcher Pills */
+  .case-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(12, 8, 5, 0.65);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid rgba(229, 169, 76, 0.22);
+  }
+
+  .case-pill {
+    position: relative;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  .case-pill:hover {
+    color: var(--text-main);
+    background: rgba(229, 169, 76, 0.1);
+  }
+  .case-pill.active {
+    background: linear-gradient(180deg, rgba(229, 169, 76, 0.26), rgba(158, 108, 37, 0.22));
+    border-color: rgba(246, 196, 83, 0.62);
+    color: var(--brass-bright);
+    box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.18);
+  }
+  .case-pill.solved .pill-dot {
+    color: var(--emerald-bright);
+  }
+  .pill-stars {
+    font-size: 10px;
+    letter-spacing: -1px;
+    color: #f6c453;
+  }
+
+  /* Right HUD */
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    background: rgba(13, 9, 6, 0.72);
+    border: 1px solid rgba(229, 169, 76, 0.24);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--brass-bright);
+  }
+  .hud-chip .label {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .icon-btn {
+    border: 1px solid rgba(229, 169, 76, 0.34);
+    background: linear-gradient(180deg, #322217, #20150e);
+    color: var(--brass-bright);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover {
+    border-color: var(--brass-bright);
+    background: linear-gradient(180deg, #3d2a1c, #281b12);
+  }
+  .icon-btn.muted {
+    opacity: 0.62;
+    color: var(--text-muted);
+  }
+
+  /* Main Interactive Detective Desk */
+  .desk-wrap {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    width: 100%;
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 18px 18px;
+    display: grid;
+    grid-template-columns: 430px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* ==================== LEFT COLUMN: CASSETTE TAPE DECK ==================== */
+  .deck-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .case-folder-head {
+    position: relative;
+    background: linear-gradient(180deg, #e9d9b8, #d8c297);
+    color: var(--paper-ink);
+    border-radius: 10px;
+    padding: 11px 14px;
+    box-shadow: var(--shadow-card);
+    border: 1px solid rgba(255, 245, 220, 0.45);
+  }
+  .case-folder-head::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 16px;
+    width: 96px;
+    height: 10px;
+    background: #e9d9b8;
+    border-radius: 6px 6px 0 0;
+  }
+  .folder-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #6c4a26;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .folder-tag {
+    background: rgba(179, 38, 44, 0.14);
+    color: #8f1c22;
+    border: 1px solid rgba(179, 38, 44, 0.35);
+    padding: 1px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+  }
+  .case-title {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 800;
+    color: #1f140d;
+    line-height: 1.25;
+  }
+  .case-subtitle {
+    margin-top: 4px;
+    font-size: 12.5px;
+    color: #4b3828;
+    line-height: 1.45;
+  }
+
+  /* Vintage Reel-to-Reel / Cassette Player Hardware */
+  .cassette-deck {
+    background: linear-gradient(180deg, #2a2420 0%, #1c1816 55%, #151210 100%);
+    border-radius: 14px;
+    border: 2px solid #493828;
+    box-shadow:
+      var(--shadow-heavy),
+      inset 0 1px 0 rgba(255, 224, 168, 0.2),
+      inset 0 -3px 10px rgba(0, 0, 0, 0.65);
+    padding: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Corner brass screws */
+  .deck-screw {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #f3c875, #875a1e);
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.6);
+  }
+  .deck-screw.tl { top: 8px; left: 8px; }
+  .deck-screw.tr { top: 8px; right: 8px; }
+  .deck-screw.bl { bottom: 8px; left: 8px; }
+  .deck-screw.br { bottom: 8px; right: 8px; }
+
+  .deck-brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 6px 8px;
+    border-bottom: 1px solid rgba(229, 169, 76, 0.16);
+    margin-bottom: 10px;
+  }
+  .deck-model {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1.4px;
+    color: var(--brass);
+    font-weight: 700;
+  }
+  .deck-led-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+  }
+  .led-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #554230;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,0.7);
+    transition: all 0.2s ease;
+  }
+  .led-dot.playing {
+    background: #52e58e;
+    box-shadow: 0 0 10px #52e58e, 0 0 4px #ffffff;
+  }
+  .led-dot.paused {
+    background: #f6c453;
+    box-shadow: 0 0 8px #f6c453;
+  }
+
+  /* Tape Selector Tabs (for multi-tape cases) */
+  .tape-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .tape-tab {
+    flex: 1;
+    min-width: 110px;
+    background: linear-gradient(180deg, #322922, #231c17);
+    border: 1px solid rgba(229, 169, 76, 0.24);
+    border-radius: 8px;
+    padding: 7px 9px;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+    position: relative;
+  }
+  .tape-tab:hover {
+    border-color: rgba(229, 169, 76, 0.52);
+    color: var(--text-main);
+  }
+  .tape-tab.active {
+    background: linear-gradient(180deg, #4b3620, #332314);
+    border-color: var(--brass-bright);
+    color: var(--brass-bright);
+    box-shadow: 0 0 12px rgba(229, 169, 76, 0.2);
+  }
+  .tape-tab-code {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.85;
+    margin-bottom: 2px;
+  }
+  .tape-tab-name {
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .tape-heard-badge {
+    font-size: 10px;
+    color: var(--emerald-bright);
+  }
+
+  /* Cassette Window with Spinning Reels */
+  .cassette-bay {
+    background: linear-gradient(180deg, #100e0d, #191513);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 224, 168, 0.16);
+    padding: 12px 12px 10px;
+    box-shadow: inset 0 4px 14px rgba(0, 0, 0, 0.85);
+    margin-bottom: 10px;
+    position: relative;
+  }
+
+  .cassette-shell {
+    background: linear-gradient(180deg, #3b312a, #27201b);
+    border: 1px solid rgba(229, 169, 76, 0.28);
+    border-radius: 8px;
+    padding: 8px 10px;
+    position: relative;
+  }
+
+  .cassette-label-strip {
+    background: linear-gradient(90deg, #f3e6cc, #e8d5b0);
+    color: #241912;
+    border-radius: 4px;
+    padding: 4px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    border-left: 4px solid var(--crimson);
+  }
+  .cassette-label-title {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .cassette-label-side {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #7b4e1e;
+    margin-left: 6px;
+  }
+
+  .reels-stage {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #120f0d;
+    border-radius: 6px;
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    position: relative;
+  }
+
+  .reel {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #181412 22%, #3a2d24 23%, #3a2d24 68%, #221914 70%);
+    border: 2px solid #755b3f;
+    position: relative;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.65);
+    flex-shrink: 0;
+  }
+  .reel-spokes {
+    width: 38px;
+    height: 38px;
+    animation: spinReel 2.2s linear infinite;
+    animation-play-state: paused;
+  }
+  .cassette-deck.is-playing .reel-spokes {
+    animation-play-state: running;
+  }
+  .cassette-deck.is-slow .reel-spokes {
+    animation-duration: 3.1s;
+  }
+
+  @keyframes spinReel {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .tape-bridge {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .speaker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(246, 196, 83, 0.14);
+    border: 1px solid rgba(246, 196, 83, 0.34);
+    color: var(--brass-bright);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .counter-lcd {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    color: var(--lcd-text);
+    background: var(--lcd-bg);
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid rgba(246, 196, 83, 0.24);
+    text-shadow: 0 0 8px rgba(246, 196, 83, 0.45);
+  }
+
+  /* Dancing Waveform Visualizer & Scrubber */
+  .visualizer-box {
+    background: #121714;
+    border: 1px solid rgba(229, 169, 76, 0.25);
+    border-radius: 8px;
+    padding: 8px 10px 7px;
+    margin-bottom: 10px;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.78);
+  }
+  .wave-bars {
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 3px;
+    margin-bottom: 7px;
+  }
+  .wave-bar {
+    flex: 1;
+    height: 16%;
+    min-height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, #ffe299 0%, #e5a94c 55%, #a1641c 100%);
+    box-shadow: 0 0 6px rgba(229, 169, 76, 0.22);
+    transition: height 0.09s ease-out;
+  }
+
+  /* Live Fallback Caption Strip (ONLY visible when speechSynthesis is unavailable) */
+  .fallback-banner {
+    display: none;
+    background: rgba(246, 196, 83, 0.12);
+    border: 1px dashed rgba(246, 196, 83, 0.5);
+    border-radius: 6px;
+    padding: 6px 8px;
+    margin-bottom: 8px;
+    font-size: 11.5px;
+    color: var(--brass-bright);
+    line-height: 1.4;
+  }
+  .fallback-banner.visible {
+    display: block;
+  }
+  .fallback-live-caption {
+    display: none;
+    background: #0d120f;
+    border: 1px solid rgba(246, 196, 83, 0.35);
+    border-radius: 6px;
+    padding: 7px 9px;
+    margin-bottom: 7px;
+    font-size: 12.5px;
+    color: #fff3d4;
+    line-height: 1.45;
+    font-family: var(--font-sans);
+  }
+  .fallback-live-caption.visible {
+    display: block;
+  }
+
+  /* Segmented Progress Scrubber */
+  .scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .scrubber-track {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .scrub-seg {
+    flex: 1;
+    height: 8px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.12);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    border: none;
+    padding: 0;
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+  .scrub-seg:hover {
+    transform: scaleY(1.3);
+    background: rgba(246, 196, 83, 0.32);
+  }
+  .scrub-seg-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, #e5a94c, #ffe199);
+    border-radius: 4px;
+    transition: width 0.14s linear;
+  }
+  .scrub-seg.done .scrub-seg-fill {
+    width: 100%;
+    background: #49c48a;
+  }
+  .scrub-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Tactile Deck Transport Buttons */
+  .deck-controls {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 9px;
+  }
+
+  .deck-btn {
+    border: 1px solid rgba(255, 224, 168, 0.24);
+    background: linear-gradient(180deg, #3c3128 0%, #261f1a 100%);
+    color: var(--text-main);
+    border-radius: 8px;
+    padding: 9px 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    box-shadow: 0 3px 0 #120e0c, inset 0 1px 0 rgba(255,255,255,0.12);
+    transition: all 0.12s ease;
+  }
+  .deck-btn:hover {
+    border-color: var(--brass);
+    color: var(--brass-bright);
+  }
+  .deck-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #120e0c;
+  }
+  .deck-btn.primary {
+    background: linear-gradient(180deg, #d89b3c 0%, #a46c1f 100%);
+    color: #1c120a;
+    border-color: #ffd98a;
+    box-shadow: 0 3px 0 #5f3c0d, inset 0 1px 0 rgba(255, 248, 224, 0.45);
+  }
+  .deck-btn.primary:hover {
+    background: linear-gradient(180deg, #e7ac4c 0%, #b77a25 100%);
+    color: #140c06;
+  }
+  .deck-btn.toggled {
+    background: linear-gradient(180deg, #2d5a45, #1f3f30);
+    border-color: var(--emerald-bright);
+    color: #b7f5d6;
+    box-shadow: 0 2px 0 #10241b, 0 0 10px rgba(73, 196, 138, 0.25);
+  }
+
+  /* Power-Ups Row: Focus Cue & Transcript Peek */
+  .powerup-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .power-btn {
+    border: 1px solid rgba(229, 169, 76, 0.28);
+    background: rgba(255, 240, 210, 0.05);
+    color: #e9d9be;
+    border-radius: 8px;
+    padding: 8px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .power-btn:hover {
+    background: rgba(229, 169, 76, 0.14);
+    border-color: var(--brass);
+    color: var(--brass-bright);
+  }
+  .power-btn.active {
+    background: rgba(229, 169, 76, 0.2);
+    border-color: var(--brass-bright);
+    color: var(--brass-bright);
+  }
+  .cost-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(179, 38, 44, 0.28);
+    color: #ffb3b6;
+    border: 1px solid rgba(224, 60, 66, 0.45);
+  }
+  .free-tag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(47, 143, 99, 0.28);
+    color: #9ff0c8;
+    border: 1px solid rgba(73, 196, 138, 0.4);
+  }
+
+  /* Expandable Focus Cue & Transcript Drawers */
+  .drawer-panel {
+    display: none;
+    background: linear-gradient(180deg, #241b15, #1b1410);
+    border: 1px solid rgba(229, 169, 76, 0.34);
+    border-radius: 10px;
+    padding: 11px 12px;
+    box-shadow: var(--shadow-card);
+    animation: slideFade 0.2s ease-out;
+  }
+  .drawer-panel.open {
+    display: block;
+  }
+  @keyframes slideFade {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brass-bright);
+    margin-bottom: 8px;
+  }
+  .drawer-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 5px;
+  }
+  .drawer-close:hover { color: var(--text-main); }
+
+  .cue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .cue-item {
+    background: rgba(246, 196, 83, 0.08);
+    border-left: 3px solid var(--brass);
+    border-radius: 0 6px 6px 0;
+    padding: 6px 9px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #efe2cc;
+  }
+  .cue-item strong {
+    color: var(--brass-bright);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+  .cue-demo-btn {
+    margin-left: 6px;
+    background: rgba(229, 169, 76, 0.18);
+    border: 1px solid rgba(229, 169, 76, 0.45);
+    color: var(--brass-bright);
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 10.5px;
+    cursor: pointer;
+  }
+  .cue-demo-btn:hover {
+    background: rgba(229, 169, 76, 0.34);
+  }
+
+  .transcript-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 190px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .t-line {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12px;
+    line-height: 1.45;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .t-line:hover, .t-line.speaking {
+    border-color: var(--brass);
+    background: rgba(229, 169, 76, 0.12);
+  }
+  .t-line-speaker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--brass-bright);
+    margin-bottom: 2px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ==================== RIGHT COLUMN: CORKBOARD EVIDENCE DESK ==================== */
+  .corkboard {
+    position: relative;
+    background-color: var(--cork-bg);
+    background-image:
+      radial-gradient(rgba(255, 224, 175, 0.08) 1px, transparent 0),
+      radial-gradient(rgba(28, 14, 5, 0.24) 1px, transparent 0),
+      linear-gradient(145deg, #624129 0%, #4b301c 58%, #3c2414 100%);
+    background-size: 18px 18px, 23px 23px, 100% 100%;
+    background-position: 0 0, 9px 11px, 0 0;
+    border-radius: 14px;
+    border: 8px solid #352114;
+    outline: 2px solid rgba(229, 169, 76, 0.34);
+    box-shadow:
+      var(--shadow-heavy),
+      inset 0 0 42px rgba(15, 7, 2, 0.65);
+    padding: 15px 16px 16px;
+    min-height: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  /* Decorative Red Yarn SVG overlay */
+  .yarn-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.45;
+  }
+
+  .board-header {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .board-title-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f3e6cc;
+    color: #26180f;
+    padding: 5px 12px;
+    border-radius: 4px;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+    transform: rotate(-0.6deg);
+    position: relative;
+  }
+  .board-title-tag::before {
+    content: "";
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7378, #a3181e);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.5);
+  }
+
+  .board-objective {
+    background: rgba(18, 11, 7, 0.72);
+    border: 1px solid rgba(229, 169, 76, 0.32);
+    color: #f6e7cb;
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 7px;
+  }
+  .board-objective strong {
+    color: var(--brass-bright);
+  }
+
+  /* Evidence Sections Container */
+  .evidence-workspace {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    flex: 1;
+  }
+
+  /* Pinned Reference Artifact (e.g., Cafe Receipt or Museum Floorplan) */
+  .reference-artifact {
+    background: linear-gradient(180deg, #faf3e4, #eee0c5);
+    color: var(--paper-ink);
+    border-radius: 6px;
+    padding: 11px 14px;
+    box-shadow: 0 7px 18px rgba(0, 0, 0, 0.42);
+    position: relative;
+    border: 1px solid rgba(110, 79, 44, 0.32);
+  }
+  .pin-head {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ff7b80, #b31920 75%);
+    box-shadow: 0 3px 5px rgba(0, 0, 0, 0.55);
+    z-index: 3;
+  }
+  .pin-head.brass {
+    background: radial-gradient(circle at 35% 30%, #fff0bc, #b97d22 75%);
+  }
+  .pin-head.blue {
+    background: radial-gradient(circle at 35% 30%, #8ecaff, #1d5d9b 75%);
+  }
+
+  /* Question Group on Corkboard */
+  .clue-group {
+    background: rgba(24, 14, 8, 0.34);
+    border: 1px dashed rgba(246, 206, 138, 0.28);
+    border-radius: 10px;
+    padding: 10px 12px 12px;
+  }
+  .clue-group-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #fce8c3;
+    margin-bottom: 9px;
+  }
+  .clue-step-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    background: rgba(229, 169, 76, 0.22);
+    color: var(--brass-bright);
+    border: 1px solid rgba(229, 169, 76, 0.45);
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .cards-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .cards-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cards-grid.list-mode {
+    grid-template-columns: 1fr;
+    gap: 7px;
+  }
+
+  /* Tactile Evidence Card (Polaroid / Boarding Pass / Receipt Slip) */
+  .ev-card {
+    position: relative;
+    background: linear-gradient(180deg, #faf3e3 0%, #ede0c4 100%);
+    color: var(--paper-ink);
+    border: 2px solid transparent;
+    border-radius: 7px;
+    padding: 10px 10px 9px;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.38);
+    transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ev-card:nth-child(odd) { transform: rotate(-0.65deg); }
+  .ev-card:nth-child(even) { transform: rotate(0.6deg); }
+  .ev-card:hover {
+    transform: translateY(-3px) rotate(0deg) scale(1.01);
+    box-shadow: 0 11px 22px rgba(0, 0, 0, 0.5);
+    border-color: rgba(229, 169, 76, 0.72);
+  }
+  .ev-card.selected {
+    transform: translateY(-3px) rotate(0deg);
+    border-color: var(--crimson-bright);
+    box-shadow: 0 0 0 2px rgba(224, 60, 66, 0.35), 0 10px 22px rgba(0, 0, 0, 0.52);
+    background: linear-gradient(180deg, #fffaf0 0%, #f5e6c8 100%);
+  }
+  .ev-card.selected::after {
+    content: "✓ 已标记";
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: var(--crimson);
+    color: #fff6ea;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.4px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  }
+  .ev-card.wrong-shake {
+    animation: shakeCard 0.38s ease-in-out;
+  }
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+
+  /* Polaroid photo frame inside card */
+  .polaroid-frame {
+    background: #231c18;
+    border-radius: 4px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.22);
+    position: relative;
+  }
+  .polaroid-caption {
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 800;
+    color: #1f140d;
+    line-height: 1.25;
+  }
+  .polaroid-sub {
+    font-size: 11.5px;
+    color: #594331;
+    line-height: 1.35;
+  }
+
+  /* Boarding Pass Style Card */
+  .boarding-card {
+    border-left: 5px solid #234d7a;
+    padding-left: 11px;
+  }
+  .bp-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: #234d7a;
+    font-weight: 800;
+    border-bottom: 1px dashed rgba(35, 77, 122, 0.3);
+    padding-bottom: 4px;
+  }
+  .bp-main {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 2px;
+  }
+  .bp-gate {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 800;
+    color: #1b130e;
+  }
+  .bp-time {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: #9e262c;
+    background: rgba(179, 38, 44, 0.1);
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  /* Receipt Row Selectable Card */
+  .receipt-row {
+    background: #fbf5e8;
+    font-family: var(--font-mono);
+    border-left: 4px solid #7d5c38;
+    padding: 9px 11px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .receipt-row:nth-child(odd), .receipt-row:nth-child(even) {
+    transform: none;
+  }
+  .receipt-row:hover {
+    transform: translateX(3px);
+  }
+  .receipt-row.selected {
+    transform: translateX(3px);
+  }
+  .receipt-row-main {
+    font-size: 12px;
+    color: #1e1610;
+    line-height: 1.45;
+  }
+  .receipt-row-main strong {
+    color: #8f1d23;
+  }
+  .receipt-meta-tag {
+    font-size: 10.5px;
+    color: #6a4d2c;
+    background: rgba(125, 92, 56, 0.14);
+    padding: 2px 7px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  /* Floorplan Box for Case 4 */
+  .floorplan-wrap {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 12px;
+    align-items: center;
+  }
+  .floorplan-svg {
+    width: 100%;
+    height: 112px;
+    background: #1a2634;
+    border-radius: 6px;
+    border: 1.5px solid #486b8a;
+  }
+  .floorplan-notes {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #3b2a1d;
+  }
+  .floorplan-notes li {
+    margin-left: 15px;
+    margin-bottom: 3px;
+  }
+
+  /* Deduction Action Footer on Corkboard */
+  .deduction-bar {
+    position: relative;
+    z-index: 2;
+    margin-top: auto;
+    background: linear-gradient(180deg, rgba(24, 15, 10, 0.88), rgba(15, 9, 6, 0.94));
+    border: 1px solid rgba(229, 169, 76, 0.35);
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .deduction-status {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 200px;
+  }
+  .deduction-summary {
+    font-size: 12.5px;
+    color: #f4e6ce;
+    font-weight: 600;
+  }
+  .deduction-stars-preview {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stars-gold {
+    color: #f6c453;
+    letter-spacing: 1px;
+  }
+
+  .feedback-toast {
+    display: none;
+    width: 100%;
+    background: rgba(179, 38, 44, 0.22);
+    border: 1px solid rgba(224, 60, 66, 0.55);
+    color: #ffd4d6;
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .feedback-toast.show {
+    display: block;
+    animation: slideFade 0.18s ease-out;
+  }
+
+  .submit-btn {
+    border: 1.5px solid #ffcf87;
+    background: linear-gradient(180deg, #c93036 0%, #94191e 100%);
+    color: #fff8ed;
+    border-radius: 9px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #550b0e, 0 6px 18px rgba(179, 38, 44, 0.42);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .submit-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #db3b42 0%, #a91f25 100%);
+    transform: translateY(-1px);
+  }
+  .submit-btn:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #550b0e;
+  }
+  .submit-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.35);
+    box-shadow: none;
+  }
+
+  /* ==================== CASE CLOSED / FINALE MODAL ==================== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(8, 5, 3, 0.78);
+    backdrop-filter: blur(5px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.2s ease-out;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .dossier-modal {
+    width: 100%;
+    max-width: 760px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #f6ecda 0%, #eadac0 100%);
+    color: var(--paper-ink);
+    border-radius: 14px;
+    border: 3px solid #7d572a;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+    padding: 22px 24px;
+    position: relative;
+  }
+
+  .stamp-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: 3.5px solid var(--crimson);
+    color: var(--crimson);
+    padding: 5px 15px;
+    border-radius: 6px;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    transform: rotate(-2.5deg);
+    margin-bottom: 12px;
+    box-shadow: inset 0 0 0 1px rgba(179, 38, 44, 0.3);
+    animation: stampSlam 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: scale(2.1) rotate(-10deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-2.5deg); }
+  }
+
+  .modal-top-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    border-bottom: 1.5px dashed rgba(94, 65, 36, 0.35);
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+  }
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 800;
+    color: #1f130c;
+  }
+  .modal-verdict {
+    font-size: 13px;
+    color: #4f3a27;
+    margin-top: 4px;
+    line-height: 1.5;
+  }
+  .modal-score-box {
+    background: #231811;
+    color: var(--brass-bright);
+    border-radius: 10px;
+    padding: 10px 15px;
+    text-align: center;
+    min-width: 150px;
+    border: 1px solid rgba(229, 169, 76, 0.45);
+  }
+  .modal-stars-big {
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: #f6c453;
+    line-height: 1.1;
+  }
+  .modal-pts {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    margin-top: 4px;
+  }
+  .modal-bonus-note {
+    font-size: 10.5px;
+    color: #9ff0c8;
+    margin-top: 2px;
+  }
+
+  /* Bilingual Transcript Review with Click-to-Replay */
+  .review-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: #352315;
+    margin-bottom: 9px;
+  }
+  .review-tip {
+    font-size: 11.5px;
+    font-weight: 500;
+    color: #7b5225;
+  }
+
+  .review-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .review-line {
+    background: rgba(255, 252, 245, 0.78);
+    border: 1px solid rgba(125, 87, 42, 0.28);
+    border-radius: 8px;
+    padding: 9px 12px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .review-line:hover {
+    border-color: var(--crimson);
+    background: #fffdf8;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+  }
+  .review-line.replaying {
+    border-color: var(--emerald);
+    background: #f1fbf6;
+  }
+  .review-line-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .review-speaker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    color: #7a4b19;
+  }
+  .replay-chip {
+    font-size: 11px;
+    font-weight: 700;
+    color: #1f5c41;
+    background: rgba(47, 143, 99, 0.14);
+    border: 1px solid rgba(47, 143, 99, 0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .review-en {
+    font-size: 13.5px;
+    color: #1d1510;
+    line-height: 1.55;
+    font-weight: 500;
+  }
+  .review-zh {
+    font-size: 12px;
+    color: #644d39;
+    margin-top: 3px;
+    line-height: 1.45;
+  }
+  .trap-mark {
+    background: rgba(246, 184, 70, 0.42);
+    border-bottom: 2px solid #c57415;
+    color: #211206;
+    padding: 0 3px;
+    border-radius: 3px;
+    font-weight: 700;
+  }
+
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid rgba(125, 87, 42, 0.25);
+  }
+  .modal-btn {
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1.5px solid #7d572a;
+    background: #efe2c8;
+    color: #2c1c10;
+    transition: all 0.14s ease;
+  }
+  .modal-btn:hover {
+    background: #e5d2ad;
+  }
+  .modal-btn.primary {
+    background: linear-gradient(180deg, #2f8f63, #1e6645);
+    border-color: #7ee4b3;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(30, 102, 69, 0.35);
+  }
+  .modal-btn.primary:hover {
+    background: linear-gradient(180deg, #38a573, #247851);
+  }
+
+  /* Finale Summary Cards */
+  .finale-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 14px 0 18px;
+  }
+  .finale-stat {
+    background: #231811;
+    color: #f7e9d2;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid rgba(229, 169, 76, 0.4);
+  }
+  .finale-stat-val {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--brass-bright);
+  }
+  .finale-stat-lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* Responsive Design (Tablet & Mobile) */
+  @media (max-width: 1024px) {
+    .desk-wrap {
+      grid-template-columns: 380px minmax(0, 1fr);
+      gap: 14px;
+      padding: 12px;
+    }
+    .cards-grid.cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 880px) {
+    .desk-wrap {
+      grid-template-columns: 1fr;
+    }
+    .corkboard {
+      min-height: auto;
+    }
+    .cards-grid.cols-3, .cards-grid.cols-4 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .floorplan-wrap {
+      grid-template-columns: 1fr;
+    }
+    .topbar {
+      padding: 8px 12px;
+    }
+    .case-nav {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+    }
+    .finale-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 540px) {
+    .cards-grid.cols-3, .cards-grid.cols-4 {
+      grid-template-columns: 1fr;
+    }
+    .deck-controls {
+      grid-template-columns: 1fr 1fr;
+    }
+    .deck-controls .primary {
+      grid-column: span 2;
+    }
+    .powerup-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="back-btn" href="../../index.html" aria-label="返回大厅">← 返回大厅</a>
+      <div class="brand">
+        <div class="brand-seal" aria-hidden="true">🕵️</div>
+        <div class="brand-text">
+          <h1>听音密室破案</h1>
+          <span>Audio Clue Detective</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="case-nav" id="caseNav" aria-label="案件进度选择"></nav>
+
+    <div class="topbar-right">
+      <div class="hud-chip" title="已获侦探星级">
+        <span class="label">侦探星</span>
+        <span id="hudStars">★ 0/12</span>
+      </div>
+      <div class="hud-chip" title="侦探积分">
+        <span class="label">积分</span>
+        <span id="hudScore">0000</span>
+      </div>
+      <button class="icon-btn" id="sfxToggleBtn" type="button" title="切换环境与按键音效">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- MAIN DETECTIVE DESK -->
+  <main class="desk-wrap">
+
+    <!-- LEFT: CASE BRIEF + VINTAGE CASSETTE PLAYER -->
+    <section class="deck-column" aria-label="录音磁带播放台">
+      <div class="case-folder-head">
+        <div class="folder-meta">
+          <span id="folderCaseNo">CASE FILE #01 / 04</span>
+          <span class="folder-tag" id="folderTag">纯听推理 · NO SUBTITLES</span>
+        </div>
+        <h2 class="case-title" id="caseTitle">机场行李迷案</h2>
+        <p class="case-subtitle" id="caseSubtitle"></p>
+      </div>
+
+      <div class="cassette-deck" id="cassetteDeck">
+        <span class="deck-screw tl"></span>
+        <span class="deck-screw tr"></span>
+        <span class="deck-screw bl"></span>
+        <span class="deck-screw br"></span>
+
+        <div class="deck-brand-row">
+          <span class="deck-model">NOIR-DECK MK·IV // EVIDENCE RECORDER</span>
+          <div class="deck-led-wrap">
+            <span class="led-dot" id="deckLed"></span>
+            <span id="deckStateText">STANDBY</span>
+          </div>
+        </div>
+
+        <!-- Tape Selector -->
+        <div class="tape-tabs" id="tapeTabs"></div>
+
+        <!-- Cassette Window -->
+        <div class="cassette-bay">
+          <div class="cassette-shell">
+            <div class="cassette-label-strip">
+              <span class="cassette-label-title" id="tapeLabelTitle">TAPE A · AIRPORT PA</span>
+              <span class="cassette-label-side" id="tapeLabelSide">SIDE A · 60</span>
+            </div>
+            <div class="reels-stage">
+              <div class="reel" aria-hidden="true">
+                <svg class="reel-spokes" viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="16" fill="none" stroke="#c89b55" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <circle cx="20" cy="20" r="6" fill="#17120e" stroke="#e5a94c" stroke-width="2"/>
+                  <line x1="20" y1="4" x2="20" y2="14" stroke="#e5a94c" stroke-width="2.4" stroke-linecap="round"/>
+                  <line x1="6.1" y1="28" x2="14.8" y2="23" stroke="#e5a94c" stroke-width="2.4" stroke-linecap="round"/>
+                  <line x1="33.9" y1="28" x2="25.2" y2="23" stroke="#e5a94c" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="tape-bridge">
+                <div class="speaker-pill" id="speakerPill">🎙️ 点击播放开始听音</div>
+                <div class="counter-lcd" id="counterLcd">00:00 / 00:00</div>
+              </div>
+              <div class="reel" aria-hidden="true">
+                <svg class="reel-spokes" viewBox="0 0 40 40">
+                  <circle cx="20" cy="20" r="16" fill="none" stroke="#c89b55" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <circle cx="20" cy="20" r="6" fill="#17120e" stroke="#e5a94c" stroke-width="2"/>
+                  <line x1="20" y1="4" x2="20" y2="14" stroke="#e5a94c" stroke-width="2.4" stroke-linecap="round"/>
+                  <line x1="6.1" y1="28" x2="14.8" y2="23" stroke="#e5a94c" stroke-width="2.4" stroke-linecap="round"/>
+                  <line x1="33.9" y1="28" x2="25.2" y2="23" stroke="#e5a94c" stroke-width="2.4" stroke-linecap="round"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Fallback notice if browser has no Web Speech voices -->
+        <div class="fallback-banner" id="fallbackBanner">
+          ⚠️ 检测到当前浏览器暂无可用英文语音引擎，已自动切换为<strong>「定时同步音频字幕模式」</strong>，仍可正常体验全部推理案件。
+        </div>
+        <div class="fallback-live-caption" id="fallbackLiveCaption"></div>
+
+        <!-- Live Waveform + Scrubber -->
+        <div class="visualizer-box">
+          <div class="wave-bars" id="waveBars" aria-hidden="true"></div>
+          <div class="scrubber-row">
+            <div class="scrubber-track" id="scrubberTrack" title="点击任意片段跳转重听"></div>
+            <span class="scrub-label" id="scrubLabel">片段 0/0</span>
+          </div>
+        </div>
+
+        <!-- Transport Controls -->
+        <div class="deck-controls">
+          <button class="deck-btn primary" id="playPauseBtn" type="button">▶ 播放录音</button>
+          <button class="deck-btn" id="replayBtn" type="button">↺ 重听</button>
+          <button class="deck-btn" id="slowModeBtn" type="button" title="0.75x 慢速清晰播放">🐢 0.75x</button>
+        </div>
+
+        <!-- Listening Power-Ups -->
+        <div class="powerup-row">
+          <button class="power-btn" id="focusCueBtn" type="button">
+            <span>🔍 关键词提示</span>
+            <span class="free-tag">免费</span>
+          </button>
+          <button class="power-btn" id="transcriptBtn" type="button">
+            <span>📄 查看原文</span>
+            <span class="cost-tag" id="transcriptCostTag">-1 ★</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Focus Cue Drawer -->
+      <div class="drawer-panel" id="focusCueDrawer">
+        <div class="drawer-head">
+          <span>🔍 听音陷阱与连读拆解（不剧透答案）</span>
+          <button class="drawer-close" type="button" data-close="focusCueDrawer">✕</button>
+        </div>
+        <div class="cue-list" id="cueList"></div>
+      </div>
+
+      <!-- Optional Transcript Drawer -->
+      <div class="drawer-panel" id="transcriptDrawer">
+        <div class="drawer-head">
+          <span>📄 当前磁带英文原文（点击任意句重听）</span>
+          <button class="drawer-close" type="button" data-close="transcriptDrawer">✕</button>
+        </div>
+        <div class="transcript-lines" id="transcriptLines"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: CORKBOARD EVIDENCE & DEDUCTION BOARD -->
+    <section class="corkboard" aria-label="线索软木板">
+      <svg class="yarn-layer" viewBox="0 0 800 620" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M 110 42 Q 260 120, 410 74 T 690 140" fill="none" stroke="#c82d33" stroke-width="2" stroke-dasharray="1 0"/>
+        <path d="M 140 280 Q 340 220, 560 310" fill="none" stroke="#c82d33" stroke-width="1.6" opacity="0.75"/>
+        <path d="M 620 140 Q 520 340, 210 460" fill="none" stroke="#e5a94c" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.6"/>
+      </svg>
+
+      <div class="board-header">
+        <div class="board-title-tag" id="boardTitleTag">证物软木板 · EVIDENCE BOARD</div>
+        <div class="board-objective" id="boardObjective">请先听左侧录音，再在下方点击标记线索</div>
+      </div>
+
+      <div class="evidence-workspace" id="evidenceWorkspace"></div>
+
+      <div class="deduction-bar">
+        <div class="feedback-toast" id="feedbackToast"></div>
+        <div class="deduction-status">
+          <div class="deduction-summary" id="deductionSummary">已标记 0/2 项关键线索</div>
+          <div class="deduction-stars-preview" id="starsPreview">
+            当前预期评星：<span class="stars-gold">★★★</span>（纯听破案可得满星！）
+          </div>
+        </div>
+        <button class="submit-btn" id="submitBtn" type="button" disabled>⚖️ 指认破案！</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- CASE CLOSED / FINALE MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true">
+    <div class="dossier-modal" id="modalContent"></div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     CASE DATA — 4 HANDCRAFTED LISTENING-FIRST MYSTERY CASES
+     ========================================================================= */
+  const CASES = [
+    {
+      id: 0,
+      code: 'CASE FILE #01 / 04',
+      shortName: '案件1·机场行李',
+      title: '机场行李迷案 · Missing Suitcase at Gate B14',
+      subtitle: '希思罗 T2 航站楼一片混乱，一位旅客的行李在临近登机时失踪。请认真听取机场广播与失主留言，锁定正确的登机口/时间与行李箱！',
+      boardTag: 'T2 航站楼失物线索板',
+      objective: '听完两盘磁带，依次标记 <strong>正确登机牌</strong> 与 <strong>失主行李箱</strong>',
+      submitLabel: '⚖️ 指认破案！',
+      verdictSummary: '完美破案！你精准捕捉到了登机口临时变更（B12→B14）、延误 20 分钟（6:45→7:05）以及行李箱颜色与绑带的否定修正细节！',
+      focusCues: [
+        {
+          tag: '修正转折词',
+          text: '留意 <strong>was originally..., actually moved to...</strong> —— 听到第一个数字先别急着选！',
+          demo: 'originally at Gate B12, actually moved to Gate B14'
+        },
+        {
+          tag: '时间加减表达',
+          text: '留意 <strong>six forty-five</strong> 与 <strong>delayed by twenty minutes → seven oh-five</strong>（注意 oh 表示 0）。',
+          demo: 'six forty-five, delayed by twenty minutes, seven oh-five'
+        },
+        {
+          tag: '排除干扰陷阱',
+          text: '留意 <strong>don\'t grab the black one...</strong> 说话人先否定了同事的箱子，再描述自己的颜色与绑带。',
+          demo: 'don\'t grab the black one, mine is dark green with a bright yellow strap'
+        }
+      ],
+      tapes: [
+        {
+          id: 'c1-a',
+          code: 'TAPE 1A',
+          name: '机场登机广播',
+          side: 'PA SYSTEM · T2',
+          lines: [
+            {
+              speaker: 'Airport Announcer',
+              speakerZh: '机场广播员',
+              icon: '📢',
+              rate: 0.96,
+              pitch: 0.95,
+              voicePref: 'gb',
+              text: 'Attention passengers for Flight B-A four-oh-two to Dublin. Please note a last-minute gate change.',
+              zh: '前往都柏林的 BA402 次航班旅客请注意：登机口有临时变更。',
+              traps: ['Flight B-A four-oh-two', 'last-minute gate change']
+            },
+            {
+              speaker: 'Airport Announcer',
+              speakerZh: '机场广播员',
+              icon: '📢',
+              rate: 0.95,
+              pitch: 0.95,
+              voicePref: 'gb',
+              text: 'Boarding was originally scheduled at Gate B-twelve, but has actually been moved to Gate B-fourteen.',
+              zh: '原定于 B12 登机口登机，现已实际调整至 B14 登机口。',
+              traps: ['originally scheduled at Gate B-twelve', 'actually been moved to Gate B-fourteen']
+            },
+            {
+              speaker: 'Airport Announcer',
+              speakerZh: '机场广播员',
+              icon: '📢',
+              rate: 0.95,
+              pitch: 0.95,
+              voicePref: 'gb',
+              text: 'Also, due to heavy rain, our six forty-five departure is delayed by twenty minutes. New departure time is seven oh-five.',
+              zh: '另外受大雨影响，原定 6:45 的航班延误 20 分钟，新的起飞时间为 7:05。',
+              traps: ['six forty-five', 'delayed by twenty minutes', 'seven oh-five']
+            }
+          ]
+        },
+        {
+          id: 'c1-b',
+          code: 'TAPE 1B',
+          name: '失主语音留言',
+          side: 'VOICEMAIL · 18:38',
+          lines: [
+            {
+              speaker: 'Chloe (Passenger)',
+              speakerZh: '失主克洛伊',
+              icon: '📞',
+              rate: 1.04,
+              pitch: 1.15,
+              voicePref: 'us',
+              text: 'Hi, Lost and Found? I accidentally left my suitcase near the gate! Wait—don\'t grab the black hard-shell one, that\'s my colleague\'s.',
+              zh: '喂，失物招领处吗？我不小心把箱子落在登机口附近了！等等——别拿那个黑色硬壳箱，那是我同事的。',
+              traps: ['don\'t grab the black hard-shell one']
+            },
+            {
+              speaker: 'Chloe (Passenger)',
+              speakerZh: '失主克洛伊',
+              icon: '📞',
+              rate: 1.02,
+              pitch: 1.15,
+              voicePref: 'us',
+              text: 'Mine is the dark green suitcase with a bright yellow strap wrapped around the middle, plus a tiny red sticker on the corner.',
+              zh: '我的是那个深绿色行李箱，中间绑着一条亮黄色绑带，角落里还有一张小红贴纸。',
+              traps: ['dark green suitcase', 'bright yellow strap', 'tiny red sticker']
+            },
+            {
+              speaker: 'Chloe (Passenger)',
+              speakerZh: '失主克洛伊',
+              icon: '📞',
+              rate: 1.02,
+              pitch: 1.12,
+              voicePref: 'us',
+              text: 'Please bring it to the new gate before seven oh-five! Thank you so much!',
+              zh: '请务必在 7:05 之前送到新的登机口！太感谢了！',
+              traps: ['before seven oh-five']
+            }
+          ]
+        }
+      ],
+      questions: [
+        {
+          key: 'boarding',
+          step: '线索 1/2',
+          label: '标记实际有效的登机牌（登机口 + 最终起飞时间）',
+          layout: 'cols-4',
+          answer: 'bp-b14-705',
+          wrongHint: '再听一遍 Tape 1A：原登机口 B12 改成了哪里？6:45 延误 20 分钟是几点？',
+          options: [
+            { id: 'bp-b12-645', type: 'boarding', flight: 'BA-402 · DUBLIN', gate: 'B12', time: '06:45', note: '初始计划登机牌' },
+            { id: 'bp-b14-645', type: 'boarding', flight: 'BA-402 · DUBLIN', gate: 'B14', time: '06:45', note: '仅更新登机口' },
+            { id: 'bp-b14-705', type: 'boarding', flight: 'BA-402 · DUBLIN', gate: 'B14', time: '07:05', note: '变更后最新通知' },
+            { id: 'bp-b40-715', type: 'boarding', flight: 'BA-402 · DUBLIN', gate: 'B40', time: '07:15', note: '疑似误听航班号' }
+          ]
+        },
+        {
+          key: 'suitcase',
+          step: '线索 2/2',
+          label: '指认失主克洛伊真正的行李箱',
+          layout: 'cols-3',
+          answer: 'bag-green-yellow',
+          wrongHint: '仔细听 Tape 1B：她明确排除了黑色箱子，自己的箱子是什么颜色 + 什么颜色的绑带？',
+          options: [
+            {
+              id: 'bag-black',
+              type: 'polaroid',
+              svg: 'bagBlack',
+              title: 'A. 黑色硬壳行李箱',
+              sub: '纯黑外壳 · 银色行李牌'
+            },
+            {
+              id: 'bag-green-yellow',
+              type: 'polaroid',
+              svg: 'bagGreenYellow',
+              title: 'B. 深绿行李箱 · 黄绑带',
+              sub: '深绿箱体 · 亮黄绑带 · 角落小红贴纸'
+            },
+            {
+              id: 'bag-green-red',
+              type: 'polaroid',
+              svg: 'bagGreenRed',
+              title: 'C. 深绿行李箱 · 红绑带',
+              sub: '深绿箱体 · 亮红绑带 · 无贴纸'
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 1,
+      code: 'CASE FILE #02 / 04',
+      shortName: '案件2·咖啡卧底',
+      title: '咖啡馆卧底接头 · The Espresso Exchange',
+      subtitle: '一枚加密 U 盘今早在 Noir Roast 咖啡馆完成了交接。三名嫌疑人都留下了不在场录音，但其中一人的口供与咖啡馆小票及监控记录严重矛盾！',
+      boardTag: 'NOIR ROAST 咖啡馆证物板',
+      objective: '对比 3 份口供录音与下方小票，同时标记 <strong>说谎嫌疑人</strong> 与 <strong>被拆穿的小票记录</strong>',
+      submitLabel: '⚖️ 拆穿谎言！',
+      verdictSummary: '一针见血！Marcus 声称自己 9:15 点了冰拿铁且独自坐角落，但小票 #208 与监控明明白白写着：9:50 点了热美式，坐在靠窗 4 号桌并与戴眼镜男子接头！',
+      focusCues: [
+        {
+          tag: '十几 vs 几十辨音',
+          text: '仔细分辨 <strong>nine fifteen (9:15)</strong> 和小票上的 <strong>09:50 (nine fifty)</strong>！重音位置完全不同。',
+          demo: 'nine fifteen versus nine fifty'
+        },
+        {
+          tag: '时间短语换算',
+          text: '<strong>half past eight = 8:30</strong>；<strong>a quarter past ten = 10:15</strong>；<strong>to go = 外带 (Takeaway)</strong>。',
+          demo: 'half past eight, a quarter past ten, double espresso to go'
+        },
+        {
+          tag: '细节矛盾核对',
+          text: '边听口供边对照饮品冷热（<strong>iced latte vs hot americano</strong>）和是否独自一人（<strong>by myself</strong>）。',
+          demo: 'I ordered an iced latte and sat in the back corner by myself'
+        }
+      ],
+      tapes: [
+        {
+          id: 'c2-a',
+          code: 'TAPE 2A',
+          name: '嫌疑人 A · Elena',
+          side: 'ALIBI #1 · 设计师',
+          lines: [
+            {
+              speaker: 'Elena (Suspect A)',
+              speakerZh: '嫌疑人 Elena',
+              icon: '👩🏻',
+              rate: 0.98,
+              pitch: 1.16,
+              voicePref: 'us',
+              text: 'I stopped by Noir Roast early at half past eight before my studio opened.',
+              zh: '我八点半一大早就顺路去了 Noir Roast，那时工作室还没开门。',
+              traps: ['half past eight']
+            },
+            {
+              speaker: 'Elena (Suspect A)',
+              speakerZh: '嫌疑人 Elena',
+              icon: '👩🏻',
+              rate: 0.98,
+              pitch: 1.16,
+              voicePref: 'us',
+              text: 'I got an iced matcha latte and a croissant, paid by card, and sat alone at the counter.',
+              zh: '我点了一杯冰抹茶拿铁和一个可颂，刷卡付的钱，一个人坐在吧台。',
+              traps: ['iced matcha latte', 'paid by card', 'alone at the counter']
+            }
+          ]
+        },
+        {
+          id: 'c2-b',
+          code: 'TAPE 2B',
+          name: '嫌疑人 B · Marcus',
+          side: 'ALIBI #2 · 古董商',
+          lines: [
+            {
+              speaker: 'Marcus (Suspect B)',
+              speakerZh: '嫌疑人 Marcus',
+              icon: '🕵🏻‍♂️',
+              rate: 1.03,
+              pitch: 0.86,
+              voicePref: 'gb',
+              text: 'Let me think... I arrived at nine fifteen, right? Yeah, around nine fifteen, and ordered an iced latte.',
+              zh: '我想想……我是九点十五分到的，对吧？嗯，九点十五左右，点了一杯冰拿铁。',
+              traps: ['nine fifteen', 'ordered an iced latte']
+            },
+            {
+              speaker: 'Marcus (Suspect B)',
+              speakerZh: '嫌疑人 Marcus',
+              icon: '🕵🏻‍♂️',
+              rate: 1.02,
+              pitch: 0.86,
+              voicePref: 'gb',
+              text: 'I just sat quietly in the back corner by myself reading emails. I never met anyone there, I swear!',
+              zh: '我就一个人安静地坐在后排角落看邮件。我发誓我在那儿谁也没见！',
+              traps: ['in the back corner by myself', 'never met anyone']
+            }
+          ]
+        },
+        {
+          id: 'c2-c',
+          code: 'TAPE 2C',
+          name: '嫌疑人 C · David',
+          side: 'ALIBI #3 · 记者',
+          lines: [
+            {
+              speaker: 'David (Suspect C)',
+              speakerZh: '嫌疑人 David',
+              icon: '👨🏽‍💻',
+              rate: 1.0,
+              pitch: 0.98,
+              voicePref: 'us',
+              text: 'I was in a huge rush at a quarter past ten, so I only grabbed a double espresso to go.',
+              zh: '我十点十五分赶时间，所以只买了一杯双份意式浓缩外带。',
+              traps: ['a quarter past ten', 'double espresso to go']
+            },
+            {
+              speaker: 'David (Suspect C)',
+              speakerZh: '嫌疑人 David',
+              icon: '👨🏽‍💻',
+              rate: 1.0,
+              pitch: 0.98,
+              voicePref: 'us',
+              text: 'Oh, and silly me, I accidentally left my red umbrella right by the front door!',
+              zh: '哦，真粗心，我还不小心把我的红雨伞落在大门口了！',
+              traps: ['left my red umbrella']
+            }
+          ]
+        }
+      ],
+      questions: [
+        {
+          key: 'liar',
+          step: '线索 1/2',
+          label: '指认正在说谎的嫌疑人（听完 3 盘口供录音）',
+          layout: 'cols-3',
+          answer: 'sus-marcus',
+          wrongHint: '再逐一核对小票：Elena (8:30 冰抹茶) 和 David (10:15 外带浓缩+红伞) 都与小票完全吻合，谁对不上？',
+          options: [
+            { id: 'sus-elena', type: 'polaroid', svg: 'susElena', title: 'Elena · 设计师', sub: '对应 Tape 2A 口供' },
+            { id: 'sus-marcus', type: 'polaroid', svg: 'susMarcus', title: 'Marcus · 古董商', sub: '对应 Tape 2B 口供' },
+            { id: 'sus-david', type: 'polaroid', svg: 'susDavid', title: 'David · 记者', sub: '对应 Tape 2C 口供' }
+          ]
+        },
+        {
+          key: 'receipt',
+          step: '线索 2/2',
+          label: '点击钉在桌面上的「矛盾小票 & 吧台监控记录」',
+          layout: 'list-mode',
+          answer: 'rec-208',
+          wrongHint: '看看哪一条小票上的时间（09:50）、饮品（Hot Americano）和接头对象直接拆穿了说谎者！',
+          options: [
+            {
+              id: 'rec-104',
+              type: 'receipt',
+              time: '08:30 AM · #104',
+              desc: 'Iced Matcha Latte + Croissant · 刷卡支付 · 吧台独坐',
+              tag: '监控吻合'
+            },
+            {
+              id: 'rec-208',
+              type: 'receipt',
+              time: '09:50 AM · #208',
+              desc: 'Hot Americano + Blueberry Muffin · 靠窗4号桌 · 与戴眼镜高个男子交谈',
+              tag: '关键证物'
+            },
+            {
+              id: 'rec-219',
+              type: 'receipt',
+              time: '10:15 AM · #219',
+              desc: 'Double Espresso (Takeaway 外带) · 门口遗落红色雨伞',
+              tag: '监控吻合'
+            }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 2,
+      code: 'CASE FILE #03 / 04',
+      shortName: '案件3·深夜反诈',
+      title: '深夜来电反诈局 · Midnight Caller Trap',
+      subtitle: '凌晨 11:48，一名语速飞快的来电者冒充酒店财务致电房客，企图套取转账。请从快速对话中识破他的两次口误反转与致命诈骗破绽！',
+      boardTag: '反诈监听拦截板 · ANTI-SCAM BOARD',
+      objective: '听完通话录音，锁定 <strong>3 项真实录音事实</strong> 以立即拦截诈骗！',
+      submitLabel: '🛡️ 拦截诈骗！',
+      verdictSummary: '反诈成功！你没有被语速带偏，准确抓住了 Tuesday→Thursday、thirteenth(13日) 与 $330→$313 的双重修正，并果断识破了“阻止去前台+转私户”的经典套路！',
+      focusCues: [
+        {
+          tag: '星期与日期反转',
+          text: '留意 <strong>Tuesday — wait, actually... Thursday the thirteenth</strong>（注意区分 13th 与 30th 的尾音重读）。',
+          demo: 'not Tuesday, actually Thursday the thirteenth, not the thirtieth'
+        },
+        {
+          tag: '金额陷阱 $330 vs $313',
+          text: '骗子先报 <strong>three hundred and thirty</strong>，紧接着改口 <strong>no, actually three hundred and thirteen</strong>！',
+          demo: 'three hundred and thirty, no, actually three hundred and thirteen dollars'
+        },
+        {
+          tag: '反诈关键词',
+          text: '注意听 <strong>don\'t come down to the front desk</strong>（别下楼去前台）与 <strong>personal account</strong>（私人账户）。',
+          demo: 'please don\'t come down to the front desk, transfer to a personal account'
+        }
+      ],
+      tapes: [
+        {
+          id: 'c3-a',
+          code: 'TAPE 3A',
+          name: '深夜监听录音',
+          side: 'ROOM 809 · 23:48',
+          lines: [
+            {
+              speaker: 'Caller (Scammer)',
+              speakerZh: '神秘来电者',
+              icon: '☎️',
+              rate: 1.07,
+              pitch: 0.92,
+              voicePref: 'us',
+              text: 'Hello, this is hotel billing! Your reservation starts on Tuesday—wait, actually, sorry, wrong screen, it\'s Thursday the thirteenth.',
+              zh: '您好，这里是酒店财务部！您的预订从周二开始——等等，不对，看错屏幕了，是周四 13 号。',
+              traps: ['Tuesday—wait, actually', 'Thursday the thirteenth']
+            },
+            {
+              speaker: 'Hotel Guest',
+              speakerZh: '酒店住客',
+              icon: '🛌',
+              rate: 0.96,
+              pitch: 1.14,
+              voicePref: 'gb',
+              text: 'Hold on, Thursday the thirteenth? Are you sure you didn\'t say the thirtieth?',
+              zh: '等一下，周四 13 号？你确定你没说成 30 号吗？',
+              traps: ['thirteenth', 'thirtieth']
+            },
+            {
+              speaker: 'Caller (Scammer)',
+              speakerZh: '神秘来电者',
+              icon: '☎️',
+              rate: 1.06,
+              pitch: 0.92,
+              voicePref: 'us',
+              text: 'Yes, the thirteenth! Anyway, your card failed for three hundred and thirty dollars—no, actually three hundred and thirteen dollars.',
+              zh: '是的，13 号！总之您的银行卡扣款失败，金额是 330 美元——哦不，实际上是 313 美元。',
+              traps: ['three hundred and thirty', 'no, actually three hundred and thirteen']
+            },
+            {
+              speaker: 'Caller (Scammer)',
+              speakerZh: '神秘来电者',
+              icon: '☎️',
+              rate: 1.05,
+              pitch: 0.9,
+              voicePref: 'us',
+              text: 'To keep your room, please don\'t come down to the front desk. Just transfer the money to our manager\'s personal account, or read me the six digits on the back of your card!',
+              zh: '为了保住房间，千万别下楼去前台。直接把钱转到我们经理的私人账户，或者把银行卡背面的六位数字念给我！',
+              traps: ['don\'t come down to the front desk', 'personal account', 'six digits on the back of your card']
+            }
+          ]
+        }
+      ],
+      questions: [
+        {
+          key: 'date',
+          step: '核验 1/3',
+          label: '来电者修正后的「入住日期」是哪一天？',
+          layout: 'cols-3',
+          answer: 'd-thu-13',
+          wrongHint: '重听第 1-2 句：他先说 Tuesday 后立刻用 wait, actually 改成周几？是 thirteenth (13) 还是 thirtieth (30)？',
+          options: [
+            { id: 'd-tue-13', type: 'tag', icon: '📅', title: '周二 13 日', sub: 'Tuesday the 13th' },
+            { id: 'd-thu-13', type: 'tag', icon: '📅', title: '周四 13 日', sub: 'Thursday the 13th' },
+            { id: 'd-thu-30', type: 'tag', icon: '📅', title: '周四 30 日', sub: 'Thursday the 30th' }
+          ]
+        },
+        {
+          key: 'amount',
+          step: '核验 2/3',
+          label: '来电者最终改口索要的「金额」是多少？',
+          layout: 'cols-3',
+          answer: 'a-313',
+          wrongHint: '重听第 3 句：先说了 330，紧接着用 no, actually 改成了哪个数字？',
+          options: [
+            { id: 'a-330', type: 'tag', icon: '💵', title: '$330', sub: 'three hundred thirty' },
+            { id: 'a-313', type: 'tag', icon: '💵', title: '$313', sub: 'three hundred thirteen' },
+            { id: 'a-303', type: 'tag', icon: '💵', title: '$303', sub: 'three hundred three' }
+          ]
+        },
+        {
+          key: 'redflag',
+          step: '核验 3/3',
+          label: '哪一项最直接暴露了他是「诈骗分子」？',
+          layout: 'cols-3',
+          answer: 'rf-personal',
+          wrongHint: '重听最后一句：他为什么不让住客去前台，反而提出什么异常要求？',
+          options: [
+            { id: 'rf-lobby', type: 'tag', icon: '🏨', title: '主动请住客下楼刷卡', sub: '邀请前往前台核对' },
+            { id: 'rf-personal', type: 'tag', icon: '🚨', title: '阻止去前台并要求转私户', sub: '还索要卡背数字' },
+            { id: 'rf-free', type: 'tag', icon: '🎁', title: '提出免费升级海景房', sub: '未提及任何付款' }
+          ]
+        }
+      ]
+    },
+
+    {
+      id: 3,
+      code: 'CASE FILE #04 / 04 · FINALE',
+      shortName: '案件4·博物馆盗窃',
+      title: '博物馆失窃夜 · Museum Midnight Heist',
+      subtitle: '终极连环大案！镇馆之宝「蓝宝石王冠」今晚不翼而飞。综合保安对讲机、目击保洁员语音与博物馆平面图，拼出窃贼身份、逃跑出口与确切逃离时间！',
+      boardTag: '市立博物馆终极案情板 · FINALE',
+      objective: '结合平面图听完两盘录音，一次锁定 <strong>真凶 + 逃跑出口 + 逃离时间</strong>！',
+      submitLabel: '⚖️ 结案缉凶！',
+      verdictSummary: '神探降临！你成功串联双线录音：东翼 11:45 报警（a quarter to twelve），西门全程反锁，真凶夜间技师 Leo 身穿深蓝连帽衫、左腿微跛，于 11:55（five minutes before midnight）从南花园出口潜逃！',
+      focusCues: [
+        {
+          tag: '时间倒推表达',
+          text: '<strong>a quarter to twelve = 11:45</strong>（报警时间），<strong>ten minutes after / five minutes before midnight = 11:55</strong>（逃离时间）！',
+          demo: 'a quarter to twelve, ten minutes after, five minutes before midnight'
+        },
+        {
+          tag: '方位排除法',
+          text: '保安明确说 <strong>West Gate was locked... nobody went out West</strong>，脚步声往 <strong>South Garden Exit</strong> 去了！',
+          demo: 'the West Gate was locked, footsteps running toward the South Garden Exit'
+        },
+        {
+          tag: '外貌反转定位真凶',
+          text: '目击者先误以为是白大褂馆长（<strong>At first I thought... but no</strong>），随后说出关键特征：<strong>dark blue hoodie + limp on left leg</strong>。',
+          demo: 'At first I thought it was the curator in the white coat, but no, dark blue hoodie, night technician Leo'
+        }
+      ],
+      floorplan: true,
+      tapes: [
+        {
+          id: 'c4-a',
+          code: 'TAPE 4A',
+          name: '保安对讲机录音',
+          side: 'RADIO CH.4 · EAST WING',
+          lines: [
+            {
+              speaker: 'Guard Miller',
+              speakerZh: '夜班保安米勒',
+              icon: '📻',
+              rate: 0.99,
+              pitch: 0.85,
+              voicePref: 'gb',
+              text: 'Control, this is Guard Miller in the East Wing. The vault alarm went off at a quarter to twelve—eleven forty-five.',
+              zh: '控制室，这里是东翼保安米勒。金库警报在差一刻十二点——也就是 11:45 响了。',
+              traps: ['a quarter to twelve', 'eleven forty-five']
+            },
+            {
+              speaker: 'Guard Miller',
+              speakerZh: '夜班保安米勒',
+              icon: '📻',
+              rate: 0.99,
+              pitch: 0.85,
+              voicePref: 'gb',
+              text: 'Wait, the West Gate was locked the whole time, so nobody went out West. Check the South Garden Exit!',
+              zh: '等等，西门全程都是锁着的，没人从西门出去。快去查南花园出口！',
+              traps: ['West Gate was locked', 'South Garden Exit']
+            },
+            {
+              speaker: 'Guard Miller',
+              speakerZh: '夜班保安米勒',
+              icon: '📻',
+              rate: 0.98,
+              pitch: 0.85,
+              voicePref: 'gb',
+              text: 'I heard footsteps running south ten minutes after the alarm, and found a dropped silver technician badge!',
+              zh: '警报响后十分钟，我听到脚步声往南跑去，还在地上捡到一枚掉落的银色技师工牌！',
+              traps: ['ten minutes after the alarm', 'silver technician badge']
+            }
+          ]
+        },
+        {
+          id: 'c4-b',
+          code: 'TAPE 4B',
+          name: '目击保洁员语音',
+          side: 'WITNESS · 00:08 AM',
+          lines: [
+            {
+              speaker: 'Mrs. Chen (Witness)',
+              speakerZh: '目击保洁员陈阿姨',
+              icon: '🧹',
+              rate: 0.97,
+              pitch: 1.14,
+              voicePref: 'us',
+              text: 'Detective! I was mopping near the South Garden Exit around midnight—no, actually, five minutes before midnight!',
+              zh: '侦探！我午夜左右正在南花园出口附近拖地——不对，准确说是午夜前五分钟！',
+              traps: ['South Garden Exit', 'five minutes before midnight']
+            },
+            {
+              speaker: 'Mrs. Chen (Witness)',
+              speakerZh: '目击保洁员陈阿姨',
+              icon: '🧹',
+              rate: 0.97,
+              pitch: 1.14,
+              voicePref: 'us',
+              text: 'At first I thought it was the tall curator in a white coat, but no—this thief wore a dark blue hoodie and had a limp on their left leg.',
+              zh: '一开始我以为是穿白大褂的高个馆长，但不是——窃贼穿着深蓝色连帽衫，左腿还有点跛。',
+              traps: ['At first I thought it was the tall curator in a white coat, but no', 'dark blue hoodie', 'limp on their left leg']
+            },
+            {
+              speaker: 'Mrs. Chen (Witness)',
+              speakerZh: '目击保洁员陈阿姨',
+              icon: '🧹',
+              rate: 0.97,
+              pitch: 1.14,
+              voicePref: 'us',
+              text: 'Oh! That must be Leo, the night technician! He was clutching a blue velvet box!',
+              zh: '天哪！那一定是夜间技师 Leo！他怀里正死死抱着一个蓝色丝绒盒！',
+              traps: ['Leo, the night technician']
+            }
+          ]
+        }
+      ],
+      questions: [
+        {
+          key: 'thief',
+          step: '线索 1/3',
+          label: '指认窃走蓝宝石王冠的真凶',
+          layout: 'cols-3',
+          answer: 'th-leo',
+          wrongHint: '听 Tape 4B：目击者排除了穿白大褂的馆长，真凶穿深蓝连帽衫、左腿微跛并掉了技师工牌！',
+          options: [
+            { id: 'th-arthur', type: 'polaroid', svg: 'susArthur', title: 'Dr. Arthur · 馆长', sub: '白色大褂 · 金丝眼镜' },
+            { id: 'th-leo', type: 'polaroid', svg: 'susLeo', title: 'Leo · 夜间技师', sub: '深蓝连帽衫 · 左腿微跛 · 银色工牌' },
+            { id: 'th-maya', type: 'polaroid', svg: 'susMaya', title: 'Maya · 实习保安', sub: '黄色反光背心 · 运动鞋' }
+          ]
+        },
+        {
+          key: 'exit',
+          step: '线索 2/3',
+          label: '标记窃贼逃离博物馆的出口',
+          layout: 'cols-3',
+          answer: 'ex-south',
+          wrongHint: '保安提到 West Gate 全程反锁，而两位证人都提到了同一个花园出口！',
+          options: [
+            { id: 'ex-west', type: 'tag', icon: '🚪', title: '西门 West Gate', sub: '保安报告全程锁闭' },
+            { id: 'ex-south', type: 'tag', icon: '🌿', title: '南花园出口', sub: 'South Garden Exit' },
+            { id: 'ex-north', type: 'tag', icon: '🏛️', title: '北正门大厅', sub: 'North Main Hall' }
+          ]
+        },
+        {
+          key: 'time',
+          step: '线索 3/3',
+          label: '锁定窃贼逃离出口的确切时间',
+          layout: 'cols-3',
+          answer: 'tm-1155',
+          wrongHint: '小心陷阱！11:45 (a quarter to twelve) 是警报响起时间，窃贼逃离是在那之后 10 分钟 / 午夜前 5 分钟！',
+          options: [
+            { id: 'tm-1145', type: 'tag', icon: '🕰️', title: '11:45 PM', sub: 'a quarter to twelve' },
+            { id: 'tm-1155', type: 'tag', icon: '🕰️', title: '11:55 PM', sub: '5 mins before midnight' },
+            { id: 'tm-1205', type: 'tag', icon: '🕰️', title: '12:05 AM', sub: '5 mins past midnight' }
+          ]
+        }
+      ]
+    }
+  ];
+
+  /* =========================================================================
+     CUSTOM INLINE SVG ILLUSTRATIONS FOR POLAROIDS & FLOORPLAN
+     ========================================================================= */
+  const SVGS = {
+    bagBlack: `<svg width="96" height="66" viewBox="0 0 96 66">
+      <rect x="26" y="14" width="44" height="44" rx="7" fill="#23262b" stroke="#5c636e" stroke-width="2"/>
+      <path d="M38 14 V8 C38 6 40 5 42 5 H54 C56 5 58 6 58 8 V14" fill="none" stroke="#9aa3b2" stroke-width="3"/>
+      <line x1="35" y1="20" x2="35" y2="52" stroke="#3c424c" stroke-width="2.5"/>
+      <line x1="48" y1="20" x2="48" y2="52" stroke="#3c424c" stroke-width="2.5"/>
+      <line x1="61" y1="20" x2="61" y2="52" stroke="#3c424c" stroke-width="2.5"/>
+      <rect x="63" y="21" width="11" height="6" rx="1.5" fill="#d9e0e8"/>
+      <circle cx="33" cy="60" r="3" fill="#888"/><circle cx="63" cy="60" r="3" fill="#888"/>
+    </svg>`,
+    bagGreenYellow: `<svg width="96" height="66" viewBox="0 0 96 66">
+      <rect x="26" y="14" width="44" height="44" rx="7" fill="#1e4d3a" stroke="#3c7d61" stroke-width="2"/>
+      <path d="M38 14 V8 C38 6 40 5 42 5 H54 C56 5 58 6 58 8 V14" fill="none" stroke="#b9c6be" stroke-width="3"/>
+      <rect x="26" y="31" width="44" height="9" fill="#f7cb39"/>
+      <rect x="43" y="29" width="10" height="13" rx="2" fill="#24201c" stroke="#f7cb39" stroke-width="1.2"/>
+      <rect x="59" y="17" width="8" height="6" rx="1" fill="#e03c42" transform="rotate(8 63 20)"/>
+      <circle cx="33" cy="60" r="3" fill="#888"/><circle cx="63" cy="60" r="3" fill="#888"/>
+    </svg>`,
+    bagGreenRed: `<svg width="96" height="66" viewBox="0 0 96 66">
+      <rect x="26" y="14" width="44" height="44" rx="7" fill="#1e4d3a" stroke="#3c7d61" stroke-width="2"/>
+      <path d="M38 14 V8 C38 6 40 5 42 5 H54 C56 5 58 6 58 8 V14" fill="none" stroke="#b9c6be" stroke-width="3"/>
+      <rect x="26" y="31" width="44" height="9" fill="#d9383f"/>
+      <rect x="43" y="29" width="10" height="13" rx="2" fill="#24201c" stroke="#d9383f" stroke-width="1.2"/>
+      <circle cx="33" cy="60" r="3" fill="#888"/><circle cx="63" cy="60" r="3" fill="#888"/>
+    </svg>`,
+    susElena: `<svg width="96" height="68" viewBox="0 0 96 68">
+      <rect width="96" height="68" fill="#2b2623"/>
+      <path d="M22 68 C22 48 34 44 48 44 C62 44 74 48 74 68 Z" fill="#3a6b5c"/>
+      <circle cx="48" cy="27" r="14" fill="#f0c8a8"/>
+      <path d="M33 27 C33 14 40 10 48 10 C57 10 63 15 63 27 C63 36 60 39 58 34 C56 22 40 22 38 34 C36 39 33 36 33 27 Z" fill="#2b1c17"/>
+      <circle cx="43" cy="28" r="1.6" fill="#211612"/><circle cx="53" cy="28" r="1.6" fill="#211612"/>
+      <path d="M44 34 Q48 37 52 34" fill="none" stroke="#9b5647" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="68" y="46" width="13" height="16" rx="2" fill="#86c68f" stroke="#e8f5e9" stroke-width="1"/>
+    </svg>`,
+    susMarcus: `<svg width="96" height="68" viewBox="0 0 96 68">
+      <rect width="96" height="68" fill="#29211d"/>
+      <path d="M20 68 C20 48 33 44 48 44 C63 44 76 48 76 68 Z" fill="#6d645c"/>
+      <path d="M41 44 L48 58 L55 44" fill="#d8cbb8"/>
+      <circle cx="48" cy="27" r="13.5" fill="#e6be9b"/>
+      <path d="M34 22 C35 12 42 9 48 9 C55 9 61 13 62 22 L59 19 C54 17 42 17 37 19 Z" fill="#382920"/>
+      <rect x="35" y="13" width="26" height="4" rx="2" fill="#4f3b2e"/>
+      <circle cx="43" cy="28" r="1.6" fill="#1e1510"/><circle cx="53" cy="28" r="1.6" fill="#1e1510"/>
+      <path d="M43 34 L53 33.5" stroke="#6c4333" stroke-width="1.8" stroke-linecap="round"/>
+    </svg>`,
+    susDavid: `<svg width="96" height="68" viewBox="0 0 96 68">
+      <rect width="96" height="68" fill="#22272e"/>
+      <path d="M22 68 C22 48 34 44 48 44 C62 44 74 48 74 68 Z" fill="#384d6b"/>
+      <circle cx="48" cy="27" r="13.5" fill="#e3b68f"/>
+      <path d="M35 23 C35 12 42 10 48 10 C55 10 61 13 61 23 C58 18 39 18 35 23 Z" fill="#231a16"/>
+      <rect x="39" y="25" width="7" height="5" rx="1.5" fill="none" stroke="#1e1e1e" stroke-width="1.5"/>
+      <rect x="50" y="25" width="7" height="5" rx="1.5" fill="none" stroke="#1e1e1e" stroke-width="1.5"/>
+      <line x1="46" y1="27.5" x2="50" y2="27.5" stroke="#1e1e1e" stroke-width="1.4"/>
+      <path d="M72 48 L82 64" stroke="#d4353c" stroke-width="4" stroke-linecap="round"/>
+    </svg>`,
+    susArthur: `<svg width="96" height="68" viewBox="0 0 96 68">
+      <rect width="96" height="68" fill="#24272b"/>
+      <path d="M21 68 C21 48 34 44 48 44 C62 44 75 48 75 68 Z" fill="#eef1f5"/>
+      <path d="M43 44 L48 56 L53 44" fill="#8b2b30"/>
+      <circle cx="48" cy="27" r="13.5" fill="#f0c8a8"/>
+      <path d="M34 24 C34 12 42 9 48 9 C55 9 62 13 62 24 C57 18 39 18 34 24 Z" fill="#b7bcc4"/>
+      <circle cx="43" cy="28" r="3.4" fill="none" stroke="#d8a848" stroke-width="1.4"/>
+      <circle cx="53" cy="28" r="3.4" fill="none" stroke="#d8a848" stroke-width="1.4"/>
+    </svg>`,
+    susLeo: `<svg width="96" height="68" viewBox="0 0 96 68">
+      <rect width="96" height="68" fill="#17202b"/>
+      <path d="M20 68 C20 46 33 41 48 41 C63 41 76 46 76 68 Z" fill="#1f3b68"/>
+      <path d="M31 32 C31 12 39 8 48 8 C57 8 65 12 65 32 L63 44 L33 44 Z" fill="#193157"/>
+      <circle cx="48" cy="28" r="11.5" fill="#e6bd9a"/>
+      <circle cx="44" cy="28" r="1.5" fill="#1c1510"/><circle cx="52" cy="28" r="1.5" fill="#1c1510"/>
+      <line x1="43" y1="43" x2="43" y2="55" stroke="#9db8e0" stroke-width="1.6"/>
+      <line x1="53" y1="43" x2="53" y2="55" stroke="#9db8e0" stroke-width="1.6"/>
+      <rect x="57" y="50" width="11" height="8" rx="1.5" fill="#cfd8e3" stroke="#64748b" stroke-width="1"/>
+    </svg>`,
+    susMaya: `<svg width="96" height="68" viewBox="0 0 96 68">
+      <rect width="96" height="68" fill="#232520"/>
+      <path d="M22 68 C22 48 34 44 48 44 C62 44 74 48 74 68 Z" fill="#e6be32"/>
+      <rect x="26" y="55" width="44" height="4" fill="#d9e4ea"/>
+      <circle cx="48" cy="27" r="13.5" fill="#ecc19c"/>
+      <path d="M34 25 C34 13 42 10 48 10 C56 10 62 14 62 25 C57 19 39 19 34 25 Z" fill="#261c17"/>
+      <circle cx="43" cy="28" r="1.6" fill="#1c1510"/><circle cx="53" cy="28" r="1.6" fill="#1c1510"/>
+      <path d="M44 34 Q48 37 52 34" fill="none" stroke="#9e5a49" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>`
+  };
+
+  /* =========================================================================
+     WEB AUDIO API SOUND EFFECTS & TAPE AMBIENCE ENGINE (ZERO EXTERNAL ASSETS)
+     ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      this.hissNode = null;
+      this.hissGain = null;
+    }
+
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    playClick(freq = 640, dur = 0.045) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      osc.frequency.exponentialRampToValueAtTime(160, now + dur);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+
+    playTapeLoad() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      this.playClick(320, 0.05);
+      setTimeout(() => this.playClick(520, 0.055), 75);
+    }
+
+    playPin() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(420, now + 0.06);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    playWrong() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [210, 175].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now + idx * 0.11);
+        gain.gain.setValueAtTime(0.08, now + idx * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.14);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(now + idx * 0.11);
+        osc.stop(now + idx * 0.11 + 0.15);
+      });
+    }
+
+    playSolved() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Heavy wax stamp thud
+      const thud = ctx.createOscillator();
+      const thudG = ctx.createGain();
+      thud.type = 'sine';
+      thud.frequency.setValueAtTime(135, now);
+      thud.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+      thudG.gain.setValueAtTime(0.28, now);
+      thudG.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      thud.connect(thudG).connect(ctx.destination);
+      thud.start(now);
+      thud.stop(now + 0.17);
+
+      // Warm noir brass triumph arpeggio
+      const notes = [392.0, 493.88, 587.33, 783.99];
+      notes.forEach((n, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + 0.12 + i * 0.095;
+        osc.frequency.setValueAtTime(n, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.12, t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.44);
+      });
+    }
+
+    playCaptionCadence() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(510 + Math.random() * 140, now);
+      gain.gain.setValueAtTime(0.035, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    startTapeHiss() {
+      const ctx = this.ensure();
+      if (!ctx || this.hissNode) return;
+      const bufferSize = ctx.sampleRate * 2;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.15;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1800;
+      filter.Q.value = 0.8;
+
+      const gain = ctx.createGain();
+      gain.gain.value = 0.018;
+
+      noise.connect(filter).connect(gain).connect(ctx.destination);
+      noise.start();
+      this.hissNode = noise;
+      this.hissGain = gain;
+    }
+
+    stopTapeHiss() {
+      if (this.hissNode) {
+        try { this.hissNode.stop(); } catch (e) {}
+        this.hissNode.disconnect();
+        this.hissNode = null;
+      }
+      if (this.hissGain) {
+        this.hissGain.disconnect();
+        this.hissGain = null;
+      }
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* =========================================================================
+     SPEECH & PLAYBACK ENGINE WITH GRACEFUL FALLBACK
+     ========================================================================= */
+  const STORAGE_KEY = 'audio_detective_progress_v1';
+
+  const state = {
+    caseIdx: 0,
+    tapeIdx: 0,
+    slowMode: false,
+    isPlaying: false,
+    isPaused: false,
+    currentLineIdx: -1,
+    sessionToken: 0,
+    speechUnavailable: false,
+    voices: [],
+    heardTapes: new Set(),
+    selections: {},
+    usedTranscript: {},
+    wrongCount: {},
+    solved: {}, // { caseId: { stars, score } }
+    totalScore: 0,
+    waveTimer: null,
+    clockTimer: null,
+    fallbackTimer: null,
+    elapsedSec: 0,
+    estDurationSec: 18
+  };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        state.solved = parsed.solved || {};
+        state.totalScore = parsed.totalScore || 0;
+      }
+    } catch (e) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        solved: state.solved,
+        totalScore: state.totalScore
+      }));
+    } catch (e) {}
+  }
+
+  function initVoices() {
+    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+      activateFallbackMode();
+      return;
+    }
+    const grab = () => {
+      const v = window.speechSynthesis.getVoices() || [];
+      if (v.length > 0) {
+        state.voices = v;
+        if (state.speechUnavailable) {
+          state.speechUnavailable = false;
+          dom.fallbackBanner.classList.remove('visible');
+        }
+      }
+    };
+    grab();
+    window.speechSynthesis.onvoiceschanged = grab;
+    // Check after 1.2s if still zero voices -> gentle fallback ready if playback fails
+    setTimeout(() => {
+      grab();
+      if (state.voices.length === 0) {
+        // Don't force banner until user hits play or confirm speech cannot start, unless API missing
+      }
+    }, 1200);
+  }
+
+  function pickVoice(pref) {
+    if (!state.voices.length) return null;
+    const enVoices = state.voices.filter(v => /^en[-_]/i.test(v.lang));
+    if (!enVoices.length) return null;
+    if (pref === 'gb') {
+      const gb = enVoices.find(v => /en[-_]GB/i.test(v.lang) && /Daniel|Serena|Martha|Arthur|Google UK/i.test(v.name))
+        || enVoices.find(v => /en[-_]GB/i.test(v.lang));
+      if (gb) return gb;
+    } else {
+      const us = enVoices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Karen|Allison|Aaron|Google US/i.test(v.name))
+        || enVoices.find(v => /en[-_]US/i.test(v.lang));
+      if (us) return us;
+    }
+    return enVoices[0];
+  }
+
+  function activateFallbackMode() {
+    state.speechUnavailable = true;
+    dom.fallbackBanner.classList.add('visible');
+  }
+
+  /* =========================================================================
+     DOM REFERENCES
+     ========================================================================= */
+  const dom = {
+    caseNav: document.getElementById('caseNav'),
+    hudStars: document.getElementById('hudStars'),
+    hudScore: document.getElementById('hudScore'),
+    sfxToggleBtn: document.getElementById('sfxToggleBtn'),
+    folderCaseNo: document.getElementById('folderCaseNo'),
+    folderTag: document.getElementById('folderTag'),
+    caseTitle: document.getElementById('caseTitle'),
+    caseSubtitle: document.getElementById('caseSubtitle'),
+    cassetteDeck: document.getElementById('cassetteDeck'),
+    deckLed: document.getElementById('deckLed'),
+    deckStateText: document.getElementById('deckStateText'),
+    tapeTabs: document.getElementById('tapeTabs'),
+    tapeLabelTitle: document.getElementById('tapeLabelTitle'),
+    tapeLabelSide: document.getElementById('tapeLabelSide'),
+    speakerPill: document.getElementById('speakerPill'),
+    counterLcd: document.getElementById('counterLcd'),
+    fallbackBanner: document.getElementById('fallbackBanner'),
+    fallbackLiveCaption: document.getElementById('fallbackLiveCaption'),
+    waveBars: document.getElementById('waveBars'),
+    scrubberTrack: document.getElementById('scrubberTrack'),
+    scrubLabel: document.getElementById('scrubLabel'),
+    playPauseBtn: document.getElementById('playPauseBtn'),
+    replayBtn: document.getElementById('replayBtn'),
+    slowModeBtn: document.getElementById('slowModeBtn'),
+    focusCueBtn: document.getElementById('focusCueBtn'),
+    transcriptBtn: document.getElementById('transcriptBtn'),
+    transcriptCostTag: document.getElementById('transcriptCostTag'),
+    focusCueDrawer: document.getElementById('focusCueDrawer'),
+    cueList: document.getElementById('cueList'),
+    transcriptDrawer: document.getElementById('transcriptDrawer'),
+    transcriptLines: document.getElementById('transcriptLines'),
+    boardTitleTag: document.getElementById('boardTitleTag'),
+    boardObjective: document.getElementById('boardObjective'),
+    evidenceWorkspace: document.getElementById('evidenceWorkspace'),
+    feedbackToast: document.getElementById('feedbackToast'),
+    deductionSummary: document.getElementById('deductionSummary'),
+    starsPreview: document.getElementById('starsPreview'),
+    submitBtn: document.getElementById('submitBtn'),
+    modalBackdrop: document.getElementById('modalBackdrop'),
+    modalContent: document.getElementById('modalContent')
+  };
+
+  /* Build 24 Waveform Bars once */
+  const WAVE_BAR_COUNT = 24;
+  for (let i = 0; i < WAVE_BAR_COUNT; i++) {
+    const b = document.createElement('div');
+    b.className = 'wave-bar';
+    dom.waveBars.appendChild(b);
+  }
+  const waveBarEls = Array.from(dom.waveBars.children);
+
+  function setWaveIdle() {
+    waveBarEls.forEach((bar, i) => {
+      const base = 12 + Math.sin(i * 0.55) * 6;
+      bar.style.height = `${base}%`;
+    });
+  }
+
+  function startWaveAnimation() {
+    stopWaveAnimation();
+    state.waveTimer = setInterval(() => {
+      const slowBoost = state.slowMode ? 0.85 : 1.0;
+      waveBarEls.forEach((bar, i) => {
+        const centerWeight = 1 - Math.abs(i - WAVE_BAR_COUNT / 2) / (WAVE_BAR_COUNT / 1.45);
+        const h = Math.max(14, Math.min(96, (18 + Math.random() * 78 * centerWeight) * slowBoost));
+        bar.style.height = `${h}%`;
+      });
+    }, 95);
+  }
+
+  function stopWaveAnimation() {
+    if (state.waveTimer) {
+      clearInterval(state.waveTimer);
+      state.waveTimer = null;
+    }
+    setWaveIdle();
+  }
+
+  /* =========================================================================
+     HELPER FUNCTIONS
+     ========================================================================= */
+  function currentCase() {
+    return CASES[state.caseIdx];
+  }
+
+  function currentTape() {
+    return currentCase().tapes[state.tapeIdx];
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+  }
+
+  function estimateTapeDuration(tape) {
+    const words = tape.lines.reduce((acc, l) => acc + l.text.split(/\s+/).length, 0);
+    const wps = state.slowMode ? 1.85 : 2.55;
+    return Math.max(6, Math.round(words / wps) + tape.lines.length);
+  }
+
+  function computePotentialStars(caseId) {
+    let stars = 3;
+    if (state.usedTranscript[caseId]) stars -= 1;
+    if ((state.wrongCount[caseId] || 0) >= 2) stars -= 1;
+    return Math.max(1, stars);
+  }
+
+  function starsStr(n) {
+    return '★'.repeat(n) + '☆'.repeat(3 - n);
+  }
+
+  function escapeHtml(str) {
+    return str.replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function highlightTraps(text, traps = []) {
+    let out = escapeHtml(text);
+    traps.forEach(phrase => {
+      const escapedPhrase = escapeHtml(phrase).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const re = new RegExp(`(${escapedPhrase})`, 'gi');
+      out = out.replace(re, '<span class="trap-mark">$1</span>');
+    });
+    return out;
+  }
+
+  /* =========================================================================
+     PLAYBACK CONTROL
+     ========================================================================= */
+  function stopPlayback(resetUI = true) {
+    state.sessionToken++;
+    state.isPlaying = false;
+    state.isPaused = false;
+    clearTimeout(state.fallbackTimer);
+    clearInterval(state.clockTimer);
+    state.fallbackTimer = null;
+    state.clockTimer = null;
+    sfx.stopTapeHiss();
+    stopWaveAnimation();
+
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+
+    if (resetUI) {
+      dom.cassetteDeck.classList.remove('is-playing');
+      dom.deckLed.className = 'led-dot';
+      dom.deckStateText.textContent = 'STANDBY';
+      dom.playPauseBtn.textContent = '▶ 播放录音';
+      dom.fallbackLiveCaption.classList.remove('visible');
+      updateScrubberUI(-1, 0);
+      updateTranscriptSpeaking(-1);
+    }
+  }
+
+  function playTapeFrom(startIdx = 0) {
+    const tape = currentTape();
+    if (!tape || !tape.lines.length) return;
+
+    stopPlayback(false);
+    sfx.playClick(620, 0.045);
+
+    const token = ++state.sessionToken;
+    state.isPlaying = true;
+    state.isPaused = false;
+    state.currentLineIdx = startIdx;
+    state.estDurationSec = estimateTapeDuration(tape);
+    state.elapsedSec = Math.floor((startIdx / tape.lines.length) * state.estDurationSec);
+
+    dom.cassetteDeck.classList.add('is-playing');
+    dom.deckLed.className = 'led-dot playing';
+    dom.deckStateText.textContent = state.slowMode ? 'PLAY 0.75×' : 'PLAYING';
+    dom.playPauseBtn.textContent = '⏸ 暂停';
+    sfx.startTapeHiss();
+    startWaveAnimation();
+
+    clearInterval(state.clockTimer);
+    state.clockTimer = setInterval(() => {
+      if (!state.isPlaying || token !== state.sessionToken) return;
+      state.elapsedSec = Math.min(state.estDurationSec, state.elapsedSec + 1);
+      dom.counterLcd.textContent = `${formatMMSS(state.elapsedSec)} / ${formatMMSS(state.estDurationSec)}`;
+    }, 1000);
+    dom.counterLcd.textContent = `${formatMMSS(state.elapsedSec)} / ${formatMMSS(state.estDurationSec)}`;
+
+    speakLineSequence(tape, startIdx, token);
+  }
+
+  function speakLineSequence(tape, lineIdx, token) {
+    if (token !== state.sessionToken) return;
+    if (lineIdx >= tape.lines.length) {
+      // Finished tape cleanly!
+      state.heardTapes.add(tape.id);
+      renderTapeTabs();
+      stopPlayback(false);
+      dom.cassetteDeck.classList.remove('is-playing');
+      dom.deckLed.className = 'led-dot';
+      dom.deckStateText.textContent = 'TAPE END';
+      dom.playPauseBtn.textContent = '↺ 再听一遍';
+      dom.speakerPill.textContent = '✅ 本段录音播放完毕';
+      dom.counterLcd.textContent = `${formatMMSS(state.estDurationSec)} / ${formatMMSS(state.estDurationSec)}`;
+      dom.fallbackLiveCaption.classList.remove('visible');
+      updateScrubberUI(tape.lines.length, 100);
+      updateTranscriptSpeaking(-1);
+      sfx.playClick(420, 0.05);
+      return;
+    }
+
+    state.currentLineIdx = lineIdx;
+    const line = tape.lines[lineIdx];
+    dom.speakerPill.textContent = `${line.icon} ${line.speakerZh} (${line.speaker})`;
+    updateScrubberUI(lineIdx, 22);
+    updateTranscriptSpeaking(lineIdx);
+
+    if (state.speechUnavailable || !('speechSynthesis' in window)) {
+      runFallbackLine(tape, lineIdx, token);
+      return;
+    }
+
+    const utter = new SpeechSynthesisUtterance(line.text);
+    const voice = pickVoice(line.voicePref);
+    if (voice) utter.voice = voice;
+    utter.lang = line.voicePref === 'gb' ? 'en-GB' : 'en-US';
+    utter.rate = (line.rate || 1.0) * (state.slowMode ? 0.75 : 1.0);
+    utter.pitch = line.pitch || 1.0;
+
+    let started = false;
+    let finished = false;
+
+    const safetyTimeout = setTimeout(() => {
+      if (!started && !finished && token === state.sessionToken) {
+        // Speech API silently hung or has no engine -> gracefully switch to timed captions
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+        activateFallbackMode();
+        runFallbackLine(tape, lineIdx, token);
+      }
+    }, 2000);
+
+    utter.onstart = () => {
+      if (token !== state.sessionToken) return;
+      started = true;
+      clearTimeout(safetyTimeout);
+      updateScrubberUI(lineIdx, 45);
+    };
+
+    utter.onboundary = (ev) => {
+      if (token !== state.sessionToken) return;
+      if (ev.charIndex && line.text.length > 0) {
+        const pct = Math.min(96, Math.round((ev.charIndex / line.text.length) * 100));
+        updateScrubberUI(lineIdx, Math.max(20, pct));
+      }
+    };
+
+    utter.onend = () => {
+      clearTimeout(safetyTimeout);
+      if (finished || token !== state.sessionToken) return;
+      finished = true;
+      updateScrubberUI(lineIdx, 100);
+      state.fallbackTimer = setTimeout(() => {
+        speakLineSequence(tape, lineIdx + 1, token);
+      }, 360);
+    };
+
+    utter.onerror = () => {
+      clearTimeout(safetyTimeout);
+      if (finished || token !== state.sessionToken) return;
+      finished = true;
+      if (!started) {
+        activateFallbackMode();
+        runFallbackLine(tape, lineIdx, token);
+      } else {
+        speakLineSequence(tape, lineIdx + 1, token);
+      }
+    };
+
+    try {
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      clearTimeout(safetyTimeout);
+      activateFallbackMode();
+      runFallbackLine(tape, lineIdx, token);
+    }
+  }
+
+  function runFallbackLine(tape, lineIdx, token) {
+    if (token !== state.sessionToken) return;
+    const line = tape.lines[lineIdx];
+    dom.fallbackBanner.classList.add('visible');
+    dom.fallbackLiveCaption.classList.add('visible');
+    dom.fallbackLiveCaption.innerHTML = `<strong style="color:#f6c453">${line.icon} ${escapeHtml(line.speaker)}:</strong> ${escapeHtml(line.text)}`;
+
+    const wordCount = line.text.split(/\s+/).length;
+    const ms = Math.max(2600, Math.round((wordCount / (state.slowMode ? 1.8 : 2.6)) * 1000));
+    const startTs = Date.now();
+    sfx.playCaptionCadence();
+
+    const stepTick = () => {
+      if (token !== state.sessionToken) return;
+      const pct = Math.min(100, Math.round(((Date.now() - startTs) / ms) * 100));
+      updateScrubberUI(lineIdx, pct);
+      if (pct < 100) {
+        if (Math.random() < 0.25) sfx.playCaptionCadence();
+        state.fallbackTimer = setTimeout(stepTick, 180);
+      } else {
+        state.fallbackTimer = setTimeout(() => {
+          speakLineSequence(tape, lineIdx + 1, token);
+        }, 380);
+      }
+    };
+    stepTick();
+  }
+
+  function speakSnippet(text, voicePref = 'us', onDone = null) {
+    // Quick one-shot English playback for Focus Cue demos & Case Closed transcript lines
+    stopPlayback(true);
+    if (!('speechSynthesis' in window) || state.speechUnavailable) {
+      sfx.playClick(740, 0.05);
+      if (onDone) setTimeout(onDone, 900);
+      return;
+    }
+    const token = ++state.sessionToken;
+    const utter = new SpeechSynthesisUtterance(text);
+    const v = pickVoice(voicePref);
+    if (v) utter.voice = v;
+    utter.lang = voicePref === 'gb' ? 'en-GB' : 'en-US';
+    utter.rate = state.slowMode ? 0.78 : 0.96;
+    utter.onend = () => { if (token === state.sessionToken && onDone) onDone(); };
+    utter.onerror = () => { if (token === state.sessionToken && onDone) onDone(); };
+    try { window.speechSynthesis.speak(utter); } catch (e) { if (onDone) onDone(); }
+  }
+
+  function togglePlayPause() {
+    const tape = currentTape();
+    if (state.isPlaying) {
+      // Pause by cleanly stopping at current line so resume works identically across Safari & Chrome
+      const resumeIdx = Math.max(0, state.currentLineIdx);
+      stopPlayback(false);
+      state.isPaused = true;
+      state.currentLineIdx = resumeIdx;
+      dom.cassetteDeck.classList.remove('is-playing');
+      dom.deckLed.className = 'led-dot paused';
+      dom.deckStateText.textContent = 'PAUSED';
+      dom.playPauseBtn.textContent = '▶ 继续播放';
+      sfx.playClick(460, 0.045);
+    } else if (state.isPaused && state.currentLineIdx >= 0 && state.currentLineIdx < tape.lines.length) {
+      playTapeFrom(state.currentLineIdx);
+    } else {
+      playTapeFrom(0);
+    }
+  }
+
+  function updateScrubberUI(activeIdx, pct) {
+    const tape = currentTape();
+    const segs = Array.from(dom.scrubberTrack.children);
+    segs.forEach((seg, i) => {
+      const fill = seg.querySelector('.scrub-seg-fill');
+      seg.classList.remove('done');
+      if (i < activeIdx) {
+        seg.classList.add('done');
+        fill.style.width = '100%';
+      } else if (i === activeIdx) {
+        fill.style.width = `${pct}%`;
+      } else {
+        fill.style.width = '0%';
+      }
+    });
+    const shown = activeIdx < 0 ? 0 : Math.min(tape.lines.length, activeIdx + 1);
+    dom.scrubLabel.textContent = `片段 ${shown}/${tape.lines.length}`;
+  }
+
+  function updateTranscriptSpeaking(activeIdx) {
+    const items = dom.transcriptLines.querySelectorAll('.t-line');
+    items.forEach((el, i) => {
+      el.classList.toggle('speaking', i === activeIdx);
+    });
+  }
+
+  /* =========================================================================
+     RENDERING FUNCTIONS
+     ========================================================================= */
+  function renderHUD() {
+    const totalStars = Object.values(state.solved).reduce((s, v) => s + (v.stars || 0), 0);
+    dom.hudStars.textContent = `★ ${totalStars}/12`;
+    dom.hudScore.textContent = String(state.totalScore).padStart(4, '0');
+
+    dom.caseNav.innerHTML = '';
+    CASES.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const solvedData = state.solved[c.id];
+      btn.className = `case-pill ${idx === state.caseIdx ? 'active' : ''} ${solvedData ? 'solved' : ''}`;
+      btn.innerHTML = `
+        <span class="pill-dot">${solvedData ? '●' : `${idx + 1}.`}</span>
+        <span>${c.shortName}</span>
+        ${solvedData ? `<span class="pill-stars">${'★'.repeat(solvedData.stars)}</span>` : ''}
+      `;
+      btn.addEventListener('click', () => {
+        if (idx !== state.caseIdx) {
+          sfx.playTapeLoad();
+          loadCase(idx);
+        }
+      });
+      dom.caseNav.appendChild(btn);
+    });
+  }
+
+  function renderTapeTabs() {
+    const c = currentCase();
+    dom.tapeTabs.innerHTML = '';
+    c.tapes.forEach((tape, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `tape-tab ${idx === state.tapeIdx ? 'active' : ''}`;
+      const heard = state.heardTapes.has(tape.id);
+      btn.innerHTML = `
+        <div class="tape-tab-code">
+          <span>${tape.code}</span>
+          ${heard ? '<span class="tape-heard-badge">✓ 已听完</span>' : '<span>●</span>'}
+        </div>
+        <div class="tape-tab-name">${tape.name}</div>
+      `;
+      btn.addEventListener('click', () => {
+        if (idx === state.tapeIdx) return;
+        stopPlayback(true);
+        state.tapeIdx = idx;
+        sfx.playTapeLoad();
+        renderTapeDeckInfo();
+      });
+      dom.tapeTabs.appendChild(btn);
+    });
+  }
+
+  function renderTapeDeckInfo() {
+    const tape = currentTape();
+    const c = currentCase();
+    renderTapeTabs();
+
+    dom.tapeLabelTitle.textContent = `${tape.code} · ${tape.name}`;
+    dom.tapeLabelSide.textContent = tape.side;
+    dom.speakerPill.textContent = '🎙️ 点击下方「播放录音」开始听音';
+    state.estDurationSec = estimateTapeDuration(tape);
+    dom.counterLcd.textContent = `00:00 / ${formatMMSS(state.estDurationSec)}`;
+
+    // Build clickable scrubber segments
+    dom.scrubberTrack.innerHTML = '';
+    tape.lines.forEach((line, idx) => {
+      const seg = document.createElement('button');
+      seg.type = 'button';
+      seg.className = 'scrub-seg';
+      seg.title = `点击从第 ${idx + 1} 句开始重听 (${line.speakerZh})`;
+      seg.innerHTML = '<span class="scrub-seg-fill"></span>';
+      seg.addEventListener('click', () => playTapeFrom(idx));
+      dom.scrubberTrack.appendChild(seg);
+    });
+    updateScrubberUI(-1, 0);
+
+    // Update Transcript Drawer content for active tape
+    dom.transcriptLines.innerHTML = '';
+    tape.lines.forEach((line, idx) => {
+      const div = document.createElement('div');
+      div.className = 't-line';
+      div.innerHTML = `
+        <div class="t-line-speaker">
+          <span>${line.icon} ${escapeHtml(line.speaker)} · ${escapeHtml(line.speakerZh)}</span>
+          <span>🔊 重听</span>
+        </div>
+        <div>${escapeHtml(line.text)}</div>
+      `;
+      div.addEventListener('click', () => playTapeFrom(idx));
+      dom.transcriptLines.appendChild(div);
+    });
+
+    // Transcript button badge state
+    const alreadyPeeked = !!state.usedTranscript[c.id];
+    dom.transcriptCostTag.textContent = alreadyPeeked ? '已解锁' : '-1 ★';
+  }
+
+  function renderFocusCues() {
+    const c = currentCase();
+    dom.cueList.innerHTML = '';
+    c.focusCues.forEach(cue => {
+      const item = document.createElement('div');
+      item.className = 'cue-item';
+      item.innerHTML = `
+        <div><strong>[${cue.tag}]</strong> ${cue.text}
+          <button class="cue-demo-btn" type="button">🔊 听辨例句</button>
+        </div>
+      `;
+      item.querySelector('.cue-demo-btn').addEventListener('click', () => {
+        speakSnippet(cue.demo, 'us');
+      });
+      dom.cueList.appendChild(item);
+    });
+  }
+
+  function renderCorkboard() {
+    const c = currentCase();
+    dom.boardTitleTag.textContent = c.boardTag;
+    dom.boardObjective.innerHTML = c.objective;
+    dom.submitBtn.textContent = c.submitLabel;
+    dom.feedbackToast.classList.remove('show');
+
+    const ws = dom.evidenceWorkspace;
+    ws.innerHTML = '';
+
+    // Special Floorplan reference card for Case 4
+    if (c.floorplan) {
+      const ref = document.createElement('div');
+      ref.className = 'reference-artifact';
+      ref.innerHTML = `
+        <span class="pin-head blue"></span>
+        <div class="floorplan-wrap">
+          <svg class="floorplan-svg" viewBox="0 0 320 112" aria-label="博物馆平面图">
+            <rect x="12" y="12" width="296" height="88" rx="4" fill="#132232" stroke="#6aa0cc" stroke-width="1.5"/>
+            <rect x="122" y="12" width="76" height="22" fill="#1e354d" stroke="#6aa0cc" stroke-width="1"/>
+            <text x="160" y="26" fill="#d3ebff" font-size="8.5" text-anchor="middle" font-family="monospace">NORTH MAIN HALL</text>
+
+            <rect x="220" y="34" width="88" height="44" fill="#3a2326" stroke="#f27474" stroke-width="1.4"/>
+            <text x="264" y="53" fill="#ffcccc" font-size="8.5" text-anchor="middle" font-weight="bold">👑 EAST WING</text>
+            <text x="264" y="66" fill="#ffb3b3" font-size="7.5" text-anchor="middle" font-family="monospace">VAULT ALARM</text>
+
+            <rect x="12" y="38" width="52" height="36" fill="#1b2c3d" stroke="#859bb0" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <text x="38" y="54" fill="#b4c8db" font-size="7.5" text-anchor="middle">WEST GATE</text>
+            <text x="38" y="65" fill="#f6c453" font-size="7" text-anchor="middle" font-family="monospace">🔒 LOCKED</text>
+
+            <rect x="115" y="78" width="90" height="22" fill="#1a3b2e" stroke="#58c796" stroke-width="1.4"/>
+            <text x="160" y="92" fill="#b2f7d8" font-size="8" text-anchor="middle" font-family="monospace">SOUTH GARDEN EXIT</text>
+
+            <path d="M 220 62 Q 186 64 168 78" fill="none" stroke="#f6c453" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="168" cy="78" r="3" fill="#f6c453"/>
+          </svg>
+          <div class="floorplan-notes">
+            <strong style="font-family:var(--font-serif);font-size:13px;">🗺️ 现场勘查简报（蓝宝石王冠失窃案）</strong>
+            <ul>
+              <li>失窃地点：东翼金库（East Wing Vault）</li>
+              <li>案发现场留有 1 枚银色工牌，时间线索藏在两段录音中</li>
+              <li>提示：区分「警报触发时间」与「逃离出口时间」</li>
+            </ul>
+          </div>
+        </div>
+      `;
+      ws.appendChild(ref);
+    }
+
+    const sel = state.selections[c.id] || {};
+
+    c.questions.forEach((q, qIdx) => {
+      const grp = document.createElement('div');
+      grp.className = 'clue-group';
+      grp.innerHTML = `
+        <div class="clue-group-label">
+          <span>${q.label}</span>
+          <span class="clue-step-badge">${q.step}</span>
+        </div>
+      `;
+
+      const grid = document.createElement('div');
+      grid.className = `cards-grid ${q.layout || ''}`;
+
+      q.options.forEach(opt => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.dataset.qkey = q.key;
+        card.dataset.optid = opt.id;
+        const isSel = sel[q.key] === opt.id;
+
+        if (opt.type === 'boarding') {
+          card.className = `ev-card boarding-card ${isSel ? 'selected' : ''}`;
+          card.innerHTML = `
+            <span class="pin-head brass"></span>
+            <div class="bp-top">
+              <span>✈ ${opt.flight}</span>
+              <span>BOARDING</span>
+            </div>
+            <div class="bp-main">
+              <span class="bp-gate">${opt.gate}</span>
+              <span class="bp-time">${opt.time}</span>
+            </div>
+            <div class="polaroid-sub">${opt.note}</div>
+          `;
+        } else if (opt.type === 'polaroid') {
+          card.className = `ev-card ${isSel ? 'selected' : ''}`;
+          card.innerHTML = `
+            <span class="pin-head"></span>
+            <div class="polaroid-frame">${SVGS[opt.svg] || ''}</div>
+            <div class="polaroid-caption">${opt.title}</div>
+            <div class="polaroid-sub">${opt.sub}</div>
+          `;
+        } else if (opt.type === 'receipt') {
+          card.className = `ev-card receipt-row ${isSel ? 'selected' : ''}`;
+          card.innerHTML = `
+            <div class="receipt-row-main">
+              <strong>${opt.time}</strong> — ${opt.desc}
+            </div>
+            <span class="receipt-meta-tag">${opt.tag}</span>
+          `;
+        } else {
+          card.className = `ev-card ${isSel ? 'selected' : ''}`;
+          card.innerHTML = `
+            <span class="pin-head ${qIdx % 2 === 0 ? 'brass' : 'blue'}"></span>
+            <div style="display:flex;align-items:center;gap:7px;">
+              <span style="font-size:20px;">${opt.icon || '📌'}</span>
+              <div class="polaroid-caption">${opt.title}</div>
+            </div>
+            <div class="polaroid-sub" style="font-family:var(--font-mono);font-size:11px;">${opt.sub}</div>
+          `;
+        }
+
+        card.addEventListener('click', () => {
+          sfx.playPin();
+          if (!state.selections[c.id]) state.selections[c.id] = {};
+          state.selections[c.id][q.key] = opt.id;
+          // Update selected visual in this group
+          grid.querySelectorAll('.ev-card').forEach(el => {
+            el.classList.toggle('selected', el.dataset.optid === opt.id);
+          });
+          dom.feedbackToast.classList.remove('show');
+          updateDeductionFooter();
+        });
+
+        grid.appendChild(card);
+      });
+
+      grp.appendChild(grid);
+      ws.appendChild(grp);
+    });
+
+    updateDeductionFooter();
+  }
+
+  function updateDeductionFooter() {
+    const c = currentCase();
+    const sel = state.selections[c.id] || {};
+    const total = c.questions.length;
+    const picked = c.questions.filter(q => !!sel[q.key]).length;
+    dom.deductionSummary.textContent = picked === total
+      ? `已标记全部 ${total}/${total} 项线索，随时可以指认破案！`
+      : `已标记 ${picked}/${total} 项关键线索（请全部标记后提交）`;
+
+    dom.submitBtn.disabled = picked < total;
+
+    const pot = computePotentialStars(c.id);
+    const reason = state.usedTranscript[c.id]
+      ? '已查看原文（-1★）'
+      : (state.wrongCount[c.id] || 0) >= 2
+        ? '多次误判（-1★）'
+        : '纯听推理满星状态！';
+    dom.starsPreview.innerHTML = `当前预期评星：<span class="stars-gold">${starsStr(pot)}</span>（${reason}）`;
+  }
+
+  /* =========================================================================
+     CASE LOADING & DEDUCTION VERIFICATION
+     ========================================================================= */
+  function loadCase(idx) {
+    stopPlayback(true);
+    state.caseIdx = idx;
+    state.tapeIdx = 0;
+
+    const c = currentCase();
+    dom.folderCaseNo.textContent = c.code;
+    dom.caseTitle.textContent = c.title;
+    dom.caseSubtitle.textContent = c.subtitle;
+    dom.folderTag.textContent = state.solved[c.id]
+      ? `已破案 · ${starsStr(state.solved[c.id].stars)}`
+      : '纯听推理 · NO SUBTITLES';
+
+    // Close drawers when changing case
+    dom.focusCueDrawer.classList.remove('open');
+    dom.transcriptDrawer.classList.remove('open');
+    dom.focusCueBtn.classList.remove('active');
+    dom.transcriptBtn.classList.remove('active');
+
+    renderHUD();
+    renderTapeDeckInfo();
+    renderFocusCues();
+    renderCorkboard();
+  }
+
+  function handleDeductionSubmit() {
+    const c = currentCase();
+    const sel = state.selections[c.id] || {};
+    const wrongQuestions = c.questions.filter(q => sel[q.key] !== q.answer);
+
+    if (wrongQuestions.length > 0) {
+      sfx.playWrong();
+      state.wrongCount[c.id] = (state.wrongCount[c.id] || 0) + 1;
+
+      // Shake only the wrong selected cards
+      wrongQuestions.forEach(wq => {
+        const card = dom.evidenceWorkspace.querySelector(`.ev-card[data-qkey="${wq.key}"][data-optid="${sel[wq.key]}"]`);
+        if (card) {
+          card.classList.remove('wrong-shake');
+          void card.offsetWidth;
+          card.classList.add('wrong-shake');
+        }
+      });
+
+      const firstWrong = wrongQuestions[0];
+      dom.feedbackToast.innerHTML = `<strong>❌ 推理存在漏洞（${wrongQuestions.length} 处不匹配）：</strong>${firstWrong.wrongHint}`;
+      dom.feedbackToast.classList.add('show');
+      updateDeductionFooter();
+      return;
+    }
+
+    // CASE SOLVED!
+    stopPlayback(true);
+    sfx.playSolved();
+
+    const earnedStars = computePotentialStars(c.id);
+    const pureAudioBonus = state.usedTranscript[c.id] ? 0 : 200;
+    const firstTryBonus = (state.wrongCount[c.id] || 0) === 0 ? 150 : 0;
+    const caseScore = 300 + pureAudioBonus + firstTryBonus;
+
+    const prev = state.solved[c.id];
+    if (!prev) {
+      state.solved[c.id] = { stars: earnedStars, score: caseScore };
+      state.totalScore += caseScore;
+    } else {
+      const bestStars = Math.max(prev.stars, earnedStars);
+      const bestScore = Math.max(prev.score, caseScore);
+      state.totalScore += Math.max(0, bestScore - prev.score);
+      state.solved[c.id] = { stars: bestStars, score: bestScore };
+    }
+    saveProgress();
+    renderHUD();
+    dom.folderTag.textContent = `已破案 · ${starsStr(state.solved[c.id].stars)}`;
+
+    openSolvedModal(c, earnedStars, caseScore, pureAudioBonus, firstTryBonus);
+  }
+
+  function openSolvedModal(c, stars, score, pureBonus, firstBonus) {
+    const isLastCase = c.id === CASES.length - 1;
+    const allSolved = CASES.every(item => !!state.solved[item.id]);
+
+    let transcriptHtml = '';
+    c.tapes.forEach(tape => {
+      tape.lines.forEach((line, lIdx) => {
+        const uid = `${tape.id}-${lIdx}`;
+        transcriptHtml += `
+          <div class="review-line" data-replay-text="${escapeHtml(line.text)}" data-voice="${line.voicePref || 'us'}" id="rev-${uid}">
+            <div class="review-line-head">
+              <span class="review-speaker">${tape.code} · ${line.icon} ${escapeHtml(line.speakerZh)} (${escapeHtml(line.speaker)})</span>
+              <span class="replay-chip">🔊 点击重听英文</span>
+            </div>
+            <div class="review-en">${highlightTraps(line.text, line.traps)}</div>
+            <div class="review-zh">${escapeHtml(line.zh)}</div>
+          </div>
+        `;
+      });
+    });
+
+    const bonusBadges = [];
+    if (pureBonus > 0) bonusBadges.push(`纯听零原文 +${pureBonus}`);
+    if (firstBonus > 0) bonusBadges.push(`一次破案 +${firstBonus}`);
+    const bonusText = bonusBadges.length ? bonusBadges.join(' · ') : '查看原文辅助破案';
+
+    dom.modalContent.innerHTML = `
+      <div class="stamp-banner">CASE CLOSED · 破案成功 ${starsStr(stars)}</div>
+      <div class="modal-top-row">
+        <div style="flex:1;min-width:240px;">
+          <h3 class="modal-title">${c.title}</h3>
+          <p class="modal-verdict">${c.verdictSummary}</p>
+        </div>
+        <div class="modal-score-box">
+          <div class="modal-stars-big">${starsStr(stars)}</div>
+          <div class="modal-pts">+${score} PTS</div>
+          <div class="modal-bonus-note">${bonusText}</div>
+        </div>
+      </div>
+
+      <div class="review-section-title">
+        <span>🎧 完整双语精听复盘 & 陷阱高亮</span>
+        <span class="review-tip">点任意台词即可立即重听原声</span>
+      </div>
+      <div class="review-list">${transcriptHtml}</div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="modalCloseBtn" type="button">留在本案复盘</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          ${allSolved && !isLastCase ? '<button class="modal-btn" id="openFinaleBtn" type="button">🏆 查看侦探总档案</button>' : ''}
+          ${!isLastCase
+            ? '<button class="modal-btn primary" id="nextCaseBtn" type="button">进入下一案 →</button>'
+            : '<button class="modal-btn primary" id="openFinalePrimaryBtn" type="button">🏆 揭晓总侦探评级 →</button>'
+          }
+        </div>
+      </div>
+    `;
+
+    // Bind click-to-replay on every bilingual transcript line
+    dom.modalContent.querySelectorAll('.review-line').forEach(row => {
+      row.addEventListener('click', () => {
+        dom.modalContent.querySelectorAll('.review-line').forEach(r => r.classList.remove('replaying'));
+        row.classList.add('replaying');
+        speakSnippet(row.dataset.replayText, row.dataset.voice, () => {
+          row.classList.remove('replaying');
+        });
+      });
+    });
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    const nextBtn = document.getElementById('nextCaseBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        closeModal();
+        sfx.playTapeLoad();
+        loadCase(c.id + 1);
+      });
+    }
+    const finBtn = document.getElementById('openFinaleBtn') || document.getElementById('openFinalePrimaryBtn');
+    if (finBtn) {
+      finBtn.addEventListener('click', openFinaleModal);
+    }
+
+    dom.modalBackdrop.classList.add('open');
+  }
+
+  function openFinaleModal() {
+    const solvedCount = Object.keys(state.solved).length;
+    const totalStars = Object.values(state.solved).reduce((s, v) => s + (v.stars || 0), 0);
+    let rankTitle = '实习听音警探';
+    let rankDesc = '已经掌握了基础听音抓重点能力，再试着不看原文挑战全满星吧！';
+    if (totalStars >= 11) {
+      rankTitle = '传奇神探 · Golden Ear Sherlock';
+      rankDesc = '耳朵堪比精密声呐！连读、数字辨音、口误反转统统逃不过你的法眼！';
+    } else if (totalStars >= 8) {
+      rankTitle = '首席密室侦探 · Chief Detective';
+      rankDesc = '极强的英语实景听力推理能力，从容化解机场、咖啡馆、反诈与博物馆四大迷局！';
+    }
+
+    const caseRows = CASES.map((c, i) => {
+      const s = state.solved[c.id];
+      return `
+        <div class="review-line" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;" data-jump-case="${i}">
+          <div>
+            <div style="font-weight:800;font-size:13.5px;">${c.title}</div>
+            <div style="font-size:11.5px;color:#664d36;">${s ? `已破案 · 最高 ${s.score} 分` : '尚未破案'}</div>
+          </div>
+          <div style="font-size:16px;color:#c98216;letter-spacing:2px;">${s ? starsStr(s.stars) : '☆☆☆'}</div>
+        </div>
+      `;
+    }).join('');
+
+    dom.modalContent.innerHTML = `
+      <div class="stamp-banner">DOSSIER COMPLETE · 侦探总档案</div>
+      <h3 class="modal-title" style="margin-bottom:4px;">🏆 ${rankTitle}</h3>
+      <p class="modal-verdict">${rankDesc}</p>
+
+      <div class="finale-grid">
+        <div class="finale-stat">
+          <div class="finale-stat-val">${solvedCount} / 4</div>
+          <div class="finale-stat-lbl">已破悬案</div>
+        </div>
+        <div class="finale-stat">
+          <div class="finale-stat-val">★ ${totalStars} / 12</div>
+          <div class="finale-stat-lbl">累计侦探星级</div>
+        </div>
+        <div class="finale-stat">
+          <div class="finale-stat-val">${state.totalScore}</div>
+          <div class="finale-stat-lbl">侦探总积分</div>
+        </div>
+      </div>
+
+      <div class="review-section-title">
+        <span>📁 全部案件战绩（点击可重新挑战）</span>
+      </div>
+      <div class="review-list">${caseRows}</div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="resetAllBtn" type="button">↺ 重置全部记录</button>
+        <button class="modal-btn primary" id="finaleCloseBtn" type="button">返回侦探书桌</button>
+      </div>
+    `;
+
+    dom.modalContent.querySelectorAll('[data-jump-case]').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.jumpCase);
+        closeModal();
+        loadCase(idx);
+      });
+    });
+
+    document.getElementById('finaleCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      state.solved = {};
+      state.totalScore = 0;
+      state.selections = {};
+      state.usedTranscript = {};
+      state.wrongCount = {};
+      state.heardTapes.clear();
+      saveProgress();
+      closeModal();
+      loadCase(0);
+    });
+
+    dom.modalBackdrop.classList.add('open');
+  }
+
+  function closeModal() {
+    stopPlayback(true);
+    dom.modalBackdrop.classList.remove('open');
+  }
+
+  /* =========================================================================
+     WIRE UP INTERACTIONS
+     ========================================================================= */
+  dom.playPauseBtn.addEventListener('click', togglePlayPause);
+
+  dom.replayBtn.addEventListener('click', () => {
+    playTapeFrom(0);
+  });
+
+  dom.slowModeBtn.addEventListener('click', () => {
+    state.slowMode = !state.slowMode;
+    sfx.playClick(state.slowMode ? 520 : 720, 0.05);
+    dom.slowModeBtn.classList.toggle('toggled', state.slowMode);
+    dom.cassetteDeck.classList.toggle('is-slow', state.slowMode);
+    dom.slowModeBtn.textContent = state.slowMode ? '🐢 0.75x 已开' : '🐢 0.75x';
+    if (state.isPlaying) {
+      playTapeFrom(Math.max(0, state.currentLineIdx));
+    } else {
+      state.estDurationSec = estimateTapeDuration(currentTape());
+      dom.counterLcd.textContent = `00:00 / ${formatMMSS(state.estDurationSec)}`;
+    }
+  });
+
+  dom.focusCueBtn.addEventListener('click', () => {
+    sfx.playClick(680, 0.04);
+    const willOpen = !dom.focusCueDrawer.classList.contains('open');
+    dom.focusCueDrawer.classList.toggle('open', willOpen);
+    dom.focusCueBtn.classList.toggle('active', willOpen);
+  });
+
+  dom.transcriptBtn.addEventListener('click', () => {
+    const c = currentCase();
+    sfx.playClick(580, 0.045);
+    const willOpen = !dom.transcriptDrawer.classList.contains('open');
+    if (willOpen && !state.usedTranscript[c.id]) {
+      state.usedTranscript[c.id] = true;
+      dom.transcriptCostTag.textContent = '已解锁';
+      updateDeductionFooter();
+    }
+    dom.transcriptDrawer.classList.toggle('open', willOpen);
+    dom.transcriptBtn.classList.toggle('active', willOpen);
+  });
+
+  document.querySelectorAll('.drawer-close').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.getElementById(btn.dataset.close);
+      if (target) target.classList.remove('open');
+      if (btn.dataset.close === 'focusCueDrawer') dom.focusCueBtn.classList.remove('active');
+      if (btn.dataset.close === 'transcriptDrawer') dom.transcriptBtn.classList.remove('active');
+    });
+  });
+
+  dom.sfxToggleBtn.addEventListener('click', () => {
+    sfx.muted = !sfx.muted;
+    if (sfx.muted) sfx.stopTapeHiss();
+    dom.sfxToggleBtn.classList.toggle('muted', sfx.muted);
+    dom.sfxToggleBtn.textContent = sfx.muted ? '🔇 静音' : '🔊 音效';
+    if (!sfx.muted) sfx.playClick(660, 0.04);
+  });
+
+  dom.submitBtn.addEventListener('click', handleDeductionSubmit);
+
+  dom.modalBackdrop.addEventListener('click', (e) => {
+    if (e.target === dom.modalBackdrop) closeModal();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && dom.modalBackdrop.classList.contains('open')) {
+      closeModal();
+    }
+  });
+
+  window.addEventListener('beforeunload', () => {
+    stopPlayback(false);
+  });
+
+  /* =========================================================================
+     BOOT
+     ========================================================================= */
+  loadProgress();
+  initVoices();
+  setWaveIdle();
+  loadCase(0);
+})();
+</script>
+</body>
+</html>

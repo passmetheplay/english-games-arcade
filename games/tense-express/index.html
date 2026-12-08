@@ -1,0 +1,3240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>语法极速传送带 · Tense Express</title>
+  <style>
+    :root {
+      --bg-deep: #0b0f16;
+      --bg-steel: #141c27;
+      --bg-panel: #1b2535;
+      --bg-panel-hi: #243247;
+      --brass: #d9a441;
+      --brass-hi: #f6cb6e;
+      --brass-dark: #805b1b;
+      --amber: #f59e0b;
+      --teal: #14b8a6;
+      --coral: #f43f5e;
+      --violet: #a855f7;
+      --emerald: #10b981;
+      --cyan: #22d3ee;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border-steel: rgba(148, 163, 184, 0.18);
+      --font-sans: "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", "Menlo", "Consolas", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100dvh;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(217, 164, 65, 0.08), transparent 45%),
+        linear-gradient(180deg, #0d131d 0%, #090d14 100%);
+    }
+
+    /* ================= TOP HUD ================= */
+    .hud-bar {
+      height: 58px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px;
+      background: linear-gradient(180deg, #1a2332 0%, #121924 100%);
+      border-bottom: 2px solid rgba(217, 164, 65, 0.35);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      z-index: 20;
+    }
+
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(217, 164, 65, 0.35);
+      color: var(--brass-hi);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-back:hover {
+      background: rgba(217, 164, 65, 0.18);
+      border-color: var(--brass-hi);
+      transform: translateY(-1px);
+    }
+
+    .stage-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border-steel);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .stage-pill .stage-num {
+      font-family: var(--font-mono);
+      color: var(--brass-hi);
+      font-size: 12px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(217, 164, 65, 0.16);
+      border: 1px solid rgba(217, 164, 65, 0.35);
+    }
+
+    .hud-stat-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 5px 14px;
+      border-radius: 10px;
+      background: rgba(10, 15, 24, 0.75);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .shields-box {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .shield-icon {
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease, filter 0.25s ease;
+      filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.65));
+    }
+    .shield-icon.lost {
+      opacity: 0.2;
+      filter: grayscale(1);
+      transform: scale(0.8);
+    }
+
+    .goal-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .goal-bar-wrap {
+      width: 78px;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(30, 41, 59, 0.95);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .goal-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .combo-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 148px;
+    }
+    .combo-badge {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--amber);
+      min-width: 64px;
+      text-align: right;
+      transition: transform 0.15s ease, color 0.2s ease;
+    }
+    .combo-badge.overdrive {
+      color: var(--cyan);
+      text-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+      animation: pulseText 0.6s infinite alternate;
+    }
+    .overdrive-bar-wrap {
+      width: 76px;
+      height: 8px;
+      border-radius: 99px;
+      background: rgba(30, 41, 59, 0.95);
+      overflow: hidden;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .overdrive-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      transition: width 0.2s ease;
+    }
+    .overdrive-bar-fill.active {
+      background: linear-gradient(90deg, #06b6d4, #67e8f9, #a855f7);
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.9);
+    }
+
+    .score-display {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.05;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: #0a0f17;
+      border: 1px solid rgba(217, 164, 65, 0.32);
+      min-width: 96px;
+    }
+    .score-label {
+      font-size: 9px;
+      letter-spacing: 1.2px;
+      color: var(--brass);
+      font-weight: 700;
+    }
+    .score-value {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde68a;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 8px rgba(245, 158, 11, 0.35);
+    }
+
+    .hud-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-steel);
+      background: rgba(15, 23, 42, 0.78);
+      color: var(--text-main);
+      font-size: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .hud-icon-btn:hover {
+      background: var(--bg-panel-hi);
+      border-color: var(--brass);
+      transform: translateY(-1px);
+    }
+    .hud-icon-btn.off {
+      opacity: 0.45;
+      color: var(--text-muted);
+    }
+
+    /* ================= ARENA STAGE ================= */
+    .arena-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 260px;
+      width: 100%;
+      overflow: hidden;
+      background: #0d131d;
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Floating Grammar Tip Banner */
+    .tip-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 18px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1.5px solid rgba(244, 63, 94, 0.75);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 20px rgba(244, 63, 94, 0.25);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 15;
+      max-width: min(92%, 680px);
+    }
+    .tip-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .tip-banner.info {
+      border-color: rgba(34, 211, 238, 0.8);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 22px rgba(34, 211, 238, 0.3);
+    }
+    .tip-badge {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      background: rgba(244, 63, 94, 0.22);
+      color: #fda4af;
+      flex-shrink: 0;
+    }
+    .tip-banner.info .tip-badge {
+      background: rgba(34, 211, 238, 0.2);
+      color: #67e8f9;
+    }
+
+    /* Overdrive / Slow-Mo Status Pill */
+    .status-flags {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      z-index: 12;
+    }
+    .fx-flag {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 99px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(6px);
+    }
+    .fx-flag.active {
+      display: inline-flex;
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .fx-flag.overdrive {
+      background: rgba(8, 51, 68, 0.88);
+      border: 1.5px solid #22d3ee;
+      color: #67e8f9;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    }
+    .fx-flag.slowmo {
+      background: rgba(12, 74, 110, 0.88);
+      border: 1.5px solid #38bdf8;
+      color: #bae6fd;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+    }
+
+    /* ================= CONTROL DECK ================= */
+    .control-deck {
+      flex-shrink: 0;
+      padding: 12px 18px 14px;
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.015) 0px,
+          rgba(255, 255, 255, 0.015) 6px,
+          transparent 6px,
+          transparent 12px
+        ),
+        linear-gradient(180deg, #1b2434 0%, #111722 100%);
+      border-top: 2px solid rgba(217, 164, 65, 0.42);
+      box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 14px;
+      z-index: 20;
+    }
+
+    .launchers-row {
+      flex: 1;
+      max-width: 960px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .launchers-row.cols-4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .launcher-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 88px;
+      padding: 12px 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      background: linear-gradient(180deg, #253348 0%, #182231 100%);
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #0c121b,
+        0 10px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.07s ease, box-shadow 0.07s ease, border-color 0.15s ease, background 0.15s ease;
+      overflow: hidden;
+    }
+    .launcher-btn::after {
+      content: "";
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: 4px;
+      height: 4px;
+      border-radius: 99px;
+      background: var(--accent, var(--amber));
+      box-shadow: 0 0 12px var(--accent, var(--amber));
+      opacity: 0.9;
+    }
+    .launcher-btn:hover {
+      border-color: var(--accent, var(--amber));
+      background: linear-gradient(180deg, #2d3e57 0%, #1d293b 100%);
+    }
+    .launcher-btn:active,
+    .launcher-btn.pressed {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #0c121b,
+        0 4px 10px rgba(0, 0, 0, 0.4),
+        inset 0 2px 8px rgba(0, 0, 0, 0.35);
+    }
+    .launcher-btn.flash-ok {
+      border-color: #34d399;
+      box-shadow: 0 2px 0 #064e3b, 0 0 26px rgba(16, 185, 129, 0.55);
+    }
+    .launcher-btn.flash-err {
+      border-color: #fb7185;
+      box-shadow: 0 2px 0 #881337, 0 0 26px rgba(244, 63, 94, 0.55);
+    }
+
+    .key-cap {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: rgba(10, 15, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--accent, var(--brass-hi));
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.5);
+    }
+
+    .launcher-title {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      color: #ffffff;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+    .launcher-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      opacity: 0.9;
+      letter-spacing: 0.2px;
+    }
+
+    .launcher-btn.c-amber { --accent: #f59e0b; }
+    .launcher-btn.c-teal { --accent: #14b8a6; }
+    .launcher-btn.c-coral { --accent: #f43f5e; }
+    .launcher-btn.c-violet { --accent: #a855f7; }
+
+    /* Slow-Mo Powerup Button */
+    .slowmo-btn {
+      width: 156px;
+      flex-shrink: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 88px;
+      padding: 10px 10px 12px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, #12324c 0%, #0b1f33 100%);
+      color: #e0f2fe;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #071320,
+        0 10px 20px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(125, 211, 252, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+    .slowmo-btn:hover:not(:disabled) {
+      border-color: #38bdf8;
+      background: linear-gradient(180deg, #164062 0%, #0e2840 100%);
+      box-shadow: 0 6px 0 #071320, 0 0 22px rgba(56, 189, 248, 0.35);
+    }
+    .slowmo-btn:active:not(:disabled),
+    .slowmo-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #071320;
+    }
+    .slowmo-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: saturate(0.4);
+    }
+    .slowmo-btn.active-glow {
+      border-color: #67e8f9;
+      box-shadow: 0 4px 0 #071320, 0 0 28px rgba(34, 211, 238, 0.65);
+    }
+    .slowmo-key {
+      position: absolute;
+      top: 7px;
+      right: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: rgba(7, 19, 32, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: #7dd3fc;
+    }
+    .slowmo-title {
+      font-size: 14px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .slowmo-charges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .cryo-cell {
+      width: 24px;
+      height: 10px;
+      border-radius: 4px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      transition: all 0.25s ease;
+    }
+    .cryo-cell.ready {
+      background: linear-gradient(90deg, #0ea5e9, #67e8f9);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+      border-color: #bae6fd;
+    }
+    .slowmo-sub {
+      font-size: 10px;
+      color: #7dd3fc;
+      opacity: 0.85;
+    }
+
+    /* ================= MODALS ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 17, 0.78);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      border-radius: 20px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(217, 164, 65, 0.14), transparent 55%),
+        linear-gradient(180deg, #1b2535 0%, #111824 100%);
+      border: 2px solid rgba(217, 164, 65, 0.5);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.72),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      padding: 26px 28px;
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .modal-backdrop.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Welcome Hero */
+    .emblem-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .factory-emblem {
+      width: 72px;
+      height: 72px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 6px 18px rgba(245, 158, 11, 0.4));
+    }
+    .welcome-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      color: var(--brass-hi);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .welcome-title {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+    .welcome-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      max-width: 520px;
+      line-height: 1.5;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .guide-step {
+      padding: 12px 12px;
+      border-radius: 12px;
+      background: rgba(11, 16, 25, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .guide-step-num {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--brass-hi);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .guide-step-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .guide-step-body {
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    .config-section {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .config-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(11, 16, 25, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    .config-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--brass-hi);
+      margin-bottom: 8px;
+      letter-spacing: 0.4px;
+    }
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .opt-pill {
+      flex: 1;
+      min-width: 64px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(30, 41, 59, 0.65);
+      color: #cbd5e1;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .opt-pill:hover {
+      border-color: var(--brass);
+      color: #fff;
+    }
+    .opt-pill.selected {
+      background: linear-gradient(180deg, rgba(245, 158, 11, 0.28), rgba(217, 119, 6, 0.22));
+      border-color: var(--brass-hi);
+      color: #fef3c7;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.25);
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+    .btn-primary {
+      padding: 13px 32px;
+      border-radius: 12px;
+      border: 1.5px solid #fde68a;
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #111827;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #92400e, 0 12px 26px rgba(245, 158, 11, 0.35);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #92400e;
+    }
+
+    .btn-secondary {
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-secondary:hover {
+      background: #2b3b54;
+      border-color: var(--brass);
+    }
+
+    /* Recap / Clear Modal */
+    .recap-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    }
+    .recap-title {
+      font-size: 24px;
+      font-weight: 900;
+      color: #fff;
+    }
+    .recap-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .rank-stamp {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 30px;
+      font-weight: 900;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(16, 185, 129, 0.2));
+      border: 2px solid var(--brass-hi);
+      color: #fde68a;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.28);
+      flex-shrink: 0;
+    }
+
+    .recap-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-tile {
+      padding: 10px 10px;
+      border-radius: 10px;
+      background: rgba(10, 15, 24, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      text-align: center;
+    }
+    .stat-tile-val {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+    .stat-tile-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .mastered-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brass-hi);
+    }
+    .mastered-list {
+      max-height: 230px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+      margin-bottom: 18px;
+    }
+    .mastered-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .mastered-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 99px;
+    }
+
+    .sentence-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sentence-row:hover {
+      border-color: var(--teal);
+      background: rgba(20, 184, 166, 0.12);
+    }
+    .sentence-row.had-mistake {
+      border-left: 3px solid var(--coral);
+    }
+    .sentence-en {
+      font-size: 14px;
+      font-weight: 600;
+      color: #f8fafc;
+      line-height: 1.35;
+    }
+    .sentence-en .ans-hi {
+      color: #34d399;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+    }
+    .sentence-zh {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    .tts-chip {
+      flex-shrink: 0;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: rgba(20, 184, 166, 0.16);
+      border: 1px solid rgba(20, 184, 166, 0.4);
+      color: #5eead4;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .pause-card {
+      max-width: 400px;
+      text-align: center;
+    }
+    .pause-card h2 {
+      font-size: 24px;
+      margin-bottom: 6px;
+    }
+    .pause-card p {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+    .pause-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @keyframes pulseText {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @media (max-width: 960px) {
+      .hud-bar {
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .stage-pill .stage-name { display: none; }
+      .goal-bar-wrap, .overdrive-bar-wrap { width: 48px; }
+      .combo-box { min-width: 112px; }
+      .control-deck { padding: 10px 10px 12px; gap: 8px; }
+      .launcher-title { font-size: 16px; }
+      .launcher-sub { font-size: 11px; }
+      .slowmo-btn { width: 118px; }
+    }
+
+    @media (max-width: 720px) {
+      .guide-grid, .config-section { grid-template-columns: 1fr; }
+      .recap-stats { grid-template-columns: repeat(2, 1fr); }
+      .hud-stat-group { gap: 8px; padding: 4px 8px; }
+      .goal-bar-wrap, .overdrive-bar-wrap { display: none; }
+      .control-deck { flex-direction: column; }
+      .slowmo-btn {
+        width: 100%;
+        min-height: 46px;
+        flex-direction: row;
+        justify-content: center;
+        gap: 12px;
+      }
+      .launcher-btn { min-height: 74px; padding: 10px 6px 12px; }
+      .launcher-title { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <a class="btn-back" href="../../index.html">← 返回大厅</a>
+        <div class="stage-pill">
+          <span class="stage-num" id="hudStageNum">STAGE 1/4</span>
+          <span class="stage-name" id="hudStageName">时态速递</span>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-stat-group">
+          <div class="shields-box" id="hudShields" title="工厂护盾"></div>
+          <div class="goal-box" title="本关发货目标">
+            <span>📦</span>
+            <span id="hudGoalText">0/10</span>
+            <div class="goal-bar-wrap">
+              <div class="goal-bar-fill" id="hudGoalBar"></div>
+            </div>
+          </div>
+          <div class="combo-box" title="连击与过载能量">
+            <span class="combo-badge" id="hudComboText">COMBO 0</span>
+            <div class="overdrive-bar-wrap">
+              <div class="overdrive-bar-fill" id="hudOverdriveBar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-display">
+          <span class="score-label">SCORE</span>
+          <span class="score-value" id="hudScore">0</span>
+        </div>
+        <button class="hud-icon-btn" id="btnTts" title="英文语音朗读开关">🗣️</button>
+        <button class="hud-icon-btn" id="btnSound" title="音效开关">🔊</button>
+        <button class="hud-icon-btn" id="btnPause" title="暂停 (Esc / P)">⏸</button>
+      </div>
+    </header>
+
+    <!-- MAIN CANVAS ARENA -->
+    <main class="arena-wrap" id="arenaWrap">
+      <canvas id="gameCanvas"></canvas>
+
+      <div class="status-flags">
+        <div class="fx-flag overdrive" id="flagOverdrive">⚡ OVERDRIVE 2X · <span id="overdriveTimer">7.0s</span></div>
+        <div class="fx-flag slowmo" id="flagSlowmo">❄️ 减速闸门 · <span id="slowmoTimer">5.5s</span></div>
+      </div>
+
+      <div class="tip-banner" id="tipBanner">
+        <span class="tip-badge" id="tipBadge">语法提示</span>
+        <span id="tipText">last week → 过去式 went!</span>
+      </div>
+    </main>
+
+    <!-- TACTILE CONTROL DECK -->
+    <footer class="control-deck">
+      <div class="launchers-row" id="launchersRow"></div>
+      <button class="slowmo-btn" id="btnSlowmo" title="激活减速闸门 (快捷键 Space)">
+        <span class="slowmo-key">SPACE</span>
+        <span class="slowmo-title">❄️ 减速闸门</span>
+        <div class="slowmo-charges" id="slowmoCharges">
+          <div class="cryo-cell ready"></div>
+          <div class="cryo-cell ready"></div>
+        </div>
+        <span class="slowmo-sub">5连击自动充能</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- WELCOME MODAL -->
+  <div class="modal-backdrop open" id="welcomeModal">
+    <div class="modal-card">
+      <div class="emblem-row">
+        <svg class="factory-emblem" viewBox="0 0 80 80" fill="none">
+          <circle cx="40" cy="40" r="35" fill="#131c29" stroke="#d9a441" stroke-width="3" />
+          <circle cx="40" cy="40" r="28" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.65" />
+          <path d="M44 16L25 43H39L35 64L55 36H41L44 16Z" fill="url(#boltGrad)" stroke="#fef3c7" stroke-width="1.8" stroke-linejoin="round" />
+          <circle cx="14" cy="40" r="3" fill="#f6cb6e" />
+          <circle cx="66" cy="40" r="3" fill="#f6cb6e" />
+          <defs>
+            <linearGradient id="boltGrad" x1="25" y1="16" x2="55" y2="64" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fef08a" />
+              <stop offset="0.5" stop-color="#f59e0b" />
+              <stop offset="1" stop-color="#14b8a6" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="welcome-kicker">RETRO-INDUSTRIAL GRAMMAR ARCADE</div>
+        <h1 class="welcome-title">语法极速传送带 · Tense Express</h1>
+        <p class="welcome-desc">
+          英文包裹正高速冲向右侧炽热粉碎机！锁定句中时间与语法线索，用激光炮精准注入正确词形，在连击狂暴中极速发货！
+        </p>
+      </div>
+
+      <div class="guide-grid">
+        <div class="guide-step">
+          <div class="guide-step-num">STEP 01 · 📦 锁定包裹</div>
+          <div class="guide-step-title">秒抓语法线索</div>
+          <div class="guide-step-body">炮塔自动锁定最前方包裹，注意句中 <strong style="color:#fde68a">last week / right now / Monday</strong> 等关键词。</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-num">STEP 02 · 🔫 极速发射</div>
+          <div class="guide-step-title">点击或按 1 / 2 / 3 / 4</div>
+          <div class="guide-step-body">命中瞬间激光自动填入正确变形、朗读整句并飞入发货通道；误射会扣护盾并弹出速记提示。</div>
+        </div>
+        <div class="guide-step">
+          <div class="guide-step-num">STEP 03 · ⚡ 连击狂暴</div>
+          <div class="guide-step-title">Overdrive & 减速闸门</div>
+          <div class="guide-step-body">5连击触发 <strong style="color:#67e8f9">⚡ OVERDRIVE</strong> 慢动作+2倍得分并充能；危急时刻按 <strong style="color:#7dd3fc">Space</strong> 放慢传送带！</div>
+        </div>
+      </div>
+
+      <div class="config-section">
+        <div class="config-box">
+          <div class="config-label">⚙️ 传送带节奏 (PACE)</div>
+          <div class="pill-group" id="paceGroup">
+            <button class="opt-pill" data-pace="easy">轻松</button>
+            <button class="opt-pill selected" data-pace="normal">标准</button>
+            <button class="opt-pill" data-pace="turbo">极速</button>
+          </div>
+        </div>
+        <div class="config-box">
+          <div class="config-label">🏭 起始车间 (STAGE)</div>
+          <div class="pill-group" id="stageSelectGroup">
+            <button class="opt-pill selected" data-stage="0">1. 时态</button>
+            <button class="opt-pill" data-stage="1">2. 介词</button>
+            <button class="opt-pill" data-stage="2">3. 形态</button>
+            <button class="opt-pill" data-stage="3">4. 混合</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cta-row">
+        <button class="btn-primary" id="btnStartGame">启动传送带 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE MODAL -->
+  <div class="modal-backdrop" id="pauseModal">
+    <div class="modal-card pause-card">
+      <h2>⏸ 传送带已暂停</h2>
+      <p id="pauseStageDesc">Stage 1 · 时态速递</p>
+      <div class="pause-actions">
+        <button class="btn-primary" id="btnResume">继续发货 ▶</button>
+        <button class="btn-secondary" id="btnRestartStage">重开本关 ↻</button>
+        <button class="btn-secondary" id="btnBackToWelcome">返回车间选单</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE CLEAR / GAME OVER / FINAL RECAP MODAL -->
+  <div class="modal-backdrop" id="recapModal">
+    <div class="modal-card">
+      <div class="recap-header">
+        <div>
+          <h2 class="recap-title" id="recapTitle">✅ Stage 1 发货完成！</h2>
+          <p class="recap-sub" id="recapSub">时态速递车间全数通关，继续加速吧！</p>
+        </div>
+        <div class="rank-stamp" id="recapRank">S</div>
+      </div>
+
+      <div class="recap-stats">
+        <div class="stat-tile">
+          <div class="stat-tile-val" id="statScore">0</div>
+          <div class="stat-tile-lbl">总得分</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val" id="statAccuracy">100%</div>
+          <div class="stat-tile-lbl">命中率</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val" id="statCombo">0</div>
+          <div class="stat-tile-lbl">最高连击</div>
+        </div>
+        <div class="stat-tile">
+          <div class="stat-tile-val" id="statShields">4/4</div>
+          <div class="stat-tile-lbl">剩余护盾</div>
+        </div>
+      </div>
+
+      <div class="mastered-header">
+        <span id="masteredTitle">📚 本关掌握例句（点击任意句子听标准英文发音）</span>
+        <span id="masteredCount">0 句</span>
+      </div>
+      <div class="mastered-list" id="masteredList"></div>
+
+      <div class="cta-row" id="recapActions"></div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         CURRICULUM & STAGE DATA
+      ============================================================ */
+      const STAGES = [
+        {
+          id: 1,
+          code: 'TENSE',
+          name: '时态速递',
+          enName: 'Tense Rush',
+          goal: 10,
+          baseSpeed: 64,
+          spawnInterval: 3.4,
+          maxOnBelt: 2,
+          dynamicChoices: false,
+          launchers: [
+            { title: '过去 Past', sub: '-ed / went', color: '#f59e0b', cls: 'c-amber' },
+            { title: '正在进行 Now', sub: 'is / are -ing', color: '#14b8a6', cls: 'c-teal' },
+            { title: '将来 Future', sub: 'will ...', color: '#a855f7', cls: 'c-violet' }
+          ],
+          items: [
+            { before: 'She ', after: ' to Paris last week.', hint: 'go', answer: 'went', cat: 0, zh: '她上周去了巴黎。', tip: 'last week (上周) → 过去式 went!' },
+            { before: 'Look! The train ', after: ' right now.', hint: 'arrive', answer: 'is arriving', cat: 1, zh: '看！火车现在正在进站。', tip: 'Look! + right now → 正在进行时 is arriving!' },
+            { before: 'I ', after: ' you back tonight.', hint: 'call', answer: 'will call', cat: 2, zh: '我今晚会给你回电话。', tip: 'tonight (今晚将发生) → 将来时 will call!' },
+            { before: 'They ', after: ' a great movie yesterday.', hint: 'watch', answer: 'watched', cat: 0, zh: '他们昨天看了一部好电影。', tip: 'yesterday (昨天) → 过去式 watched!' },
+            { before: 'Listen! Someone ', after: ' the piano.', hint: 'play', answer: 'is playing', cat: 1, zh: '听！有人正在弹钢琴。', tip: 'Listen! (此刻正在发生) → 正在进行时 is playing!' },
+            { before: 'We ', after: ' to Tokyo next month.', hint: 'fly', answer: 'will fly', cat: 2, zh: '我们下个月将飞往东京。', tip: 'next month (下个月) → 将来时 will fly!' },
+            { before: 'He ', after: ' his keys two hours ago.', hint: 'lose', answer: 'lost', cat: 0, zh: '他两小时前弄丢了钥匙。', tip: 'two hours ago (两小时前) → 过去式 lost!' },
+            { before: 'Be quiet! The baby ', after: ' now.', hint: 'sleep', answer: 'is sleeping', cat: 1, zh: '安静！宝宝现在正在睡觉。', tip: 'Be quiet! + now → 正在进行时 is sleeping!' },
+            { before: 'The new café ', after: ' tomorrow morning.', hint: 'open', answer: 'will open', cat: 2, zh: '新咖啡馆明天早上开业。', tip: 'tomorrow morning (明早) → 将来时 will open!' },
+            { before: 'We ', after: ' dinner together last night.', hint: 'cook', answer: 'cooked', cat: 0, zh: '我们昨晚一起做了晚饭。', tip: 'last night (昨晚) → 过去式 cooked!' },
+            { before: 'Look! The kids ', after: ' in the park.', hint: 'run', answer: 'are running', cat: 1, zh: '看！孩子们正在公园里奔跑。', tip: 'Look! + 复数 kids → 正在进行时 are running!' },
+            { before: 'She ', after: ' her new job next Monday.', hint: 'start', answer: 'will start', cat: 2, zh: '她下周一将开始新工作。', tip: 'next Monday (下周一) → 将来时 will start!' },
+            { before: 'I ', after: ' a letter to Mom last Sunday.', hint: 'write', answer: 'wrote', cat: 0, zh: '我上周日给妈妈写了封信。', tip: 'last Sunday (上周日) → 过去式 wrote!' },
+            { before: 'Wait! I ', after: ' my shoes right now.', hint: 'tie', answer: 'am tying', cat: 1, zh: '等等！我现在正在系鞋带。', tip: 'Wait! + right now → 正在进行时 am tying!' },
+            { before: "Don't worry, I ", after: ' you soon.', hint: 'help', answer: 'will help', cat: 2, zh: '别担心，我很快就会帮你。', tip: 'soon (很快) → 将来时 will help!' }
+          ]
+        },
+        {
+          id: 2,
+          code: 'PREP',
+          name: '介词分拣线',
+          enName: 'Preposition Line',
+          goal: 10,
+          baseSpeed: 72,
+          spawnInterval: 3.1,
+          maxOnBelt: 3,
+          dynamicChoices: false,
+          launchers: [
+            { title: 'IN', sub: '月 / 季 / 年 / 大地点', color: '#f59e0b', cls: 'c-amber' },
+            { title: 'ON', sub: '具体某天 / 表面', color: '#f43f5e', cls: 'c-coral' },
+            { title: 'AT', sub: '时刻 / 小地点', color: '#14b8a6', cls: 'c-teal' }
+          ],
+          items: [
+            { before: 'See you ', after: ' Monday morning.', answer: 'on', cat: 1, zh: '周一早上见。', tip: 'Monday morning 具体某天上午 → 用 on!' },
+            { before: 'The train leaves ', after: ' 7:30 PM.', answer: 'at', cat: 2, zh: '火车晚上 7:30 发车。', tip: '7:30 PM 具体时刻 → 用 at!' },
+            { before: 'It snows a lot ', after: ' winter.', answer: 'in', cat: 0, zh: '冬天经常下雪。', tip: 'winter 季节 → 用 in!' },
+            { before: "I'll wait for you ", after: ' the bus stop.', answer: 'at', cat: 2, zh: '我在公交站等你。', tip: 'the bus stop 具体小地点 → 用 at!' },
+            { before: 'My birthday is ', after: ' October.', answer: 'in', cat: 0, zh: '我的生日在十月。', tip: 'October 月份 → 用 in!' },
+            { before: 'Your keys are ', after: ' the kitchen table.', answer: 'on', cat: 1, zh: '你的钥匙在厨房桌子上。', tip: 'the table 在物体表面上 → 用 on!' },
+            { before: 'She was born ', after: ' 2005.', answer: 'in', cat: 0, zh: '她出生于 2005 年。', tip: '2005 年份 → 用 in!' },
+            { before: 'We have a party ', after: ' Friday night.', answer: 'on', cat: 1, zh: '我们周五晚上有派对。', tip: 'Friday night 具体某天晚上 → 用 on!' },
+            { before: "Let's meet ", after: ' noon for lunch.', answer: 'at', cat: 2, zh: '我们中午见面吃午饭吧。', tip: 'noon 正午具体时刻 → 用 at!' },
+            { before: 'They live ', after: ' London now.', answer: 'in', cat: 0, zh: '他们现在住在伦敦。', tip: 'London 城市/大地点 → 用 in!' },
+            { before: 'The concert is ', after: ' June 12th.', answer: 'on', cat: 1, zh: '音乐会在 6 月 12 日举行。', tip: 'June 12th 具体日期 → 用 on!' },
+            { before: 'She arrived ', after: ' the station early.', answer: 'at', cat: 2, zh: '她很早就到了车站。', tip: 'the station 交通站点/小地点 → 用 at!' },
+            { before: 'Put the sticker ', after: ' the box.', answer: 'on', cat: 1, zh: '把贴纸贴在盒子上。', tip: 'the box 贴在物体表面 → 用 on!' },
+            { before: 'Stars shine brightly ', after: ' night.', answer: 'at', cat: 2, zh: '星星在夜晚明亮闪烁。', tip: 'at night 固定搭配表示在夜间 → 用 at!' },
+            { before: 'I drink coffee ', after: ' the morning.', answer: 'in', cat: 0, zh: '我早上喝咖啡。', tip: 'in the morning 泛指上午 → 用 in!' }
+          ]
+        },
+        {
+          id: 3,
+          code: 'VERB',
+          name: '动词形态工厂',
+          enName: 'Verb Form Plant',
+          goal: 10,
+          baseSpeed: 76,
+          spawnInterval: 3.0,
+          maxOnBelt: 3,
+          dynamicChoices: false,
+          launchers: [
+            { title: '原形 do', sub: '情态 / 助动词 / 祈使', color: '#14b8a6', cls: 'c-teal' },
+            { title: '三单 does', sub: 'he / she / it 习惯', color: '#f59e0b', cls: 'c-amber' },
+            { title: '过去式 did', sub: 'yesterday / last ...', color: '#f43f5e', cls: 'c-coral' },
+            { title: '进行 doing', sub: 'am / is / are + -ing', color: '#a855f7', cls: 'c-violet' }
+          ],
+          items: [
+            { before: 'He always ', after: ' green tea.', hint: 'drink', answer: 'drinks', cat: 1, zh: '他总是喝绿茶。', tip: 'He + always (第三人称单数习惯) → drinks!' },
+            { before: 'Can you ', after: ' me carry this box?', hint: 'help', answer: 'help', cat: 0, zh: '你能帮我搬这个箱子吗？', tip: '情态动词 Can 后接动词原形 → help!' },
+            { before: 'Yesterday I ', after: ' fresh apples.', hint: 'buy', answer: 'bought', cat: 2, zh: '昨天我买了新鲜苹果。', tip: 'Yesterday (昨天) → 过去式 bought!' },
+            { before: 'Right now she is ', after: ' an email.', hint: 'write', answer: 'writing', cat: 3, zh: '她现在正在写一封邮件。', tip: 'be 动词 is + 进行时 → writing!' },
+            { before: 'My sister ', after: ' the violin every day.', hint: 'play', answer: 'plays', cat: 1, zh: '我姐姐每天都拉小提琴。', tip: 'My sister 三单主语 + every day → plays!' },
+            { before: 'You must ', after: ' your seatbelt.', hint: 'wear', answer: 'wear', cat: 0, zh: '你必须系好安全带。', tip: '情态动词 must 后接动词原形 → wear!' },
+            { before: 'Last year they ', after: ' to Canada.', hint: 'move', answer: 'moved', cat: 2, zh: '去年他们搬去了加拿大。', tip: 'Last year (去年) → 过去式 moved!' },
+            { before: 'They are ', after: ' dinner in the kitchen.', hint: 'make', answer: 'making', cat: 3, zh: '他们正在厨房做晚饭。', tip: 'be 动词 are + 进行时 → making!' },
+            { before: 'Please ', after: ' the window before leaving.', hint: 'close', answer: 'close', cat: 0, zh: '离开前请关上窗户。', tip: '祈使句 Please 后接动词原形 → close!' },
+            { before: 'The sun ', after: ' in the east.', hint: 'rise', answer: 'rises', cat: 1, zh: '太阳从东方升起。', tip: '客观真理 + 单数主语 The sun → rises!' },
+            { before: 'She ', after: ' her phone at home yesterday.', hint: 'leave', answer: 'left', cat: 2, zh: '她昨天把手机忘在家里了。', tip: 'yesterday (昨天) → 过去式 left!' },
+            { before: 'He is ', after: ' a blue jacket today.', hint: 'wear', answer: 'wearing', cat: 3, zh: '他今天穿着一件蓝色夹克。', tip: 'be 动词 is + 进行时 → wearing!' },
+            { before: 'Did you ', after: ' the parcel on time?', hint: 'send', answer: 'send', cat: 0, zh: '你按时寄出包裹了吗？', tip: '助动词 Did 后动词还原为原形 → send!' },
+            { before: 'Tom ', after: ' to work by subway.', hint: 'go', answer: 'goes', cat: 1, zh: '汤姆坐地铁去上班。', tip: '第三人称单数 Tom + 习惯 → goes!' },
+            { before: 'We ', after: ' a rainbow after the rain.', hint: 'see', answer: 'saw', cat: 2, zh: '雨后我们看到了彩虹。', tip: '过去发生的动作 → 过去式 saw!' },
+            { before: 'I am ', after: ' for the bus right now.', hint: 'wait', answer: 'waiting', cat: 3, zh: '我现在正在等公交车。', tip: 'am + right now (进行时) → waiting!' }
+          ]
+        },
+        {
+          id: 4,
+          code: 'TURBO',
+          name: '极速混合大考',
+          enName: 'Turbo Mix',
+          goal: 10,
+          baseSpeed: 84,
+          spawnInterval: 2.75,
+          maxOnBelt: 3,
+          dynamicChoices: true,
+          launchers: [
+            { title: '—', sub: '弹药槽 1', color: '#f59e0b', cls: 'c-amber' },
+            { title: '—', sub: '弹药槽 2', color: '#14b8a6', cls: 'c-teal' },
+            { title: '—', sub: '弹药槽 3', color: '#f43f5e', cls: 'c-coral' },
+            { title: '—', sub: '弹药槽 4', color: '#a855f7', cls: 'c-violet' }
+          ],
+          items: [
+            { tag: '时态', before: 'She ', after: ' her homework an hour ago.', options: ['finish', 'finishes', 'finished', 'will finish'], answer: 'finished', zh: '她一小时前完成了作业。', tip: 'an hour ago (一小时前) → 过去式 finished!' },
+            { tag: '介词', before: 'The flight departs ', after: ' 6:45 AM.', options: ['in', 'on', 'at', 'for'], answer: 'at', zh: '航班早上 6:45 起飞。', tip: '6:45 AM 具体时刻 → 用 at!' },
+            { tag: '形态', before: 'Does he ', after: ' coffee every morning?', options: ['drink', 'drinks', 'drank', 'drinking'], answer: 'drink', zh: '他每天早上喝咖啡吗？', tip: '助动词 Does 后动词用原形 → drink!' },
+            { tag: '时态', before: 'Hurry! The movie ', after: ' right now.', options: ['starts', 'started', 'is starting', 'will start'], answer: 'is starting', zh: '快点！电影现在正在开场。', tip: 'Hurry! + right now → 正在进行时 is starting!' },
+            { tag: '介词', before: 'We always travel ', after: ' August.', options: ['in', 'on', 'at', 'to'], answer: 'in', zh: '我们总是在八月去旅行。', tip: 'August 月份 → 用 in!' },
+            { tag: '形态', before: 'My cat ', after: ' on the sofa all day.', options: ['sleep', 'sleeps', 'slept', 'sleeping'], answer: 'sleeps', zh: '我的猫整天都在沙发上睡觉。', tip: 'My cat 三单主语 + 日常习惯 → sleeps!' },
+            { tag: '介词', before: "Don't forget our lunch ", after: ' Tuesday.', options: ['in', 'on', 'at', 'by'], answer: 'on', zh: '别忘了我们周二的午餐。', tip: 'Tuesday 具体某天 → 用 on!' },
+            { tag: '时态', before: 'We ', after: ' the new robot next week.', options: ['test', 'tests', 'tested', 'will test'], answer: 'will test', zh: '我们下周将测试新机器人。', tip: 'next week (下周) → 将来时 will test!' },
+            { tag: '形态', before: 'They are ', after: ' a new bridge nearby.', options: ['build', 'builds', 'built', 'building'], answer: 'building', zh: '他们正在附近建造一座新桥。', tip: 'are + 进行时 → building!' },
+            { tag: '介词', before: 'Meet me ', after: ' the coffee shop door.', options: ['in', 'on', 'at', 'of'], answer: 'at', zh: '在咖啡店门口见我。', tip: 'the door 具体小地点 → 用 at!' },
+            { tag: '形态', before: 'You should ', after: ' more water today.', options: ['drink', 'drinks', 'drank', 'drinking'], answer: 'drink', zh: '你今天应该多喝水。', tip: '情态动词 should 后接原形 → drink!' },
+            { tag: '时态', before: 'I ', after: ' my old friend yesterday.', options: ['meet', 'meets', 'met', 'will meet'], answer: 'met', zh: '我昨天偶遇了老朋友。', tip: 'yesterday (昨天) → 过去式 met!' },
+            { tag: '介词', before: 'Hang the painting ', after: ' the wall.', options: ['in', 'on', 'at', 'from'], answer: 'on', zh: '把画挂在墙上。', tip: 'the wall 在墙表面上 → 用 on!' },
+            { tag: '形态', before: 'She is ', after: ' ready for the trip.', options: ['get', 'gets', 'got', 'getting'], answer: 'getting', zh: '她正在为旅行做准备。', tip: 'is + 进行时 → getting!' },
+            { tag: '介词', before: 'He learned to ski ', after: ' Japan.', options: ['in', 'on', 'at', 'by'], answer: 'in', zh: '他在日本学会了滑雪。', tip: 'Japan 国家/大地点 → 用 in!' },
+            { tag: '时态', before: 'I promise I ', after: ' you the photos soon.', options: ['send', 'sends', 'sent', 'will send'], answer: 'will send', zh: '我保证很快把照片发给你。', tip: 'promise + soon → 将来时 will send!' }
+          ]
+        }
+      ];
+
+      const PACE_MULT = { easy: 0.72, normal: 1.0, turbo: 1.32 };
+
+      /* ============================================================
+         SOUND ENGINE (Web Audio API + SpeechSynthesis TTS)
+      ============================================================ */
+      const AudioFX = {
+        ctx: null,
+        sfxEnabled: true,
+        ttsEnabled: true,
+        enVoice: null,
+
+        init() {
+          if (!this.ctx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (Ctx) this.ctx = new Ctx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          this.loadVoice();
+        },
+
+        loadVoice() {
+          if (!('speechSynthesis' in window)) return;
+          const pick = () => {
+            const voices = window.speechSynthesis.getVoices();
+            if (!voices || !voices.length) return;
+            this.enVoice =
+              voices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Google|Natural|Aria/i.test(v.name)) ||
+              voices.find(v => /en[-_]US/i.test(v.lang)) ||
+              voices.find(v => /^en/i.test(v.lang)) ||
+              null;
+          };
+          pick();
+          if (window.speechSynthesis.onvoiceschanged !== undefined) {
+            window.speechSynthesis.onvoiceschanged = pick;
+          }
+        },
+
+        speak(text, force = false) {
+          if ((!this.ttsEnabled && !force) || !('speechSynthesis' in window)) return;
+          try {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 1.05;
+            u.pitch = 1.0;
+            u.volume = 0.92;
+            if (this.enVoice) u.voice = this.enVoice;
+            window.speechSynthesis.speak(u);
+          } catch (_) {}
+        },
+
+        tone(freq, endFreq, dur, type = 'sine', gainVal = 0.14, delay = 0) {
+          if (!this.sfxEnabled) return;
+          this.init();
+          if (!this.ctx) return;
+          const t0 = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), t0 + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(gainVal, t0 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        },
+
+        laser(slotIdx) {
+          const base = 520 + slotIdx * 90;
+          this.tone(base, base * 1.9, 0.09, 'sawtooth', 0.09);
+          this.tone(base * 0.6, 220, 0.11, 'triangle', 0.08);
+        },
+
+        hitCorrect(combo) {
+          const semitone = Math.min(combo, 10);
+          const root = 523.25 * Math.pow(1.05946, semitone);
+          this.tone(root, root * 1.01, 0.13, 'triangle', 0.13, 0.02);
+          this.tone(root * 1.25, root * 1.26, 0.16, 'sine', 0.12, 0.07);
+          this.tone(root * 1.5, root * 1.52, 0.22, 'sine', 0.1, 0.12);
+        },
+
+        hitWrong() {
+          this.tone(190, 95, 0.24, 'sawtooth', 0.14);
+          this.tone(145, 78, 0.28, 'square', 0.09, 0.04);
+        },
+
+        shredderCrunch() {
+          this.tone(130, 55, 0.34, 'sawtooth', 0.18);
+          this.tone(88, 42, 0.38, 'square', 0.14, 0.05);
+        },
+
+        overdrive() {
+          [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => {
+            this.tone(f, f * 1.02, 0.22, 'triangle', 0.12, i * 0.055);
+          });
+        },
+
+        slowmo() {
+          this.tone(880, 260, 0.38, 'sine', 0.14);
+          this.tone(1320, 440, 0.42, 'triangle', 0.09, 0.04);
+        },
+
+        stageClear() {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, i) => {
+            this.tone(f, f, 0.28, 'triangle', 0.14, i * 0.09);
+          });
+        }
+      };
+
+      /* ============================================================
+         GAME STATE
+      ============================================================ */
+      const state = {
+        mode: 'welcome', // welcome | playing | paused | clear | gameover | final
+        pace: 'normal',
+        startStageIdx: 0,
+        stageIdx: 0,
+        score: 0,
+        shields: 4,
+        maxShields: 4,
+        combo: 0,
+        maxComboStage: 0,
+        maxComboTotal: 0,
+        stageSolved: 0,
+        stageAttempts: 0,
+        stageHits: 0,
+        totalAttempts: 0,
+        totalHits: 0,
+        overdriveLeft: 0,
+        slowmoCharges: 2,
+        slowmoLeft: 0,
+        beltOffset: 0,
+        sawAngle: 0,
+        spawnTimer: 0.6,
+        parcelSeq: 100,
+        deckQueue: [],
+        parcels: [],
+        bolts: [],
+        particles: [],
+        rings: [],
+        popups: [],
+        embers: [],
+        turretRecoil: [0, 0, 0, 0],
+        turretAngles: [-Math.PI / 2, -Math.PI / 2, -Math.PI / 2, -Math.PI / 2],
+        shakeMag: 0,
+        redFlash: 0,
+        cyanFlash: 0,
+        stageMastered: [],
+        allMastered: [],
+        lastLockedId: null,
+        tipTimeout: null,
+        lastTs: 0,
+        bgTime: 0
+      };
+
+      /* ============================================================
+         DOM REFERENCES
+      ============================================================ */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const arenaWrap = document.getElementById('arenaWrap');
+
+      const hudStageNum = document.getElementById('hudStageNum');
+      const hudStageName = document.getElementById('hudStageName');
+      const hudShields = document.getElementById('hudShields');
+      const hudGoalText = document.getElementById('hudGoalText');
+      const hudGoalBar = document.getElementById('hudGoalBar');
+      const hudComboText = document.getElementById('hudComboText');
+      const hudOverdriveBar = document.getElementById('hudOverdriveBar');
+      const hudScore = document.getElementById('hudScore');
+
+      const btnTts = document.getElementById('btnTts');
+      const btnSound = document.getElementById('btnSound');
+      const btnPause = document.getElementById('btnPause');
+      const launchersRow = document.getElementById('launchersRow');
+      const btnSlowmo = document.getElementById('btnSlowmo');
+      const slowmoChargesEl = document.getElementById('slowmoCharges');
+
+      const flagOverdrive = document.getElementById('flagOverdrive');
+      const overdriveTimerEl = document.getElementById('overdriveTimer');
+      const flagSlowmo = document.getElementById('flagSlowmo');
+      const slowmoTimerEl = document.getElementById('slowmoTimer');
+
+      const tipBanner = document.getElementById('tipBanner');
+      const tipBadge = document.getElementById('tipBadge');
+      const tipText = document.getElementById('tipText');
+
+      const welcomeModal = document.getElementById('welcomeModal');
+      const pauseModal = document.getElementById('pauseModal');
+      const pauseStageDesc = document.getElementById('pauseStageDesc');
+      const recapModal = document.getElementById('recapModal');
+      const recapTitle = document.getElementById('recapTitle');
+      const recapSub = document.getElementById('recapSub');
+      const recapRank = document.getElementById('recapRank');
+      const statScore = document.getElementById('statScore');
+      const statAccuracy = document.getElementById('statAccuracy');
+      const statCombo = document.getElementById('statCombo');
+      const statShields = document.getElementById('statShields');
+      const masteredTitle = document.getElementById('masteredTitle');
+      const masteredCount = document.getElementById('masteredCount');
+      const masteredList = document.getElementById('masteredList');
+      const recapActions = document.getElementById('recapActions');
+
+      /* ============================================================
+         LAYOUT GEOMETRY (Responsive DPR Canvas)
+      ============================================================ */
+      let W = 1280;
+      let H = 560;
+      let DPR = 1;
+
+      function getLayout() {
+        const beltLeft = Math.max(44, W * 0.055);
+        const shredderX = Math.min(W - 108, W * 0.875);
+        const beltY = H * 0.50;
+        const beltH = Math.max(122, Math.min(148, H * 0.27));
+        const turretY = H - 28;
+        const chuteY = Math.max(54, beltY - beltH * 0.5 - 58);
+        return { beltLeft, shredderX, beltY, beltH, turretY, chuteY };
+      }
+
+      function resizeCanvas() {
+        const rect = arenaWrap.getBoundingClientRect();
+        W = Math.max(320, Math.floor(rect.width));
+        H = Math.max(240, Math.floor(rect.height));
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      }
+
+      const ro = new ResizeObserver(resizeCanvas);
+      ro.observe(arenaWrap);
+      resizeCanvas();
+
+      /* ============================================================
+         HELPERS
+      ============================================================ */
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+      }
+
+      function currentStage() {
+        return STAGES[state.stageIdx];
+      }
+
+      function getFrontParcel() {
+        let best = null;
+        for (const p of state.parcels) {
+          if (p.status === 'active') {
+            if (!best || p.x > best.x) best = p;
+          }
+        }
+        return best;
+      }
+
+      function getTurretPositions() {
+        const stage = currentStage();
+        const count = stage.launchers.length;
+        const { turretY } = getLayout();
+        const isStacked = W <= 720;
+        const deckW = isStacked ? Math.max(240, W - 80) : Math.min(W - 190, 940);
+        const leftEdge = isStacked ? (W - deckW) * 0.5 : Math.max(40, (W - deckW - 140) * 0.5);
+        const positions = [];
+        for (let i = 0; i < count; i++) {
+          const x = leftEdge + ((i + 0.5) / count) * deckW;
+          positions.push({ x, y: turretY });
+        }
+        return positions;
+      }
+
+      function showTip(text, isInfo = false, badge = '语法提示', duration = 3400) {
+        clearTimeout(state.tipTimeout);
+        tipBadge.textContent = badge;
+        tipText.textContent = text;
+        tipBanner.classList.toggle('info', isInfo);
+        tipBanner.classList.add('show');
+        state.tipTimeout = setTimeout(() => {
+          tipBanner.classList.remove('show');
+        }, duration);
+      }
+
+      function hideTip() {
+        clearTimeout(state.tipTimeout);
+        tipBanner.classList.remove('show');
+      }
+
+      /* ============================================================
+         HUD & LAUNCHER UI UPDATES
+      ============================================================ */
+      function buildLaunchers() {
+        const stage = currentStage();
+        const count = stage.launchers.length;
+        launchersRow.classList.toggle('cols-4', count === 4);
+        launchersRow.innerHTML = '';
+
+        stage.launchers.forEach((l, idx) => {
+          const btn = document.createElement('button');
+          btn.className = `launcher-btn ${l.cls}`;
+          btn.dataset.slot = String(idx);
+          btn.innerHTML = `
+            <span class="key-cap">${idx + 1}</span>
+            <span class="launcher-title">${l.title}</span>
+            <span class="launcher-sub">${l.sub}</span>
+          `;
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            AudioFX.init();
+            btn.classList.add('pressed');
+            setTimeout(() => btn.classList.remove('pressed'), 120);
+            fireLauncher(idx);
+          });
+          launchersRow.appendChild(btn);
+        });
+      }
+
+      function syncDynamicLaunchers(lockedParcel) {
+        const stage = currentStage();
+        if (!stage.dynamicChoices) return;
+        const buttons = launchersRow.querySelectorAll('.launcher-btn');
+        buttons.forEach((btn, idx) => {
+          const titleEl = btn.querySelector('.launcher-title');
+          const subEl = btn.querySelector('.launcher-sub');
+          if (lockedParcel && lockedParcel.choices) {
+            titleEl.textContent = lockedParcel.choices[idx] || '—';
+            subEl.textContent = lockedParcel.item.tag ? `${lockedParcel.item.tag}备选` : '快速装填';
+          } else {
+            titleEl.textContent = '待机中';
+            subEl.textContent = `弹药槽 ${idx + 1}`;
+          }
+        });
+      }
+
+      function updateHUD() {
+        const stage = currentStage();
+        hudStageNum.textContent = `STAGE ${stage.id}/4`;
+        hudStageName.textContent = stage.name;
+
+        // Shields
+        if (hudShields.children.length !== state.maxShields) {
+          hudShields.innerHTML = '';
+          for (let i = 0; i < state.maxShields; i++) {
+            const el = document.createElement('span');
+            el.className = 'shield-icon';
+            el.textContent = '🛡️';
+            hudShields.appendChild(el);
+          }
+        }
+        Array.from(hudShields.children).forEach((el, i) => {
+          el.classList.toggle('lost', i >= state.shields);
+        });
+
+        // Goal
+        hudGoalText.textContent = `${state.stageSolved}/${stage.goal}`;
+        hudGoalBar.style.width = `${Math.min(100, (state.stageSolved / stage.goal) * 100)}%`;
+
+        // Combo & Overdrive
+        if (state.overdriveLeft > 0) {
+          hudComboText.textContent = `⚡ x${state.combo} 2X`;
+          hudComboText.classList.add('overdrive');
+          hudOverdriveBar.classList.add('active');
+          hudOverdriveBar.style.width = `${Math.min(100, (state.overdriveLeft / 7) * 100)}%`;
+        } else {
+          hudComboText.textContent = `COMBO ${state.combo}`;
+          hudComboText.classList.remove('overdrive');
+          hudOverdriveBar.classList.remove('active');
+          const mod = state.combo % 5;
+          hudOverdriveBar.style.width = `${(mod / 5) * 100}%`;
+        }
+
+        hudScore.textContent = state.score.toLocaleString();
+
+        // Slow-mo charges
+        const cells = slowmoChargesEl.querySelectorAll('.cryo-cell');
+        cells.forEach((cell, i) => {
+          cell.classList.toggle('ready', i < state.slowmoCharges);
+        });
+        btnSlowmo.disabled = state.mode !== 'playing' || state.slowmoCharges <= 0 || state.slowmoLeft > 0;
+        btnSlowmo.classList.toggle('active-glow', state.slowmoLeft > 0);
+
+        // Status flags
+        flagOverdrive.classList.toggle('active', state.overdriveLeft > 0);
+        if (state.overdriveLeft > 0) overdriveTimerEl.textContent = `${state.overdriveLeft.toFixed(1)}s`;
+        flagSlowmo.classList.toggle('active', state.slowmoLeft > 0);
+        if (state.slowmoLeft > 0) slowmoTimerEl.textContent = `${state.slowmoLeft.toFixed(1)}s`;
+      }
+
+      /* ============================================================
+         STAGE & GAME LIFECYCLE
+      ============================================================ */
+      function startNewRun(startIdx = state.startStageIdx) {
+        AudioFX.init();
+        state.stageIdx = startIdx;
+        state.score = 0;
+        state.totalAttempts = 0;
+        state.totalHits = 0;
+        state.maxComboTotal = 0;
+        state.allMastered = [];
+        beginStage(startIdx);
+      }
+
+      function beginStage(idx) {
+        state.stageIdx = idx;
+        const stage = currentStage();
+        state.mode = 'playing';
+        state.shields = state.maxShields;
+        state.combo = 0;
+        state.maxComboStage = 0;
+        state.stageSolved = 0;
+        state.stageAttempts = 0;
+        state.stageHits = 0;
+        state.overdriveLeft = 0;
+        state.slowmoCharges = 2;
+        state.slowmoLeft = 0;
+        state.parcels = [];
+        state.bolts = [];
+        state.particles = [];
+        state.rings = [];
+        state.popups = [];
+        state.stageMastered = [];
+        state.deckQueue = shuffle(stage.items);
+        state.spawnTimer = 0.35;
+        state.lastLockedId = null;
+        state.shakeMag = 0;
+        state.redFlash = 0;
+        state.cyanFlash = 0;
+
+        welcomeModal.classList.remove('open');
+        pauseModal.classList.remove('open');
+        recapModal.classList.remove('open');
+        hideTip();
+
+        buildLaunchers();
+        updateHUD();
+        showTip(`STAGE ${stage.id} · ${stage.name} (${stage.enName}) — 发货目标 ${stage.goal} 件！`, true, '车间启动', 2600);
+      }
+
+      function nextDeckItem() {
+        const stage = currentStage();
+        if (state.deckQueue.length === 0) {
+          state.deckQueue = shuffle(stage.items);
+        }
+        return state.deckQueue.pop();
+      }
+
+      function measureParcelWidth(item) {
+        ctx.save();
+        ctx.font = '700 18px "SF Pro Display", "PingFang SC", system-ui, sans-serif';
+        const blankTxt = item.hint ? ` (${item.hint}) ___ ` : '  _____  ';
+        const fullEn = item.before + blankTxt + item.after;
+        const enW = ctx.measureText(fullEn).width;
+        ctx.font = '500 13px "SF Pro Display", "PingFang SC", system-ui, sans-serif';
+        const zhW = ctx.measureText(item.zh).width;
+        ctx.restore();
+        const raw = Math.max(enW, zhW) + 56;
+        return Math.max(255, Math.min(Math.min(440, W * 0.44), raw));
+      }
+
+      function spawnParcel() {
+        const stage = currentStage();
+        const { beltLeft, beltY } = getLayout();
+
+        // Ensure no overlap at left entry gate
+        const activeParcels = state.parcels.filter(p => p.status === 'active');
+        if (activeParcels.length >= stage.maxOnBelt) return false;
+
+        const item = nextDeckItem();
+        const pw = measureParcelWidth(item);
+        const ph = 112;
+        const startX = beltLeft - pw * 0.38;
+
+        for (const p of activeParcels) {
+          if (p.x - p.w * 0.5 < startX + pw * 0.5 + 42) {
+            return false;
+          }
+        }
+
+        let choices = null;
+        let correctSlot = item.cat;
+        if (stage.dynamicChoices && item.options) {
+          choices = shuffle(item.options);
+          correctSlot = choices.indexOf(item.answer);
+        }
+
+        state.parcelSeq += 1;
+        state.parcels.push({
+          id: state.parcelSeq,
+          item,
+          choices,
+          correctSlot,
+          x: startX,
+          y: beltY - 6,
+          w: pw,
+          h: ph,
+          status: 'active', // active | shipped
+          hadMistake: false,
+          hitFlash: 0,
+          wrongShake: 0,
+          shipT: 0,
+          shipStartX: 0,
+          shipStartY: 0,
+          blankX: 0
+        });
+        return true;
+      }
+
+      /* ============================================================
+         PLAYER ACTIONS: FIRE LAUNCHER & SLOW-MO
+      ============================================================ */
+      function flashLauncherBtn(slotIdx, ok) {
+        const btn = launchersRow.querySelector(`.launcher-btn[data-slot="${slotIdx}"]`);
+        if (!btn) return;
+        const cls = ok ? 'flash-ok' : 'flash-err';
+        btn.classList.remove('flash-ok', 'flash-err');
+        void btn.offsetWidth;
+        btn.classList.add(cls);
+        setTimeout(() => btn.classList.remove(cls), 240);
+      }
+
+      function fireLauncher(slotIdx) {
+        if (state.mode !== 'playing') return;
+        const stage = currentStage();
+        if (state.stageSolved >= stage.goal) return;
+        if (slotIdx < 0 || slotIdx >= stage.launchers.length) return;
+
+        const target = getFrontParcel();
+        if (!target) return;
+
+        const turrets = getTurretPositions();
+        const origin = turrets[slotIdx] || { x: W * 0.5, y: H - 28 };
+        const color = stage.launchers[slotIdx].color;
+
+        // Turret recoil & laser bolt visual
+        state.turretRecoil[slotIdx] = 1.0;
+        AudioFX.laser(slotIdx);
+
+        const aimX = target.x + (target.blankX || 0);
+        const aimY = target.y - 4;
+
+        state.bolts.push({
+          x1: origin.x,
+          y1: origin.y - 26,
+          x2: aimX,
+          y2: aimY,
+          color,
+          life: 0.19,
+          maxLife: 0.19
+        });
+
+        state.stageAttempts += 1;
+        state.totalAttempts += 1;
+
+        if (slotIdx === target.correctSlot) {
+          // CORRECT HIT!
+          state.stageHits += 1;
+          state.totalHits += 1;
+          state.combo += 1;
+          state.maxComboStage = Math.max(state.maxComboStage, state.combo);
+          state.maxComboTotal = Math.max(state.maxComboTotal, state.combo);
+
+          const isOverdrive = state.overdriveLeft > 0;
+          const mult = isOverdrive ? 2 : 1;
+          const comboBonus = Math.min(state.combo - 1, 10) * 15;
+          const pts = (100 + comboBonus) * mult;
+          state.score += pts;
+
+          target.status = 'shipped';
+          target.shipT = 0;
+          target.shipStartX = target.x;
+          target.shipStartY = target.y;
+          target.hitFlash = 1.0;
+
+          state.stageSolved += 1;
+          const record = {
+            before: target.item.before,
+            answer: target.item.answer,
+            after: target.item.after,
+            zh: target.item.zh,
+            tip: target.item.tip,
+            hadMistake: target.hadMistake
+          };
+          state.stageMastered.push(record);
+          state.allMastered.push(record);
+
+          // Particle burst + shockwave ring
+          spawnBurst(aimX, aimY, '#34d399', 18, 220);
+          spawnBurst(aimX, aimY, color, 10, 170);
+          state.rings.push({ x: aimX, y: aimY, r: 10, maxR: 78, color: '#34d399', life: 0.34, maxLife: 0.34 });
+
+          // Floating score popup
+          let popText = `+${pts}`;
+          if (isOverdrive) popText = `+${pts} ⚡2X`;
+          else if (state.combo >= 3) popText = `+${pts} COMBO x${state.combo}!`;
+          state.popups.push({
+            x: aimX,
+            y: target.y - 46,
+            text: popText,
+            color: isOverdrive ? '#67e8f9' : '#34d399',
+            scale: isOverdrive ? 1.25 : 1.0,
+            life: 0.95,
+            maxLife: 0.95
+          });
+
+          flashLauncherBtn(slotIdx, true);
+          AudioFX.hitCorrect(state.combo);
+
+          // Speak completed English sentence via TTS
+          const fullSentence = `${target.item.before}${target.item.answer}${target.item.after}`;
+          AudioFX.speak(fullSentence);
+
+          // Combo x5 milestone -> Overdrive + Refill Slow-Mo!
+          if (state.combo > 0 && state.combo % 5 === 0) {
+            state.overdriveLeft = 7.0;
+            state.cyanFlash = 0.45;
+            const refilled = state.slowmoCharges < 2;
+            if (refilled) state.slowmoCharges = Math.min(2, state.slowmoCharges + 1);
+            AudioFX.overdrive();
+            spawnBurst(W * 0.5, getLayout().beltY, '#22d3ee', 28, 300);
+            showTip(
+              refilled
+                ? '⚡ 5连击达成！OVERDRIVE 慢动作 + 双倍得分，并补充 1 格减速闸门！'
+                : '⚡ 5连击达成！OVERDRIVE 狂暴开启：慢动作 + 双倍得分！',
+              true,
+              '⚡ OVERDRIVE',
+              3000
+            );
+          }
+
+          // Check stage clear
+          if (state.stageSolved >= stage.goal) {
+            setTimeout(() => {
+              if (state.mode === 'playing') completeStage();
+            }, 460);
+          } else {
+            // Fast-flow: if no other active parcel on belt, bring next quickly
+            const remaining = state.parcels.filter(p => p.status === 'active').length;
+            if (remaining === 0) state.spawnTimer = Math.min(state.spawnTimer, 0.32);
+          }
+
+          updateHUD();
+        } else {
+          // WRONG SHOT
+          target.hadMistake = true;
+          target.wrongShake = 0.36;
+          // Push parcel slightly left to give a fair recovery chance to learn & shoot correctly
+          const { beltLeft } = getLayout();
+          target.x = Math.max(beltLeft + target.w * 0.42, target.x - 74);
+
+          state.combo = 0;
+          state.overdriveLeft = 0;
+          state.shields = Math.max(0, state.shields - 1);
+          state.shakeMag = 10;
+          state.redFlash = 0.42;
+
+          spawnBurst(aimX, aimY, '#f43f5e', 18, 210);
+          state.rings.push({ x: aimX, y: aimY, r: 8, maxR: 62, color: '#f43f5e', life: 0.28, maxLife: 0.28 });
+          state.popups.push({
+            x: aimX,
+            y: target.y - 48,
+            text: 'MISS · 护盾 -1',
+            color: '#fb7185',
+            scale: 1.05,
+            life: 0.85,
+            maxLife: 0.85
+          });
+
+          flashLauncherBtn(slotIdx, false);
+          AudioFX.hitWrong();
+          showTip(target.item.tip, false, '⚠️ 语法纠偏', 3800);
+          updateHUD();
+
+          if (state.shields <= 0) {
+            triggerGameOver();
+          }
+        }
+      }
+
+      function activateSlowmo() {
+        if (state.mode !== 'playing') return;
+        if (state.slowmoCharges <= 0 || state.slowmoLeft > 0) return;
+        AudioFX.init();
+        state.slowmoCharges -= 1;
+        state.slowmoLeft = 5.5;
+        state.cyanFlash = 0.35;
+        AudioFX.slowmo();
+        const { beltY } = getLayout();
+        spawnBurst(W * 0.5, beltY, '#38bdf8', 24, 240);
+        showTip('❄️ 减速闸门启动！传送带减速 5.5 秒，稳准狠清空包裹！', true, '❄️ CRYO GATE', 2400);
+        updateHUD();
+      }
+
+      function shredParcel(parcel) {
+        parcel.status = 'shredded';
+        state.combo = 0;
+        state.overdriveLeft = 0;
+        state.shields = Math.max(0, state.shields - 1);
+        state.shakeMag = 14;
+        state.redFlash = 0.55;
+
+        const { shredderX, beltY } = getLayout();
+        spawnBurst(shredderX - 10, beltY, '#f97316', 26, 260);
+        spawnBurst(shredderX - 10, beltY, '#ef4444', 18, 200);
+        state.popups.push({
+          x: shredderX - 50,
+          y: beltY - 56,
+          text: '🔥 包裹被粉碎 · 护盾 -1',
+          color: '#fb7185',
+          scale: 1.05,
+          life: 1.05,
+          maxLife: 1.05
+        });
+
+        AudioFX.shredderCrunch();
+        showTip(`${parcel.item.tip} (正确答案: ${parcel.item.answer})`, false, '🔥 粉碎警报', 4200);
+        updateHUD();
+
+        if (state.shields <= 0) {
+          triggerGameOver();
+        } else {
+          // Ensure next parcel spawns promptly if belt empty
+          if (state.parcels.filter(p => p.status === 'active').length === 0) {
+            state.spawnTimer = Math.min(state.spawnTimer, 0.45);
+          }
+        }
+      }
+
+      /* ============================================================
+         STAGE CLEAR / FINAL RECAP / GAME OVER MODALS
+      ============================================================ */
+      function computeRank(acc, shields) {
+        if (acc >= 92 && shields >= 3) return 'S';
+        if (acc >= 80 && shields >= 2) return 'A';
+        if (acc >= 65) return 'B';
+        return 'C';
+      }
+
+      function renderMasteredList(list) {
+        masteredCount.textContent = `${list.length} 句`;
+        masteredList.innerHTML = '';
+        if (!list.length) {
+          masteredList.innerHTML = '<div style="text-align:center;color:#94a3b8;padding:18px;font-size:13px;">本局暂未完成发货例句，再试一次吧！</div>';
+          return;
+        }
+        list.forEach((rec) => {
+          const row = document.createElement('div');
+          row.className = `sentence-row${rec.hadMistake ? ' had-mistake' : ''}`;
+          const fullText = `${rec.before}${rec.answer}${rec.after}`;
+          row.innerHTML = `
+            <div>
+              <div class="sentence-en">${escapeHtml(rec.before)}<span class="ans-hi">${escapeHtml(rec.answer)}</span>${escapeHtml(rec.after)}</div>
+              <div class="sentence-zh">${escapeHtml(rec.zh)} · <span style="color:#cbd5e1">${escapeHtml(rec.tip)}</span></div>
+            </div>
+            <span class="tts-chip">🔊 朗读</span>
+          `;
+          row.addEventListener('click', () => {
+            AudioFX.init();
+            AudioFX.speak(fullText, true);
+          });
+          masteredList.appendChild(row);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, c => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+      }
+
+      function completeStage() {
+        const stage = currentStage();
+        const isFinal = state.stageIdx >= STAGES.length - 1;
+        state.mode = isFinal ? 'final' : 'clear';
+        AudioFX.stageClear();
+
+        // Clear remaining parcels cleanly
+        state.parcels = state.parcels.filter(p => p.status === 'shipped');
+
+        const acc = isFinal
+          ? (state.totalAttempts ? Math.round((state.totalHits / state.totalAttempts) * 100) : 100)
+          : (state.stageAttempts ? Math.round((state.stageHits / state.stageAttempts) * 100) : 100);
+        const comboVal = isFinal ? state.maxComboTotal : state.maxComboStage;
+        const rank = computeRank(acc, state.shields);
+
+        recapTitle.textContent = isFinal
+          ? '🏆 全厂 4 关大满贯通关！'
+          : `✅ Stage ${stage.id} · ${stage.name} 发货完成！`;
+        recapSub.textContent = isFinal
+          ? '你已征服时态、介词、动词形态与极速混合四大车间，语法反应速度拉满！'
+          : `下一车间：Stage ${stage.id + 1} · ${STAGES[state.stageIdx + 1].name} (${STAGES[state.stageIdx + 1].enName})`;
+        recapRank.textContent = rank;
+
+        statScore.textContent = state.score.toLocaleString();
+        statAccuracy.textContent = `${acc}%`;
+        statCombo.textContent = `x${comboVal}`;
+        statShields.textContent = `${state.shields}/${state.maxShields}`;
+
+        const listToShow = isFinal ? state.allMastered : state.stageMastered;
+        masteredTitle.textContent = isFinal
+          ? '🏆 本次通关全部掌握例句（点击任意句子听标准英文朗读）'
+          : '📚 本关掌握例句（点击任意句子听标准英文朗读）';
+        renderMasteredList(listToShow);
+
+        recapActions.innerHTML = '';
+        if (!isFinal) {
+          const nextBtn = document.createElement('button');
+          nextBtn.className = 'btn-primary';
+          nextBtn.textContent = `进入 Stage ${stage.id + 1} ▶`;
+          nextBtn.onclick = () => beginStage(state.stageIdx + 1);
+          recapActions.appendChild(nextBtn);
+
+          const replayBtn = document.createElement('button');
+          replayBtn.className = 'btn-secondary';
+          replayBtn.textContent = '重玩本关 ↻';
+          replayBtn.onclick = () => beginStage(state.stageIdx);
+          recapActions.appendChild(replayBtn);
+        } else {
+          const replayAll = document.createElement('button');
+          replayAll.className = 'btn-primary';
+          replayAll.textContent = '再战全厂 ↻';
+          replayAll.onclick = () => startNewRun(0);
+          recapActions.appendChild(replayAll);
+
+          const backMenu = document.createElement('button');
+          backMenu.className = 'btn-secondary';
+          backMenu.textContent = '返回车间选单';
+          backMenu.onclick = () => openWelcome();
+          recapActions.appendChild(backMenu);
+
+          const lobby = document.createElement('a');
+          lobby.className = 'btn-secondary';
+          lobby.href = '../../index.html';
+          lobby.textContent = '← 返回大厅';
+          recapActions.appendChild(lobby);
+        }
+
+        recapModal.classList.add('open');
+        updateHUD();
+      }
+
+      function triggerGameOver() {
+        const stage = currentStage();
+        state.mode = 'gameover';
+        const acc = state.stageAttempts ? Math.round((state.stageHits / state.stageAttempts) * 100) : 0;
+
+        recapTitle.textContent = '🛑 护盾耗尽 · 车间紧急停机';
+        recapSub.textContent = `Stage ${stage.id} · ${stage.name} 已发货 ${state.stageSolved}/${stage.goal} 件，先复习例句再来挑战！`;
+        recapRank.textContent = '!';
+
+        statScore.textContent = state.score.toLocaleString();
+        statAccuracy.textContent = `${acc}%`;
+        statCombo.textContent = `x${state.maxComboStage}`;
+        statShields.textContent = `0/${state.maxShields}`;
+
+        masteredTitle.textContent = '📚 本局已掌握例句（点击听英文朗读）';
+        renderMasteredList(state.stageMastered);
+
+        recapActions.innerHTML = '';
+        const retryBtn = document.createElement('button');
+        retryBtn.className = 'btn-primary';
+        retryBtn.textContent = '重新挑战本关 ↻';
+        retryBtn.onclick = () => beginStage(state.stageIdx);
+        recapActions.appendChild(retryBtn);
+
+        const menuBtn = document.createElement('button');
+        menuBtn.className = 'btn-secondary';
+        menuBtn.textContent = '返回选单调速度';
+        menuBtn.onclick = () => openWelcome();
+        recapActions.appendChild(menuBtn);
+
+        recapModal.classList.add('open');
+        updateHUD();
+      }
+
+      function openWelcome() {
+        state.mode = 'welcome';
+        pauseModal.classList.remove('open');
+        recapModal.classList.remove('open');
+        welcomeModal.classList.add('open');
+        hideTip();
+        updateHUD();
+      }
+
+      function togglePause() {
+        if (state.mode === 'playing') {
+          state.mode = 'paused';
+          const stage = currentStage();
+          pauseStageDesc.textContent = `Stage ${stage.id}/4 · ${stage.name} (${stage.enName}) · 进度 ${state.stageSolved}/${stage.goal}`;
+          pauseModal.classList.add('open');
+        } else if (state.mode === 'paused') {
+          state.mode = 'playing';
+          pauseModal.classList.remove('open');
+          state.lastTs = performance.now();
+        }
+      }
+
+      /* ============================================================
+         PARTICLES & SIMULATION UPDATE
+      ============================================================ */
+      function spawnBurst(x, y, color, count, speedMax) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 45 + Math.random() * speedMax;
+          state.particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 30,
+            r: 2 + Math.random() * 3.2,
+            color,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      function getCurrentBeltSpeed() {
+        const stage = currentStage();
+        const paceMult = PACE_MULT[state.pace] || 1.0;
+        const comboRamp = 1 + Math.min(state.combo * 0.042, 0.42);
+        const stageProgressRamp = 1 + (state.stageSolved / stage.goal) * 0.14;
+        let speed = stage.baseSpeed * paceMult * comboRamp * stageProgressRamp;
+        if (state.overdriveLeft > 0) speed *= 0.74;
+        if (state.slowmoLeft > 0) speed *= 0.38;
+        return speed;
+      }
+
+      function update(dt) {
+        state.bgTime += dt;
+
+        // Ambient shredder embers (always alive for rich atmosphere!)
+        const { shredderX, beltY, beltH, chuteY } = getLayout();
+        if (Math.random() < dt * 16) {
+          state.embers.push({
+            x: shredderX + 6 + Math.random() * 44,
+            y: beltY + (Math.random() - 0.5) * beltH * 0.8,
+            vx: -12 + Math.random() * 24,
+            vy: -28 - Math.random() * 55,
+            r: 1.5 + Math.random() * 2.2,
+            life: 0.6 + Math.random() * 0.7,
+            maxLife: 1.3
+          });
+        }
+        for (let i = state.embers.length - 1; i >= 0; i--) {
+          const e = state.embers[i];
+          e.x += e.vx * dt;
+          e.y += e.vy * dt;
+          e.life -= dt;
+          if (e.life <= 0) state.embers.splice(i, 1);
+        }
+
+        if (state.mode !== 'playing') {
+          // Gentle idle belt animation on welcome screen
+          const idleSpeed = state.mode === 'welcome' ? 32 : 0;
+          state.beltOffset = (state.beltOffset + idleSpeed * dt) % 48;
+          state.sawAngle += (state.mode === 'welcome' ? 1.8 : 0) * dt;
+          return;
+        }
+
+        // Timers
+        if (state.overdriveLeft > 0) {
+          state.overdriveLeft = Math.max(0, state.overdriveLeft - dt);
+        }
+        if (state.slowmoLeft > 0) {
+          state.slowmoLeft = Math.max(0, state.slowmoLeft - dt);
+        }
+        if (state.shakeMag > 0) state.shakeMag = Math.max(0, state.shakeMag - dt * 42);
+        if (state.redFlash > 0) state.redFlash = Math.max(0, state.redFlash - dt * 1.4);
+        if (state.cyanFlash > 0) state.cyanFlash = Math.max(0, state.cyanFlash - dt * 1.1);
+
+        // Belt & saw motion
+        const speed = getCurrentBeltSpeed();
+        state.beltOffset = (state.beltOffset + speed * dt) % 48;
+        state.sawAngle += (3.8 + (state.slowmoLeft > 0 ? -2.0 : 0)) * dt;
+
+        // Spawning
+        const stage = currentStage();
+        const needed = stage.goal - state.stageSolved;
+        const activeCount = state.parcels.filter(p => p.status === 'active').length;
+        if (activeCount < needed) {
+          state.spawnTimer -= dt;
+          if (state.spawnTimer <= 0) {
+            if (spawnParcel()) {
+              const paceMult = PACE_MULT[state.pace] || 1.0;
+              state.spawnTimer = stage.spawnInterval / Math.sqrt(paceMult);
+            } else {
+              state.spawnTimer = 0.25;
+            }
+          }
+        }
+
+        // Parcels update
+        for (let i = state.parcels.length - 1; i >= 0; i--) {
+          const p = state.parcels[i];
+          if (p.hitFlash > 0) p.hitFlash = Math.max(0, p.hitFlash - dt * 3);
+          if (p.wrongShake > 0) p.wrongShake = Math.max(0, p.wrongShake - dt);
+
+          if (p.status === 'active') {
+            p.x += speed * dt;
+            p.y = beltY - 6 + Math.sin(state.beltOffset * 0.26 + p.id) * 1.4;
+            if (state.stageSolved < stage.goal && p.x + p.w * 0.48 >= shredderX) {
+              shredParcel(p);
+              state.parcels.splice(i, 1);
+            }
+          } else if (p.status === 'shipped') {
+            p.shipT += dt * 2.25;
+            const t = Math.min(1, p.shipT);
+            const ease = 1 - Math.pow(1 - t, 3);
+            const targetX = W + p.w * 0.6;
+            p.x = p.shipStartX + (targetX - p.shipStartX) * Math.pow(t, 1.55);
+            p.y = p.shipStartY + (chuteY - p.shipStartY) * ease;
+            if (p.shipT >= 1.05) {
+              state.parcels.splice(i, 1);
+            }
+          }
+        }
+
+        // Sync dynamic Stage 4 launchers when locked parcel changes
+        const locked = getFrontParcel();
+        const lockedId = locked ? locked.id : null;
+        if (lockedId !== state.lastLockedId) {
+          state.lastLockedId = lockedId;
+          syncDynamicLaunchers(locked);
+        }
+
+        // Aim turrets toward locked parcel
+        const turrets = getTurretPositions();
+        for (let i = 0; i < turrets.length; i++) {
+          state.turretRecoil[i] = Math.max(0, state.turretRecoil[i] - dt * 6);
+          let desired = -Math.PI / 2;
+          if (locked) {
+            desired = Math.atan2(locked.y - turrets[i].y, locked.x - turrets[i].x);
+          }
+          const diff = desired - state.turretAngles[i];
+          state.turretAngles[i] += diff * Math.min(1, dt * 16);
+        }
+
+        // Bolts
+        for (let i = state.bolts.length - 1; i >= 0; i--) {
+          state.bolts[i].life -= dt;
+          if (state.bolts[i].life <= 0) state.bolts.splice(i, 1);
+        }
+
+        // Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 320 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Shockwave rings
+        for (let i = state.rings.length - 1; i >= 0; i--) {
+          const rg = state.rings[i];
+          rg.life -= dt;
+          const prog = 1 - rg.life / rg.maxLife;
+          rg.r = 10 + (rg.maxR - 10) * (1 - Math.pow(1 - prog, 2));
+          if (rg.life <= 0) state.rings.splice(i, 1);
+        }
+
+        // Floating popups
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pp = state.popups[i];
+          pp.y -= 44 * dt;
+          pp.life -= dt;
+          if (pp.life <= 0) state.popups.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      /* ============================================================
+         CANVAS RENDERING (Retro-Industrial Neon Factory)
+      ============================================================ */
+      function roundRectPath(x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rad, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rad);
+        ctx.arcTo(x + w, y + h, x, y + h, rad);
+        ctx.arcTo(x, y + h, x, y, rad);
+        ctx.arcTo(x, y, x + w, y, rad);
+        ctx.closePath();
+      }
+
+      function drawFactoryBackdrop(layout) {
+        const { beltLeft, shredderX, beltY, beltH, chuteY } = layout;
+
+        // Deep slate wall gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, '#0f1622');
+        bgGrad.addColorStop(0.55, '#131d2c');
+        bgGrad.addColorStop(1, '#0b1018');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle industrial steel grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.045)';
+        ctx.lineWidth = 1;
+        const gridSize = 44;
+        for (let x = 0; x < W; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, H);
+          ctx.stroke();
+        }
+        for (let y = 0; y < H; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
+
+        // Overhead warm factory spotlights
+        const lampXs = [W * 0.24, W * 0.52, W * 0.78];
+        lampXs.forEach((lx) => {
+          const cone = ctx.createRadialGradient(lx, 0, 12, lx, beltY, H * 0.65);
+          if (state.overdriveLeft > 0) {
+            cone.addColorStop(0, 'rgba(34, 211, 238, 0.14)');
+          } else if (state.slowmoLeft > 0) {
+            cone.addColorStop(0, 'rgba(56, 189, 248, 0.13)');
+          } else {
+            cone.addColorStop(0, 'rgba(246, 203, 110, 0.10)');
+          }
+          cone.addColorStop(1, 'rgba(15, 23, 42, 0)');
+          ctx.fillStyle = cone;
+          ctx.fillRect(0, 0, W, H);
+        });
+
+        // Horizontal brass factory pipe behind conveyor
+        const pipeY = beltY - beltH * 0.5 - 26;
+        ctx.fillStyle = '#1d2738';
+        ctx.fillRect(0, pipeY, W, 10);
+        ctx.fillStyle = 'rgba(217, 164, 65, 0.25)';
+        ctx.fillRect(0, pipeY + 2, W, 2);
+
+        // Overhead Express Shipping Chute (upper right)
+        const chuteLeft = W * 0.54;
+        ctx.save();
+        roundRectPath(chuteLeft, chuteY - 18, W - chuteLeft + 10, 36, 10);
+        ctx.fillStyle = 'rgba(6, 78, 59, 0.25)';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Moving emerald chevrons inside shipping chute
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.55)';
+        ctx.font = '800 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('EXPRESS SHIPPING CHUTE  >>>', chuteLeft + 16, chuteY);
+        ctx.restore();
+
+        // Subtle floor steel deck behind turrets
+        const deckTop = H - 56;
+        const deckGrad = ctx.createLinearGradient(0, deckTop, 0, H);
+        deckGrad.addColorStop(0, '#161f2e');
+        deckGrad.addColorStop(1, '#0d131d');
+        ctx.fillStyle = deckGrad;
+        ctx.fillRect(0, deckTop, W, 56);
+        ctx.strokeStyle = 'rgba(217, 164, 65, 0.3)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, deckTop);
+        ctx.lineTo(W, deckTop);
+        ctx.stroke();
+
+        // Support pillars beneath conveyor
+        const pillarCount = 4;
+        for (let i = 0; i < pillarCount; i++) {
+          const px = beltLeft + 45 + (i / (pillarCount - 1)) * (shredderX - beltLeft - 110);
+          ctx.fillStyle = '#182232';
+          ctx.fillRect(px - 10, beltY + beltH * 0.5 + 14, 20, deckTop - (beltY + beltH * 0.5 + 14));
+          ctx.fillStyle = 'rgba(217, 164, 65, 0.22)';
+          ctx.fillRect(px - 10, beltY + beltH * 0.5 + 14, 3, deckTop - (beltY + beltH * 0.5 + 14));
+        }
+      }
+
+      function drawConveyorBelt(layout) {
+        const { beltLeft, shredderX, beltY, beltH } = layout;
+        const beltTop = beltY - beltH * 0.5;
+        const beltW = shredderX - beltLeft + 16;
+
+        // Under-belt steel frame
+        roundRectPath(beltLeft - 10, beltTop - 10, beltW + 18, beltH + 28, 14);
+        ctx.fillStyle = '#1b2434';
+        ctx.fill();
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Main rubber conveyor bed
+        ctx.save();
+        roundRectPath(beltLeft, beltTop, beltW, beltH, 8);
+        ctx.clip();
+
+        const bedGrad = ctx.createLinearGradient(0, beltTop, 0, beltTop + beltH);
+        bedGrad.addColorStop(0, '#111824');
+        bedGrad.addColorStop(0.5, '#192334');
+        bedGrad.addColorStop(1, '#0e141f');
+        ctx.fillStyle = bedGrad;
+        ctx.fillRect(beltLeft, beltTop, beltW, beltH);
+
+        // Moving belt ribs / slats
+        const slatGap = 48;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.lineWidth = 3;
+        for (let x = beltLeft - slatGap + state.beltOffset; x < shredderX + 30; x += slatGap) {
+          ctx.beginPath();
+          ctx.moveTo(x, beltTop + 2);
+          ctx.lineTo(x, beltTop + beltH - 2);
+          ctx.stroke();
+
+          // Subtle directional chevron in center of belt
+          ctx.strokeStyle = state.overdriveLeft > 0
+            ? 'rgba(34, 211, 238, 0.28)'
+            : state.slowmoLeft > 0
+              ? 'rgba(56, 189, 248, 0.28)'
+              : 'rgba(217, 164, 65, 0.16)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x + 16, beltY - 12);
+          ctx.lineTo(x + 26, beltY);
+          ctx.lineTo(x + 16, beltY + 12);
+          ctx.stroke();
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+          ctx.lineWidth = 3;
+        }
+
+        // Danger hazard zone near shredder
+        const dangerW = Math.max(96, beltW * 0.17);
+        const dangerX = shredderX - dangerW;
+        const dangerGrad = ctx.createLinearGradient(dangerX, 0, shredderX, 0);
+        dangerGrad.addColorStop(0, 'rgba(239, 68, 68, 0)');
+        dangerGrad.addColorStop(1, 'rgba(239, 68, 68, 0.24)');
+        ctx.fillStyle = dangerGrad;
+        ctx.fillRect(dangerX, beltTop, dangerW + 16, beltH);
+
+        // Subtle frost overlay when Slow-Mo is active
+        if (state.slowmoLeft > 0) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+          ctx.fillRect(beltLeft, beltTop, beltW, beltH);
+        }
+
+        ctx.restore();
+
+        // Neon guide rails (top & bottom of belt)
+        const railColor = state.overdriveLeft > 0
+          ? '#22d3ee'
+          : state.slowmoLeft > 0
+            ? '#38bdf8'
+            : '#d9a441';
+        ctx.save();
+        ctx.strokeStyle = railColor;
+        ctx.lineWidth = 3;
+        ctx.shadowColor = railColor;
+        ctx.shadowBlur = state.overdriveLeft > 0 || state.slowmoLeft > 0 ? 14 : 6;
+        ctx.beginPath();
+        ctx.moveTo(beltLeft, beltTop - 3);
+        ctx.lineTo(shredderX, beltTop - 3);
+        ctx.moveTo(beltLeft, beltTop + beltH + 3);
+        ctx.lineTo(shredderX, beltTop + beltH + 3);
+        ctx.stroke();
+        ctx.restore();
+
+        // Mechanical rollers along bottom lip
+        const rollerY = beltTop + beltH + 11;
+        const rollerSpacing = 54;
+        const rot = (state.beltOffset / 48) * Math.PI * 2;
+        for (let rx = beltLeft + 24; rx < shredderX - 10; rx += rollerSpacing) {
+          ctx.save();
+          ctx.translate(rx, rollerY);
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#94a3b8';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.rotate(rot);
+          ctx.strokeStyle = '#d9a441';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.moveTo(-4.5, 0);
+          ctx.lineTo(4.5, 0);
+          ctx.moveTo(0, -4.5);
+          ctx.lineTo(0, 4.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawDispatchGate(layout) {
+        const { beltLeft, beltY, beltH } = layout;
+        const gx = Math.max(0, beltLeft - 48);
+        const gw = beltLeft - gx + 12;
+        const gy = beltY - beltH * 0.5 - 18;
+        const gh = beltH + 44;
+
+        ctx.save();
+        roundRectPath(gx, gy, gw, gh, 10);
+        const gGrad = ctx.createLinearGradient(gx, gy, gx + gw, gy);
+        gGrad.addColorStop(0, '#1e293b');
+        gGrad.addColorStop(1, '#2b3a50');
+        ctx.fillStyle = gGrad;
+        ctx.fill();
+        ctx.strokeStyle = '#d9a441';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Status LED
+        ctx.fillStyle = '#34d399';
+        ctx.shadowColor = '#34d399';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(gx + gw * 0.5, gy + 18, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Vertical dispatch slit
+        ctx.fillStyle = '#090d14';
+        ctx.fillRect(gx + gw - 9, gy + 28, 7, gh - 46);
+        ctx.restore();
+      }
+
+      function drawShredder(layout) {
+        const { shredderX, beltY, beltH } = layout;
+        const sx = shredderX;
+        const sw = Math.max(94, W - shredderX - 6);
+        const sy = beltY - beltH * 0.5 - 24;
+        const sh = beltH + 56;
+
+        // Fiery glow spilling left onto belt
+        const fireGlow = ctx.createRadialGradient(sx + 10, beltY, 12, sx + 10, beltY, 145);
+        fireGlow.addColorStop(0, 'rgba(249, 115, 22, 0.42)');
+        fireGlow.addColorStop(0.5, 'rgba(239, 68, 68, 0.14)');
+        fireGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = fireGlow;
+        ctx.fillRect(sx - 135, sy - 40, 220, sh + 80);
+
+        // Furnace mouth interior
+        ctx.save();
+        roundRectPath(sx, sy, sw, sh, 14);
+        ctx.fillStyle = '#1b1419';
+        ctx.fill();
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Molten furnace core inside mouth
+        const coreGrad = ctx.createLinearGradient(sx, beltY, sx + sw, beltY);
+        coreGrad.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+        coreGrad.addColorStop(0.45, 'rgba(239, 68, 68, 0.35)');
+        coreGrad.addColorStop(1, 'rgba(30, 12, 16, 0.95)');
+        ctx.fillStyle = coreGrad;
+        ctx.fillRect(sx + 2, beltY - beltH * 0.5, sw - 4, beltH);
+
+        // Twin counter-rotating jagged saw blades
+        const drawBlade = (cx, cy, radius, angle) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          const teeth = 10;
+          ctx.beginPath();
+          for (let i = 0; i < teeth * 2; i++) {
+            const r = i % 2 === 0 ? radius : radius * 0.72;
+            const a = (i / (teeth * 2)) * Math.PI * 2;
+            if (i === 0) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+            else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          }
+          ctx.closePath();
+          ctx.fillStyle = '#64748b';
+          ctx.fill();
+          ctx.strokeStyle = '#f97316';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.28, 0, Math.PI * 2);
+          ctx.fillStyle = '#ef4444';
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawBlade(sx + 24, beltY - 28, 22, state.sawAngle);
+        drawBlade(sx + 24, beltY + 28, 22, -state.sawAngle * 1.15);
+
+        // Hazard stripe plate on right side of shredder
+        ctx.save();
+        roundRectPath(sx + 38, sy + 8, sw - 46, sh - 16, 8);
+        ctx.clip();
+        ctx.fillStyle = '#1e2636';
+        ctx.fillRect(sx + 38, sy + 8, sw - 46, sh - 16);
+        ctx.strokeStyle = 'rgba(245, 158, 11, 0.5)';
+        ctx.lineWidth = 7;
+        for (let k = -sh; k < sh * 2; k += 20) {
+          ctx.beginPath();
+          ctx.moveTo(sx + 34, sy + k);
+          ctx.lineTo(sx + sw + 10, sy + k + 34);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Shredder label
+        ctx.fillStyle = '#fca5a5';
+        ctx.font = '900 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('SHREDDER', sx + sw * 0.54, sy + 20);
+        ctx.fillStyle = '#fb923c';
+        ctx.font = '800 11px "SF Pro Display", "PingFang SC", sans-serif';
+        ctx.fillText('🔥 粉碎区', sx + sw * 0.54, sy + sh - 14);
+        ctx.restore();
+      }
+
+      function drawParcel(p, isLocked, layout) {
+        const { shredderX } = layout;
+        const shakeX = p.wrongShake > 0 ? Math.sin(p.wrongShake * 70) * 7 : 0;
+        const cx = p.x + shakeX;
+        const cy = p.y;
+        const scale = p.status === 'shipped' ? Math.max(0.55, 1 - p.shipT * 0.35) : 1;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        const x = -p.w / 2;
+        const y = -p.h / 2;
+        const distRatio = Math.max(0, Math.min(1, (shredderX - (p.x + p.w * 0.45)) / (W * 0.65)));
+        const isDanger = p.status === 'active' && distRatio < 0.25;
+
+        // Drop shadow on belt
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+        roundRectPath(x + 4, y + 8, p.w, p.h, 14);
+        ctx.fill();
+
+        // Main parcel body
+        roundRectPath(x, y, p.w, p.h, 14);
+        const bodyGrad = ctx.createLinearGradient(x, y, x, y + p.h);
+        if (p.status === 'shipped') {
+          bodyGrad.addColorStop(0, '#065f46');
+          bodyGrad.addColorStop(1, '#064e3b');
+        } else if (isLocked) {
+          bodyGrad.addColorStop(0, '#24344c');
+          bodyGrad.addColorStop(1, '#162030');
+        } else {
+          bodyGrad.addColorStop(0, '#1c2638');
+          bodyGrad.addColorStop(1, '#121925');
+        }
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+
+        // Border glow
+        let borderColor = 'rgba(148, 163, 184, 0.32)';
+        if (p.status === 'shipped') borderColor = '#34d399';
+        else if (p.wrongShake > 0) borderColor = '#fb7185';
+        else if (isDanger) borderColor = Math.sin(state.bgTime * 16) > 0 ? '#ef4444' : '#f97316';
+        else if (isLocked) borderColor = '#f6cb6e';
+
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = isLocked || p.status === 'shipped' ? 2.5 : 1.5;
+        if (isLocked || p.status === 'shipped') {
+          ctx.shadowColor = borderColor;
+          ctx.shadowBlur = 14;
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Top metallic label header strip
+        ctx.fillStyle = p.status === 'shipped'
+          ? 'rgba(16, 185, 129, 0.25)'
+          : 'rgba(10, 15, 24, 0.55)';
+        roundRectPath(x + 2, y + 2, p.w - 4, 24, 12);
+        ctx.fill();
+
+        // Tag & serial number
+        const tag = p.item.tag || currentStage().code;
+        ctx.font = '800 10.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = p.status === 'shipped' ? '#6ee7b7' : '#f6cb6e';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`#${p.id} · ${tag}`, x + 12, y + 14);
+
+        // Right status indicator in header
+        ctx.textAlign = 'right';
+        if (p.status === 'shipped') {
+          ctx.fillStyle = '#34d399';
+          ctx.fillText('✓ SHIPPED', x + p.w - 12, y + 14);
+        } else if (isLocked) {
+          ctx.fillStyle = isDanger ? '#fca5a5' : '#67e8f9';
+          ctx.fillText(isDanger ? '⚠ DANGER!' : '◉ LOCKED', x + p.w - 12, y + 14);
+        } else {
+          ctx.fillStyle = '#64748b';
+          ctx.fillText('QUEUED', x + p.w - 12, y + 14);
+        }
+
+        // Main English sentence with glowing blank slot
+        ctx.font = '700 18px "SF Pro Display", "PingFang SC", system-ui, sans-serif';
+        const beforeText = p.item.before;
+        const afterText = p.item.after;
+        const isSolved = p.status === 'shipped';
+        const slotText = isSolved
+          ? p.item.answer
+          : (p.item.hint ? `(${p.item.hint}) ___` : '_____');
+
+        const wBefore = ctx.measureText(beforeText).width;
+        const wSlotInner = ctx.measureText(slotText).width;
+        const slotPadX = 12;
+        const slotW = wSlotInner + slotPadX * 2;
+        const wAfter = ctx.measureText(afterText).width;
+        const totalTextW = wBefore + slotW + wAfter;
+
+        // Auto-fit slightly if sentence is wide
+        const maxInnerW = p.w - 28;
+        const textScale = totalTextW > maxInnerW ? maxInnerW / totalTextW : 1;
+
+        ctx.save();
+        ctx.translate(0, 2);
+        ctx.scale(textScale, textScale);
+
+        const startX = -totalTextW / 2;
+        const textY = 0;
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(beforeText, startX, textY);
+
+        // Glowing Blank / Solved Pill
+        const slotX = startX + wBefore;
+        p.blankX = (slotX + slotW / 2) * textScale;
+
+        roundRectPath(slotX + 2, textY - 14, slotW - 4, 28, 7);
+        if (isSolved) {
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+          ctx.fill();
+          ctx.strokeStyle = '#34d399';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+          ctx.fillStyle = '#a7f3d0';
+        } else {
+          const pulse = 0.65 + Math.sin(state.bgTime * 7) * 0.35;
+          ctx.fillStyle = isLocked ? `rgba(245, 158, 11, ${0.14 + pulse * 0.12})` : 'rgba(15, 23, 42, 0.8)';
+          ctx.fill();
+          ctx.strokeStyle = isLocked ? '#fbbf24' : 'rgba(148, 163, 184, 0.45)';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.fillStyle = isLocked ? '#fde68a' : '#cbd5e1';
+        }
+        ctx.textAlign = 'center';
+        ctx.fillText(slotText, slotX + slotW / 2, textY + 0.5);
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillText(afterText, slotX + slotW, textY);
+        ctx.restore();
+
+        // Chinese subtitle
+        ctx.font = '500 12.5px "SF Pro Display", "PingFang SC", system-ui, sans-serif';
+        ctx.fillStyle = p.status === 'shipped' ? '#a7f3d0' : '#94a3b8';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.item.zh, 0, p.h / 2 - 18);
+
+        // Animated Target Lock Reticle corners for frontmost parcel
+        if (isLocked && p.status === 'active') {
+          const pad = 7 + Math.sin(state.bgTime * 8) * 2;
+          const cl = 14;
+          ctx.strokeStyle = isDanger ? '#fb7185' : '#22d3ee';
+          ctx.lineWidth = 2.6;
+          ctx.beginPath();
+          // TL
+          ctx.moveTo(x - pad, y - pad + cl); ctx.lineTo(x - pad, y - pad); ctx.lineTo(x - pad + cl, y - pad);
+          // TR
+          ctx.moveTo(x + p.w + pad - cl, y - pad); ctx.lineTo(x + p.w + pad, y - pad); ctx.lineTo(x + p.w + pad, y - pad + cl);
+          // BL
+          ctx.moveTo(x - pad, y + p.h + pad - cl); ctx.lineTo(x - pad, y + p.h + pad); ctx.lineTo(x - pad + cl, y + p.h + pad);
+          // BR
+          ctx.moveTo(x + p.w + pad - cl, y + p.h + pad); ctx.lineTo(x + p.w + pad, y + p.h + pad); ctx.lineTo(x + p.w + pad, y + p.h + pad - cl);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawTurrets(locked) {
+        const stage = currentStage();
+        const turrets = getTurretPositions();
+
+        // Subtle dotted aim line from center turret area to locked parcel
+        if (locked && state.mode === 'playing') {
+          ctx.save();
+          ctx.setLineDash([4, 6]);
+          ctx.strokeStyle = 'rgba(34, 211, 238, 0.22)';
+          ctx.lineWidth = 1.5;
+          turrets.forEach((t) => {
+            ctx.beginPath();
+            ctx.moveTo(t.x, t.y - 22);
+            ctx.lineTo(locked.x + (locked.blankX || 0), locked.y + locked.h * 0.48);
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        turrets.forEach((t, idx) => {
+          const l = stage.launchers[idx];
+          const recoil = state.turretRecoil[idx] || 0;
+          const angle = state.turretAngles[idx] || -Math.PI / 2;
+
+          ctx.save();
+          ctx.translate(t.x, t.y);
+
+          // Pedestal base
+          ctx.fillStyle = '#1e293b';
+          roundRectPath(-28, -8, 56, 26, 8);
+          ctx.fill();
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Rotating barrel
+          ctx.save();
+          ctx.translate(0, -10);
+          ctx.rotate(angle);
+          const push = -recoil * 8;
+          ctx.fillStyle = '#334155';
+          roundRectPath(push, -7, 30, 14, 4);
+          ctx.fill();
+          ctx.strokeStyle = l.color;
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          // Muzzle glow tip
+          ctx.fillStyle = l.color;
+          ctx.shadowColor = l.color;
+          ctx.shadowBlur = recoil > 0.1 ? 18 : 8;
+          ctx.fillRect(push + 25, -4, 6, 8);
+          ctx.restore();
+
+          // Turret energy dome
+          ctx.beginPath();
+          ctx.arc(0, -8, 15, Math.PI, 0);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.strokeStyle = l.color;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Core jewel
+          ctx.beginPath();
+          ctx.arc(0, -10, 5, 0, Math.PI * 2);
+          ctx.fillStyle = l.color;
+          ctx.shadowColor = l.color;
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Key number on base
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = '800 11px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String(idx + 1), 0, 7);
+
+          ctx.restore();
+        });
+      }
+
+      function drawFX() {
+        // Laser bolts
+        state.bolts.forEach((b) => {
+          const alpha = Math.max(0, b.life / b.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.lineCap = 'round';
+
+          // Outer glow
+          ctx.strokeStyle = b.color;
+          ctx.shadowColor = b.color;
+          ctx.shadowBlur = 22;
+          ctx.lineWidth = 11 * alpha + 2;
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(b.x2, b.y2);
+          ctx.stroke();
+
+          // White plasma core
+          ctx.strokeStyle = '#ffffff';
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 3.5 * alpha + 1;
+          ctx.beginPath();
+          ctx.moveTo(b.x1, b.y1);
+          ctx.lineTo(b.x2, b.y2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Shockwave rings
+        state.rings.forEach((rg) => {
+          const alpha = Math.max(0, rg.life / rg.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = 3 * alpha + 1;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // Embers
+        state.embers.forEach((e) => {
+          const alpha = Math.max(0, e.life / e.maxLife);
+          ctx.fillStyle = `rgba(251, 146, 60, ${alpha * 0.8})`;
+          ctx.beginPath();
+          ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Burst particles
+        state.particles.forEach((pt) => {
+          const alpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pt.color;
+          ctx.shadowColor = pt.color;
+          ctx.shadowBlur = 8;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // Floating popups
+        state.popups.forEach((pp) => {
+          const alpha = Math.max(0, Math.min(1, (pp.life / pp.maxLife) * 1.4));
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = `900 ${Math.round(18 * pp.scale)}px "JetBrains Mono", "SF Pro Display", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#090d14';
+          ctx.fillText(pp.text, pp.x + 2, pp.y + 2);
+          ctx.fillStyle = pp.color;
+          ctx.shadowColor = pp.color;
+          ctx.shadowBlur = 12;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.restore();
+        });
+      }
+
+      function render() {
+        const layout = getLayout();
+        ctx.save();
+
+        // Screen shake
+        if (state.shakeMag > 0.2) {
+          const ox = (Math.random() - 0.5) * state.shakeMag;
+          const oy = (Math.random() - 0.5) * state.shakeMag;
+          ctx.translate(ox, oy);
+        }
+
+        drawFactoryBackdrop(layout);
+        drawConveyorBelt(layout);
+        drawShredder(layout);
+
+        // Parcels (active first, then shipped on top)
+        const locked = getFrontParcel();
+        state.parcels.forEach((p) => {
+          if (p.status === 'active') drawParcel(p, locked && p.id === locked.id, layout);
+        });
+        state.parcels.forEach((p) => {
+          if (p.status === 'shipped') drawParcel(p, false, layout);
+        });
+
+        // Left dispatch gate overlays incoming parcel edge nicely
+        drawDispatchGate(layout);
+        drawTurrets(locked);
+        drawFX();
+
+        ctx.restore();
+
+        // Full-arena status vignette flashes
+        if (state.overdriveLeft > 0) {
+          const pulse = 0.08 + Math.sin(state.bgTime * 7) * 0.04;
+          const grad = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.7);
+          grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+          grad.addColorStop(1, `rgba(34, 211, 238, ${pulse})`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (state.redFlash > 0) {
+          ctx.fillStyle = `rgba(244, 63, 94, ${state.redFlash * 0.35})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        if (state.cyanFlash > 0) {
+          ctx.fillStyle = `rgba(34, 211, 238, ${state.cyanFlash * 0.28})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      /* ============================================================
+         MAIN LOOP
+      ============================================================ */
+      function loop(ts) {
+        if (!state.lastTs) state.lastTs = ts;
+        const dt = Math.min(0.05, Math.max(0, (ts - state.lastTs) / 1000));
+        state.lastTs = ts;
+
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      /* ============================================================
+         EVENTS & CONTROLS
+      ============================================================ */
+      document.getElementById('paceGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.opt-pill');
+        if (!btn) return;
+        state.pace = btn.dataset.pace;
+        document.querySelectorAll('#paceGroup .opt-pill').forEach(b => b.classList.toggle('selected', b === btn));
+      });
+
+      document.getElementById('stageSelectGroup').addEventListener('click', (e) => {
+        const btn = e.target.closest('.opt-pill');
+        if (!btn) return;
+        state.startStageIdx = Number(btn.dataset.stage);
+        document.querySelectorAll('#stageSelectGroup .opt-pill').forEach(b => b.classList.toggle('selected', b === btn));
+        state.stageIdx = state.startStageIdx;
+        buildLaunchers();
+        updateHUD();
+      });
+
+      document.getElementById('btnStartGame').addEventListener('click', () => startNewRun(state.startStageIdx));
+      document.getElementById('btnResume').addEventListener('click', () => togglePause());
+      document.getElementById('btnRestartStage').addEventListener('click', () => beginStage(state.stageIdx));
+      document.getElementById('btnBackToWelcome').addEventListener('click', () => openWelcome());
+
+      btnSlowmo.addEventListener('click', () => activateSlowmo());
+      btnPause.addEventListener('click', () => {
+        if (state.mode === 'playing' || state.mode === 'paused') togglePause();
+      });
+
+      btnSound.addEventListener('click', () => {
+        AudioFX.sfxEnabled = !AudioFX.sfxEnabled;
+        btnSound.textContent = AudioFX.sfxEnabled ? '🔊' : '🔇';
+        btnSound.classList.toggle('off', !AudioFX.sfxEnabled);
+      });
+
+      btnTts.addEventListener('click', () => {
+        AudioFX.ttsEnabled = !AudioFX.ttsEnabled;
+        btnTts.classList.toggle('off', !AudioFX.ttsEnabled);
+        if (!AudioFX.ttsEnabled && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+        const key = e.key;
+        if (state.mode === 'playing') {
+          if (key >= '1' && key <= '4') {
+            const idx = Number(key) - 1;
+            const btn = launchersRow.querySelector(`.launcher-btn[data-slot="${idx}"]`);
+            if (btn) {
+              btn.classList.add('pressed');
+              setTimeout(() => btn.classList.remove('pressed'), 120);
+            }
+            AudioFX.init();
+            fireLauncher(idx);
+          } else if (e.code === 'Space') {
+            e.preventDefault();
+            btnSlowmo.classList.add('pressed');
+            setTimeout(() => btnSlowmo.classList.remove('pressed'), 120);
+            activateSlowmo();
+          } else if (key === 'Escape' || key === 'p' || key === 'P') {
+            togglePause();
+          }
+        } else if (state.mode === 'paused' && (key === 'Escape' || key === 'p' || key === 'P')) {
+          togglePause();
+        } else if (state.mode === 'welcome' && key === 'Enter') {
+          startNewRun(state.startStageIdx);
+        }
+      });
+
+      // Boot initial state
+      buildLaunchers();
+      updateHUD();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

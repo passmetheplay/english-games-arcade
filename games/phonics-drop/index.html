@@ -1,0 +1,3379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>自然拼读消消乐 · Phonics Drop</title>
+<style>
+  :root {
+    --font-main: "PingFang SC", "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Nunito", ui-rounded, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --sky-top: #73c8ff;
+    --sky-mid: #b6e8ff;
+    --sky-bot: #fff6d9;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --card-border: rgba(255, 255, 255, 0.95);
+    --ink: #2b264d;
+    --ink-soft: #635e87;
+    --pink: #ff5d9e;
+    --coral: #ff7a6b;
+    --amber: #ffb72b;
+    --mint: #2cd4a3;
+    --sky: #3cb4ff;
+    --purple: #9b6dff;
+    --shadow-soft: 0 10px 28px rgba(49, 68, 128, 0.14);
+    --shadow-btn: 0 6px 0 rgba(0, 0, 0, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-main);
+    color: var(--ink);
+    background: linear-gradient(180deg, #6dc4ff 0%, #aee5ff 46%, #e8f8ff 78%, #fff4d8 100%);
+  }
+
+  /* Animated Sky Island Backdrop */
+  .sky-backdrop {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .sun-glow {
+    position: absolute;
+    top: -40px;
+    right: 6%;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff7b0 0%, #ffe066 45%, rgba(255, 224, 102, 0) 72%);
+    animation: sunPulse 6s ease-in-out infinite;
+  }
+
+  @keyframes sunPulse {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .rainbow-arc {
+    position: absolute;
+    bottom: -140px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 1150px;
+    height: 580px;
+    border-radius: 580px 580px 0 0;
+    background: transparent;
+    box-shadow:
+      inset 0 18px 0 0 rgba(255, 114, 159, 0.22),
+      inset 0 34px 0 0 rgba(255, 189, 89, 0.22),
+      inset 0 50px 0 0 rgba(255, 236, 109, 0.24),
+      inset 0 66px 0 0 rgba(88, 224, 165, 0.22),
+      inset 0 82px 0 0 rgba(102, 196, 255, 0.22),
+      inset 0 98px 0 0 rgba(177, 138, 255, 0.22);
+    opacity: 0.85;
+  }
+
+  .bg-cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.82);
+    border-radius: 999px;
+    filter: drop-shadow(0 6px 14px rgba(84, 152, 214, 0.14));
+  }
+  .bg-cloud::before, .bg-cloud::after {
+    content: "";
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+  }
+  .bg-cloud.c1 { width: 140px; height: 46px; top: 9%; left: -160px; animation: drift 34s linear infinite; }
+  .bg-cloud.c1::before { width: 64px; height: 64px; top: -28px; left: 22px; }
+  .bg-cloud.c1::after { width: 48px; height: 48px; top: -18px; left: 72px; }
+
+  .bg-cloud.c2 { width: 110px; height: 36px; top: 20%; left: -140px; animation: drift 44s linear 12s infinite; opacity: 0.72; }
+  .bg-cloud.c2::before { width: 52px; height: 52px; top: -22px; left: 18px; }
+  .bg-cloud.c2::after { width: 38px; height: 38px; top: -14px; left: 56px; }
+
+  .bg-cloud.c3 { width: 170px; height: 52px; top: 13%; left: -200px; animation: drift 52s linear 24s infinite; opacity: 0.65; }
+  .bg-cloud.c3::before { width: 76px; height: 76px; top: -32px; left: 34px; }
+  .bg-cloud.c3::after { width: 58px; height: 58px; top: -22px; left: 94px; }
+
+  @keyframes drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(100vw + 320px)); }
+  }
+
+  .hill-left, .hill-right {
+    position: absolute;
+    bottom: -65px;
+    border-radius: 50% 50% 0 0;
+  }
+  .hill-left {
+    left: -8%;
+    width: 56%;
+    height: 155px;
+    background: linear-gradient(180deg, #98f0b7 0%, #61d997 100%);
+    box-shadow: inset 0 12px 0 rgba(255,255,255,0.38);
+  }
+  .hill-right {
+    right: -10%;
+    width: 60%;
+    height: 170px;
+    background: linear-gradient(180deg, #b0f5a8 0%, #6ede8b 100%);
+    box-shadow: inset 0 12px 0 rgba(255,255,255,0.35);
+  }
+
+  /* Main App Shell */
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 14px 12px;
+    gap: 10px;
+  }
+
+  /* Top HUD Bar */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--card-bg);
+    backdrop-filter: blur(10px);
+    border: 3px solid var(--card-border);
+    border-radius: 22px;
+    padding: 7px 12px;
+    box-shadow: var(--shadow-soft);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: none;
+    border-radius: 999px;
+    font-family: var(--font-main);
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform 0.14s cubic-bezier(.34,1.56,.64,1), box-shadow 0.14s ease, filter 0.14s ease;
+  }
+  .btn-pill:hover { transform: translateY(-2px); filter: brightness(1.04); }
+  .btn-pill:active { transform: translateY(2px) scale(0.97); }
+
+  .btn-back {
+    background: linear-gradient(180deg, #ffffff 0%, #edf4ff 100%);
+    color: #3f4b8c;
+    border: 2px solid #d2e2ff;
+    padding: 7px 13px;
+    font-size: 13px;
+    box-shadow: 0 3px 0 #c6dafc;
+  }
+
+  .world-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ff7eb3 0%, #ffb55a 100%);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    box-shadow: 0 3px 0 rgba(212, 92, 118, 0.45);
+    white-space: nowrap;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: #f5f7ff;
+    border: 2px solid #e1e8ff;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: #fff3f8;
+    border: 2px solid #ffd4e5;
+  }
+
+  .heart-icon {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.25s cubic-bezier(.34,1.56,.64,1), opacity 0.25s ease;
+  }
+  .heart-icon.lost {
+    opacity: 0.24;
+    transform: scale(0.8);
+    filter: grayscale(1);
+  }
+  .heart-icon.pulse {
+    animation: heartPop 0.42s ease;
+  }
+  @keyframes heartPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.45) rotate(-10deg); }
+    100% { transform: scale(0.8); }
+  }
+
+  .goal-chip {
+    background: linear-gradient(180deg, #effcf6 0%, #dff8ec 100%);
+    border-color: #b5eed4;
+    color: #157554;
+  }
+
+  .combo-chip {
+    background: linear-gradient(180deg, #fff8df 0%, #ffecb3 100%);
+    border-color: #ffd670;
+    color: #9e5a00;
+  }
+  .combo-chip.bump {
+    animation: chipBump 0.35s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes chipBump {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.22); }
+    100% { transform: scale(1); }
+  }
+
+  .score-chip {
+    background: linear-gradient(180deg, #f3efff 0%, #e4daff 100%);
+    border-color: #cdbaff;
+    color: #5530a8;
+    min-width: 82px;
+    justify-content: center;
+  }
+
+  .btn-audio-top {
+    background: linear-gradient(180deg, #43d3ff 0%, #1c9df2 100%);
+    color: #fff;
+    padding: 7px 14px;
+    font-size: 13px;
+    box-shadow: 0 4px 0 #1474b8;
+  }
+
+  .btn-icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    background: linear-gradient(180deg, #ffffff 0%, #eef2ff 100%);
+    border: 2px solid #d8e1ff;
+    color: #464e87;
+    font-size: 16px;
+    box-shadow: 0 3px 0 #ccd7fb;
+  }
+
+  /* Main Game Arena */
+  .arena {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  /* Left Storybook Mission Card */
+  .mission-panel {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px);
+    border: 4px solid var(--card-border);
+    border-radius: 28px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  /* Cloud Mascot Row */
+  .mascot-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cloud-mascot {
+    width: 72px;
+    height: 58px;
+    flex-shrink: 0;
+    animation: mascotFloat 3.2s ease-in-out infinite;
+    cursor: pointer;
+  }
+  .cloud-mascot.talking {
+    animation: mascotTalk 0.35s ease-in-out infinite;
+  }
+  .cloud-mascot.cheering {
+    animation: mascotCheer 0.45s cubic-bezier(.34,1.56,.64,1) infinite;
+  }
+  @keyframes mascotFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+  }
+  @keyframes mascotTalk {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.06); }
+  }
+  @keyframes mascotCheer {
+    0%, 100% { transform: translateY(0) rotate(-4deg) scale(1.04); }
+    50% { transform: translateY(-9px) rotate(4deg) scale(1.1); }
+  }
+
+  .speech-bubble {
+    flex: 1;
+    position: relative;
+    background: linear-gradient(180deg, #fffdf5 0%, #fff4db 100%);
+    border: 2.5px solid #ffd985;
+    border-radius: 18px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #7c4d00;
+    line-height: 1.35;
+    box-shadow: 0 4px 10px rgba(255, 193, 71, 0.16);
+  }
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 50%;
+    transform: translateY(-50%);
+    border-width: 7px 9px 7px 0;
+    border-style: solid;
+    border-color: transparent #ffd985 transparent transparent;
+  }
+
+  /* Word Clue Showcase */
+  .clue-card {
+    background: linear-gradient(180deg, #f3fbff 0%, #ffffff 55%, #fff9f2 100%);
+    border: 3px solid #d5efff;
+    border-radius: 24px;
+    padding: 12px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.9);
+  }
+
+  .clue-top {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .clue-illustration {
+    width: 96px;
+    height: 96px;
+    border-radius: 22px;
+    background: radial-gradient(circle at 30% 25%, #ffffff 0%, #eaf6ff 100%);
+    border: 3px solid #cbe9ff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(64, 152, 224, 0.16);
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.18s cubic-bezier(.34,1.56,.64,1);
+  }
+  .clue-illustration:hover { transform: scale(1.06) rotate(-2deg); }
+  .clue-illustration.pop {
+    animation: cluePop 0.45s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes cluePop {
+    0% { transform: scale(0.7) rotate(-6deg); }
+    60% { transform: scale(1.12) rotate(3deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .clue-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .phonics-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #ffe2f0, #ffeec9);
+    color: #c23373;
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .clue-cn {
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+    line-height: 1.1;
+  }
+
+  .btn-speak-big {
+    background: linear-gradient(180deg, #ff7eb6 0%, #ff4788 100%);
+    color: #fff;
+    padding: 8px 16px;
+    font-size: 14px;
+    box-shadow: 0 4px 0 #c92865;
+  }
+  .btn-speak-big.ringing {
+    animation: speakRing 0.45s ease;
+  }
+  @keyframes speakRing {
+    0%, 100% { transform: scale(1); }
+    35% { transform: scale(1.1) rotate(-2deg); }
+    70% { transform: scale(1.06) rotate(2deg); }
+  }
+
+  /* Word Tray Slots */
+  .word-tray {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    padding: 10px 8px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #eef6ff 0%, #e1efff 100%);
+    border: 2.5px dashed #a9ceff;
+    min-height: 68px;
+  }
+
+  .tray-slot {
+    min-width: 62px;
+    height: 52px;
+    padding: 0 12px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    position: relative;
+    transition: all 0.22s cubic-bezier(.34,1.56,.64,1);
+  }
+
+  .tray-slot.pending {
+    background: rgba(255, 255, 255, 0.72);
+    border: 3px dashed #b9d2f5;
+    color: #9ab3da;
+  }
+
+  .tray-slot.active {
+    background: #ffffff;
+    border: 3px solid #ffb22c;
+    color: #ff9400;
+    box-shadow: 0 0 0 5px rgba(255, 195, 65, 0.28), 0 6px 14px rgba(255, 166, 38, 0.22);
+    animation: slotBounce 1.15s ease-in-out infinite;
+  }
+  @keyframes slotBounce {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-4px) scale(1.06); }
+  }
+
+  .tray-slot.filled {
+    color: #fff;
+    border: 3px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.16), inset 0 3px 0 rgba(255, 255, 255, 0.5);
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.18);
+    animation: slotSnap 0.36s cubic-bezier(.34,1.56,.64,1);
+  }
+  @keyframes slotSnap {
+    0% { transform: scale(0.45) rotate(-8deg); }
+    65% { transform: scale(1.18) rotate(3deg); }
+    100% { transform: scale(1) rotate(0); }
+  }
+
+  .tray-slot.completed {
+    animation: slotCelebrate 0.6s ease infinite alternate;
+  }
+  @keyframes slotCelebrate {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-5px) scale(1.08); }
+  }
+
+  .tray-plus {
+    color: #94b2dd;
+    font-weight: 900;
+    font-size: 16px;
+  }
+
+  /* Star Rain Meter */
+  .meter-box {
+    background: linear-gradient(180deg, #fffdf4 0%, #fff6db 100%);
+    border: 2.5px solid #ffe08a;
+    border-radius: 18px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .meter-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #9b5b00;
+  }
+
+  .rainbow-track {
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    background: #f2e4bd;
+    overflow: hidden;
+    padding: 2px;
+    box-shadow: inset 0 2px 4px rgba(120, 82, 0, 0.15);
+  }
+
+  .rainbow-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff5d9e 0%, #ffb72b 25%, #ffe94a 45%, #37e09d 70%, #3cb4ff 88%, #a678ff 100%);
+    background-size: 200% 100%;
+    animation: rainbowFlow 2.4s linear infinite;
+    transition: width 0.45s cubic-bezier(.34,1.56,.64,1);
+    position: relative;
+  }
+  .rainbow-fill::after {
+    content: "";
+    position: absolute;
+    inset: 2px 4px auto 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.55);
+  }
+  @keyframes rainbowFlow {
+    from { background-position: 0% 50%; }
+    to { background-position: 200% 50%; }
+  }
+
+  /* Bottom Controls inside Mission Panel */
+  .action-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-hint {
+    flex: 1;
+    background: linear-gradient(135deg, #ff70a6 0%, #ffbf47 45%, #3ee0a8 100%);
+    color: #fff;
+    padding: 11px 14px;
+    font-size: 14px;
+    box-shadow: 0 5px 0 rgba(196, 98, 92, 0.45);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  }
+
+  .helper-tip {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  /* Right Arcade Board Container */
+  .board-panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 248, 255, 0.84) 100%);
+    backdrop-filter: blur(8px);
+    border: 4px solid rgba(255, 255, 255, 0.95);
+    border-radius: 28px;
+    box-shadow: var(--shadow-soft);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .canvas-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    cursor: pointer;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: manipulation;
+  }
+
+  /* Lane Key Footer */
+  .lane-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    padding: 8px 14px 10px;
+    background: rgba(255, 255, 255, 0.85);
+    border-top: 2px solid rgba(182, 217, 255, 0.65);
+    flex-shrink: 0;
+  }
+
+  .lane-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 6px 0;
+    font-family: var(--font-main);
+    font-weight: 900;
+    font-size: 14px;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+    transition: transform 0.1s ease, filter 0.1s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+  .lane-btn:active, .lane-btn.pressed {
+    transform: translateY(3px) scale(0.96);
+    filter: brightness(1.08);
+  }
+  .lane-btn.l1 { background: linear-gradient(180deg, #ff7db3, #f54d8e); }
+  .lane-btn.l2 { background: linear-gradient(180deg, #ffbd4a, #f2921d); }
+  .lane-btn.l3 { background: linear-gradient(180deg, #43dfa7, #1cb983); }
+  .lane-btn.l4 { background: linear-gradient(180deg, #4ec6ff, #2099ec); }
+  .lane-btn.l5 { background: linear-gradient(180deg, #b282ff, #8454eb); }
+
+  /* Floating Banner inside Board (Star Rain / Word Complete) */
+  .board-banner {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.7);
+    pointer-events: none;
+    padding: 9px 22px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 18px;
+    color: #fff;
+    background: linear-gradient(135deg, #ff5d9e 0%, #ffb72b 50%, #37e09d 100%);
+    border: 3px solid #fff;
+    box-shadow: 0 10px 26px rgba(255, 114, 159, 0.35);
+    opacity: 0;
+    transition: all 0.28s cubic-bezier(.34,1.56,.64,1);
+    white-space: nowrap;
+    z-index: 5;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+  }
+  .board-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+
+  /* Full-Screen Overlays (Start, Pause, World Clear, Trophy, Game Over) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(41, 66, 128, 0.36);
+    backdrop-filter: blur(8px);
+    opacity: 1;
+    transition: opacity 0.24s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 650px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #ffffff 0%, #f6fbff 60%, #fffaf0 100%);
+    border: 5px solid #ffffff;
+    border-radius: 34px;
+    padding: 24px 26px;
+    box-shadow: 0 24px 60px rgba(34, 52, 108, 0.28);
+    text-align: center;
+    position: relative;
+  }
+
+  .hero-mascots {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 10px;
+  }
+
+  .candy-mascot {
+    width: 62px;
+    height: 54px;
+    border-radius: 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 900;
+    font-size: 21px;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 7px 0 rgba(0, 0, 0, 0.14), inset 0 4px 0 rgba(255, 255, 255, 0.45);
+    position: relative;
+    animation: candyBob 2.2s ease-in-out infinite;
+  }
+  .candy-mascot.m1 { background: linear-gradient(180deg, #ff7eb6, #ff4b8b); animation-delay: 0s; }
+  .candy-mascot.m2 { background: linear-gradient(180deg, #ffca47, #ff9922); animation-delay: 0.35s; width: 70px; height: 60px; font-size: 24px; }
+  .candy-mascot.m3 { background: linear-gradient(180deg, #4ce6b3, #19bd8a); animation-delay: 0.7s; }
+  .candy-mascot .mini-face {
+    font-size: 10px;
+    line-height: 1;
+    margin-top: -2px;
+    letter-spacing: 2px;
+  }
+  @keyframes candyBob {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-9px) rotate(3deg); }
+  }
+
+  .game-title {
+    margin: 4px 0 4px;
+    font-size: clamp(26px, 4.4vw, 38px);
+    font-weight: 900;
+    background: linear-gradient(90deg, #ff4d94 0%, #ff9d2e 35%, #1dc48f 70%, #3a9cff 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    letter-spacing: 0.5px;
+  }
+
+  .game-subtitle {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 800;
+    color: #5b6399;
+    margin: 12px 0 8px;
+  }
+
+  /* Speed Selector */
+  .speed-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .speed-option {
+    border: 3px solid #dde8ff;
+    background: #f5f9ff;
+    border-radius: 20px;
+    padding: 10px 8px;
+    cursor: pointer;
+    font-family: var(--font-main);
+    transition: all 0.16s cubic-bezier(.34,1.56,.64,1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+  .speed-option .sp-emoji { font-size: 22px; }
+  .speed-option .sp-name { font-size: 14px; font-weight: 900; color: var(--ink); }
+  .speed-option .sp-desc { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+  .speed-option.selected {
+    background: linear-gradient(180deg, #fff9e0 0%, #ffeab0 100%);
+    border-color: #ffb72b;
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 6px 14px rgba(255, 183, 43, 0.25);
+  }
+
+  /* World Selector Pills */
+  .world-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .world-card-btn {
+    border: 2.5px solid #e1eaff;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-family: var(--font-main);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: all 0.16s ease;
+  }
+  .world-card-btn:hover { transform: translateY(-1px); border-color: #9ecbff; }
+  .world-card-btn.selected {
+    border-color: #ff6ba8;
+    background: linear-gradient(135deg, #fff2f8 0%, #fff9e8 100%);
+    box-shadow: 0 5px 14px rgba(255, 107, 168, 0.18);
+  }
+  .world-card-btn .wc-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+  }
+  .world-card-btn .wc-title { font-size: 13px; font-weight: 900; color: var(--ink); }
+  .world-card-btn .wc-sub { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+
+  .btn-start-big {
+    background: linear-gradient(180deg, #ff6fb1 0%, #ff3e84 100%);
+    color: #fff;
+    padding: 14px 40px;
+    font-size: 20px;
+    box-shadow: 0 7px 0 #c62463, 0 14px 28px rgba(255, 62, 132, 0.34);
+  }
+  @keyframes btnPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.035); }
+  }
+
+  .btn-secondary {
+    background: linear-gradient(180deg, #54cbff 0%, #249df2 100%);
+    color: #fff;
+    padding: 12px 26px;
+    font-size: 16px;
+    box-shadow: 0 5px 0 #1673b8;
+  }
+
+  .btn-ghost {
+    background: #eef3ff;
+    color: #4b558d;
+    padding: 12px 22px;
+    font-size: 15px;
+    box-shadow: 0 4px 0 #d0dcf8;
+  }
+
+  /* Sticker Album on World Clear & Trophy */
+  .stars-earned {
+    font-size: 38px;
+    letter-spacing: 6px;
+    margin: 6px 0 8px;
+    filter: drop-shadow(0 4px 8px rgba(255, 179, 0, 0.35));
+  }
+
+  .summary-stats {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 10px 0 14px;
+  }
+  .summary-pill {
+    background: #f4f7ff;
+    border: 2px solid #dfe8ff;
+    border-radius: 16px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .sticker-hint {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #e04684;
+    margin: 4px 0 10px;
+  }
+
+  .sticker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+
+  .sticker-card {
+    background: #ffffff;
+    border: 3px solid #ffe0a3;
+    border-radius: 20px;
+    padding: 10px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 5px 12px rgba(255, 175, 64, 0.16);
+    transition: transform 0.18s cubic-bezier(.34,1.56,.64,1), box-shadow 0.18s ease;
+    position: relative;
+  }
+  .sticker-card:hover {
+    transform: translateY(-3px) rotate(-1deg);
+    box-shadow: 0 8px 18px rgba(255, 114, 159, 0.24);
+    border-color: #ff85b3;
+  }
+  .sticker-card.playing {
+    animation: stickerPop 0.45s cubic-bezier(.34,1.56,.64,1);
+    border-color: #36d49b;
+  }
+  @keyframes stickerPop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.12) rotate(3deg); }
+    100% { transform: scale(1); }
+  }
+
+  .sticker-svg {
+    width: 56px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sticker-svg svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .sticker-phonics {
+    font-size: 16px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .ph-dot { color: #c7cee6; font-size: 12px; }
+
+  .sticker-cn {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .sticker-audio-tag {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    font-size: 12px;
+    opacity: 0.72;
+  }
+
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Responsive Phone & Tablet Layout */
+  @media (max-width: 880px) {
+    .app-shell {
+      padding: 6px 8px 8px;
+      gap: 6px;
+    }
+    .top-bar {
+      padding: 5px 8px;
+      border-radius: 16px;
+      gap: 5px;
+    }
+    .btn-back { padding: 5px 9px; font-size: 12px; }
+    .world-badge { padding: 4px 9px; font-size: 11.5px; }
+    .stat-chip { padding: 4px 8px; font-size: 11.5px; }
+    .heart-icon { width: 16px; height: 16px; }
+    .btn-audio-top { display: none; }
+    .btn-icon { width: 30px; height: 30px; font-size: 14px; }
+
+    .arena {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 1fr;
+      gap: 7px;
+    }
+
+    .mission-panel {
+      border-radius: 20px;
+      padding: 8px 10px;
+      gap: 6px;
+    }
+
+    .mascot-row { display: none; }
+
+    .clue-card {
+      padding: 7px 9px;
+      border-radius: 16px;
+      gap: 6px;
+    }
+    .clue-top {
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .clue-illustration {
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+    }
+    .clue-illustration svg { width: 46px; height: 46px; }
+    .clue-cn { font-size: 18px; }
+    .phonics-tag { font-size: 10.5px; padding: 2px 7px; }
+    .btn-speak-big { padding: 6px 11px; font-size: 12px; }
+
+    .word-tray {
+      min-height: 48px;
+      padding: 6px 6px;
+      gap: 6px;
+      border-radius: 14px;
+    }
+    .tray-slot {
+      min-width: 48px;
+      height: 38px;
+      font-size: 20px;
+      border-radius: 12px;
+      padding: 0 9px;
+    }
+
+    .meter-box {
+      padding: 5px 9px;
+      gap: 4px;
+      border-radius: 12px;
+    }
+    .meter-head { font-size: 11px; }
+    .rainbow-track { height: 11px; }
+
+    .action-row { gap: 6px; }
+    .btn-hint { padding: 7px 10px; font-size: 12.5px; }
+    .helper-tip { display: none; }
+
+    .board-panel { border-radius: 20px; }
+    .lane-bar { padding: 5px 8px 6px; gap: 5px; }
+    .lane-btn { padding: 5px 0; font-size: 12px; border-radius: 10px; }
+
+    .modal-card { padding: 18px 16px; border-radius: 26px; }
+    .world-grid { grid-template-columns: 1fr; }
+    .speed-grid { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+  <!-- Animated Sky-Island Backdrop -->
+  <div class="sky-backdrop" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <div class="rainbow-arc"></div>
+    <div class="bg-cloud c1"></div>
+    <div class="bg-cloud c2"></div>
+    <div class="bg-cloud c3"></div>
+    <div class="hill-left"></div>
+    <div class="hill-right"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top HUD Bar -->
+    <header class="top-bar">
+      <div class="hud-group">
+        <a class="btn-pill btn-back" href="../../index.html">← 返回大厅</a>
+        <div class="world-badge" id="worldBadge">🌈 世界 1 · 魔法双辅音</div>
+        <div class="hearts-wrap" id="heartsWrap" aria-label="彩虹爱心生命"></div>
+      </div>
+
+      <div class="hud-group">
+        <div class="stat-chip goal-chip" id="goalChip">🎯 0/6</div>
+        <div class="stat-chip combo-chip" id="comboChip">⭐ 连击 x0</div>
+        <div class="stat-chip score-chip" id="scoreChip">🏆 0</div>
+        <button class="btn-pill btn-audio-top" id="topSpeakBtn" type="button">🔊 听读音</button>
+        <button class="btn-pill btn-icon" id="soundBtn" type="button" title="音效开关">🎵</button>
+        <button class="btn-pill btn-icon" id="pauseBtn" type="button" title="暂停游戏">⏸</button>
+      </div>
+    </header>
+
+    <!-- Main Game Arena -->
+    <main class="arena">
+      <!-- Left Storybook Mission Panel -->
+      <aside class="mission-panel">
+        <div class="mascot-row">
+          <div class="cloud-mascot" id="cloudMascot" title="点我再听一次读音！">
+            <svg viewBox="0 0 96 76" width="72" height="58">
+              <defs>
+                <linearGradient id="cloudGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ffffff"/>
+                  <stop offset="100%" stop-color="#dff4ff"/>
+                </linearGradient>
+              </defs>
+              <path d="M24 62 C11 62 5 52 8 42 C10 34 17 30 23 31 C26 17 38 10 51 12 C62 13 70 21 72 31 C82 30 90 38 89 48 C88 57 80 62 70 62 Z" fill="url(#cloudGrad)" stroke="#9ed8ff" stroke-width="3.5" stroke-linejoin="round"/>
+              <!-- Little sparkle star on head -->
+              <path d="M74 14 L76 19 L81 21 L76 23 L74 28 L72 23 L67 21 L72 19 Z" fill="#ffd23f"/>
+              <!-- Rosy Cheeks -->
+              <ellipse cx="32" cy="46" rx="5.5" ry="3.3" fill="#ff9ec4" opacity="0.72"/>
+              <ellipse cx="64" cy="46" rx="5.5" ry="3.3" fill="#ff9ec4" opacity="0.72"/>
+              <!-- Eyes -->
+              <g id="mascotEyes">
+                <circle cx="38" cy="39" r="3.6" fill="#2c2954"/>
+                <circle cx="39.2" cy="37.6" r="1.2" fill="#fff"/>
+                <circle cx="58" cy="39" r="3.6" fill="#2c2954"/>
+                <circle cx="59.2" cy="37.6" r="1.2" fill="#fff"/>
+              </g>
+              <!-- Smile -->
+              <path id="mascotMouth" d="M43 46 Q48 52 53 46" fill="none" stroke="#2c2954" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="speech-bubble" id="mascotSpeech">
+            听读音，按顺序点下落的拼读糖果吧！🍬
+          </div>
+        </div>
+
+        <!-- Target Word Clue Card -->
+        <section class="clue-card">
+          <div class="clue-top">
+            <div class="clue-illustration" id="clueIllustration" title="点击图片听读音"></div>
+            <div class="clue-meta">
+              <div class="phonics-tag" id="phonicsTag">✨ 魔法双辅音</div>
+              <div class="clue-cn" id="clueCn">绵羊</div>
+              <button class="btn-pill btn-speak-big" id="speakBigBtn" type="button">🔊 听读音</button>
+            </div>
+          </div>
+
+          <!-- Glowing Word Tray -->
+          <div class="word-tray" id="wordTray" aria-label="拼读单词槽"></div>
+        </section>
+
+        <!-- Rainbow Star Rain Meter -->
+        <div class="meter-box">
+          <div class="meter-head">
+            <span>⭐ 星星雨能量 (STAR RAIN)</span>
+            <span id="meterPct">0%</span>
+          </div>
+          <div class="rainbow-track">
+            <div class="rainbow-fill" id="rainbowFill"></div>
+          </div>
+        </div>
+
+        <!-- Hint Action -->
+        <div class="action-row">
+          <button class="btn-pill btn-hint" id="hintBtn" type="button">🌈 彩虹提示 (Hint)</button>
+        </div>
+        <div class="helper-tip">点击糖果块或按键盘 1–5 轨道键 · 空格键重听读音 · H 键提示</div>
+      </aside>
+
+      <!-- Right 5-Lane Falling Canvas -->
+      <section class="board-panel">
+        <div class="board-banner" id="boardBanner">🌈 RAINBOW BURST!</div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="gameCanvas"></canvas>
+        </div>
+        <div class="lane-bar">
+          <button class="lane-btn l1" data-lane="0" type="button">1</button>
+          <button class="lane-btn l2" data-lane="1" type="button">2</button>
+          <button class="lane-btn l3" data-lane="2" type="button">3</button>
+          <button class="lane-btn l4" data-lane="3" type="button">4</button>
+          <button class="lane-btn l5" data-lane="4" type="button">5</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- START SCREEN OVERLAY -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal-card">
+      <div class="hero-mascots">
+        <div class="candy-mascot m1"><span>sh</span><span class="mini-face">• ᴗ •</span></div>
+        <div class="candy-mascot m2"><span>ee</span><span class="mini-face">◠ ‿ ◠</span></div>
+        <div class="candy-mascot m3"><span>ar</span><span class="mini-face">• ◡ •</span></div>
+      </div>
+      <h1 class="game-title">自然拼读消消乐 · Phonics Drop</h1>
+      <p class="game-subtitle">听英语读音，按顺序点爆下落的自然拼读糖果块，集齐彩虹单词贴纸！</p>
+
+      <div class="section-label">🎈 选择下落速度</div>
+      <div class="speed-grid" id="speedGrid">
+        <button class="speed-option" data-speed="slow" type="button">
+          <span class="sp-emoji">🐢</span>
+          <span class="sp-name">萌新慢速</span>
+          <span class="sp-desc">悠闲认读不着急</span>
+        </button>
+        <button class="speed-option selected" data-speed="normal" type="button">
+          <span class="sp-emoji">🐰</span>
+          <span class="sp-name">快乐标准</span>
+          <span class="sp-desc">节奏轻快刚刚好</span>
+        </button>
+        <button class="speed-option" data-speed="fast" type="button">
+          <span class="sp-emoji">🚀</span>
+          <span class="sp-name">挑战加速</span>
+          <span class="sp-desc">眼疾手快冲高分</span>
+        </button>
+      </div>
+
+      <div class="section-label">🗺️ 选择出发世界</div>
+      <div class="world-grid" id="worldGrid"></div>
+
+      <div class="modal-actions">
+        <button class="btn-pill btn-start-big" id="startGameBtn" type="button">出发冒险 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="modal-card" style="max-width:420px;">
+      <div style="font-size:52px;margin-bottom:4px;">☁️</div>
+      <h2 class="game-title" style="font-size:28px;">休息一下</h2>
+      <p class="game-subtitle">云朵小伙伴正在等你回来继续拼读冒险！</p>
+      <div class="modal-actions">
+        <button class="btn-pill btn-start-big" style="padding:12px 30px;font-size:17px;" id="resumeBtn" type="button">继续冒险 ▶</button>
+        <button class="btn-pill btn-ghost" id="restartWorldBtn" type="button">重玩本世界 ↻</button>
+        <button class="btn-pill btn-ghost" id="backMenuBtn" type="button">返回首页</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WORLD CLEAR / FINAL TROPHY / GAME OVER OVERLAY -->
+  <div class="overlay hidden" id="resultOverlay">
+    <div class="modal-card">
+      <div id="resultIcon" style="font-size:56px;line-height:1;">🎉</div>
+      <h2 class="game-title" id="resultTitle" style="font-size:30px;">世界 1 通关！</h2>
+      <p class="game-subtitle" id="resultSub">你掌握了魔法双辅音，太厉害啦！</p>
+      <div class="stars-earned" id="resultStars">⭐⭐⭐</div>
+      <div class="summary-stats" id="resultStats"></div>
+      <div class="sticker-hint">🔊 点击任意单词贴纸，听纯正英语发音！</div>
+      <div class="sticker-grid" id="stickerGrid"></div>
+      <div class="modal-actions" id="resultActions"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+   * 1. SVG ILLUSTRATIONS (24 Cute Storybook Icons, Zero CDN)
+   * ========================================================= */
+  const WORD_SVGS = {
+    ship: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#dff5ff"/>
+      <circle cx="52" cy="18" r="5" fill="#fff"/>
+      <circle cx="59" cy="14" r="6.5" fill="#fff"/>
+      <rect x="44" y="22" width="10" height="14" rx="3" fill="#ff6b8b"/>
+      <rect x="24" y="30" width="32" height="16" rx="5" fill="#ffffff" stroke="#80c8ff" stroke-width="2.5"/>
+      <circle cx="33" cy="38" r="3.2" fill="#4cc3ff"/>
+      <circle cx="43" cy="38" r="3.2" fill="#4cc3ff"/>
+      <path d="M14 44 L66 44 L59 59 L21 59 Z" fill="#3a8dff"/>
+      <path d="M16 48 L64 48" stroke="#ffd23f" stroke-width="3"/>
+      <path d="M8 61 Q18 55 28 61 T48 61 T68 61 L74 61 L74 74 L6 74 Z" fill="#52d1ff"/>
+    </svg>`,
+    fish: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#d9f7ff"/>
+      <circle cx="62" cy="20" r="3.5" fill="#fff" opacity="0.9"/>
+      <circle cx="67" cy="28" r="2.2" fill="#fff" opacity="0.85"/>
+      <path d="M52 40 L68 27 L65 40 L68 53 Z" fill="#ff9f2e"/>
+      <ellipse cx="38" cy="41" rx="22" ry="15" fill="#ff7340"/>
+      <path d="M32 27 Q42 18 48 28" fill="#ffbf3c"/>
+      <path d="M34 55 Q42 62 47 54" fill="#ffbf3c"/>
+      <path d="M37 27 C42 35 42 47 37 55" stroke="#fff3c4" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <circle cx="26" cy="38" r="4.2" fill="#fff"/>
+      <circle cx="25" cy="38" r="2.2" fill="#2b264d"/>
+      <path d="M22 46 Q26 49 30 46" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    </svg>`,
+    shop: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff2e2"/>
+      <rect x="16" y="32" width="48" height="34" rx="5" fill="#fff" stroke="#ff9db8" stroke-width="3"/>
+      <path d="M12 34 L18 18 L62 18 L68 34 Z" fill="#ff6b9d"/>
+      <path d="M24 18 L22 34 M36 18 L35 34 M48 18 L49 34 M58 18 L61 34" stroke="#fff" stroke-width="4"/>
+      <rect x="23" y="42" width="16" height="14" rx="3" fill="#8be0ff"/>
+      <rect x="44" y="42" width="14" height="24" rx="3" fill="#ffbe47"/>
+      <circle cx="54" cy="54" r="2" fill="#fff"/>
+      <rect x="10" y="64" width="60" height="6" rx="3" fill="#92e3a9"/>
+    </svg>`,
+    chin: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff1f7"/>
+      <circle cx="40" cy="38" r="22" fill="#ffd9b3"/>
+      <path d="M18 35 C18 18 62 18 62 35 C56 26 24 26 18 35 Z" fill="#6b4226"/>
+      <circle cx="32" cy="36" r="2.8" fill="#2b264d"/>
+      <circle cx="48" cy="36" r="2.8" fill="#2b264d"/>
+      <ellipse cx="26" cy="42" rx="4" ry="2.4" fill="#ff8fb1" opacity="0.7"/>
+      <ellipse cx="54" cy="42" rx="4" ry="2.4" fill="#ff8fb1" opacity="0.7"/>
+      <path d="M34 45 Q40 50 46 45" stroke="#d15b75" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <circle cx="40" cy="58" r="6" fill="none" stroke="#ff4b8b" stroke-width="3" stroke-dasharray="3 2"/>
+      <path d="M40 72 L40 64 M36 68 L40 64 L44 68" stroke="#ff4b8b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`,
+    chat: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#eef4ff"/>
+      <path d="M14 26 C14 18 22 14 34 14 C46 14 54 18 54 26 C54 34 46 39 34 39 L24 39 L17 45 L19 37 C16 35 14 31 14 26 Z" fill="#4cc3ff"/>
+      <circle cx="26" cy="27" r="2.8" fill="#fff"/>
+      <circle cx="34" cy="27" r="2.8" fill="#fff"/>
+      <circle cx="42" cy="27" r="2.8" fill="#fff"/>
+      <path d="M66 47 C66 39 58 35 46 35 C34 35 26 39 26 47 C26 55 34 60 46 60 L56 60 L63 66 L61 58 C64 56 66 52 66 47 Z" fill="#ff74a6"/>
+      <path d="M42 47 C42 44 46 44 46 47 C46 44 50 44 50 47 C50 50 46 53 46 53 C46 53 42 50 42 47 Z" fill="#fff"/>
+    </svg>`,
+    duck: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#dcf6ff"/>
+      <ellipse cx="43" cy="52" rx="20" ry="13" fill="#ffd93b"/>
+      <circle cx="31" cy="34" r="13" fill="#ffe156"/>
+      <path d="M15 35 Q11 38 18 41 L24 39 L22 33 Z" fill="#ff7b29"/>
+      <circle cx="27" cy="32" r="2.8" fill="#2b264d"/>
+      <circle cx="28" cy="31" r="1" fill="#fff"/>
+      <path d="M36 49 Q47 45 54 52 Q44 58 36 53 Z" fill="#f7be16"/>
+      <path d="M10 64 Q24 58 38 64 T66 64 L72 64 L72 74 L8 74 Z" fill="#58d0ff"/>
+    </svg>`,
+    clock: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#f3edff"/>
+      <circle cx="22" cy="22" r="9" fill="#ff749c"/>
+      <circle cx="58" cy="22" r="9" fill="#ff749c"/>
+      <line x1="25" y1="62" x2="20" y2="70" stroke="#ff749c" stroke-width="5" stroke-linecap="round"/>
+      <line x1="55" y1="62" x2="60" y2="70" stroke="#ff749c" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="40" cy="43" r="22" fill="#ffca3a" stroke="#ff9f1c" stroke-width="3.5"/>
+      <circle cx="40" cy="43" r="17" fill="#ffffff"/>
+      <line x1="40" y1="43" x2="40" y2="31" stroke="#3c3766" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="40" y1="43" x2="50" y2="43" stroke="#ff5d8f" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="40" cy="43" r="3" fill="#3c3766"/>
+    </svg>`,
+    math: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#e9fff4"/>
+      <rect x="11" y="15" width="58" height="48" rx="10" fill="#2f8f6b" stroke="#ffb74d" stroke-width="5"/>
+      <text x="40" y="38" text-anchor="middle" fill="#fff" font-size="16" font-weight="900" font-family="sans-serif">1 + 2</text>
+      <text x="40" y="55" text-anchor="middle" fill="#ffe156" font-size="17" font-weight="900" font-family="sans-serif">= 3</text>
+    </svg>`,
+    sheep: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#e5fbff"/>
+      <rect x="6" y="56" width="68" height="18" rx="6" fill="#7be396"/>
+      <line x1="30" y1="54" x2="30" y2="65" stroke="#5c5368" stroke-width="4" stroke-linecap="round"/>
+      <line x1="49" y1="54" x2="49" y2="65" stroke="#5c5368" stroke-width="4" stroke-linecap="round"/>
+      <g fill="#ffffff" stroke="#d2e4f2" stroke-width="2">
+        <circle cx="30" cy="42" r="12"/>
+        <circle cx="43" cy="36" r="13"/>
+        <circle cx="53" cy="44" r="12"/>
+        <circle cx="40" cy="49" r="12"/>
+      </g>
+      <ellipse cx="20" cy="39" rx="6" ry="3.5" transform="rotate(-20 20 39)" fill="#ffadc8"/>
+      <ellipse cx="36" cy="39" rx="6" ry="3.5" transform="rotate(20 36 39)" fill="#ffadc8"/>
+      <circle cx="28" cy="42" r="10.5" fill="#ffe2c8"/>
+      <circle cx="25" cy="41" r="2.2" fill="#2b264d"/>
+      <circle cx="32" cy="41" r="2.2" fill="#2b264d"/>
+      <path d="M26 46 Q28.5 49 31 46" stroke="#c96b84" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <circle cx="28" cy="32" r="5" fill="#fff"/>
+    </svg>`,
+    tree: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#e2f7ff"/>
+      <rect x="34" y="46" width="12" height="22" rx="4" fill="#b36b3d"/>
+      <circle cx="27" cy="38" r="14" fill="#46cf7e"/>
+      <circle cx="53" cy="38" r="14" fill="#46cf7e"/>
+      <circle cx="40" cy="27" r="16" fill="#5ce08c"/>
+      <circle cx="30" cy="34" r="4" fill="#ff526c"/>
+      <circle cx="49" cy="31" r="4" fill="#ff526c"/>
+      <circle cx="42" cy="43" r="4" fill="#ff526c"/>
+      <rect x="8" y="64" width="64" height="10" rx="5" fill="#8ce899"/>
+    </svg>`,
+    moon: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#322e66"/>
+      <path d="M47 18 C32 19 22 31 24 46 C26 60 40 67 54 61 C41 60 35 49 37 37 C38 28 42 22 47 18 Z" fill="#ffe05d"/>
+      <circle cx="56" cy="26" r="2.8" fill="#fff4a3"/>
+      <path d="M58 40 L60 44 L64 46 L60 48 L58 52 L56 48 L52 46 L56 44 Z" fill="#7be8ff"/>
+      <circle cx="22" cy="22" r="2" fill="#ff9ec4"/>
+    </svg>`,
+    book: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff4e4"/>
+      <path d="M13 28 Q26 22 40 29 L40 60 Q26 54 13 60 Z" fill="#54c4ff" stroke="#2c8fd6" stroke-width="2.5"/>
+      <path d="M67 28 Q54 22 40 29 L40 60 Q54 54 67 60 Z" fill="#ff84b2" stroke="#d95387" stroke-width="2.5"/>
+      <path d="M17 31 Q28 27 38 32 L38 56 Q28 51 17 56 Z" fill="#ffffff"/>
+      <path d="M63 31 Q52 27 42 32 L42 56 Q52 51 63 56 Z" fill="#ffffff"/>
+      <path d="M40 12 L42 17 L47 19 L42 21 L40 26 L38 21 L33 19 L38 17 Z" fill="#ffbf2e"/>
+    </svg>`,
+    rain: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#e2f3ff"/>
+      <path d="M22 44 C14 44 10 38 12 31 C14 25 20 23 25 24 C28 15 38 12 47 15 C54 17 58 22 59 28 C66 28 70 33 69 39 C68 43 64 44 58 44 Z" fill="#79c8ff"/>
+      <path d="M26 52 Q23 59 26 62 Q29 59 26 52 Z" fill="#2c9df5"/>
+      <path d="M40 54 Q37 61 40 64 Q43 61 40 54 Z" fill="#2c9df5"/>
+      <path d="M54 52 Q51 59 54 62 Q57 59 54 52 Z" fill="#2c9df5"/>
+      <circle cx="34" cy="33" r="2.2" fill="#2b264d"/>
+      <circle cx="46" cy="33" r="2.2" fill="#2b264d"/>
+      <path d="M37 37 Q40 40 43 37" stroke="#2b264d" stroke-width="2" fill="none" stroke-linecap="round"/>
+    </svg>`,
+    train: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#e8f7ff"/>
+      <circle cx="24" cy="18" r="5" fill="#fff"/>
+      <circle cx="32" cy="14" r="6" fill="#fff"/>
+      <rect x="20" y="24" width="9" height="14" rx="2" fill="#ffbe3b"/>
+      <rect x="16" y="34" width="32" height="22" rx="6" fill="#ff5478"/>
+      <rect x="44" y="24" width="22" height="32" rx="6" fill="#3da5ff"/>
+      <rect x="49" y="30" width="12" height="11" rx="3" fill="#d9f5ff"/>
+      <circle cx="26" cy="58" r="7" fill="#3c3766" stroke="#ffd23f" stroke-width="3"/>
+      <circle cx="52" cy="58" r="7" fill="#3c3766" stroke="#ffd23f" stroke-width="3"/>
+      <rect x="8" y="65" width="64" height="4" rx="2" fill="#9db6d6"/>
+    </svg>`,
+    boat: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#def6ff"/>
+      <line x1="40" y1="14" x2="40" y2="50" stroke="#99643a" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M42 16 L62 45 L42 45 Z" fill="#ff6b98"/>
+      <path d="M38 22 L21 45 L38 45 Z" fill="#ffd147"/>
+      <path d="M16 49 L64 49 L56 61 L24 61 Z" fill="#ff8940"/>
+      <path d="M8 61 Q18 55 28 61 T48 61 T68 61 L74 61 L74 74 L6 74 Z" fill="#4cc7ff"/>
+    </svg>`,
+    coat: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff2f6"/>
+      <path d="M27 20 L14 36 L22 44 L26 37 L26 65 L54 65 L54 37 L58 44 L66 36 L53 20 Z" fill="#4cb5ff" stroke="#2889d6" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M29 19 L40 29 L51 19 Z" fill="#ffffff"/>
+      <line x1="40" y1="29" x2="40" y2="65" stroke="#2889d6" stroke-width="2.5"/>
+      <circle cx="35" cy="40" r="2.6" fill="#ffd447"/>
+      <circle cx="35" cy="51" r="2.6" fill="#ffd447"/>
+      <circle cx="45" cy="40" r="2.6" fill="#ffd447"/>
+      <circle cx="45" cy="51" r="2.6" fill="#ffd447"/>
+    </svg>`,
+    star: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff8de"/>
+      <path d="M40 12 L48 29 L67 31 L53 44 L57 63 L40 54 L23 63 L27 44 L13 31 L32 29 Z" fill="#ffd43b" stroke="#ff9f1c" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="34" cy="39" r="2.7" fill="#2b264d"/>
+      <circle cx="46" cy="39" r="2.7" fill="#2b264d"/>
+      <ellipse cx="30" cy="44" rx="3.2" ry="1.8" fill="#ff85a8" opacity="0.75"/>
+      <ellipse cx="50" cy="44" rx="3.2" ry="1.8" fill="#ff85a8" opacity="0.75"/>
+      <path d="M36 45 Q40 49 44 45" stroke="#2b264d" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+    </svg>`,
+    park: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#dcf6ff"/>
+      <circle cx="62" cy="18" r="8" fill="#ffe052"/>
+      <ellipse cx="40" cy="68" rx="44" ry="20" fill="#7be895"/>
+      <rect x="18" y="41" width="6" height="17" rx="2" fill="#a86438"/>
+      <circle cx="21" cy="34" r="11" fill="#3dca78"/>
+      <rect x="38" y="48" width="26" height="6" rx="2" fill="#ff9f43"/>
+      <line x1="42" y1="54" x2="42" y2="63" stroke="#8d5524" stroke-width="3"/>
+      <line x1="60" y1="54" x2="60" y2="63" stroke="#8d5524" stroke-width="3"/>
+      <circle cx="47" cy="28" r="7" fill="#ff6b9d"/>
+      <line x1="47" y1="35" x2="45" y2="47" stroke="#ff6b9d" stroke-width="1.8"/>
+    </svg>`,
+    car: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#eefaff"/>
+      <path d="M18 45 L25 28 C27 24 31 23 40 23 C49 23 53 24 55 28 L62 45 Z" fill="#ff5d8f"/>
+      <path d="M28 30 L52 30 L55 41 L25 41 Z" fill="#d9f4ff"/>
+      <rect x="12" y="41" width="56" height="17" rx="8" fill="#ff477e"/>
+      <circle cx="19" cy="48" r="3.5" fill="#ffe66d"/>
+      <circle cx="61" cy="48" r="3.5" fill="#ffe66d"/>
+      <circle cx="25" cy="59" r="8" fill="#34305c" stroke="#dfe6ff" stroke-width="3"/>
+      <circle cx="55" cy="59" r="8" fill="#34305c" stroke="#dfe6ff" stroke-width="3"/>
+    </svg>`,
+    fork: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff2e8"/>
+      <circle cx="40" cy="40" r="28" fill="#ffffff" stroke="#ffbd7a" stroke-width="3.5"/>
+      <path d="M32 18 L32 34 M40 18 L40 34 M48 18 L48 34" stroke="#7c8db5" stroke-width="4" stroke-linecap="round"/>
+      <path d="M32 33 C32 41 48 41 48 33" fill="none" stroke="#7c8db5" stroke-width="4" stroke-linecap="round"/>
+      <line x1="40" y1="39" x2="40" y2="62" stroke="#7c8db5" stroke-width="6" stroke-linecap="round"/>
+      <path d="M58 20 L60 24 L64 26 L60 28 L58 32 L56 28 L52 26 L56 24 Z" fill="#ffd23f"/>
+    </svg>`,
+    light: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#fff9db"/>
+      <line x1="40" y1="9" x2="40" y2="15" stroke="#ffbe2e" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="17" y1="20" x2="22" y2="24" stroke="#ffbe2e" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="63" y1="20" x2="58" y2="24" stroke="#ffbe2e" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="14" y1="39" x2="20" y2="39" stroke="#ffbe2e" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="66" y1="39" x2="60" y2="39" stroke="#ffbe2e" stroke-width="3.5" stroke-linecap="round"/>
+      <path d="M25 38 C25 27 32 20 40 20 C48 20 55 27 55 38 C55 45 50 49 48 55 L32 55 C30 49 25 45 25 38 Z" fill="#ffe156" stroke="#ffaa1d" stroke-width="3"/>
+      <rect x="32" y="55" width="16" height="10" rx="3" fill="#8fa7cf"/>
+      <line x1="34" y1="60" x2="46" y2="60" stroke="#fff" stroke-width="2"/>
+    </svg>`,
+    night: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#262857"/>
+      <path d="M30 16 C21 18 17 27 21 35 C25 42 35 44 41 38 C33 38 28 32 29 24 C29 20 30 18 30 16 Z" fill="#ffe15d"/>
+      <circle cx="56" cy="22" r="2.8" fill="#fff59d"/>
+      <circle cx="48" cy="34" r="2" fill="#80e8ff"/>
+      <circle cx="64" cy="33" r="2.2" fill="#ff9ec4"/>
+      <rect x="34" y="48" width="28" height="20" rx="3" fill="#5e68b3"/>
+      <path d="M30 50 L48 38 L66 50 Z" fill="#ff759f"/>
+      <rect x="44" y="54" width="8" height="8" rx="2" fill="#ffe066"/>
+    </svg>`,
+    play: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#f0f9ff"/>
+      <circle cx="29" cy="48" r="16" fill="#ff6b98"/>
+      <path d="M29 32 A16 16 0 0 1 45 48 L29 48 Z" fill="#ffd23f"/>
+      <path d="M13 48 A16 16 0 0 1 29 32 L29 48 Z" fill="#4cc3ff"/>
+      <circle cx="29" cy="48" r="4.5" fill="#fff"/>
+      <ellipse cx="56" cy="27" rx="11" ry="13" fill="#4be0a5"/>
+      <path d="M56 40 Q52 50 58 60" stroke="#7c8db5" stroke-width="2.2" fill="none"/>
+      <path d="M20 18 L22 22 L26 24 L22 26 L20 30 L18 26 L14 24 L18 22 Z" fill="#ff9f1c"/>
+    </svg>`,
+    day: `<svg viewBox="0 0 80 80" width="76" height="76">
+      <rect width="80" height="80" rx="18" fill="#cdeeff"/>
+      <g stroke="#ffbe2e" stroke-width="4" stroke-linecap="round">
+        <line x1="40" y1="10" x2="40" y2="17"/>
+        <line x1="40" y1="59" x2="40" y2="66"/>
+        <line x1="12" y1="38" x2="19" y2="38"/>
+        <line x1="61" y1="38" x2="68" y2="38"/>
+        <line x1="20" y1="18" x2="25" y2="23"/>
+        <line x1="55" y1="53" x2="60" y2="58"/>
+        <line x1="60" y1="18" x2="55" y2="23"/>
+        <line x1="25" y1="53" x2="20" y2="58"/>
+      </g>
+      <circle cx="40" cy="38" r="16" fill="#ffd84a"/>
+      <circle cx="35" cy="36" r="2.3" fill="#5e3c00"/>
+      <circle cx="45" cy="36" r="2.3" fill="#5e3c00"/>
+      <path d="M36 42 Q40 45 44 42" stroke="#5e3c00" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M44 63 C38 63 36 58 38 54 C40 50 45 50 48 51 C51 47 58 47 61 52 C66 52 69 56 67 60 C66 63 62 63 58 63 Z" fill="#ffffff"/>
+    </svg>`
+  };
+
+  /* =========================================================
+   * 2. PHONICS CURRICULUM & 4 WORLDS
+   * ========================================================= */
+  const WORD_BANK = {
+    // World 1: Digraphs (sh, ch, th, ck)
+    ship:  { word: 'ship',  chunks: ['sh', 'i', 'p'],  cn: '轮船',   tag: '双辅音 sh', world: 0 },
+    fish:  { word: 'fish',  chunks: ['f', 'i', 'sh'],  cn: '小鱼',   tag: '双辅音 sh', world: 0 },
+    shop:  { word: 'shop',  chunks: ['sh', 'o', 'p'],  cn: '商店',   tag: '双辅音 sh', world: 0 },
+    chin:  { word: 'chin',  chunks: ['ch', 'i', 'n'],  cn: '下巴',   tag: '双辅音 ch', world: 0 },
+    chat:  { word: 'chat',  chunks: ['ch', 'a', 't'],  cn: '聊天',   tag: '双辅音 ch', world: 0 },
+    duck:  { word: 'duck',  chunks: ['d', 'u', 'ck'],  cn: '小鸭子', tag: '双辅音 ck', world: 0 },
+    clock: { word: 'clock', chunks: ['cl', 'o', 'ck'], cn: '时钟',   tag: '双辅音 ck', world: 0 },
+    math:  { word: 'math',  chunks: ['m', 'a', 'th'],  cn: '数学',   tag: '双辅音 th', world: 0 },
+
+    // World 2: Long Vowels (ee, oo, ai, oa)
+    sheep: { word: 'sheep', chunks: ['sh', 'ee', 'p'], cn: '绵羊',   tag: '长元音 ee', world: 1 },
+    tree:  { word: 'tree',  chunks: ['tr', 'ee'],      cn: '大树',   tag: '长元音 ee', world: 1 },
+    moon:  { word: 'moon',  chunks: ['m', 'oo', 'n'],  cn: '月亮',   tag: '长元音 oo', world: 1 },
+    book:  { word: 'book',  chunks: ['b', 'oo', 'k'],  cn: '书本',   tag: '元音组合 oo', world: 1 },
+    rain:  { word: 'rain',  chunks: ['r', 'ai', 'n'],  cn: '下雨',   tag: '长元音 ai', world: 1 },
+    train: { word: 'train', chunks: ['tr', 'ai', 'n'], cn: '火车',   tag: '长元音 ai', world: 1 },
+    boat:  { word: 'boat',  chunks: ['b', 'oa', 't'],  cn: '小船',   tag: '长元音 oa', world: 1 },
+    coat:  { word: 'coat',  chunks: ['c', 'oa', 't'],  cn: '外套',   tag: '长元音 oa', world: 1 },
+
+    // World 3: Blends & R-controlled (ar, or, igh, ay)
+    star:  { word: 'star',  chunks: ['st', 'ar'],      cn: '星星',   tag: 'R音节 ar',  world: 2 },
+    park:  { word: 'park',  chunks: ['p', 'ar', 'k'],  cn: '公园',   tag: 'R音节 ar',  world: 2 },
+    car:   { word: 'car',   chunks: ['c', 'ar'],       cn: '小汽车', tag: 'R音节 ar',  world: 2 },
+    fork:  { word: 'fork',  chunks: ['f', 'or', 'k'],  cn: '叉子',   tag: 'R音节 or',  world: 2 },
+    light: { word: 'light', chunks: ['l', 'igh', 't'], cn: '灯光',   tag: '字母组合 igh', world: 2 },
+    night: { word: 'night', chunks: ['n', 'igh', 't'], cn: '夜晚',   tag: '字母组合 igh', world: 2 },
+    play:  { word: 'play',  chunks: ['pl', 'ay'],      cn: '玩耍',   tag: '字母组合 ay', world: 2 },
+    day:   { word: 'day',   chunks: ['d', 'ay'],       cn: '白天',   tag: '字母组合 ay', world: 2 }
+  };
+
+  const WORLDS = [
+    {
+      id: 0,
+      emoji: '🫧',
+      name: '魔法双辅音',
+      short: 'sh · ch · th · ck',
+      badgeColor: 'linear-gradient(135deg, #ff6fa9 0%, #ff9d6c 100%)',
+      iconBg: '#ffe3f0',
+      goal: 6,
+      words: ['ship', 'fish', 'duck', 'chin', 'math', 'clock', 'shop', 'chat'],
+      distractors: ['sh', 'ch', 'th', 'ck', 'cl', 'i', 'o', 'u', 'a', 'p', 'f', 'd', 'n', 'm', 't']
+    },
+    {
+      id: 1,
+      emoji: '🐑',
+      name: '长元音乐园',
+      short: 'ee · oo · ai · oa',
+      badgeColor: 'linear-gradient(135deg, #ffaf38 0%, #ff7373 100%)',
+      iconBg: '#fff1d1',
+      goal: 6,
+      words: ['sheep', 'train', 'moon', 'boat', 'tree', 'book', 'rain', 'coat'],
+      distractors: ['ee', 'oo', 'ai', 'oa', 'sh', 'tr', 'm', 'n', 'p', 'b', 'k', 'r', 't', 'c']
+    },
+    {
+      id: 2,
+      emoji: '🌟',
+      name: '组合音岛屿',
+      short: 'ar · or · igh · ay',
+      badgeColor: 'linear-gradient(135deg, #27d69f 0%, #37b4ff 100%)',
+      iconBg: '#daf9ef',
+      goal: 6,
+      words: ['star', 'light', 'car', 'fork', 'play', 'night', 'park', 'day'],
+      distractors: ['ar', 'or', 'igh', 'ay', 'st', 'pl', 'p', 'k', 'c', 'f', 'l', 'n', 't', 'd']
+    },
+    {
+      id: 3,
+      emoji: '🌈',
+      name: '拼读大狂欢',
+      short: '全明星混搭 + 金星奖励',
+      badgeColor: 'linear-gradient(135deg, #a670ff 0%, #ff63a5 55%, #ffb838 100%)',
+      iconBg: '#efe4ff',
+      goal: 6,
+      goldenTiles: true,
+      words: ['shop', 'chat', 'rain', 'coat', 'park', 'day', 'sheep', 'train', 'light', 'duck'],
+      distractors: ['sh', 'ch', 'ck', 'ee', 'oo', 'ai', 'oa', 'ar', 'igh', 'ay', 'tr', 'p', 't', 'n', 'k']
+    }
+  ];
+
+  // Phonics chunk visual candy palette
+  const CHUNK_STYLES = {
+    digraph: { top: '#ff82ba', bot: '#f24389', rim: '#c42164', text: '#ffffff', tag: '#ff4b8f' },
+    vowel:   { top: '#ffd257', bot: '#ff961f', rim: '#cc6c00', text: '#ffffff', tag: '#f28b00' },
+    blend:   { top: '#4ae6b6', bot: '#16ba87', rim: '#0c8760', text: '#ffffff', tag: '#11a676' },
+    single:  { top: '#63cbff', bot: '#2894f2', rim: '#166bb8', text: '#ffffff', tag: '#228be6' },
+    single2: { top: '#b88cff', bot: '#8454eb', rim: '#5f32bd', text: '#ffffff', tag: '#7c4ce0' },
+    gold:    { top: '#fff280', bot: '#ffb71c', rim: '#cc7a00', text: '#7d3e00', tag: '#e69500' }
+  };
+
+  function getChunkCategory(chunk) {
+    if (chunk === '★') return 'gold';
+    if (['sh', 'ch', 'th', 'ck'].includes(chunk)) return 'digraph';
+    if (['ee', 'oo', 'ai', 'oa', 'igh', 'ay'].includes(chunk)) return 'vowel';
+    if (['ar', 'or', 'tr', 'cl', 'st', 'pl'].includes(chunk)) return 'blend';
+    // Alternate single letters between sky blue & candy lavender for lively visual variety
+    return (chunk.charCodeAt(0) % 2 === 0) ? 'single' : 'single2';
+  }
+
+  // Spoken phoneme guidance so speechSynthesis sounds like phonics, not letter-spelling
+  const PHONEME_SPEECH = {
+    sh: 'shhh', ch: 'chuh', th: 'thh', ck: 'kuh',
+    ee: 'eee', oo: 'ooo', ai: 'ay', oa: 'oh',
+    ar: 'are', or: 'or', igh: 'eye', ay: 'ay',
+    tr: 'truh', cl: 'cluh', st: 'stuh', pl: 'pluh',
+    a: 'ah', i: 'ih', o: 'aw', u: 'uh',
+    p: 'puh', f: 'fff', d: 'duh', n: 'nnn', m: 'mmm',
+    t: 'tuh', b: 'buh', k: 'kuh', r: 'rrr', c: 'kuh', l: 'lll'
+  };
+
+  const SPEED_CONFIG = {
+    slow:   { label: '萌新慢速', fallScale: 0.088, spawnMs: 1650 },
+    normal: { label: '快乐标准', fallScale: 0.128, spawnMs: 1260 },
+    fast:   { label: '挑战加速', fallScale: 0.178, spawnMs: 960 }
+  };
+
+  /* =========================================================
+   * 3. WEB AUDIO MARIMBA / XYLOPHONE ENGINE + ENGLISH TTS
+   * ========================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.englishVoice = null;
+      this.initVoices();
+    }
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+        const preferred = [
+          v => /samantha/i.test(v.name) && /^en/i.test(v.lang),
+          v => /google us english/i.test(v.name),
+          v => /karen|tessa|moira|aria|jenny/i.test(v.name) && /^en/i.test(v.lang),
+          v => /^en-US/i.test(v.lang),
+          v => /^en/i.test(v.lang)
+        ];
+        for (const fn of preferred) {
+          const found = voices.find(fn);
+          if (found) { this.englishVoice = found; break; }
+        }
+      };
+      pick();
+      window.speechSynthesis.onvoiceschanged = pick;
+    }
+
+    playMarimba(freq, duration = 0.28, volume = 0.22, delay = 0) {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+
+      // Fundamental warm sine
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      // Marimba bright 4th overtone (subtle wooden sparkle)
+      const osc2 = ctx.createOscillator();
+      const gain2 = ctx.createGain();
+      osc2.type = 'triangle';
+      osc2.frequency.setValueAtTime(freq * 3.0, now);
+
+      gain1.gain.setValueAtTime(0.001, now);
+      gain1.gain.linearRampToValueAtTime(volume, now + 0.012);
+      gain1.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+      gain2.gain.setValueAtTime(0.001, now);
+      gain2.gain.linearRampToValueAtTime(volume * 0.28, now + 0.008);
+      gain2.gain.exponentialRampToValueAtTime(0.0008, now + duration * 0.35);
+
+      osc1.connect(gain1).connect(ctx.destination);
+      osc2.connect(gain2).connect(ctx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + duration + 0.02);
+      osc2.stop(now + duration * 0.4 + 0.02);
+    }
+
+    playStepPop(stepIdx) {
+      const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+      const f = notes[Math.min(stepIdx, notes.length - 1)];
+      this.playMarimba(f, 0.32, 0.24, 0);
+      this.playMarimba(f * 1.5, 0.16, 0.09, 0.04);
+    }
+
+    playRainbowBurst() {
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1318.5];
+      notes.forEach((f, i) => {
+        this.playMarimba(f, 0.42, 0.2, i * 0.055);
+      });
+    }
+
+    playStarPop(combo = 0) {
+      const scale = [659.25, 783.99, 880, 1046.5, 1174.66, 1318.5];
+      const f = scale[combo % scale.length];
+      this.playMarimba(f, 0.26, 0.22, 0);
+      this.playMarimba(f * 2, 0.2, 0.1, 0.03);
+    }
+
+    playWrong() {
+      this.playMarimba(240, 0.18, 0.18, 0);
+      this.playMarimba(196, 0.22, 0.16, 0.09);
+    }
+
+    playLand() {
+      this.playMarimba(180, 0.09, 0.07, 0);
+    }
+
+    playHeartLoss() {
+      this.playMarimba(392, 0.2, 0.2, 0);
+      this.playMarimba(330, 0.22, 0.2, 0.11);
+      this.playMarimba(261.6, 0.34, 0.22, 0.22);
+    }
+
+    playWorldClear() {
+      const fanfare = [
+        [523.25, 0], [659.25, 0.1], [783.99, 0.2], [1046.5, 0.32],
+        [783.99, 0.46], [1046.5, 0.56], [1318.5, 0.7]
+      ];
+      fanfare.forEach(([f, d]) => this.playMarimba(f, 0.48, 0.22, d));
+    }
+
+    playHint() {
+      this.playMarimba(783.99, 0.18, 0.16, 0);
+      this.playMarimba(1046.5, 0.28, 0.18, 0.09);
+    }
+
+    speakWord(text, { rate = 0.86, pitch = 1.08, interrupt = true } = {}) {
+      if (!this.enabled || !('speechSynthesis' in window)) return;
+      try {
+        if (interrupt) window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        if (this.englishVoice) u.voice = this.englishVoice;
+        u.rate = rate;
+        u.pitch = pitch;
+        u.volume = 1.0;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    speakPhoneme(chunk) {
+      const cue = PHONEME_SPEECH[chunk] || chunk;
+      this.speakWord(cue, { rate: 0.95, pitch: 1.15, interrupt: true });
+    }
+  }
+
+  const audio = new SoundEngine();
+
+  /* =========================================================
+   * 4. GAME STATE & DOM REFERENCES
+   * ========================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const canvasWrap = document.getElementById('canvasWrap');
+
+  const els = {
+    worldBadge: document.getElementById('worldBadge'),
+    heartsWrap: document.getElementById('heartsWrap'),
+    goalChip: document.getElementById('goalChip'),
+    comboChip: document.getElementById('comboChip'),
+    scoreChip: document.getElementById('scoreChip'),
+    topSpeakBtn: document.getElementById('topSpeakBtn'),
+    soundBtn: document.getElementById('soundBtn'),
+    pauseBtn: document.getElementById('pauseBtn'),
+    cloudMascot: document.getElementById('cloudMascot'),
+    mascotSpeech: document.getElementById('mascotSpeech'),
+    mascotMouth: document.getElementById('mascotMouth'),
+    clueIllustration: document.getElementById('clueIllustration'),
+    phonicsTag: document.getElementById('phonicsTag'),
+    clueCn: document.getElementById('clueCn'),
+    speakBigBtn: document.getElementById('speakBigBtn'),
+    wordTray: document.getElementById('wordTray'),
+    rainbowFill: document.getElementById('rainbowFill'),
+    meterPct: document.getElementById('meterPct'),
+    hintBtn: document.getElementById('hintBtn'),
+    boardBanner: document.getElementById('boardBanner'),
+    startOverlay: document.getElementById('startOverlay'),
+    pauseOverlay: document.getElementById('pauseOverlay'),
+    resultOverlay: document.getElementById('resultOverlay'),
+    speedGrid: document.getElementById('speedGrid'),
+    worldGrid: document.getElementById('worldGrid'),
+    startGameBtn: document.getElementById('startGameBtn'),
+    resumeBtn: document.getElementById('resumeBtn'),
+    restartWorldBtn: document.getElementById('restartWorldBtn'),
+    backMenuBtn: document.getElementById('backMenuBtn'),
+    resultIcon: document.getElementById('resultIcon'),
+    resultTitle: document.getElementById('resultTitle'),
+    resultSub: document.getElementById('resultSub'),
+    resultStars: document.getElementById('resultStars'),
+    resultStats: document.getElementById('resultStats'),
+    stickerGrid: document.getElementById('stickerGrid'),
+    resultActions: document.getElementById('resultActions')
+  };
+
+  const LANES = 5;
+  const MAX_HEARTS = 5;
+
+  const state = {
+    phase: 'start', // 'start' | 'playing' | 'paused' | 'worldClear' | 'trophy' | 'gameover'
+    speedKey: 'normal',
+    selectedStartWorld: 0,
+    worldIdx: 0,
+    hearts: MAX_HEARTS,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    starMeter: 0, // 0..100
+    starRainTimer: 0,
+    wordsCompleted: 0,
+    wordQueue: [],
+    currentWord: null,
+    slotIndex: 0,
+    wordLocked: false,
+    collectedWorld: [], // word keys collected in current world
+    collectedAll: [],   // unique word keys collected across entire run
+    tapsCorrect: 0,
+    tapsTotal: 0,
+
+    // Canvas entities
+    tiles: [],
+    particles: [],
+    popups: [],
+    rainbowWaves: [],
+    flyingTiles: [],
+    starRainItems: [],
+    bgClouds: [
+      { x: 0.14, y: 0.16, r: 34, s: 0.008 },
+      { x: 0.62, y: 0.25, r: 28, s: 0.006 },
+      { x: 0.84, y: 0.12, r: 22, s: 0.011 }
+    ],
+
+    spawnTimer: 0,
+    starSpawnTimer: 0,
+    nextTileId: 1,
+    bannerTimer: 0,
+    mascotTimer: 0,
+    boardW: 600,
+    boardH: 600,
+    dpr: 1,
+    lastTime: 0
+  };
+
+  /* =========================================================
+   * 5. START SCREEN UI INITIALIZATION
+   * ========================================================= */
+  function buildStartScreen() {
+    // Speed buttons
+    els.speedGrid.querySelectorAll('.speed-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        audio.playMarimba(659.25, 0.16, 0.14);
+        state.speedKey = btn.dataset.speed;
+        els.speedGrid.querySelectorAll('.speed-option').forEach(b => b.classList.toggle('selected', b === btn));
+      });
+    });
+
+    // World buttons
+    els.worldGrid.innerHTML = '';
+    WORLDS.forEach((w, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'world-card-btn' + (idx === state.selectedStartWorld ? ' selected' : '');
+      btn.innerHTML = `
+        <div class="wc-icon" style="background:${w.iconBg}">${w.emoji}</div>
+        <div>
+          <div class="wc-title">世界 ${idx + 1} · ${w.name}</div>
+          <div class="wc-sub">${w.short}</div>
+        </div>
+      `;
+      btn.addEventListener('click', () => {
+        audio.playMarimba(523.25 + idx * 70, 0.18, 0.15);
+        state.selectedStartWorld = idx;
+        els.worldGrid.querySelectorAll('.world-card-btn').forEach((b, i) => b.classList.toggle('selected', i === idx));
+      });
+      els.worldGrid.appendChild(btn);
+    });
+  }
+
+  /* =========================================================
+   * 6. HUD & MISSION PANEL RENDERING
+   * ========================================================= */
+  const HEART_COLORS = ['#ff5d9e', '#ff9b42', '#ffd43b', '#33d99f', '#4ab8ff'];
+
+  function renderHearts(lostIndex = -1) {
+    els.heartsWrap.innerHTML = '';
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      const isLost = i >= state.hearts;
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', 'heart-icon' + (isLost ? ' lost' : '') + (i === lostIndex ? ' pulse' : ''));
+      svg.innerHTML = `<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="${HEART_COLORS[i]}"/>`;
+      els.heartsWrap.appendChild(svg);
+    }
+  }
+
+  function updateHUD(bumpCombo = false) {
+    const world = WORLDS[state.worldIdx];
+    els.worldBadge.textContent = `${world.emoji} 世界 ${world.id + 1} · ${world.name}`;
+    els.worldBadge.style.background = world.badgeColor;
+    els.goalChip.textContent = `🎯 ${state.wordsCompleted}/${world.goal}`;
+    els.comboChip.textContent = `⭐ 连击 x${state.combo}`;
+    if (bumpCombo) {
+      els.comboChip.classList.remove('bump');
+      void els.comboChip.offsetWidth;
+      els.comboChip.classList.add('bump');
+    }
+    els.scoreChip.textContent = `🏆 ${state.score}`;
+
+    const pct = Math.min(100, Math.round(state.starMeter));
+    els.rainbowFill.style.width = pct + '%';
+    els.meterPct.textContent = state.starRainTimer > 0
+      ? `🌟 星星雨 ${Math.ceil(state.starRainTimer)}s`
+      : `${pct}%`;
+  }
+
+  function setMascot(mood, text) {
+    els.mascotSpeech.textContent = text;
+    els.cloudMascot.classList.remove('talking', 'cheering');
+    if (mood === 'talking') {
+      els.cloudMascot.classList.add('talking');
+      els.mascotMouth.setAttribute('d', 'M44 46 Q48 53 52 46 Q48 44 44 46');
+      state.mascotTimer = 1.2;
+    } else if (mood === 'cheering') {
+      els.cloudMascot.classList.add('cheering');
+      els.mascotMouth.setAttribute('d', 'M42 45 Q48 54 54 45');
+      state.mascotTimer = 1.5;
+    } else if (mood === 'oops') {
+      els.mascotMouth.setAttribute('d', 'M45 48 Q48 45 51 48');
+      state.mascotTimer = 1.1;
+    } else {
+      els.mascotMouth.setAttribute('d', 'M43 46 Q48 52 53 46');
+    }
+  }
+
+  function renderWordTray(completed = false) {
+    const w = state.currentWord;
+    if (!w) return;
+    els.wordTray.innerHTML = '';
+    w.chunks.forEach((chunk, idx) => {
+      if (idx > 0) {
+        const plus = document.createElement('span');
+        plus.className = 'tray-plus';
+        plus.textContent = completed ? '·' : '+';
+        els.wordTray.appendChild(plus);
+      }
+      const slot = document.createElement('div');
+      const cat = getChunkCategory(chunk);
+      const pal = CHUNK_STYLES[cat];
+      if (idx < state.slotIndex || completed) {
+        slot.className = 'tray-slot filled' + (completed ? ' completed' : '');
+        slot.style.background = `linear-gradient(180deg, ${pal.top} 0%, ${pal.bot} 100%)`;
+        slot.textContent = chunk;
+      } else if (idx === state.slotIndex) {
+        slot.className = 'tray-slot active';
+        slot.textContent = '?';
+      } else {
+        slot.className = 'tray-slot pending';
+        slot.textContent = '·';
+      }
+      els.wordTray.appendChild(slot);
+    });
+  }
+
+  function showBoardBanner(text, duration = 1.4) {
+    els.boardBanner.textContent = text;
+    els.boardBanner.classList.add('show');
+    state.bannerTimer = duration;
+  }
+
+  function announceCurrentWord(isManual = false) {
+    const w = state.currentWord;
+    if (!w) return;
+    audio.speakWord(w.word, { rate: 0.84, pitch: 1.06, interrupt: true });
+    els.speakBigBtn.classList.remove('ringing');
+    void els.speakBigBtn.offsetWidth;
+    els.speakBigBtn.classList.add('ringing');
+    if (isManual) {
+      setMascot('talking', `仔细听哦：“${w.word}” (${w.cn})！先找第一个拼读块吧~`);
+    } else {
+      setMascot('talking', `新单词来啦！听听看 (${w.cn})，按顺序点亮拼读槽！`);
+    }
+  }
+
+  /* =========================================================
+   * 7. WORLD & WORD LIFECYCLE
+   * ========================================================= */
+  function startAdventure(worldIdx, resetRun = true) {
+    audio.ensureCtx();
+    state.worldIdx = worldIdx;
+    if (resetRun) {
+      state.score = 0;
+      state.combo = 0;
+      state.maxCombo = 0;
+      state.collectedAll = [];
+      state.tapsCorrect = 0;
+      state.tapsTotal = 0;
+      state.starMeter = 0;
+    }
+    state.hearts = MAX_HEARTS;
+    state.wordsCompleted = 0;
+    state.collectedWorld = [];
+    state.starRainTimer = 0;
+    state.tiles = [];
+    state.particles = [];
+    state.popups = [];
+    state.rainbowWaves = [];
+    state.flyingTiles = [];
+    state.starRainItems = [];
+    state.wordLocked = false;
+    state.spawnTimer = 0.25;
+    state.phase = 'playing';
+
+    // Build word queue for this world (prioritize iconic order with gentle variety)
+    const world = WORLDS[worldIdx];
+    if (worldIdx === 3) {
+      // World 4: prioritize uncollected words + fan favorites
+      const uncollected = world.words.filter(k => !state.collectedAll.includes(k));
+      const others = world.words.filter(k => state.collectedAll.includes(k));
+      state.wordQueue = [...shuffle(uncollected), ...shuffle(others)].slice(0, world.goal);
+    } else {
+      const first4 = world.words.slice(0, 4);
+      const rest = shuffle(world.words.slice(4));
+      state.wordQueue = [...first4, ...rest].slice(0, world.goal);
+    }
+
+    els.startOverlay.classList.add('hidden');
+    els.pauseOverlay.classList.add('hidden');
+    els.resultOverlay.classList.add('hidden');
+
+    renderHearts();
+    updateHUD();
+    loadNextWord(true);
+    // Pre-seed 2 friendly falling tiles so the board feels immediately alive
+    seedOpeningTiles();
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function loadNextWord(isFirst = false) {
+    const key = state.wordQueue[state.wordsCompleted];
+    if (!key) {
+      completeWorld();
+      return;
+    }
+    const w = WORD_BANK[key];
+    state.currentWord = w;
+    state.slotIndex = 0;
+    state.wordLocked = false;
+
+    // Update Mission UI
+    els.clueIllustration.innerHTML = WORD_SVGS[key] || '';
+    els.clueIllustration.classList.remove('pop');
+    void els.clueIllustration.offsetWidth;
+    els.clueIllustration.classList.add('pop');
+    els.phonicsTag.textContent = `✨ ${w.tag}`;
+    els.clueCn.textContent = w.cn;
+
+    // Clear old hint highlights
+    state.tiles.forEach(t => { t.hinted = false; });
+
+    renderWordTray(false);
+    updateHUD();
+
+    setTimeout(() => {
+      if (state.phase === 'playing' && state.currentWord === w) {
+        announceCurrentWord(false);
+      }
+    }, isFirst ? 260 : 120);
+  }
+
+  function seedOpeningTiles() {
+    if (!state.currentWord) return;
+    const chunks = state.currentWord.chunks;
+    const lanes = shuffle([0, 1, 2, 3, 4]);
+    spawnTile(chunks[0], lanes[0], 0.06);
+    if (chunks[1]) {
+      spawnTile(chunks[1], lanes[1], -0.07);
+    }
+    const world = WORLDS[state.worldIdx];
+    const dist = world.distractors.find(c => !chunks.includes(c)) || 'sh';
+    spawnTile(dist, lanes[2], -0.14);
+  }
+
+  /* =========================================================
+   * 8. CANVAS GEOMETRY & SMART SPAWNER
+   * ========================================================= */
+  function resizeCanvas() {
+    const rect = canvasWrap.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    state.boardW = Math.max(260, Math.floor(rect.width));
+    state.boardH = Math.max(280, Math.floor(rect.height));
+    state.dpr = dpr;
+    canvas.width = Math.floor(state.boardW * dpr);
+    canvas.height = Math.floor(state.boardH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    recalcTilePositions();
+  }
+
+  function getMetrics() {
+    const padX = Math.max(10, Math.min(18, state.boardW * 0.025));
+    const innerW = state.boardW - padX * 2;
+    const laneW = innerW / LANES;
+    const tileW = Math.max(42, laneW - Math.max(8, laneW * 0.14));
+    const tileH = Math.max(42, Math.min(68, Math.min(tileW * 0.72, state.boardH / 7.8)));
+    const gapY = Math.max(5, Math.min(9, state.boardH * 0.012));
+    const bottomY = state.boardH - 12;
+    const dangerY = Math.max(tileH * 1.12, state.boardH * 0.19);
+    return { padX, laneW, tileW, tileH, gapY, bottomY, dangerY };
+  }
+
+  function laneCenterX(lane) {
+    const m = getMetrics();
+    return m.padX + m.laneW * (lane + 0.5);
+  }
+
+  function getStackedInLane(lane) {
+    return state.tiles
+      .filter(t => t.lane === lane && t.landed)
+      .sort((a, b) => b.y - a.y); // bottom-most first
+  }
+
+  function recalcTilePositions() {
+    const m = getMetrics();
+    for (let lane = 0; lane < LANES; lane++) {
+      const stacked = getStackedInLane(lane);
+      stacked.forEach((t, idx) => {
+        t.targetY = m.bottomY - m.tileH / 2 - idx * (m.tileH + m.gapY);
+        t.x = laneCenterX(lane);
+        t.y = t.targetY;
+      });
+      state.tiles.filter(t => t.lane === lane && !t.landed).forEach(t => {
+        t.x = laneCenterX(lane);
+      });
+    }
+  }
+
+  function getLaneLoad(lane) {
+    return state.tiles.filter(t => t.lane === lane).length;
+  }
+
+  function pickBestLane(preferOpen = true) {
+    const counts = [];
+    for (let i = 0; i < LANES; i++) {
+      const fallingTop = state.tiles.some(t => t.lane === i && !t.landed && t.y < getMetrics().tileH * 1.4);
+      counts.push({ lane: i, count: getLaneLoad(i) + (fallingTop ? 3 : 0) });
+    }
+    counts.sort((a, b) => a.count - b.count);
+    const topChoices = preferOpen ? counts.slice(0, 3) : counts;
+    return topChoices[Math.floor(Math.random() * topChoices.length)].lane;
+  }
+
+  function spawnTile(chunk, lane = null, startFracY = -0.06, isGolden = false) {
+    const m = getMetrics();
+    const chosenLane = lane !== null ? lane : pickBestLane(true);
+    const tile = {
+      id: state.nextTileId++,
+      chunk: isGolden ? '★' : chunk,
+      isGolden,
+      lane: chosenLane,
+      x: laneCenterX(chosenLane),
+      y: startFracY * state.boardH,
+      targetY: m.bottomY - m.tileH / 2,
+      vy: 0,
+      landed: false,
+      squash: 0,
+      wobble: 0,
+      hinted: false,
+      age: 0,
+      pulse: Math.random() * Math.PI * 2
+    };
+    state.tiles.push(tile);
+    return tile;
+  }
+
+  function runSmartSpawner() {
+    if (!state.currentWord || state.wordLocked) return;
+    const world = WORLDS[state.worldIdx];
+    const needed = state.currentWord.chunks[state.slotIndex];
+    const nextChunk = state.currentWord.chunks[state.slotIndex + 1];
+
+    const hasNeeded = state.tiles.some(t => !t.isGolden && t.chunk === needed);
+    const neededCount = state.tiles.filter(t => !t.isGolden && t.chunk === needed).length;
+    const hasNext = nextChunk ? state.tiles.some(t => !t.isGolden && t.chunk === nextChunk) : true;
+
+    let chosenChunk = null;
+    let isGolden = false;
+
+    if (!hasNeeded) {
+      // Never soft-lock: immediately deliver the needed chunk!
+      chosenChunk = needed;
+    } else if (world.goldenTiles && Math.random() < 0.17 && state.tiles.filter(t => t.isGolden).length < 2) {
+      isGolden = true;
+      chosenChunk = '★';
+    } else if (!hasNext && nextChunk && Math.random() < 0.52) {
+      chosenChunk = nextChunk;
+    } else if (neededCount < 2 && Math.random() < 0.28) {
+      chosenChunk = needed;
+    } else {
+      // Plausible phonics distractor
+      const pool = world.distractors.filter(c => c !== needed);
+      chosenChunk = pool[Math.floor(Math.random() * pool.length)] || world.distractors[0];
+    }
+
+    spawnTile(chosenChunk, null, -0.05, isGolden);
+  }
+
+  function spawnStarRainItem() {
+    const lane = Math.floor(Math.random() * LANES);
+    state.starRainItems.push({
+      id: state.nextTileId++,
+      lane,
+      x: laneCenterX(lane) + (Math.random() - 0.5) * 18,
+      y: -26,
+      vy: state.boardH * (0.20 + Math.random() * 0.1),
+      rot: Math.random() * Math.PI * 2,
+      vrot: (Math.random() - 0.5) * 3.2,
+      size: 26 + Math.random() * 6
+    });
+  }
+
+  /* =========================================================
+   * 9. INTERACTION: TAP CANVAS TILE / LANE KEYS 1–5 / HINT
+   * ========================================================= */
+  function handleTileSelection(tile) {
+    if (state.phase !== 'playing' || state.wordLocked || !state.currentWord) return;
+
+    // Bonus Golden Star Tile (World 4)
+    if (tile.isGolden) {
+      removeTileFromBoard(tile);
+      state.score += 120;
+      state.starMeter = Math.min(100, state.starMeter + 22);
+      audio.playStarPop(state.combo + 2);
+      spawnParticles(tile.x, tile.y, ['#ffe44d', '#ff70a6', '#4ce6b3', '#ffffff'], 24);
+      addPopup(tile.x, tile.y - 10, '★ +120 金星奖励!', '#e07b00');
+      setMascot('cheering', '哇！点中超级金星糖果！+120分 ✨');
+      updateHUD(true);
+      checkTriggerStarRain();
+      return;
+    }
+
+    state.tapsTotal++;
+    const needed = state.currentWord.chunks[state.slotIndex];
+
+    if (tile.chunk === needed) {
+      // CORRECT PHONICS CHUNK!
+      state.tapsCorrect++;
+      const stepIdx = state.slotIndex;
+      removeTileFromBoard(tile);
+
+      // Visual juicy celebration
+      const pal = CHUNK_STYLES[getChunkCategory(tile.chunk)];
+      spawnParticles(tile.x, tile.y, [pal.top, '#ffe44d', '#ffffff', '#ff7eb6'], 20);
+      state.flyingTiles.push({
+        x: tile.x,
+        y: tile.y,
+        sx: tile.x,
+        sy: tile.y,
+        tx: state.boardW * 0.08,
+        ty: 24,
+        t: 0,
+        chunk: tile.chunk,
+        pal
+      });
+
+      state.slotIndex++;
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const pts = 50 + Math.min(state.combo, 8) * 10;
+      state.score += pts;
+      addPopup(tile.x, tile.y - 14, `${tile.chunk}! +${pts}`, pal.tag);
+
+      audio.playStepPop(stepIdx);
+      renderWordTray(false);
+      updateHUD(true);
+
+      // Clear previous hint markers
+      state.tiles.forEach(t => { t.hinted = false; });
+
+      // Check word completion!
+      if (state.slotIndex >= state.currentWord.chunks.length) {
+        onWordCompleted();
+      } else {
+        audio.speakPhoneme(tile.chunk);
+        const nextNeeded = state.currentWord.chunks[state.slotIndex];
+        setMascot('cheering', `太准啦！「${tile.chunk}」归位！接下来找下一个拼读块~`);
+        // Make sure next chunk appears promptly if not on board
+        if (!state.tiles.some(t => !t.isGolden && t.chunk === nextNeeded)) {
+          state.spawnTimer = Math.min(state.spawnTimer, 0.25);
+        }
+      }
+    } else {
+      // Gentle playful miss
+      tile.wobble = 1.0;
+      state.combo = 0;
+      audio.playWrong();
+      addPopup(tile.x, tile.y - 12, `先找「${needed}」哦`, '#ff5286');
+      setMascot('oops', `差点点！这颗是「${tile.chunk}」，先找「${needed}」哟~`);
+      updateHUD(false);
+    }
+  }
+
+  function removeTileFromBoard(tile) {
+    const lane = tile.lane;
+    const idx = state.tiles.indexOf(tile);
+    if (idx !== -1) state.tiles.splice(idx, 1);
+    // Any landed tiles above it in the same lane should smoothly drop down
+    state.tiles.forEach(t => {
+      if (t.lane === lane && t.landed && t.y < tile.y) {
+        t.landed = false;
+        t.vy = 20;
+      }
+    });
+  }
+
+  function onWordCompleted() {
+    const w = state.currentWord;
+    state.wordLocked = true;
+    state.wordsCompleted++;
+    state.score += 100 + state.combo * 15;
+    state.starMeter = Math.min(100, state.starMeter + 34);
+
+    if (!state.collectedWorld.includes(w.word)) state.collectedWorld.push(w.word);
+    if (!state.collectedAll.includes(w.word)) state.collectedAll.push(w.word);
+
+    renderWordTray(true);
+    updateHUD(true);
+
+    // 🌈 RAINBOW BURST!
+    audio.playRainbowBurst();
+    setTimeout(() => {
+      if (state.phase === 'playing') {
+        audio.speakWord(w.word, { rate: 0.85, pitch: 1.08, interrupt: true });
+      }
+    }, 240);
+
+    showBoardBanner(`🌈 ${w.word.toUpperCase()}! (${w.cn})`, 1.35);
+    setMascot('cheering', `彩虹大爆发！${w.chunks.join(' · ')} = ${w.word} (${w.cn}) 🎉`);
+
+    state.rainbowWaves.push({
+      x: state.boardW / 2,
+      y: state.boardH * 0.48,
+      r: 14,
+      maxR: Math.hypot(state.boardW, state.boardH) * 0.65,
+      alpha: 1
+    });
+
+    spawnParticles(state.boardW / 2, state.boardH * 0.45,
+      ['#ff5d9e', '#ffb72b', '#ffe94a', '#37e09d', '#3cb4ff', '#a678ff'], 48);
+
+    // Clear up to 5 distraction tiles on the board (highest ones first!)
+    const sorted = [...state.tiles].sort((a, b) => a.y - b.y);
+    const toClear = sorted.slice(0, 5);
+    toClear.forEach(t => {
+      removeTileFromBoard(t);
+      state.score += 20;
+      spawnParticles(t.x, t.y, ['#ffe44d', '#ff7eb6', '#4ce6b3'], 10);
+      addPopup(t.x, t.y, '+20', '#23a67c');
+    });
+    updateHUD();
+
+    const triggerRain = checkTriggerStarRain();
+
+    setTimeout(() => {
+      if (state.phase !== 'playing') return;
+      const world = WORLDS[state.worldIdx];
+      if (state.wordsCompleted >= world.goal) {
+        completeWorld();
+      } else {
+        loadNextWord(false);
+        if (triggerRain) {
+          showBoardBanner('⭐ 星星雨奖励！快点星星！', 2.0);
+        }
+      }
+    }, 1350);
+  }
+
+  function checkTriggerStarRain() {
+    if (state.starMeter >= 100 && state.starRainTimer <= 0) {
+      state.starRainTimer = 6.8;
+      state.starSpawnTimer = 0.08;
+      // Gift: clear 2 extra high tiles
+      const high = [...state.tiles].sort((a, b) => a.y - b.y).slice(0, 2);
+      high.forEach(t => {
+        removeTileFromBoard(t);
+        spawnParticles(t.x, t.y, ['#ffe44d', '#fff', '#4ce6b3'], 14);
+      });
+      showBoardBanner('⭐ 星星雨奖励！快点金色星星！', 2.2);
+      setMascot('cheering', '哇塞！彩虹能量满了！快点击下落的金色星星赚翻倍分！⭐');
+      return true;
+    }
+    return false;
+  }
+
+  function triggerHint() {
+    if (state.phase !== 'playing' || state.wordLocked || !state.currentWord) return;
+    audio.playHint();
+    const needed = state.currentWord.chunks[state.slotIndex];
+    state.tiles.forEach(t => { t.hinted = false; });
+
+    // Prefer falling tile matching needed, else any matching tile
+    let target = state.tiles.find(t => !t.isGolden && t.chunk === needed && !t.landed);
+    if (!target) target = state.tiles.find(t => !t.isGolden && t.chunk === needed);
+    if (!target) {
+      target = spawnTile(needed, pickBestLane(true), 0.02, false);
+    }
+    target.hinted = true;
+    audio.speakPhoneme(needed);
+    setMascot('talking', `彩虹提示✨：快点发光的「${needed}」糖果（第 ${target.lane + 1} 轨道）！`);
+    spawnParticles(target.x, Math.max(40, target.y), ['#ff5d9e', '#ffe44d', '#37e09d', '#3cb4ff'], 16);
+  }
+
+  function selectLane(laneIdx) {
+    if (state.phase !== 'playing') return;
+    // Visual press feedback on lane button
+    const btn = document.querySelector(`.lane-btn[data-lane="${laneIdx}"]`);
+    if (btn) {
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 130);
+    }
+
+    // First check Star Rain items in this lane!
+    const starIdx = state.starRainItems.findIndex(s => s.lane === laneIdx);
+    if (starIdx !== -1) {
+      popStarRainItem(starIdx);
+      return;
+    }
+
+    if (state.wordLocked || !state.currentWord) return;
+    const needed = state.currentWord.chunks[state.slotIndex];
+    const inLane = state.tiles.filter(t => t.lane === laneIdx);
+    if (!inLane.length) {
+      audio.playMarimba(320, 0.08, 0.06);
+      return;
+    }
+    // Smart pick: golden star -> needed chunk -> topmost/lowest falling block
+    const golden = inLane.find(t => t.isGolden);
+    if (golden) { handleTileSelection(golden); return; }
+    const matching = inLane.find(t => t.chunk === needed);
+    if (matching) { handleTileSelection(matching); return; }
+    // Otherwise pick the highest-priority visible block (falling lowest, or top of stack)
+    inLane.sort((a, b) => a.y - b.y);
+    handleTileSelection(inLane[0]);
+  }
+
+  function popStarRainItem(idx) {
+    const s = state.starRainItems[idx];
+    if (!s) return;
+    state.starRainItems.splice(idx, 1);
+    state.score += 60;
+    audio.playStarPop(Math.floor(state.score / 60));
+    spawnParticles(s.x, s.y, ['#ffe44d', '#fff6a8', '#ff70a6', '#4ce6b3'], 18);
+    addPopup(s.x, s.y - 8, '⭐ +60', '#d97706');
+    updateHUD();
+  }
+
+  function handleCanvasPointer(clientX, clientY) {
+    if (state.phase !== 'playing') return;
+    audio.ensureCtx();
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    // 1. Check Star Rain items first (generous touch radius)
+    for (let i = state.starRainItems.length - 1; i >= 0; i--) {
+      const s = state.starRainItems[i];
+      if (Math.hypot(x - s.x, y - s.y) <= s.size + 18) {
+        popStarRainItem(i);
+        return;
+      }
+    }
+
+    // 2. Check tiles directly (generous hit box for kids!)
+    const m = getMetrics();
+    const padHit = 10;
+    let bestTile = null;
+    let bestDist = Infinity;
+    for (const t of state.tiles) {
+      if (
+        x >= t.x - m.tileW / 2 - padHit &&
+        x <= t.x + m.tileW / 2 + padHit &&
+        y >= t.y - m.tileH / 2 - padHit &&
+        y <= t.y + m.tileH / 2 + padHit
+      ) {
+        const d = Math.hypot(x - t.x, y - t.y);
+        if (d < bestDist) {
+          bestDist = d;
+          bestTile = t;
+        }
+      }
+    }
+
+    if (bestTile) {
+      handleTileSelection(bestTile);
+      return;
+    }
+
+    // 3. If tapped empty space inside a lane that has a hinted/needed tile close by, offer gentle feedback
+    const lane = Math.floor((x - m.padX) / m.laneW);
+    if (lane >= 0 && lane < LANES) {
+      spawnParticles(x, y, ['#ffffff', '#aee5ff'], 5);
+    }
+  }
+
+  /* =========================================================
+   * 10. DANGER OVERFLOW, WORLD CLEAR & STICKER ALBUM
+   * ========================================================= */
+  function onLaneOverflow(lane) {
+    // If Star Rain is active, turn overflow into bonus sparkles!
+    const inLane = state.tiles.filter(t => t.lane === lane).sort((a, b) => a.y - b.y);
+    if (state.starRainTimer > 0) {
+      if (inLane[0]) {
+        spawnParticles(inLane[0].x, inLane[0].y, ['#ffe44d', '#fff'], 14);
+        removeTileFromBoard(inLane[0]);
+      }
+      return;
+    }
+
+    const lostIdx = state.hearts - 1;
+    state.hearts = Math.max(0, state.hearts - 1);
+    state.combo = 0;
+    renderHearts(lostIdx);
+    updateHUD();
+    audio.playHeartLoss();
+
+    // Friendly Cloud Puff: clear top 2 blocks in the overflowing lane + any block above danger line
+    const m = getMetrics();
+    const toClear = new Set(inLane.slice(0, 2));
+    state.tiles.forEach(t => {
+      if (t.landed && t.y - m.tileH / 2 <= m.dangerY + 8) toClear.add(t);
+    });
+    toClear.forEach(t => {
+      spawnParticles(t.x, t.y, ['#ffffff', '#d8f1ff', '#ffadc8'], 14);
+      removeTileFromBoard(t);
+    });
+
+    showBoardBanner('☁️ 云朵清扫！小心彩虹线哦', 1.4);
+    setMascot('oops', '哎呀，糖果堆太高啦！云朵帮你清掉一些，继续加油！❤️');
+
+    if (state.hearts <= 0) {
+      showGameOver();
+    }
+  }
+
+  function completeWorld() {
+    const world = WORLDS[state.worldIdx];
+    const isFinal = state.worldIdx >= WORLDS.length - 1;
+    state.phase = isFinal ? 'trophy' : 'worldClear';
+    audio.playWorldClear();
+
+    els.resultIcon.textContent = isFinal ? '🏆' : '🎉';
+    els.resultTitle.textContent = isFinal
+      ? '拼读大冒险 · 完美通关！'
+      : `世界 ${world.id + 1} · ${world.name} 通关！`;
+    els.resultSub.textContent = isFinal
+      ? '恭喜你成为自然拼读小大师！点击下方每一张贴纸复习纯正英语读音吧！'
+      : `太棒啦！你成功拼出了 ${state.wordsCompleted} 个英语单词！`;
+
+    const starCount = state.hearts >= 4 ? 3 : state.hearts >= 2 ? 2 : 1;
+    els.resultStars.textContent = '⭐'.repeat(starCount) + '☆'.repeat(3 - starCount);
+
+    const acc = state.tapsTotal > 0 ? Math.round((state.tapsCorrect / state.tapsTotal) * 100) : 100;
+    els.resultStats.innerHTML = `
+      <div class="summary-pill">🏆 总分 ${state.score}</div>
+      <div class="summary-pill">⭐ 最高连击 x${state.maxCombo}</div>
+      <div class="summary-pill">🎯 准确率 ${acc}%</div>
+      <div class="summary-pill">❤️ 剩余爱心 ${state.hearts}/${MAX_HEARTS}</div>
+    `;
+
+    const stickerList = isFinal ? state.collectedAll : state.collectedWorld;
+    renderStickerAlbum(stickerList);
+
+    els.resultActions.innerHTML = '';
+    if (!isFinal) {
+      const nextBtn = document.createElement('button');
+      nextBtn.type = 'button';
+      nextBtn.className = 'btn-pill btn-start-big';
+      nextBtn.style.padding = '12px 32px';
+      nextBtn.style.fontSize = '18px';
+      nextBtn.textContent = `进入世界 ${state.worldIdx + 2} ▶`;
+      nextBtn.addEventListener('click', () => startAdventure(state.worldIdx + 1, false));
+      els.resultActions.appendChild(nextBtn);
+    } else {
+      const playAgainBtn = document.createElement('button');
+      playAgainBtn.type = 'button';
+      playAgainBtn.className = 'btn-pill btn-start-big';
+      playAgainBtn.style.padding = '12px 32px';
+      playAgainBtn.style.fontSize = '18px';
+      playAgainBtn.textContent = '再玩一次大冒险 ↻';
+      playAgainBtn.addEventListener('click', () => startAdventure(0, true));
+      els.resultActions.appendChild(playAgainBtn);
+    }
+
+    const menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'btn-pill btn-ghost';
+    menuBtn.textContent = '返回世界选择';
+    menuBtn.addEventListener('click', returnToMenu);
+    els.resultActions.appendChild(menuBtn);
+
+    els.resultOverlay.classList.remove('hidden');
+  }
+
+  function showGameOver() {
+    state.phase = 'gameover';
+    const world = WORLDS[state.worldIdx];
+    els.resultIcon.textContent = '🌈';
+    els.resultTitle.textContent = '差一点点就通关啦！';
+    els.resultSub.textContent = `你在「${world.name}」已经拼出了 ${state.wordsCompleted} 个单词，再试一次一定行！`;
+    els.resultStars.textContent = state.wordsCompleted >= 3 ? '⭐⭐☆' : '⭐☆☆';
+
+    els.resultStats.innerHTML = `
+      <div class="summary-pill">🏆 得分 ${state.score}</div>
+      <div class="summary-pill">🎯 拼出 ${state.wordsCompleted}/${world.goal} 词</div>
+      <div class="summary-pill">⭐ 最高连击 x${state.maxCombo}</div>
+    `;
+
+    renderStickerAlbum(
+      state.collectedWorld.length
+        ? state.collectedWorld
+        : (state.currentWord ? [state.currentWord.word] : [])
+    );
+
+    els.resultActions.innerHTML = '';
+    const retryBtn = document.createElement('button');
+    retryBtn.type = 'button';
+    retryBtn.className = 'btn-pill btn-start-big';
+    retryBtn.style.padding = '12px 32px';
+    retryBtn.style.fontSize = '18px';
+    retryBtn.textContent = '重新挑战本世界 ↻';
+    retryBtn.addEventListener('click', () => startAdventure(state.worldIdx, false));
+    els.resultActions.appendChild(retryBtn);
+
+    const menuBtn = document.createElement('button');
+    menuBtn.type = 'button';
+    menuBtn.className = 'btn-pill btn-ghost';
+    menuBtn.textContent = '调慢速度 / 选世界';
+    menuBtn.addEventListener('click', returnToMenu);
+    els.resultActions.appendChild(menuBtn);
+
+    els.resultOverlay.classList.remove('hidden');
+  }
+
+  function renderStickerAlbum(wordKeys) {
+    els.stickerGrid.innerHTML = '';
+    wordKeys.forEach(key => {
+      const w = WORD_BANK[key];
+      if (!w) return;
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'sticker-card';
+      const chunksHtml = w.chunks.map((c, idx) => {
+        const pal = CHUNK_STYLES[getChunkCategory(c)];
+        return `${idx > 0 ? '<span class="ph-dot">·</span>' : ''}<span style="color:${pal.tag}">${c}</span>`;
+      }).join('');
+      card.innerHTML = `
+        <span class="sticker-audio-tag">🔊</span>
+        <div class="sticker-svg">${WORD_SVGS[key] || ''}</div>
+        <div class="sticker-phonics">${chunksHtml}</div>
+        <div class="sticker-cn">${w.cn}</div>
+      `;
+      card.addEventListener('click', () => {
+        audio.playStepPop(2);
+        audio.speakWord(w.word, { rate: 0.85, pitch: 1.08, interrupt: true });
+        card.classList.remove('playing');
+        void card.offsetWidth;
+        card.classList.add('playing');
+      });
+      els.stickerGrid.appendChild(card);
+    });
+  }
+
+  function returnToMenu() {
+    state.phase = 'start';
+    els.pauseOverlay.classList.add('hidden');
+    els.resultOverlay.classList.add('hidden');
+    els.startOverlay.classList.remove('hidden');
+  }
+
+  /* =========================================================
+   * 11. PARTICLES & FLOATING POPUPS
+   * ========================================================= */
+  function spawnParticles(x, y, colors, count = 16) {
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+      const spd = 70 + Math.random() * 210;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 65,
+        size: 4 + Math.random() * 6,
+        color: colors[i % colors.length],
+        life: 0.55 + Math.random() * 0.45,
+        maxLife: 1.0,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 8,
+        shape: Math.random() < 0.35 ? 'star' : (Math.random() < 0.5 ? 'circle' : 'rect')
+      });
+    }
+  }
+
+  function addPopup(x, y, text, color = '#ff4b8b') {
+    state.popups.push({
+      x: Math.max(58, Math.min(state.boardW - 58, x)),
+      y,
+      text,
+      color,
+      life: 1.05,
+      maxLife: 1.05
+    });
+  }
+
+  /* =========================================================
+   * 12. MAIN UPDATE & HIGH-DPI RENDER LOOP
+   * ========================================================= */
+  function update(dt) {
+    // Animate subtle background clouds even when paused/start
+    state.bgClouds.forEach(c => {
+      c.x += c.s * dt;
+      if (c.x > 1.18) c.x = -0.18;
+    });
+
+    if (state.phase !== 'playing') return;
+
+    const m = getMetrics();
+    const cfg = SPEED_CONFIG[state.speedKey];
+    const worldSpeedMult = 1 + state.worldIdx * 0.08;
+    const fallSpeed = state.boardH * cfg.fallScale * worldSpeedMult;
+
+    // Timers
+    if (state.bannerTimer > 0) {
+      state.bannerTimer -= dt;
+      if (state.bannerTimer <= 0) els.boardBanner.classList.remove('show');
+    }
+    if (state.mascotTimer > 0) {
+      state.mascotTimer -= dt;
+      if (state.mascotTimer <= 0) {
+        els.cloudMascot.classList.remove('talking', 'cheering');
+        els.mascotMouth.setAttribute('d', 'M43 46 Q48 52 53 46');
+      }
+    }
+
+    // Star Rain Bonus Mode
+    if (state.starRainTimer > 0) {
+      state.starRainTimer -= dt;
+      state.starMeter = Math.max(0, (state.starRainTimer / 6.8) * 100);
+      state.starSpawnTimer -= dt;
+      if (state.starSpawnTimer <= 0) {
+        spawnStarRainItem();
+        state.starSpawnTimer = 0.32;
+      }
+      if (state.starRainTimer <= 0) {
+        state.starRainTimer = 0;
+        state.starMeter = 0;
+        showBoardBanner('✨ 星星雨结束，继续冒险！', 1.2);
+      }
+      updateHUD();
+    }
+
+    // Spawn phonics tiles (slower during star rain so player can enjoy clicking stars)
+    if (!state.wordLocked) {
+      state.spawnTimer -= dt;
+      const interval = (cfg.spawnMs / 1000) / (1 + state.worldIdx * 0.05) * (state.starRainTimer > 0 ? 1.8 : 1);
+      if (state.spawnTimer <= 0) {
+        runSmartSpawner();
+        state.spawnTimer = interval;
+      }
+    }
+
+    // Update falling & stacked tiles per lane
+    for (let lane = 0; lane < LANES; lane++) {
+      const laneTiles = state.tiles.filter(t => t.lane === lane);
+      // Sort bottom-most first so stacking support works naturally
+      laneTiles.sort((a, b) => b.y - a.y);
+
+      let floorY = m.bottomY - m.tileH / 2;
+      for (const t of laneTiles) {
+        t.age += dt;
+        t.pulse += dt * 4.2;
+        if (t.squash > 0) t.squash = Math.max(0, t.squash - dt * 3.8);
+        if (t.wobble > 0) t.wobble = Math.max(0, t.wobble - dt * 3.5);
+        t.x = laneCenterX(lane);
+
+        if (t.landed) {
+          // If space opened below, unland smoothly
+          if (t.y < floorY - 2) {
+            t.landed = false;
+            t.vy = 60;
+          } else {
+            t.y = floorY;
+          }
+        }
+
+        if (!t.landed) {
+          // During wordLocked celebration, gently pause downward descent
+          const stepSpeed = state.wordLocked ? 0 : (t.vy > fallSpeed ? t.vy : fallSpeed);
+          if (t.vy > 0) t.vy = Math.min(t.vy + 700 * dt, 480);
+          t.y += stepSpeed * dt;
+
+          if (t.y >= floorY) {
+            t.y = floorY;
+            t.vy = 0;
+            t.landed = true;
+            t.squash = 1.0;
+            audio.playLand();
+            if (t.y - m.tileH / 2 <= m.dangerY) {
+              onLaneOverflow(lane);
+              break;
+            }
+          }
+        }
+        floorY = t.y - (m.tileH + m.gapY);
+      }
+    }
+
+    // Update Star Rain Items
+    for (let i = state.starRainItems.length - 1; i >= 0; i--) {
+      const s = state.starRainItems[i];
+      s.y += s.vy * dt;
+      s.rot += s.vrot * dt;
+      if (s.y > state.boardH + 34) {
+        state.starRainItems.splice(i, 1);
+      }
+    }
+
+    // Update Flying Tiles
+    for (let i = state.flyingTiles.length - 1; i >= 0; i--) {
+      const f = state.flyingTiles[i];
+      f.t += dt * 3.1;
+      const p = Math.min(1, f.t);
+      const ease = 1 - Math.pow(1 - p, 3);
+      f.x = f.sx + (f.tx - f.sx) * ease;
+      f.y = f.sy + (f.ty - f.sy) * ease - Math.sin(p * Math.PI) * 65;
+      if (p >= 1) state.flyingTiles.splice(i, 1);
+    }
+
+    // Update Rainbow Waves
+    for (let i = state.rainbowWaves.length - 1; i >= 0; i--) {
+      const w = state.rainbowWaves[i];
+      w.r += dt * 620;
+      w.alpha = Math.max(0, 1 - w.r / w.maxR);
+      if (w.r >= w.maxR) state.rainbowWaves.splice(i, 1);
+    }
+
+    // Update Particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 420 * dt;
+      p.rot += p.vrot * dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Update Floating Popups
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const p = state.popups[i];
+      p.life -= dt;
+      p.y -= 42 * dt;
+      if (p.life <= 0) state.popups.splice(i, 1);
+    }
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawStarShape(x, y, spikes, outerR, innerR) {
+    let rot = (Math.PI / 2) * 3;
+    const step = Math.PI / spikes;
+    ctx.beginPath();
+    ctx.moveTo(x, y - outerR);
+    for (let i = 0; i < spikes; i++) {
+      ctx.lineTo(x + Math.cos(rot) * outerR, y + Math.sin(rot) * outerR);
+      rot += step;
+      ctx.lineTo(x + Math.cos(rot) * innerR, y + Math.sin(rot) * innerR);
+      rot += step;
+    }
+    ctx.closePath();
+  }
+
+  function render() {
+    const W = state.boardW;
+    const H = state.boardH;
+    const m = getMetrics();
+    const now = performance.now() / 1000;
+
+    // 1. Pastel Sky Canvas Background (shifts to magical aurora during Star Rain!)
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    if (state.starRainTimer > 0) {
+      bg.addColorStop(0, '#ffe3f6');
+      bg.addColorStop(0.45, '#e8f0ff');
+      bg.addColorStop(1, '#fff6d6');
+    } else {
+      bg.addColorStop(0, '#d8f3ff');
+      bg.addColorStop(0.55, '#eefaff');
+      bg.addColorStop(1, '#fff8e5');
+    }
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // Soft floating clouds inside canvas
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+    state.bgClouds.forEach(c => {
+      const cx = c.x * W;
+      const cy = c.y * H;
+      ctx.beginPath();
+      ctx.arc(cx, cy, c.r, 0, Math.PI * 2);
+      ctx.arc(cx + c.r * 0.85, cy + 4, c.r * 0.78, 0, Math.PI * 2);
+      ctx.arc(cx - c.r * 0.8, cy + 6, c.r * 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 2. 5 Pastel Lane Rails
+    const laneTints = [
+      'rgba(255, 130, 180, 0.08)',
+      'rgba(255, 195, 75, 0.08)',
+      'rgba(70, 224, 168, 0.08)',
+      'rgba(82, 196, 255, 0.08)',
+      'rgba(176, 130, 255, 0.08)'
+    ];
+    for (let i = 0; i < LANES; i++) {
+      const lx = m.padX + i * m.laneW + 3;
+      const lw = m.laneW - 6;
+      drawRoundedRect(lx, 10, lw, H - 20, 16);
+      ctx.fillStyle = laneTints[i];
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // 3. Danger Line near top
+    const anyNearDanger = state.tiles.some(t => t.landed && t.y - m.tileH / 2 < m.dangerY + m.tileH * 1.15);
+    ctx.save();
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -now * 24;
+    ctx.strokeStyle = anyNearDanger
+      ? `rgba(255, 77, 132, ${0.55 + Math.sin(now * 8) * 0.3})`
+      : 'rgba(255, 145, 178, 0.42)';
+    ctx.lineWidth = anyNearDanger ? 3.5 : 2.5;
+    ctx.beginPath();
+    ctx.moveTo(m.padX + 6, m.dangerY);
+    ctx.lineTo(W - m.padX - 6, m.dangerY);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = '800 11px ' + getComputedStyle(document.body).fontFamily;
+    ctx.fillStyle = anyNearDanger ? '#ff3d7b' : 'rgba(214, 104, 143, 0.72)';
+    ctx.textAlign = 'right';
+    ctx.fillText('☁️ 彩虹安全线', W - m.padX - 10, m.dangerY - 6);
+    ctx.restore();
+
+    // 4. Rainbow Burst Shockwaves
+    state.rainbowWaves.forEach(w => {
+      const colors = ['#ff5d9e', '#ffb72b', '#ffe94a', '#37e09d', '#3cb4ff', '#a678ff'];
+      colors.forEach((col, i) => {
+        const rr = w.r - i * 8;
+        if (rr <= 0) return;
+        ctx.save();
+        ctx.globalAlpha = w.alpha * 0.75;
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 7;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, rr, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      });
+    });
+
+    // 5. Phonics Candy Tiles
+    const neededChunk = (state.currentWord && !state.wordLocked)
+      ? state.currentWord.chunks[state.slotIndex]
+      : null;
+
+    state.tiles.forEach(t => {
+      drawPhonicsTile(t, m, now, t.chunk === neededChunk);
+    });
+
+    // 6. Star Rain Golden Stars
+    state.starRainItems.forEach(s => {
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(s.rot);
+      // Glow halo
+      const glow = ctx.createRadialGradient(0, 0, 4, 0, 0, s.size * 1.45);
+      glow.addColorStop(0, 'rgba(255, 224, 71, 0.75)');
+      glow.addColorStop(1, 'rgba(255, 224, 71, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, s.size * 1.45, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawStarShape(0, 0, 5, s.size, s.size * 0.48);
+      const sg = ctx.createLinearGradient(0, -s.size, 0, s.size);
+      sg.addColorStop(0, '#fff799');
+      sg.addColorStop(0.55, '#ffd026');
+      sg.addColorStop(1, '#ff9900');
+      ctx.fillStyle = sg;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 7. Flying Snapped Candy Tiles
+    state.flyingTiles.forEach(f => {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      const sc = 1 - f.t * 0.28;
+      ctx.scale(sc, sc);
+      drawRoundedRect(-30, -24, 60, 48, 15);
+      ctx.fillStyle = f.pal.top;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '900 22px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(f.chunk, 0, 1);
+      ctx.restore();
+    });
+
+    // 8. Confetti Particles
+    state.particles.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'star') {
+        drawStarShape(0, 0, 5, p.size * 1.2, p.size * 0.55);
+        ctx.fill();
+      } else if (p.shape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.7, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+      }
+      ctx.restore();
+    });
+
+    // 9. Floating Score Popups
+    state.popups.forEach(p => {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, p.life * 1.6);
+      ctx.font = '900 18px ' + getComputedStyle(document.body).fontFamily;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeText(p.text, p.x, p.y);
+      ctx.fillStyle = p.color;
+      ctx.fillText(p.text, p.x, p.y);
+      ctx.restore();
+    });
+  }
+
+  function drawPhonicsTile(t, m, now, isNeeded) {
+    const cat = getChunkCategory(t.chunk);
+    const pal = CHUNK_STYLES[cat];
+    const w = m.tileW;
+    const h = m.tileH;
+
+    ctx.save();
+    const wobbleX = t.wobble > 0 ? Math.sin(t.wobble * Math.PI * 5) * 8 * t.wobble : 0;
+    ctx.translate(t.x + wobbleX, t.y);
+
+    // Squash & stretch when landing
+    if (t.squash > 0) {
+      const s = Math.sin(t.squash * Math.PI) * 0.16;
+      ctx.scale(1 + s, 1 - s);
+    }
+
+    // Hint Rainbow Halo!
+    if (t.hinted) {
+      const pulseR = Math.max(w, h) * (0.64 + Math.sin(now * 8) * 0.07);
+      const grad = ctx.createRadialGradient(0, 0, pulseR * 0.3, 0, 0, pulseR * 1.25);
+      grad.addColorStop(0, 'rgba(255, 232, 77, 0.75)');
+      grad.addColorStop(0.5, 'rgba(255, 105, 180, 0.5)');
+      grad.addColorStop(1, 'rgba(72, 219, 251, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, pulseR * 1.25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Rotating rainbow ring
+      ctx.save();
+      ctx.rotate(now * 2.5);
+      ctx.strokeStyle = '#ff4b91';
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 8]);
+      drawRoundedRect(-w / 2 - 7, -h / 2 - 7, w + 14, h + 14, 20);
+      ctx.stroke();
+      ctx.restore();
+    } else if (t.isGolden) {
+      const g = ctx.createRadialGradient(0, 0, 8, 0, 0, w * 0.75);
+      g.addColorStop(0, 'rgba(255, 230, 80, 0.65)');
+      g.addColorStop(1, 'rgba(255, 230, 80, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(0, 0, w * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft Drop Shadow
+    drawRoundedRect(-w / 2, -h / 2 + 5, w, h, 17);
+    ctx.fillStyle = 'rgba(43, 56, 112, 0.16)';
+    ctx.fill();
+
+    // Candy Bottom Bevel
+    drawRoundedRect(-w / 2, -h / 2 + 2, w, h, 16);
+    ctx.fillStyle = pal.rim;
+    ctx.fill();
+
+    // Main Glossy Candy Body
+    const bodyGrad = ctx.createLinearGradient(0, -h / 2, 0, h / 2 - 3);
+    bodyGrad.addColorStop(0, pal.top);
+    bodyGrad.addColorStop(1, pal.bot);
+    drawRoundedRect(-w / 2, -h / 2 - 2, w, h - 2, 16);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    // Crisp White Sugar Border
+    ctx.lineWidth = t.hinted ? 3.5 : 2.5;
+    ctx.strokeStyle = t.hinted ? '#fff699' : 'rgba(255, 255, 255, 0.9)';
+    ctx.stroke();
+
+    // Glossy Candy Top Reflection Pill
+    drawRoundedRect(-w / 2 + 7, -h / 2 + 2, w - 14, Math.max(8, h * 0.24), 8);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
+    ctx.fill();
+
+    // Cute Sparkle Dot in corner
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.beginPath();
+    ctx.arc(w / 2 - 11, -h / 2 + 10, 3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle sparkle accent for needed block in slow mode (gentle extra friendliness)
+    if (isNeeded && state.speedKey === 'slow' && !t.hinted) {
+      ctx.strokeStyle = `rgba(255, 255, 255, ${0.4 + Math.sin(now * 6) * 0.3})`;
+      ctx.lineWidth = 2;
+      drawRoundedRect(-w / 2 - 3, -h / 2 - 5, w + 6, h + 4, 18);
+      ctx.stroke();
+    }
+
+    // Phonics Chunk Text
+    const fontSize = Math.round(Math.min(h * 0.52, t.chunk.length >= 3 ? w * 0.34 : w * 0.44));
+    ctx.font = `900 ${fontSize}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.18)';
+    ctx.fillText(t.chunk, 0, 1);
+    ctx.fillStyle = pal.text;
+    ctx.fillText(t.chunk, 0, -1);
+
+    // Floating Hint Tag above hinted tile
+    if (t.hinted) {
+      const bob = Math.sin(now * 9) * 4;
+      const tagY = -h / 2 - 22 + bob;
+      drawRoundedRect(-30, tagY - 12, 60, 22, 11);
+      ctx.fillStyle = '#ff4b8b';
+      ctx.fill();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = `900 12px ${getComputedStyle(document.body).fontFamily}`;
+      ctx.fillText('点我! 👇', 0, tagY - 0.5);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(timestamp) {
+    if (!state.lastTime) state.lastTime = timestamp;
+    const dt = Math.min(0.05, (timestamp - state.lastTime) / 1000);
+    state.lastTime = timestamp;
+
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  /* =========================================================
+   * 13. EVENT LISTENERS
+   * ========================================================= */
+  canvas.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    handleCanvasPointer(e.clientX, e.clientY);
+  });
+
+  document.querySelectorAll('.lane-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      audio.ensureCtx();
+      selectLane(Number(btn.dataset.lane));
+    });
+  });
+
+  window.addEventListener('keydown', e => {
+    if (e.key >= '1' && e.key <= '5') {
+      e.preventDefault();
+      audio.ensureCtx();
+      selectLane(Number(e.key) - 1);
+    } else if (e.code === 'Space' || e.key === 'r' || e.key === 'R') {
+      if (state.phase === 'playing') {
+        e.preventDefault();
+        announceCurrentWord(true);
+      }
+    } else if (e.key === 'h' || e.key === 'H') {
+      if (state.phase === 'playing') {
+        e.preventDefault();
+        triggerHint();
+      }
+    } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (state.phase === 'playing') togglePause(true);
+      else if (state.phase === 'paused') togglePause(false);
+    }
+  });
+
+  function togglePause(pause) {
+    if (pause && state.phase === 'playing') {
+      state.phase = 'paused';
+      els.pauseOverlay.classList.remove('hidden');
+    } else if (!pause && state.phase === 'paused') {
+      state.phase = 'playing';
+      els.pauseOverlay.classList.add('hidden');
+      state.lastTime = performance.now();
+    }
+  }
+
+  els.startGameBtn.addEventListener('click', () => {
+    audio.playWorldClear();
+    startAdventure(state.selectedStartWorld, true);
+  });
+
+  els.speakBigBtn.addEventListener('click', () => { audio.ensureCtx(); announceCurrentWord(true); });
+  els.topSpeakBtn.addEventListener('click', () => { audio.ensureCtx(); announceCurrentWord(true); });
+  els.clueIllustration.addEventListener('click', () => { audio.ensureCtx(); announceCurrentWord(true); });
+  els.cloudMascot.addEventListener('click', () => { audio.ensureCtx(); announceCurrentWord(true); });
+  els.hintBtn.addEventListener('click', () => { audio.ensureCtx(); triggerHint(); });
+
+  els.soundBtn.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    els.soundBtn.textContent = audio.enabled ? '🎵' : '🔇';
+    if (audio.enabled) audio.playStepPop(1);
+    else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+  });
+
+  els.pauseBtn.addEventListener('click', () => {
+    if (state.phase === 'playing') togglePause(true);
+    else if (state.phase === 'paused') togglePause(false);
+  });
+  els.resumeBtn.addEventListener('click', () => togglePause(false));
+  els.restartWorldBtn.addEventListener('click', () => startAdventure(state.worldIdx, false));
+  els.backMenuBtn.addEventListener('click', returnToMenu);
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+   * 14. BOOT
+   * ========================================================= */
+  buildStartScreen();
+  renderHearts();
+  // Preview cute sheep illustration in background before start
+  els.clueIllustration.innerHTML = WORD_SVGS.sheep;
+  state.currentWord = WORD_BANK.sheep;
+  renderWordTray(false);
+  resizeCanvas();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>词根活字铺 · WordForge</title>
+<link rel="stylesheet" href="style-pack/entry.css" data-ga-style />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<!-- Top HUD: clear, instant status -->
+<header id="hud" class="ga-hud">
+  <div class="hud-left">
+    <a class="ga-button hud-btn" href="../../index.html" style="text-decoration:none;display:inline-flex;align-items:center;">← 大厅</a>
+    <div id="hearts" class="hearts-meter" title="剩余生命"></div>
+    <div id="stageBadge" class="hud-pill stage-pill"></div>
+    <div id="progressPill" class="hud-pill"></div>
+  </div>
+  <div class="hud-mid">
+    <div id="comboWrap" class="combo-wrap">
+      <span id="comboText" class="combo-text"></span>
+      <div class="fever-track"><i id="feverFill"></i></div>
+    </div>
+    <div id="scorePill" class="hud-pill score-pill"></div>
+  </div>
+  <div class="hud-right">
+    <button id="bookBtn" class="ga-button hud-btn" type="button"></button>
+    <button id="langBtn" class="ga-button hud-btn" type="button"></button>
+    <button id="muteBtn" class="ga-button hud-btn" type="button"></button>
+    <button id="pauseBtn" class="ga-button hud-btn" type="button"></button>
+  </div>
+</header>
+
+<main id="world">
+  <!-- Paper-cut theatre backdrop -->
+  <svg id="stageBackdrop" viewBox="0 0 1280 746" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="0" y="0" width="1280" height="746" fill="#dbbd93" />
+    <ellipse cx="640" cy="180" rx="540" ry="230" fill="#fff0cc" opacity="0.58" />
+    <path d="M-40 430 Q320 310 680 390 T1320 370 L1320 520 L-40 520 Z" fill="#b78961" stroke="#382d31" stroke-width="3" opacity="0.65" />
+    <path d="M-40 465 Q360 390 760 445 T1320 435 L1320 520 L-40 520 Z" fill="#b78961" stroke="#382d31" stroke-width="3" />
+    <rect x="0" y="0" width="1280" height="20" fill="#a1432f" />
+    <path d="M0 20 Q40 36 80 20 T160 20 T240 20 T320 20 T400 20 T480 20 T560 20 T640 20 T720 20 T800 20 T880 20 T960 20 T1040 20 T1120 20 T1200 20 T1280 20" fill="#a1432f" stroke="#382d31" stroke-width="3" />
+    <rect x="0" y="438" width="1280" height="308" fill="#b78961" stroke="#382d31" stroke-width="4" />
+    <rect x="0" y="438" width="1280" height="14" fill="#f7e6c3" opacity="0.34" />
+  </svg>
+
+  <img class="stage-prop grove-left" src="assets/style-paper-cut-theatre/grove.png" alt="" draggable="false" aria-hidden="true" />
+  <img class="stage-prop tree-right" src="assets/style-paper-cut-theatre/tree.png" alt="" draggable="false" aria-hidden="true" />
+
+  <!-- Fever banner -->
+  <div id="feverBanner" class="fever-banner" hidden></div>
+
+  <!-- Printed word banners -->
+  <div id="banners" class="banners-line"></div>
+
+  <!-- Midground: queue, active customer, real-time order bubble -->
+  <section id="stageMid">
+    <div id="queueBox" class="queue-box">
+      <div id="queueLabel" class="queue-label"></div>
+      <div id="queue" class="queue-cast"></div>
+    </div>
+
+    <div id="customer" class="customer-stage">
+      <div id="vipCrown" class="vip-badge" hidden></div>
+      <div id="customerArt" class="puppet-wrap"></div>
+    </div>
+
+    <div id="bubble" class="ga-dialogue order-bubble">
+      <div class="bubble-head">
+        <span id="whoName" class="who-name"></span>
+        <span id="orderRuleHint" class="order-rule-hint"></span>
+        <span id="timerText" class="timer-text"></span>
+      </div>
+      <div class="clue-row">
+        <div id="clueIcons" class="clue-icons" aria-hidden="true"></div>
+        <div class="clue-copy">
+          <div id="wantClue" class="want-clue"></div>
+          <div id="wantSub" class="want-sub"></div>
+        </div>
+      </div>
+      <div class="patience-bar" id="patienceBar"><i></i></div>
+    </div>
+
+    <!-- Floating feedback toast -->
+    <div id="ruling" class="ga-toast ruling-toast" aria-live="polite" hidden>
+      <div id="rulingMain" class="ruling-main"></div>
+      <button id="speakBtn" class="ga-button speak-btn" type="button" hidden></button>
+    </div>
+
+    <!-- Floating score pops -->
+    <div id="floatLayer" class="float-layer" aria-hidden="true"></div>
+  </section>
+
+  <!-- Counter: Tray 1, Press + Hint/Clear, Tray 2 -->
+  <section id="counter" class="counter-bench">
+    <div id="rackA" class="rack rack-a">
+      <div class="rack-head">
+        <span class="step-num">1</span>
+        <span id="rackALabel" class="rack-label"></span>
+      </div>
+      <div class="tiles"></div>
+    </div>
+
+    <div id="pressArea" class="press-area">
+      <div id="pressBed" class="press-bed">
+        <div class="press-slots">
+          <button id="slotA" class="press-slot" type="button"></button>
+          <div class="press-plus" aria-hidden="true">+</div>
+          <button id="slotB" class="press-slot" type="button"></button>
+        </div>
+        <div id="printedSheet" class="printed-sheet">
+          <div id="printedWord" class="printed-word"></div>
+          <div id="printedDetail" class="printed-detail"></div>
+          <div id="waxSeal" class="wax-seal" aria-hidden="true">✓</div>
+        </div>
+      </div>
+      <div class="press-tools">
+        <button id="hintBtn" class="ga-button tool-btn hint-btn" type="button"></button>
+        <button id="clearBtn" class="ga-button tool-btn" type="button"></button>
+      </div>
+    </div>
+
+    <div id="rackB" class="rack rack-b">
+      <div class="rack-head">
+        <span class="step-num">2</span>
+        <span id="rackBLabel" class="rack-label"></span>
+      </div>
+      <div class="tiles"></div>
+    </div>
+  </section>
+
+  <div id="guidePin" class="guide-pin" hidden></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</main>
+
+<!-- Start Overlay: 3-second crystal-clear onboarding -->
+<div id="startOverlay" class="modal-backdrop">
+  <div class="ga-panel modal-card start-card">
+    <div class="brand-badge">WORDFORGE · v2</div>
+    <h1 id="startTitle"></h1>
+    <p id="startSub" class="start-sub"></p>
+    <div id="howToGrid" class="howto-grid"></div>
+    <div class="mode-row">
+      <span id="speedLabel" class="mode-label"></span>
+      <div id="speedBtns" class="speed-btns"></div>
+    </div>
+    <button id="startBtn" class="ga-button start-cta" data-primary type="button"></button>
+  </div>
+</div>
+
+<!-- Stage Clear Overlay -->
+<div id="stageOverlay" class="modal-backdrop" hidden>
+  <div class="ga-panel modal-card">
+    <div id="stageStamp" class="end-stamp"></div>
+    <h2 id="stageClearTitle"></h2>
+    <p id="stageClearDesc" class="stage-desc"></p>
+    <div id="stageWords" class="end-words"></div>
+    <div class="modal-actions">
+      <button id="nextStageBtn" class="ga-button start-cta" data-primary type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Wordbook / Pause Modal -->
+<div id="bookOverlay" class="modal-backdrop" hidden>
+  <div class="ga-panel modal-card book-card">
+    <h2 id="bookTitle"></h2>
+    <p id="bookHint" class="stage-desc"></p>
+    <div id="bookList" class="book-list"></div>
+    <div class="modal-actions">
+      <button id="closeBookBtn" class="ga-button" data-primary type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div id="pauseOverlay" class="modal-backdrop" hidden>
+  <div class="ga-panel modal-card pause-card">
+    <h2 id="pauseTitle"></h2>
+    <div class="modal-actions">
+      <button id="resumeBtn" class="ga-button" data-primary type="button"></button>
+      <button id="pauseRestartBtn" class="ga-button" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<!-- Final End Overlay -->
+<div id="endOverlay" class="modal-backdrop" hidden>
+  <div class="ga-panel modal-card end-card">
+    <div id="endStamp" class="end-stamp"></div>
+    <h2 id="endTitle"></h2>
+    <div class="end-stats">
+      <p id="endScore"></p>
+      <p id="endCombo"></p>
+      <p id="endCount"></p>
+    </div>
+    <h3 id="endWordsTitle" class="end-words-title"></h3>
+    <div id="endWords" class="end-words"></div>
+    <div class="modal-actions">
+      <button id="againBtn" class="ga-button start-cta" data-primary type="button"></button>
+      <button id="copyBtn" class="ga-button" type="button"></button>
+    </div>
+  </div>
+</div>
+
+<script src="audio.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

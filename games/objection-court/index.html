@@ -1,0 +1,3753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>异议！语病法庭 · Objection! English Court</title>
+  <style>
+    :root {
+      --bg-velvet-dark: #16060b;
+      --bg-velvet-mid: #330c16;
+      --bg-velvet-light: #4e1422;
+      --wood-dark: #2c140a;
+      --wood-mid: #532a16;
+      --wood-light: #764023;
+      --gold-bright: #ffe694;
+      --gold: #f2bc41;
+      --gold-deep: #b87e16;
+      --crimson: #e32636;
+      --crimson-dark: #9c0f1d;
+      --blue-court: #1b65d6;
+      --blue-deep: #0e3270;
+      --emerald: #19c37d;
+      --ink: #12090d;
+      --panel-bg: rgba(11, 16, 30, 0.94);
+      --panel-border: #f0be4a;
+      --text-main: #fff9ef;
+      --text-muted: #b7c2d9;
+      --shadow-comic: 4px 4px 0 #12090d;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-velvet-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--gold-bright);
+      outline-offset: 2px;
+    }
+
+    /* ======================== APP SHELL ======================== */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% 24%, rgba(255, 206, 110, 0.16), transparent 65%),
+        repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0px, rgba(0, 0, 0, 0.22) 22px, rgba(255, 190, 120, 0.03) 22px, rgba(255, 190, 120, 0.03) 44px),
+        linear-gradient(180deg, #24070f 0%, #3b0e1a 46%, #1f070e 100%);
+    }
+
+    #app.shake-hard {
+      animation: screenShakeHard 0.48s cubic-bezier(.36, .07, .19, .97) both;
+    }
+    #app.shake-light {
+      animation: screenShakeLight 0.34s cubic-bezier(.36, .07, .19, .97) both;
+    }
+
+    @keyframes screenShakeHard {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      12% { transform: translate(-11px, -7px) rotate(-1deg); }
+      25% { transform: translate(11px, 6px) rotate(1deg); }
+      38% { transform: translate(-9px, 5px) rotate(-0.8deg); }
+      52% { transform: translate(8px, -6px) rotate(0.6deg); }
+      68% { transform: translate(-5px, 3px) rotate(-0.3deg); }
+      84% { transform: translate(3px, -2px) rotate(0deg); }
+    }
+
+    @keyframes screenShakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      20% { transform: translate(-6px, 3px); }
+      45% { transform: translate(6px, -3px); }
+      70% { transform: translate(-4px, 2px); }
+    }
+
+    /* ======================== TOP HUD ======================== */
+    .top-bar {
+      position: relative;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background: linear-gradient(180deg, rgba(16, 7, 12, 0.96), rgba(26, 10, 16, 0.92));
+      border-bottom: 2.5px solid var(--gold-deep);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.55);
+      flex-shrink: 0;
+    }
+
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-center {
+      flex: 1;
+      justify-content: center;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(242, 188, 65, 0.45);
+      color: var(--gold-bright);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .back-link:hover {
+      background: rgba(242, 188, 65, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .case-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #681326, #3d0915);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-bright);
+      font-size: 12.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      box-shadow: 0 2px 0 #12090d;
+    }
+
+    /* Patience Badges */
+    .hud-meter {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.36);
+      border: 1.5px solid rgba(242, 188, 65, 0.35);
+      border-radius: 10px;
+      padding: 5px 10px;
+    }
+
+    .meter-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--gold-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .patience-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff0a8, #e6a222 65%, #995d0a);
+      border: 1.5px solid #12090d;
+      box-shadow: 0 1px 4px rgba(242, 188, 65, 0.5);
+      font-size: 12px;
+      transition: transform 0.25s, opacity 0.25s, filter 0.25s;
+    }
+
+    .badge-icon.lost {
+      background: #2c2428;
+      opacity: 0.32;
+      filter: grayscale(1);
+      transform: scale(0.84);
+      box-shadow: none;
+    }
+
+    .badge-icon.shatter {
+      animation: badgeShatter 0.5s ease-out forwards;
+    }
+
+    @keyframes badgeShatter {
+      0% { transform: scale(1.35) rotate(0deg); filter: brightness(2); }
+      45% { transform: scale(0.95) rotate(-18deg); background: #e32636; }
+      100% { transform: scale(0.84) rotate(12deg); opacity: 0.32; filter: grayscale(1); }
+    }
+
+    /* Credibility HP Bar */
+    .hp-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 170px;
+      max-width: 260px;
+      flex: 1;
+    }
+
+    .hp-track {
+      position: relative;
+      flex: 1;
+      height: 14px;
+      background: #170a0f;
+      border-radius: 999px;
+      border: 2px solid #f0be4a;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.8);
+    }
+
+    .hp-trail {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      background: #fff3c4;
+      transition: width 0.55s ease 0.18s;
+    }
+
+    .hp-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 100%;
+      background: linear-gradient(90deg, #ff4757 0%, #ff7f50 55%, #ffd32a 100%);
+      transition: width 0.28s cubic-bezier(.22, 1, .36, 1);
+      box-shadow: 0 0 10px rgba(255, 90, 90, 0.6);
+    }
+
+    .hp-text {
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #ffd36b;
+      min-width: 36px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Score & Toggles */
+    .score-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.38);
+      border: 1.5px solid rgba(242, 188, 65, 0.4);
+      border-radius: 10px;
+      padding: 4px 10px;
+      white-space: nowrap;
+    }
+
+    .score-val {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .combo-pill {
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff7b00, #e32636);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.3px;
+      box-shadow: 0 2px 0 #12090d;
+      transition: transform 0.18s;
+    }
+    .combo-pill.pop {
+      animation: comboPop 0.36s cubic-bezier(.18, 1.4, .35, 1);
+    }
+    @keyframes comboPop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.42) rotate(-4deg); }
+      100% { transform: scale(1); }
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: var(--gold);
+    }
+    .icon-btn.off {
+      opacity: 0.5;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* ======================== COURTROOM STAGE ======================== */
+    .stage-container {
+      position: relative;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .court-theater {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* Dramatic spotlights */
+    .spotlight {
+      position: absolute;
+      top: -12%;
+      width: 52%;
+      height: 115%;
+      pointer-events: none;
+      opacity: 0.42;
+      transition: opacity 0.35s, filter 0.35s;
+    }
+    .spotlight.left {
+      left: 5%;
+      background: conic-gradient(from 160deg at 30% 0%, transparent 0deg, rgba(255, 224, 150, 0.32) 18deg, rgba(255, 224, 150, 0.08) 38deg, transparent 52deg);
+    }
+    .spotlight.right {
+      right: 5%;
+      background: conic-gradient(from 150deg at 70% 0%, transparent 0deg, rgba(255, 224, 150, 0.08) 12deg, rgba(255, 224, 150, 0.32) 32deg, transparent 50deg);
+    }
+    .court-theater.dramatic .spotlight {
+      opacity: 0.78;
+      filter: hue-rotate(-25deg) saturate(1.5);
+    }
+
+    /* Velvet curtains & wood gallery */
+    .curtain {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 11%;
+      min-width: 48px;
+      max-width: 130px;
+      pointer-events: none;
+      z-index: 2;
+      background: repeating-linear-gradient(
+        90deg,
+        #4e0f1e 0px,
+        #72182d 12px,
+        #320813 24px
+      );
+      box-shadow: inset -12px 0 24px rgba(0, 0, 0, 0.65);
+    }
+    .curtain.left {
+      left: 0;
+      border-right: 3px solid var(--gold-deep);
+    }
+    .curtain.right {
+      right: 0;
+      border-left: 3px solid var(--gold-deep);
+      box-shadow: inset 12px 0 24px rgba(0, 0, 0, 0.65);
+    }
+
+    /* Courtroom back woodwork & crest */
+    .court-backwall {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    .court-crest-bg {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 120px;
+      opacity: 0.14;
+    }
+
+    .wainscot {
+      height: 40%;
+      background:
+        repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0 4px, transparent 4px 86px),
+        linear-gradient(180deg, #4b2413 0%, #34170b 100%);
+      border-top: 5px solid var(--gold-deep);
+      box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Speedlines overlay */
+    .speedlines-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 6;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .speedlines-layer.active {
+      opacity: 1;
+      animation: speedSpin 0.24s steps(3) infinite;
+    }
+    @keyframes speedSpin {
+      0% { transform: scale(1.06) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(3deg); }
+      100% { transform: scale(1.06) rotate(-2deg); }
+    }
+
+    /* Witness Character + Stand */
+    .witness-zone {
+      position: relative;
+      z-index: 8;
+      width: min(500px, 92vw);
+      height: 100%;
+      max-height: 370px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+    }
+
+    .witness-speech-tag {
+      position: absolute;
+      top: 14px;
+      right: 10px;
+      z-index: 14;
+      padding: 6px 12px;
+      border-radius: 12px;
+      background: #fff9ec;
+      color: var(--ink);
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 12.5px;
+      font-weight: 900;
+      opacity: 0;
+      transform: scale(0.75) translateY(8px);
+      transition: opacity 0.2s, transform 0.24s cubic-bezier(.18, 1.4, .35, 1);
+      pointer-events: none;
+      max-width: 210px;
+      text-align: center;
+    }
+    .witness-speech-tag.show {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .character-stage {
+      position: relative;
+      width: 265px;
+      height: 235px;
+      margin-bottom: -24px;
+      z-index: 9;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: center bottom;
+      transition: transform 0.25s ease;
+    }
+
+    .character-stage svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Character Animations */
+    .char-body-group {
+      transform-origin: 140px 230px;
+      animation: idleBreath 2.8s ease-in-out infinite;
+    }
+    .character-stage.expr-smug .char-body-group {
+      animation: smugSway 2.2s ease-in-out infinite;
+    }
+    .character-stage.expr-shocked .char-body-group {
+      animation: shockTremble 0.14s linear infinite;
+    }
+    .character-stage.expr-defeated .char-body-group {
+      animation: defeatedSlump 2.6s ease-in-out infinite;
+      transform: translateY(14px) rotate(-4deg);
+    }
+
+    @keyframes idleBreath {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.012); }
+    }
+    @keyframes smugSway {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-4px) rotate(1.8deg); }
+    }
+    @keyframes shockTremble {
+      0% { transform: translate(-3px, -2px); }
+      50% { transform: translate(3px, 1px); }
+      100% { transform: translate(-2px, 2px); }
+    }
+    @keyframes defeatedSlump {
+      0%, 100% { transform: translateY(15px) rotate(-4deg); }
+      50% { transform: translateY(19px) rotate(-5.5deg); }
+    }
+
+    /* Talk animation toggled during typewriter */
+    .character-stage.talking .mouth-talk {
+      animation: mouthTalk 0.18s steps(2) infinite;
+      transform-origin: center;
+    }
+    @keyframes mouthTalk {
+      0% { transform: scaleY(0.45); }
+      100% { transform: scaleY(1.25); }
+    }
+
+    /* Sweat & Stars */
+    .sweat-drop {
+      animation: sweatFall 0.85s ease-in infinite;
+    }
+    .sweat-drop.delay {
+      animation-delay: 0.42s;
+    }
+    @keyframes sweatFall {
+      0% { transform: translateY(-6px); opacity: 0; }
+      25% { opacity: 1; }
+      100% { transform: translateY(16px); opacity: 0; }
+    }
+
+    .dizzy-stars {
+      transform-origin: 140px 36px;
+      animation: spinStars 2.4s linear infinite;
+    }
+    @keyframes spinStars {
+      0% { transform: rotate(0deg) scale(1); }
+      50% { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    /* Expression visibility toggle inside character SVG */
+    .face-normal, .face-smug, .face-shocked, .face-defeated { display: none; }
+    .character-stage.expr-normal .face-normal { display: block; }
+    .character-stage.expr-smug .face-smug { display: block; }
+    .character-stage.expr-shocked .face-shocked { display: block; }
+    .character-stage.expr-defeated .face-defeated { display: block; }
+
+    /* Witness Stand (Rich Walnut Wood) */
+    .witness-stand {
+      position: relative;
+      z-index: 11;
+      width: 100%;
+      max-width: 440px;
+      height: 92px;
+      background:
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0 3px, rgba(0, 0, 0, 0.12) 3px 9px),
+        linear-gradient(180deg, #743e21 0%, #502713 24%, #3c1b0c 100%);
+      border-top: 9px solid #8d502d;
+      border-left: 3px solid var(--ink);
+      border-right: 3px solid var(--ink);
+      border-radius: 10px 10px 0 0;
+      box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.55), inset 0 3px 0 rgba(255, 222, 165, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .witness-stand::before {
+      content: "";
+      position: absolute;
+      top: -13px;
+      left: -14px;
+      right: -14px;
+      height: 15px;
+      background: linear-gradient(180deg, #a66238, #6c371c);
+      border: 2.5px solid var(--ink);
+      border-radius: 6px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    }
+
+    .stand-crest {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #2b1208, #1c0b05);
+      border: 2px solid var(--gold);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 230, 148, 0.35);
+    }
+
+    .stand-crest span {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 1px;
+    }
+
+    .stand-mic {
+      position: absolute;
+      top: -42px;
+      left: 56px;
+      width: 34px;
+      height: 44px;
+      pointer-events: none;
+    }
+
+    /* ======================== DIALOGUE & ACTION CONSOLE ======================== */
+    .court-console {
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #2a140c 0%, #150906 100%);
+      border-top: 4px solid var(--gold-deep);
+      padding: 10px 18px 14px;
+      box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .console-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Dialogue Box */
+    .dialogue-box {
+      position: relative;
+      background: var(--panel-bg);
+      border: 2.5px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 16px 18px 14px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.65), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      min-height: 112px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .dialogue-header {
+      position: absolute;
+      top: -15px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .speaker-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 14px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1b5fd1, #0d3170);
+      border: 2px solid var(--gold-bright);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      box-shadow: 3px 3px 0 var(--ink);
+      pointer-events: auto;
+    }
+    .speaker-badge.witness {
+      background: linear-gradient(135deg, #c21d33, #6d0b1a);
+    }
+    .speaker-badge.judge {
+      background: linear-gradient(135deg, #b87e16, #6e4506);
+    }
+
+    .dialogue-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .statement-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #131c31;
+      border: 1.5px solid rgba(242, 188, 65, 0.65);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .reexam-chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #8a1626;
+      border: 1.5px solid #ffd36b;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      display: none;
+    }
+    .reexam-chip.show { display: inline-flex; }
+
+    .tts-mini-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(27, 101, 214, 0.85);
+      border: 1.5px solid #96c4ff;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 800;
+      transition: transform 0.12s, background 0.15s;
+    }
+    .tts-mini-btn:hover {
+      background: #2b7bf5;
+      transform: translateY(-1px);
+    }
+
+    /* Tension Countdown Bar */
+    .timer-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      margin-bottom: 8px;
+    }
+
+    .timer-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .timer-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #19c37d, #ffd32a);
+      transform-origin: left center;
+      transition: background 0.25s;
+    }
+    .timer-fill.warn {
+      background: linear-gradient(90deg, #ff9f1a, #ffd32a);
+    }
+    .timer-fill.danger {
+      background: linear-gradient(90deg, #ff2e4c, #ff6b6b);
+      animation: dangerPulse 0.45s ease-in-out infinite alternate;
+    }
+    @keyframes dangerPulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.45); }
+    }
+
+    .timer-num {
+      font-size: 12.5px;
+      font-weight: 900;
+      min-width: 44px;
+      text-align: right;
+      color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-num.danger {
+      color: #ff6275;
+    }
+
+    .testimony-en {
+      font-size: clamp(18px, 2.25vw, 24px);
+      font-weight: 800;
+      line-height: 1.38;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+      min-height: 32px;
+    }
+
+    .testimony-en .cursor {
+      display: inline-block;
+      width: 9px;
+      height: 20px;
+      margin-left: 3px;
+      vertical-align: -2px;
+      background: var(--gold);
+      animation: blinkCursor 0.7s steps(2) infinite;
+    }
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .testimony-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint-tag {
+      color: #ffd36b;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    /* ======================== ACTION DOCK ======================== */
+    .action-dock {
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .judge-buttons {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-objection {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 15px 20px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ff3b4e 0%, #d41528 55%, #9e0b1a 100%);
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink), 0 0 22px rgba(255, 59, 78, 0.45), inset 0 2px 0 rgba(255, 220, 150, 0.55);
+      color: #fff;
+      font-size: clamp(17px, 2vw, 22px);
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+    }
+    .btn-objection:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink), 0 0 28px rgba(255, 65, 84, 0.65), inset 0 2px 0 rgba(255, 220, 150, 0.65);
+    }
+    .btn-objection:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .btn-pass {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 15px 18px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #2c74e6 0%, #174da8 58%, #0e3270 100%);
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink), inset 0 2px 0 rgba(175, 215, 255, 0.45);
+      color: #fff;
+      font-size: clamp(15px, 1.7vw, 18px);
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      text-shadow: 1.5px 1.5px 0 var(--ink);
+      transition: transform 0.08s, box-shadow 0.08s, filter 0.15s;
+    }
+    .btn-pass:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--ink), inset 0 2px 0 rgba(175, 215, 255, 0.55);
+    }
+    .btn-pass:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .kbd-hint {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #ffe9a8;
+      text-shadow: none;
+    }
+
+    /* Rebuttal Cards */
+    .rebuttal-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rebuttal-panel.active { display: flex; }
+
+    .rebuttal-prompt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--gold-bright);
+    }
+
+    .rebuttal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .rebuttal-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      text-align: left;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: linear-gradient(180deg, #1b2847 0%, #101930 100%);
+      border: 2.5px solid #4e73b8;
+      box-shadow: 0 4px 0 var(--ink);
+      color: #fff;
+      transition: transform 0.12s, border-color 0.15s, background 0.15s;
+    }
+    .rebuttal-card:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, #263963 0%, #162342 100%);
+    }
+    .rebuttal-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+    .rebuttal-card .card-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--gold);
+      color: var(--ink);
+      font-size: 12px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .rebuttal-card .card-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      width: 100%;
+    }
+    .rebuttal-card .card-tag {
+      font-size: 11px;
+      color: #9ec0ff;
+      font-weight: 700;
+    }
+    .rebuttal-card .card-text {
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.32;
+      color: #fff;
+    }
+    .rebuttal-card.wrong-picked {
+      opacity: 0.48;
+      border-color: #d9384a;
+      background: #2a1219;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+    .rebuttal-card.correct-picked {
+      border-color: #2ce69b;
+      background: linear-gradient(180deg, #134a35, #0c2e21);
+      box-shadow: 0 0 18px rgba(44, 230, 155, 0.45);
+    }
+
+    /* Ruling Feedback Bar */
+    .ruling-panel {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, rgba(19, 34, 61, 0.96), rgba(14, 22, 40, 0.98));
+      border: 2.5px solid var(--emerald);
+      box-shadow: 0 4px 0 var(--ink);
+    }
+    .ruling-panel.active { display: flex; }
+    .ruling-panel.penalty-mode {
+      border-color: #ff4757;
+      background: linear-gradient(135deg, rgba(64, 16, 26, 0.96), rgba(32, 10, 16, 0.98));
+    }
+
+    .ruling-content {
+      flex: 1;
+      min-width: 0;
+    }
+    .ruling-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: #6ef7be;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ruling-panel.penalty-mode .ruling-title {
+      color: #ff8b97;
+    }
+    .ruling-fix {
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+    .ruling-explain {
+      font-size: 12.5px;
+      color: #d6e0f5;
+      line-height: 1.4;
+    }
+
+    .ruling-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-next-ruling {
+      padding: 11px 18px;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #ffd45c, #e09a1e);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 4px 0 var(--ink);
+      color: var(--ink);
+      font-size: 14.5px;
+      font-weight: 900;
+      white-space: nowrap;
+      transition: transform 0.1s;
+    }
+    .btn-next-ruling:hover { transform: translateY(-1px); }
+    .btn-next-ruling:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+
+    /* ======================== DRAMATIC COMIC STAMP & FLASH ======================== */
+    .comic-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .comic-flash.fire {
+      animation: comicFlashAnim 0.42s ease-out forwards;
+    }
+    @keyframes comicFlashAnim {
+      0% { opacity: 0.92; }
+      30% { opacity: 0.35; }
+      100% { opacity: 0; }
+    }
+
+    .stamp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .stamp-overlay.show {
+      animation: stampLife 0.92s cubic-bezier(.16, 1, .3, 1) forwards;
+    }
+    @keyframes stampLife {
+      0% { opacity: 0; transform: scale(2.4) rotate(-14deg); }
+      16% { opacity: 1; transform: scale(0.95) rotate(-7deg); }
+      28% { opacity: 1; transform: scale(1.04) rotate(-8deg); }
+      78% { opacity: 1; transform: scale(1) rotate(-8deg); }
+      100% { opacity: 0; transform: scale(1.14) rotate(-6deg); }
+    }
+
+    .comic-stamp {
+      position: relative;
+      padding: 16px 38px;
+      border-radius: 16px;
+      border: 6px solid var(--ink);
+      box-shadow: 10px 10px 0 var(--ink), 0 0 50px rgba(0, 0, 0, 0.7);
+      text-align: center;
+      transform: skewX(-8deg);
+    }
+    .comic-stamp.red {
+      background: linear-gradient(135deg, #ff3045 0%, #c40e24 100%);
+      color: #fff4b8;
+    }
+    .comic-stamp.gold {
+      background: linear-gradient(135deg, #ffe26a 0%, #f09c14 100%);
+      color: var(--ink);
+    }
+    .comic-stamp.blue {
+      background: linear-gradient(135deg, #2a80ff 0%, #0e3d94 100%);
+      color: #fff;
+    }
+    .comic-stamp.green {
+      background: linear-gradient(135deg, #24d98c 0%, #0e8250 100%);
+      color: #fff;
+    }
+
+    .stamp-en {
+      font-size: clamp(34px, 6vw, 66px);
+      font-weight: 900;
+      line-height: 1;
+      letter-spacing: 2px;
+      -webkit-text-stroke: 2.5px var(--ink);
+      text-shadow: 4px 4px 0 var(--ink);
+    }
+    .comic-stamp.gold .stamp-en {
+      -webkit-text-stroke: 1.5px var(--ink);
+      text-shadow: 3px 3px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .stamp-zh {
+      margin-top: 4px;
+      font-size: clamp(18px, 2.8vw, 28px);
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+
+    /* ======================== MODAL SCREENS (START / VICTORY / DEFEAT) ======================== */
+    .overlay-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(168, 28, 52, 0.45), rgba(14, 4, 8, 0.94) 72%);
+      backdrop-filter: blur(6px);
+      overflow-y: auto;
+    }
+    .overlay-screen.active { display: flex; }
+
+    .screen-card {
+      position: relative;
+      width: min(860px, 96vw);
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      background: linear-gradient(180deg, #1b1020 0%, #100914 100%);
+      border: 3px solid var(--gold);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: 0 18px 55px rgba(0, 0, 0, 0.78), 0 0 0 6px rgba(18, 9, 13, 0.8);
+    }
+
+    /* Start Screen */
+    .start-hero {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .crest-badge {
+      width: 78px;
+      height: 78px;
+      filter: drop-shadow(0 5px 12px rgba(242, 188, 65, 0.45));
+    }
+
+    .game-title {
+      font-size: clamp(26px, 4.2vw, 40px);
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(180deg, #fff8d6 0%, #f7be3d 55%, #d68514 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 #12090d);
+    }
+
+    .game-subtitle {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: #ff8f9c;
+      text-transform: uppercase;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .rule-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(242, 188, 65, 0.35);
+      border-radius: 13px;
+      padding: 13px 14px;
+      text-align: left;
+    }
+    .rule-step {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-bottom: 5px;
+    }
+    .rule-card p {
+      font-size: 12.5px;
+      line-height: 1.48;
+      color: #dbe3f5;
+    }
+
+    .cases-strip {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .case-select-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      text-align: left;
+      transition: border-color 0.15s, transform 0.12s, background 0.15s;
+    }
+    .case-select-btn:hover {
+      border-color: var(--gold);
+      transform: translateY(-2px);
+    }
+    .case-select-btn.selected {
+      border-color: var(--gold-bright);
+      background: linear-gradient(180deg, rgba(227, 38, 54, 0.35), rgba(110, 18, 34, 0.5));
+      box-shadow: 0 0 14px rgba(242, 188, 65, 0.25);
+    }
+    .case-select-btn .cs-num {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--gold-bright);
+    }
+    .case-select-btn .cs-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .case-select-btn .cs-rank {
+      font-size: 11px;
+      color: #6ef7be;
+      font-weight: 800;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 34px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #ff3e50 0%, #cf1225 60%, #990a18 100%);
+      border: 3px solid var(--ink);
+      box-shadow: 0 5px 0 var(--ink), 0 0 24px rgba(255, 62, 80, 0.5);
+      color: #fff7d4;
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.8px;
+      text-shadow: 2px 2px 0 var(--ink);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn-primary-cta:hover {
+      filter: brightness(1.1);
+      transform: translateY(-2px);
+    }
+    .btn-primary-cta:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    .btn-secondary-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 22px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(242, 188, 65, 0.55);
+      color: var(--gold-bright);
+      font-size: 15px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-secondary-cta:hover {
+      background: rgba(242, 188, 65, 0.18);
+    }
+
+    /* Victory / Recap Screen */
+    .verdict-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 18px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #751125, #3a0814);
+      border: 2.5px solid var(--gold);
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .verdict-stamp-text {
+      font-size: clamp(20px, 3vw, 28px);
+      font-weight: 900;
+      color: #ffe680;
+      text-shadow: 2px 2px 0 var(--ink);
+    }
+    .verdict-sub {
+      font-size: 13px;
+      color: #ffd6dc;
+      margin-top: 2px;
+      font-weight: 700;
+    }
+
+    .rank-medallion {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .rank-letter {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fff099, #e69d17);
+      border: 3px solid var(--ink);
+      box-shadow: 3px 3px 0 var(--ink);
+      color: var(--ink);
+      font-size: 32px;
+      font-weight: 900;
+    }
+    .rank-stats {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #f8ebd2;
+      font-weight: 700;
+    }
+
+    .recap-heading {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--gold-bright);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .recap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .recap-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.045);
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .recap-item:hover {
+      border-color: var(--gold);
+      background: rgba(242, 188, 65, 0.09);
+    }
+    .recap-item.clean-item {
+      border-color: rgba(25, 195, 125, 0.35);
+      background: rgba(25, 195, 125, 0.06);
+    }
+
+    .recap-lines {
+      flex: 1;
+      min-width: 0;
+    }
+    .recap-bad {
+      font-size: 13px;
+      color: #ff8f9b;
+      text-decoration: line-through;
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+    .recap-good {
+      font-size: 14.5px;
+      color: #77ffc8;
+      font-weight: 900;
+      margin-bottom: 3px;
+    }
+    .recap-note {
+      font-size: 12px;
+      color: #c8d4eb;
+      line-height: 1.42;
+    }
+    .recap-speak-btn {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      border-radius: 9px;
+      background: rgba(27, 101, 214, 0.78);
+      border: 1.5px solid #96c4ff;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    /* Case Intro Banner Toast */
+    .case-intro-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 25;
+      padding: 9px 20px;
+      border-radius: 12px;
+      background: rgba(14, 10, 22, 0.92);
+      border: 2px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.28s;
+      max-width: 90%;
+    }
+    .case-intro-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .case-intro-banner strong {
+      color: var(--gold-bright);
+      font-size: 14px;
+    }
+    .case-intro-banner span {
+      display: block;
+      font-size: 12px;
+      color: #dce4f5;
+      margin-top: 2px;
+    }
+
+    /* ======================== RESPONSIVE ======================== */
+    @media (max-width: 920px) {
+      .top-bar {
+        flex-wrap: wrap;
+        padding: 7px 10px;
+        gap: 6px;
+      }
+      .hud-center {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .rebuttal-grid {
+        grid-template-columns: 1fr;
+      }
+      .cases-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .rules-grid {
+        grid-template-columns: 1fr;
+      }
+      .ruling-panel {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .ruling-actions {
+        justify-content: flex-end;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .curtain { display: none; }
+      .character-stage {
+        width: 205px;
+        height: 182px;
+        margin-bottom: -20px;
+      }
+      .witness-stand {
+        height: 70px;
+      }
+      .stand-mic {
+        left: 26px;
+        top: -36px;
+      }
+      .court-console {
+        padding: 8px 10px 10px;
+      }
+      .dialogue-box {
+        padding: 15px 12px 11px;
+        min-height: 98px;
+      }
+      .judge-buttons {
+        grid-template-columns: 1.25fr 1fr;
+        gap: 8px;
+      }
+      .btn-objection, .btn-pass {
+        padding: 12px 10px;
+        font-size: 14.5px;
+      }
+      .kbd-hint { display: none; }
+      .screen-card {
+        padding: 18px 16px;
+      }
+      .badge-icon {
+        width: 19px;
+        height: 19px;
+        font-size: 10.5px;
+      }
+      .meter-label { display: none; }
+      .case-pill { font-size: 11.5px; padding: 4px 8px; }
+      .back-link { font-size: 12px; padding: 5px 9px; }
+      .icon-btn { height: 28px; padding: 0 7px; font-size: 11px; }
+    }
+
+    @media (max-height: 740px) and (min-width: 601px) {
+      .character-stage {
+        width: 225px;
+        height: 198px;
+        margin-bottom: -20px;
+      }
+      .witness-stand { height: 74px; }
+      .dialogue-box { min-height: 96px; padding: 14px 16px 10px; }
+      .btn-objection, .btn-pass { padding: 12px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- ======================== TOP HUD ======================== -->
+    <header class="top-bar">
+      <div class="hud-left">
+        <a class="back-link" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+        <div class="case-pill" id="hudCaseBadge">⚖️ CASE 1/5 · 面试现场</div>
+      </div>
+
+      <div class="hud-center">
+        <div class="hud-meter" title="法官耐心值（5枚徽章）">
+          <span class="meter-label">法官耐心</span>
+          <div class="patience-badges" id="patienceBadges"></div>
+        </div>
+
+        <div class="hud-meter hp-wrap" title="证人可信度 HP">
+          <span class="meter-label">证人可信度</span>
+          <div class="hp-track">
+            <div class="hp-trail" id="hpTrail"></div>
+            <div class="hp-fill" id="hpFill"></div>
+          </div>
+          <span class="hp-text" id="hpText">100%</span>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="score-box">
+          <span class="score-val" id="scoreVal">0</span>
+          <span class="combo-pill" id="comboPill">x0</span>
+        </div>
+        <button class="icon-btn" id="btnMute" title="开关音效">🔊 音效</button>
+        <button class="icon-btn" id="btnVoice" title="开关自动英语朗读">🗣️ 自动读</button>
+        <button class="icon-btn" id="btnMenu" title="选择案件/规则">📋 案件</button>
+      </div>
+    </header>
+
+    <!-- ======================== COURTROOM STAGE ======================== -->
+    <main class="stage-container">
+      <section class="court-theater" id="courtTheater">
+        <div class="spotlight left"></div>
+        <div class="spotlight right"></div>
+        <div class="curtain left"></div>
+        <div class="curtain right"></div>
+
+        <!-- Backwall + Subtle Crest -->
+        <div class="court-backwall">
+          <svg class="court-crest-bg" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="52" stroke="#f2bc41" stroke-width="4" />
+            <circle cx="60" cy="60" r="44" stroke="#f2bc41" stroke-width="1.5" stroke-dasharray="4 4" />
+            <path d="M60 22 V92 M36 92 H84 M28 42 H92" stroke="#f2bc41" stroke-width="4" stroke-linecap="round" />
+            <path d="M28 42 L18 68 H38 Z M92 42 L82 68 H102 Z" stroke="#f2bc41" stroke-width="3" fill="rgba(242,188,65,0.22)" />
+          </svg>
+          <div class="wainscot"></div>
+        </div>
+
+        <!-- Comic Speedlines SVG -->
+        <svg class="speedlines-layer" id="speedlines" viewBox="0 0 1200 600" preserveAspectRatio="none" aria-hidden="true">
+          <g stroke="rgba(255, 224, 130, 0.34)" stroke-width="4">
+            <line x1="600" y1="300" x2="0" y2="0" />
+            <line x1="600" y1="300" x2="180" y2="0" />
+            <line x1="600" y1="300" x2="380" y2="0" />
+            <line x1="600" y1="300" x2="540" y2="0" />
+            <line x1="600" y1="300" x2="720" y2="0" />
+            <line x1="600" y1="300" x2="920" y2="0" />
+            <line x1="600" y1="300" x2="1120" y2="0" />
+            <line x1="600" y1="300" x2="1200" y2="100" />
+            <line x1="600" y1="300" x2="1200" y2="260" />
+            <line x1="600" y1="300" x2="1200" y2="420" />
+            <line x1="600" y1="300" x2="1200" y2="600" />
+            <line x1="600" y1="300" x2="980" y2="600" />
+            <line x1="600" y1="300" x2="760" y2="600" />
+            <line x1="600" y1="300" x2="460" y2="600" />
+            <line x1="600" y1="300" x2="220" y2="600" />
+            <line x1="600" y1="300" x2="0" y2="560" />
+            <line x1="600" y1="300" x2="0" y2="380" />
+            <line x1="600" y1="300" x2="0" y2="190" />
+          </g>
+        </svg>
+
+        <!-- Case Intro Floating Banner -->
+        <div class="case-intro-banner" id="caseIntroBanner">
+          <strong id="introBannerTitle">CASE 1 · 面试现场</strong>
+          <span id="introBannerDesc">识破中式英语陷阱，维护英语法庭正义！</span>
+        </div>
+
+        <!-- Witness & Stand -->
+        <div class="witness-zone">
+          <div class="witness-speech-tag" id="witnessQuip">哼，我英语好着呢！</div>
+          <div class="character-stage expr-normal" id="characterStage"></div>
+
+          <div class="witness-stand">
+            <!-- Brass Gooseneck Mic -->
+            <svg class="stand-mic" viewBox="0 0 40 50" fill="none" aria-hidden="true">
+              <path d="M12 46 C12 24, 15 16, 26 11" stroke="#c89e47" stroke-width="4" stroke-linecap="round" />
+              <ellipse cx="29" cy="10" rx="7" ry="5" transform="rotate(-22 29 10)" fill="#2a2d38" stroke="#12090d" stroke-width="2" />
+              <rect x="6" y="42" width="12" height="6" rx="2" fill="#9c7322" stroke="#12090d" stroke-width="2" />
+            </svg>
+            <div class="stand-crest">
+              <span>⚖️</span>
+              <span id="standNameplate">证人席 · WITNESS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================== LOWER CONSOLE ======================== -->
+      <section class="court-console">
+        <div class="console-inner">
+          <div class="dialogue-box" id="dialogueBox" title="点击快速显示全文">
+            <div class="dialogue-header">
+              <div class="speaker-badge witness" id="speakerBadge">证人 · Kevin 张</div>
+              <div class="dialogue-meta">
+                <span class="reexam-chip" id="reexamChip">🔍 重审质证</span>
+                <span class="statement-chip" id="statementChip">证词 1 / 4</span>
+                <button class="tts-mini-btn" id="btnReplayTTS" type="button" title="重听英语 (快捷键 R)">🔊 朗读</button>
+              </div>
+            </div>
+
+            <div class="timer-row" id="timerRow">
+              <div class="timer-track">
+                <div class="timer-fill" id="timerFill"></div>
+              </div>
+              <div class="timer-num" id="timerNum">16.0s</div>
+            </div>
+
+            <div class="testimony-en" id="testimonyEn">准备开庭…</div>
+            <div class="testimony-sub">
+              <span id="testimonyIntent">场景意图加载中…</span>
+              <span class="hint-tag" id="testimonyHint"></span>
+            </div>
+          </div>
+
+          <div class="action-dock">
+            <!-- Phase 1: Judge Buttons -->
+            <div class="judge-buttons" id="judgeButtons">
+              <button class="btn-objection" id="btnObjection" type="button">
+                <span>✋ 异议！OBJECTION!</span>
+                <span class="kbd-hint">Space</span>
+              </button>
+              <button class="btn-pass" id="btnPass" type="button">
+                <span>▶ 放过 / 下一句</span>
+                <span class="kbd-hint">Enter</span>
+              </button>
+            </div>
+
+            <!-- Phase 2: Rebuttal Cards -->
+            <div class="rebuttal-panel" id="rebuttalPanel">
+              <div class="rebuttal-prompt">
+                <span>⚡ 击中语病！请选择最地道的英文反驳（快捷键 1 / 2 / 3）：</span>
+                <span id="rebuttalRetryHint" style="color:#ff8f9b;"></span>
+              </div>
+              <div class="rebuttal-grid" id="rebuttalGrid"></div>
+            </div>
+
+            <!-- Phase 3: Ruling Feedback -->
+            <div class="ruling-panel" id="rulingPanel">
+              <div class="ruling-content">
+                <div class="ruling-title" id="rulingTitle">⚖️ 异议成立！</div>
+                <div class="ruling-fix" id="rulingFix"></div>
+                <div class="ruling-explain" id="rulingExplain"></div>
+              </div>
+              <div class="ruling-actions">
+                <button class="tts-mini-btn" id="btnSpeakFix" type="button" style="padding:9px 12px;font-size:12.5px;">🔊 听地道句</button>
+                <button class="btn-next-ruling" id="btnNextStep" type="button">继续质证 ▶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ======================== FLASH & COMIC STAMP ======================== -->
+    <div class="comic-flash" id="comicFlash"></div>
+    <div class="stamp-overlay" id="stampOverlay">
+      <div class="comic-stamp red" id="comicStamp">
+        <div class="stamp-en" id="stampEn">OBJECTION!</div>
+        <div class="stamp-zh" id="stampZh">异 议 ！</div>
+      </div>
+    </div>
+
+    <!-- ======================== START SCREEN ======================== -->
+    <div class="overlay-screen active" id="startScreen">
+      <div class="screen-card">
+        <div class="start-hero">
+          <svg class="crest-badge" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <circle cx="50" cy="50" r="45" fill="url(#crestGrad)" stroke="#12090d" stroke-width="4" />
+            <circle cx="50" cy="50" r="38" stroke="#fff2b5" stroke-width="2" stroke-dasharray="4 3" />
+            <path d="M50 20 V76 M32 76 H68 M24 36 H76" stroke="#12090d" stroke-width="5" stroke-linecap="round" />
+            <path d="M50 20 V76 M32 76 H68 M24 36 H76" stroke="#fff6cc" stroke-width="2.5" stroke-linecap="round" />
+            <path d="M24 36 L15 58 H33 Z M76 36 L67 58 H85 Z" fill="#e32636" stroke="#12090d" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="50" cy="20" r="5" fill="#fff6cc" stroke="#12090d" stroke-width="2" />
+            <defs>
+              <linearGradient id="crestGrad" x1="15" y1="10" x2="85" y2="90" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#ffe78c" />
+                <stop offset="0.55" stop-color="#e59e1e" />
+                <stop offset="1" stop-color="#9e5a09" />
+              </linearGradient>
+            </defs>
+          </svg>
+          <h1 class="game-title">异议！语病法庭</h1>
+          <div class="game-subtitle">OBJECTION! ENGLISH COURT</div>
+        </div>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <div class="rule-step">① 审听证词 · 辨别真伪</div>
+            <p>证人会逐句发表英文证词：有的藏着<strong>致命 Chinglish / 语法坑</strong>，有的则是<strong>完全地道的好英语</strong>！</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-step">② 倒计时内 · 拍桌异议</div>
+            <p>发现语病立刻拍下 <strong>✋ 异议！(Space)</strong>；遇到自然地道的句子则点击 <strong>▶ 放过 (Enter)</strong> 赚取连击！</p>
+          </div>
+          <div class="rule-card">
+            <div class="rule-step">③ 甩出反驳 · 击溃证人</div>
+            <p>三选一选出最地道改法，重创证人可信度！乱拍桌或选错将扣除 <strong>法官耐心徽章</strong>（共 5 枚）。</p>
+          </div>
+        </div>
+
+        <div class="cases-strip" id="caseSelectStrip"></div>
+
+        <div class="cta-row">
+          <button class="btn-primary-cta" id="btnStartTrial" type="button">⚖️ 开庭！Start Trial ▶</button>
+          <a class="btn-secondary-cta" href="../../index.html">← 返回游戏大厅</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== CASE VICTORY SCREEN ======================== -->
+    <div class="overlay-screen" id="victoryScreen">
+      <div class="screen-card">
+        <div class="verdict-banner">
+          <div>
+            <div class="verdict-stamp-text" id="victoryHeadline">GUILTY OF CHINGLISH! 语病成立！</div>
+            <div class="verdict-sub" id="victorySub">Case 1 · 面试现场 — 证人防线全面崩塌！</div>
+          </div>
+          <div class="rank-medallion">
+            <div class="rank-letter" id="victoryRank">S</div>
+            <div class="rank-stats" id="victoryStats">
+              本案得分：1800<br />
+              最高连击：x4 · 剩余耐心：5/5
+            </div>
+          </div>
+        </div>
+
+        <div class="recap-heading">
+          <span>📜 本案语病复盘档案（点击任意条目可听地道英语朗读）</span>
+          <span style="font-size:12px;color:#9ec0ff;">点击 🔊 反复跟读</span>
+        </div>
+
+        <div class="recap-list" id="recapList"></div>
+
+        <div class="cta-row">
+          <button class="btn-primary-cta" id="btnNextCase" type="button">下一案件 ▶</button>
+          <button class="btn-secondary-cta" id="btnReplayCase" type="button">🔄 重审本案</button>
+          <button class="btn-secondary-cta" id="btnBackToCases" type="button">📋 返回选案</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================== MISTRIAL / DEFEAT SCREEN ======================== -->
+    <div class="overlay-screen" id="defeatScreen">
+      <div class="screen-card" style="max-width:560px;text-align:center;">
+        <div style="font-size:52px;margin-bottom:6px;">🔨</div>
+        <h2 class="game-title" style="font-size:30px;margin-bottom:6px;">MISTRIAL! 庭审中止！</h2>
+        <p style="color:#ffd1d8;font-size:14.5px;line-height:1.6;margin-bottom:18px;" id="defeatMsg">
+          法官的耐心徽章已全部耗尽！证人得意地溜出了法庭……但真相永不缺席，立刻重整旗鼓再战一局！
+        </p>
+        <div class="cta-row">
+          <button class="btn-primary-cta" id="btnRetryDefeat" type="button">🔄 重新审理本案</button>
+          <button class="btn-secondary-cta" id="btnDefeatMenu" type="button">📋 返回案件列表</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ================================================================
+         1. CASES & COURTROOM CURRICULUM (5 HILARIOUS CASES)
+      ================================================================ */
+      const CASES = [
+        {
+          id: 1,
+          title: '面试现场',
+          enTitle: 'The Awkward Interview',
+          witnessName: 'Kevin 张',
+          witnessRole: '蜜汁自信求职者',
+          standLabel: '求职证人 · KEVIN',
+          intro: '外企终面现场，候选人 Kevin 开口连环暴雷，请精准拍桌纠偏！',
+          timeLimit: 16,
+          voicePitch: 1.0,
+          blipFreq: 310,
+          characterId: 'kevin',
+          quips: {
+            start: '这岗位非我莫属，听我英文秀一波！',
+            smug: '哈哈！这句我可是练过的，别乱拍桌！',
+            shocked: '呃？！HR 刚才脸色怎么变了……',
+            defeated: '完了完了，Offer 飞走了！！'
+          },
+          statements: [
+            {
+              en: 'I very like this job and your company culture.',
+              intent: '想表达：“我非常喜欢这份工作和贵公司的文化。”',
+              isError: true,
+              hint: '注意副词 very 的修饰对象',
+              rebuttals: [
+                {
+                  text: 'I really like this job and your company culture.',
+                  tag: '地道修饰',
+                  correct: true
+                },
+                {
+                  text: 'I very much liking this job and your culture.',
+                  tag: '时态陷阱',
+                  correct: false,
+                  why: '缺少 be 动词且 like 通常不用进行时。'
+                },
+                {
+                  text: 'I am very like this job and your culture.',
+                  tag: '中式直译',
+                  correct: false,
+                  why: 'be like 意思是“像……”，不是“喜欢”。'
+                }
+              ],
+              explanation: '英语中 very 不能直接修饰实义动词 like！表达“非常喜欢”要用 really like 或 like ... very much。'
+            },
+            {
+              en: "I've worked in product design for three years.",
+              intent: '想表达：“我在产品设计领域工作了三年。”',
+              isError: false,
+              cleanPraise: '现在完成时 have worked 搭配 for three years 表示持续至今的经历，完全地道！'
+            },
+            {
+              en: 'My English is poor, please forgive me.',
+              intent: '想表达：“我英语还在提升中，请多包涵。”',
+              isError: true,
+              hint: '注意外企职场得体表达',
+              rebuttals: [
+                {
+                  text: "I'm still working on my English, so please bear with me.",
+                  tag: '专业得体',
+                  correct: true
+                },
+                {
+                  text: 'My English is very low, please pardon my sin.',
+                  tag: '过于夸张',
+                  correct: false,
+                  why: 'low 不能形容语言水平，pardon my sin 像在忏悔。'
+                },
+                {
+                  text: 'Sorry, I speak broken English, excuse me forever.',
+                  tag: '过度贬低',
+                  correct: false,
+                  why: '面试中过度自贬且 excuse me forever 不自然。'
+                }
+              ],
+              explanation: '面试说 My English is poor, please forgive 既生硬又显得不自信；职场更推荐 I\'m still working on my English, so please bear with me。'
+            },
+            {
+              en: 'Can I know the salary right now?',
+              intent: '想表达：“方便了解一下这个岗位的薪资范围吗？”',
+              isError: true,
+              hint: '注意礼貌询问薪资的措辞',
+              rebuttals: [
+                {
+                  text: 'Could you share the salary range for this role?',
+                  tag: '礼貌专业',
+                  correct: true
+                },
+                {
+                  text: 'Give me the money number for this job now.',
+                  tag: '命令语气',
+                  correct: false,
+                  why: '过于粗鲁直接，且 money number 是生硬直译。'
+                },
+                {
+                  text: 'How many salary do you pay me every month?',
+                  tag: '语法错误',
+                  correct: false,
+                  why: 'salary 不可数，不能用 how many 修饰。'
+                }
+              ],
+              explanation: 'Can I know... 是中式直译“我能知道……吗”，显得突兀；问薪资用地道的 Could you share the salary range for this role? 既清晰又专业。'
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: '咖啡馆点单风波',
+          enTitle: 'Café Ordering Chaos',
+          witnessName: 'Chloe 林',
+          witnessRole: '急性子咖啡馆 VIP',
+          standLabel: 'VIP 顾客 · CHLOE',
+          intro: '精品咖啡馆爆发点单冲突，Chloe 坚持自己点单超级地道，快来拆穿！',
+          timeLimit: 15,
+          voicePitch: 1.15,
+          blipFreq: 420,
+          characterId: 'chloe',
+          quips: {
+            start: '我天天喝手冲，英文点单小菜一碟！',
+            smug: '切，这句本来就没毛病好不好！',
+            shocked: '什么？！店员刚才是在憋笑吗？！',
+            defeated: '社死了……以后改用手机扫码点单！'
+          },
+          statements: [
+            {
+              en: 'Hey! Give me a coffee with no sugar!',
+              intent: '想表达：“你好，请给我来一杯无糖咖啡。”',
+              isError: true,
+              hint: '注意海外点单的礼貌句式',
+              rebuttals: [
+                {
+                  text: 'Hi, could I get an unsweetened coffee, please?',
+                  tag: '礼貌地道',
+                  correct: true
+                },
+                {
+                  text: 'You must bring me a no-sweet coffee right away.',
+                  tag: '语气生硬',
+                  correct: false,
+                  why: 'You must bring me 像审讯一样不礼貌。'
+                },
+                {
+                  text: 'I order you to make a coffee without any sweet.',
+                  tag: '命令词误用',
+                  correct: false,
+                  why: 'I order you 是“我命令你”，且 sweet 作名词指糖果。'
+                }
+              ],
+              explanation: '英文点单直接说 Give me... 非常像下命令！最地道自然的点单句式是 Could I get / have ... please? 或 I\'d like ... please。'
+            },
+            {
+              en: 'I want to eat coffee and sit by the window.',
+              intent: '想表达：“我想喝杯咖啡，坐在窗边。”',
+              isError: true,
+              hint: '注意“喝咖啡”的动词搭配',
+              rebuttals: [
+                {
+                  text: "I'd like to grab a coffee and sit by the window.",
+                  tag: '母语搭配',
+                  correct: true
+                },
+                {
+                  text: 'I want to chew a coffee beside the window.',
+                  tag: '动词离谱',
+                  correct: false,
+                  why: 'chew 是“咀嚼”，咖啡可没法嚼着喝！'
+                },
+                {
+                  text: 'I want to take coffee eat near the window.',
+                  tag: '语序混乱',
+                  correct: false,
+                  why: 'take coffee eat 语法完全不成立。'
+                }
+              ],
+              explanation: '液体饮品绝不能用 eat！“喝咖啡”要用 have / drink / grab a coffee，且用 I\'d like to 比 I want to 更礼貌。'
+            },
+            {
+              en: 'Could I get this iced latte to go, please?',
+              intent: '想表达：“这杯冰拿铁可以帮我打包带走吗？”',
+              isError: false,
+              cleanPraise: 'Could I get ... to go, please? 是咖啡馆外带最经典的母语表达，礼貌又自然！'
+            },
+            {
+              en: "It's too dark here. Open the light, please!",
+              intent: '想表达：“这里太暗了，能开一下灯吗？”',
+              isError: true,
+              hint: '注意电器开关的动词搭配',
+              rebuttals: [
+                {
+                  text: "It's a bit dark here. Could you turn on the light?",
+                  tag: '正确搭配',
+                  correct: true
+                },
+                {
+                  text: "It's dark here. Please unlock the light for me!",
+                  tag: '动词错配',
+                  correct: false,
+                  why: 'unlock 是“开锁/解锁”，不能用于开灯。'
+                },
+                {
+                  text: "It's too dark. Can you start up the light bulb?",
+                  tag: '生硬表达',
+                  correct: false,
+                  why: 'start up 多用于启动引擎或公司，不用于开灯。'
+                }
+              ],
+              explanation: '中式英语高频坑！开灯/开空调等电器不用 open，必须用 turn on / switch on（关灯是 turn off / switch off）。'
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: '跨国会议甩锅案',
+          enTitle: 'The Global Meeting Blame Game',
+          witnessName: 'Derek 王',
+          witnessRole: '甩锅达人项目经理',
+          standLabel: '项目经理 · DEREK',
+          intro: '项目延期复盘会上，Derek 疯狂用破绽百出的英文甩锅，戳穿他的时态与及物动词硬伤！',
+          timeLimit: 14,
+          voicePitch: 0.92,
+          blipFreq: 265,
+          characterId: 'derek',
+          quips: {
+            start: '锅绝对不在我！我英文汇报可是滴水不漏！',
+            smug: '哼，外企黑话我熟得很，别瞎抓把柄！',
+            shocked: '慢着！伦敦总部总监也在 Zoom 里听着呢！',
+            defeated: '行吧……这次延期我背锅，我去写复盘邮件……'
+          },
+          statements: [
+            {
+              en: 'I have went to London yesterday for the client.',
+              intent: '想表达：“我昨天为了客户去了一趟伦敦。”',
+              isError: true,
+              hint: '注意 yesterday 与动词时态',
+              rebuttals: [
+                {
+                  text: 'I went to London yesterday for the client.',
+                  tag: '一般过去时',
+                  correct: true
+                },
+                {
+                  text: 'I have gone to London yesterday for the client.',
+                  tag: '时态冲突',
+                  correct: false,
+                  why: '虽然 gone 拼对了，但有 yesterday 不能用现在完成时！'
+                },
+                {
+                  text: 'I had go to London yesterday for the client.',
+                  tag: '形式错误',
+                  correct: false,
+                  why: 'had 后不能接原形 go，且无需过去完成时。'
+                }
+              ],
+              explanation: '双重硬伤！go 的过去分词是 gone 而非 went；更重要的是，句中出现明确过去时间 yesterday，必须直接用一般过去时 went。'
+            },
+            {
+              en: "He didn't told me about the deadline change!",
+              intent: '想表达：“他根本没告诉我截止日期改了！”',
+              isError: true,
+              hint: '注意助动词 didn\'t 后面的动词形式',
+              rebuttals: [
+                {
+                  text: "He didn't tell me about the deadline change!",
+                  tag: '助动词+原形',
+                  correct: true
+                },
+                {
+                  text: "He wasn't told me about the deadline change!",
+                  tag: '语态混乱',
+                  correct: false,
+                  why: 'wasn\'t told 是被动语态，后面不能再接 me。'
+                },
+                {
+                  text: "He don't told me about the deadline change!",
+                  tag: '双重错误',
+                  correct: false,
+                  why: '三单不能用 don\'t，且后接过去式依然错误。'
+                }
+              ],
+              explanation: '口语极易脱口而出的坑！助动词 did / didn\'t 已经承担了过去时态，后面的实义动词必须恢复原形 tell。'
+            },
+            {
+              en: 'We should align on the timeline before Friday.',
+              intent: '想表达：“我们应该在周五前把时间线对齐。”',
+              isError: false,
+              cleanPraise: 'align on the timeline 是跨国团队会议里超地道的表达，语法和职场感都满分！'
+            },
+            {
+              en: "Fine, let's discuss about it after the call.",
+              intent: '想表达：“好吧，咱们会后再讨论这事。”',
+              isError: true,
+              hint: '注意 discuss 是否需要介词 about',
+              rebuttals: [
+                {
+                  text: "Fine, let's discuss it after the call.",
+                  tag: '及物动词',
+                  correct: true
+                },
+                {
+                  text: "Fine, let's discuss with it after the call.",
+                  tag: '介词误用',
+                  correct: false,
+                  why: 'discuss 后直接接讨论的事物，不加 with it。'
+                },
+                {
+                  text: "Fine, let's talk it after the call.",
+                  tag: '缺少介词',
+                  correct: false,
+                  why: 'talk 是不及物动词，必须说 talk about it。'
+                }
+              ],
+              explanation: '经典介词冗余！discuss 是及物动词，本身就含“关于”的意思，直接接宾语 discuss it；如果用 talk，才需要加 about（talk about it）。'
+            }
+          ]
+        },
+        {
+          id: 4,
+          title: '国际航班改签案',
+          enTitle: 'The Flight Rebooking Fiasco',
+          witnessName: 'Leo 赵',
+          witnessRole: '慌张头等舱旅客',
+          standLabel: '焦虑旅客 · LEO',
+          intro: '国际机场改签柜台前，Leo 情绪激动语无伦次，快揪出他的 -ed/-ing 与时间介词错误！',
+          timeLimit: 13,
+          voicePitch: 1.06,
+          blipFreq: 350,
+          characterId: 'leo',
+          quips: {
+            start: '航班延误两小时了，地勤怎么听不懂我的话？！',
+            smug: '看吧！我常年飞国际线，这句可没说错！',
+            shocked: '啥？！我说我的行李很无聊？！',
+            defeated: '呜呜……怪不得地勤一脸懵，谢谢律师救场！'
+          },
+          statements: [
+            {
+              en: "My luggage is boring! I've waited here for two hours!",
+              intent: '想表达：“等行李等得我都无聊死了！我都在这等俩小时了！”',
+              isError: true,
+              hint: '注意 -ing 与 -ed 形容词的区别',
+              rebuttals: [
+                {
+                  text: "I'm so bored waiting for my luggage—it's been two hours!",
+                  tag: '人用 -ed',
+                  correct: true
+                },
+                {
+                  text: "My luggage is bored! I've waited for two hours!",
+                  tag: '主语离谱',
+                  correct: false,
+                  why: '行李没有生命，不会自己感到 bored！'
+                },
+                {
+                  text: "I'm so boring waiting for my luggage for two hours!",
+                  tag: '自黑翻车',
+                  correct: false,
+                  why: 'I\'m boring 意思是“我这个人很无趣”！'
+                }
+              ],
+              explanation: '-ing 形容“令人……的事物”，-ed 形容“人感到的情绪”。行李不会“无聊”，表达自己等得很无聊要用 I\'m so bored waiting for...！'
+            },
+            {
+              en: 'If you upgrade me to first class, I am very exciting!',
+              intent: '想表达：“要是能帮我升舱到头等舱，我会超开心的！”',
+              isError: true,
+              hint: '注意 exciting 和 excited 的用法',
+              rebuttals: [
+                {
+                  text: "If you upgrade me to first class, I'll be so excited!",
+                  tag: '准确表达情绪',
+                  correct: true
+                },
+                {
+                  text: 'If you upgrade me, I will very exciting!',
+                  tag: '双重硬伤',
+                  correct: false,
+                  why: '缺少 be 动词，且人感到兴奋不能用 exciting。'
+                },
+                {
+                  text: 'If you upgrade me, I am excitingly happy!',
+                  tag: '生造搭配',
+                  correct: false,
+                  why: 'excitingly happy 并非自然英语，直接说 I\'ll be thrilled / excited。'
+                }
+              ],
+              explanation: '说 I am exciting 等于夸自己“我很刺激/令人兴奋”！表达“我感到很兴奋”必须用 excited，且 if 条件句主句搭配将来时 I\'ll be。'
+            },
+            {
+              en: 'Could you rebook me on the earliest flight tomorrow?',
+              intent: '想表达：“能帮我改签到明天最早的一班航班吗？”',
+              isError: false,
+              cleanPraise: 'rebook me on the earliest flight tomorrow 精准又礼貌，且 tomorrow 前正确省略了介词！'
+            },
+            {
+              en: 'Never mind, I will go back at tomorrow morning.',
+              intent: '想表达：“算了，我明天早上飞回去。”',
+              isError: true,
+              hint: '注意 tomorrow 前面是否需要介词 at',
+              rebuttals: [
+                {
+                  text: "Never mind, I'll fly back tomorrow morning.",
+                  tag: '省略多余介词',
+                  correct: true
+                },
+                {
+                  text: 'Never mind, I will go back in tomorrow morning.',
+                  tag: '介词依然多余',
+                  correct: false,
+                  why: 'tomorrow 前既不加 at，也不加 in 或 on！'
+                },
+                {
+                  text: 'Never mind, I will go back on tomorrow morning.',
+                  tag: '中式惯性',
+                  correct: false,
+                  why: '虽然 on Monday morning 对，但 tomorrow 前不能加 on。'
+                }
+              ],
+              explanation: '时间介词黄金法则：today / tomorrow / yesterday / next week / this morning 等词前面**不加 at / on / in**，直接说 tomorrow morning！'
+            }
+          ]
+        },
+        {
+          id: 5,
+          title: '终极 Boss · 傲慢总监',
+          enTitle: 'Final Boss: The Arrogant VP',
+          witnessName: 'Victor 陆',
+          witnessRole: '傲慢外企总监 · FINAL BOSS',
+          standLabel: '终极 BOSS · VICTOR',
+          intro: '⚡ 终极高能辩论战！倒计时加速至 10 秒！Victor 混杂着高阶职场英语与隐蔽语病，一决胜负！',
+          timeLimit: 10,
+          voicePitch: 0.84,
+          blipFreq: 215,
+          characterId: 'victor',
+          quips: {
+            start: '菜鸟律师，敢挑战我常春藤级别的英语？',
+            smug: '呵，连母语习语都听不懂，也配拍我的桌？',
+            shocked: '不可能！我的语法怎么会被你抓到破绽？！',
+            defeated: '呃啊——！！我的精英人设彻底粉碎了！！'
+          },
+          statements: [
+            {
+              en: 'According to my opinion, your proposal lacks vision.',
+              intent: '想表达：“在我看来，你的方案缺乏远见。”',
+              isError: true,
+              hint: '注意 according to 能否搭配 my opinion',
+              rebuttals: [
+                {
+                  text: 'In my opinion, your proposal lacks vision.',
+                  tag: '地道观点表达',
+                  correct: true
+                },
+                {
+                  text: 'According to me, your proposal lacks vision.',
+                  tag: '依旧违和',
+                  correct: false,
+                  why: 'according to 用于引用他人或报告数据，不用于引用自己。'
+                },
+                {
+                  text: 'On my opinion, your proposal lacks vision.',
+                  tag: '介词错误',
+                  correct: false,
+                  why: '固定搭配是 in my opinion，不是 on my opinion。'
+                }
+              ],
+              explanation: '雅思/职场最高频中式陷阱！according to 只能引用外部信息（according to the report / Sarah），表达自己的观点必须用 In my opinion 或 From my perspective。'
+            },
+            {
+              en: 'Although the budget is tight, but we still expect miracles.',
+              intent: '想表达：“虽然预算很紧，但我们依然期待奇迹。”',
+              isError: true,
+              hint: '注意连词 although 和 but',
+              rebuttals: [
+                {
+                  text: 'Although the budget is tight, we still expect miracles.',
+                  tag: '连词二选一',
+                  correct: true
+                },
+                {
+                  text: 'Though the budget is tight, but we expect miracles.',
+                  tag: '换汤不换药',
+                  correct: false,
+                  why: 'though 和 but 同样不能同时连用！'
+                },
+                {
+                  text: 'Because the budget is tight, so we expect miracles.',
+                  tag: '逻辑+连词双错',
+                  correct: false,
+                  why: 'because 和 so 也不能连用，且句意变成因果。'
+                }
+              ],
+              explanation: '中文习惯“虽然……但是……”，但英语中 although / though 和 but **绝对不能同时出现在同一句里**！留一个就够了。'
+            },
+            {
+              en: "Let's cut to the chase and review the Q3 numbers.",
+              intent: '想表达：“咱们直奔主题，看看第三季度的数据吧。”',
+              isError: false,
+              cleanPraise: 'cut to the chase 是极地道的商务习语“直奔主题”，没中 Boss 的假动作圈套，漂亮！'
+            },
+            {
+              en: 'Every departments in this company listens to me!',
+              intent: '想表达：“这家公司的每个部门都听我的！”',
+              isError: true,
+              hint: '注意 every 后面的名词单复数',
+              rebuttals: [
+                {
+                  text: 'Every department in this company listens to me!',
+                  tag: 'every + 单数',
+                  correct: true
+                },
+                {
+                  text: 'Every departments in this company listen to me!',
+                  tag: '名词仍错',
+                  correct: false,
+                  why: 'every 后面不能接复数名词 departments！'
+                },
+                {
+                  text: 'All department in this company listens to me!',
+                  tag: '单复数倒置',
+                  correct: false,
+                  why: 'all 后应接复数名词 All departments listen to me。'
+                }
+              ],
+              explanation: 'every 后面必须接**单数可数名词**（every department），谓语动词也相应使用第三人称单数 listens！'
+            },
+            {
+              en: 'I look forward to hear your apology by tonight.',
+              intent: '想表达：“我期待今晚之前听到你的道歉。”',
+              isError: true,
+              hint: '注意 look forward to 后面的动词形式',
+              rebuttals: [
+                {
+                  text: 'I look forward to hearing your apology by tonight.',
+                  tag: '介词 to + ing',
+                  correct: true
+                },
+                {
+                  text: 'I look forward to heard your apology by tonight.',
+                  tag: '形式错误',
+                  correct: false,
+                  why: '介词 to 后不能接过去式 heard。'
+                },
+                {
+                  text: 'I look forward hearing your apology by tonight.',
+                  tag: '漏掉介词 to',
+                  correct: false,
+                  why: '固定短语是 look forward to doing，不能漏掉 to。'
+                }
+              ],
+              explanation: '商务邮件终极杀手！look forward to 中的 to 是**介词**而非不定式符号，后面必须接名词或动名词 -ing（hearing）！'
+            }
+          ]
+        }
+      ];
+
+      /* ================================================================
+         2. HAND-CRAFTED EXPRESSIVE SVG CHARACTERS (5 WITNESSES × 4 EXPR)
+      ================================================================ */
+      function buildCharacterSVG(charId) {
+        const palettes = {
+          kevin: {
+            skin: '#fbd3b6', skinShade: '#e5b18e',
+            hair: '#1f2330', hairHi: '#3d455c',
+            suit: '#233554', suitShade: '#152238',
+            shirt: '#ffffff', accent: '#d92638',
+            accessory: 'resume'
+          },
+          chloe: {
+            skin: '#fce0cc', skinShade: '#e8bca0',
+            hair: '#4a1c29', hairHi: '#7a2f43',
+            suit: '#c84b6b', suitShade: '#912e49',
+            shirt: '#fff5e4', accent: '#f5b82e',
+            accessory: 'coffee'
+          },
+          derek: {
+            skin: '#f6cca9', skinShade: '#dfa87d',
+            hair: '#2b211c', hairHi: '#524037',
+            suit: '#36495c', suitShade: '#22303e',
+            shirt: '#dceaff', accent: '#2874d4',
+            accessory: 'glasses'
+          },
+          leo: {
+            skin: '#fad4b4', skinShade: '#e2b088',
+            hair: '#3b2818', hairHi: '#6b492c',
+            suit: '#266d63', suitShade: '#194a43',
+            shirt: '#f6f1e3', accent: '#f08c2b',
+            accessory: 'pillow'
+          },
+          victor: {
+            skin: '#f5d2be', skinShade: '#d8ab92',
+            hair: '#525b70', hairHi: '#9eaac4',
+            suit: '#6e1427', suitShade: '#420915',
+            shirt: '#fff5e1', accent: '#f5c242',
+            accessory: 'cravat'
+          }
+        };
+
+        const p = palettes[charId] || palettes.kevin;
+
+        const hairMarkup = {
+          kevin: `
+            <path d="M90 105 C84 55, 118 32, 165 40 C196 46, 202 78, 192 108 C184 85, 166 72, 138 74 C112 76, 98 90, 90 105 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M114 48 C134 38, 164 42, 180 56" stroke="${p.hairHi}" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <path d="M150 38 L164 23 L172 44 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3" stroke-linejoin="round"/>
+          `,
+          chloe: `
+            <path d="M84 148 C78 88, 92 38, 140 36 C188 38, 202 88, 196 148 C186 140, 182 126, 180 106 C176 74, 104 74, 100 106 C98 126, 94 140, 84 148 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M96 86 C116 66, 164 66, 184 86 C168 78, 148 76, 140 88 C132 76, 112 78, 96 86 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3"/>
+            <rect x="102" y="50" width="32" height="14" rx="7" fill="#18151f" stroke="#f5c242" stroke-width="2.5"/>
+            <rect x="146" y="50" width="32" height="14" rx="7" fill="#18151f" stroke="#f5c242" stroke-width="2.5"/>
+            <line x1="134" y1="57" x2="146" y2="57" stroke="#f5c242" stroke-width="2.5"/>
+          `,
+          derek: `
+            <path d="M89 102 C86 58, 110 38, 142 38 C178 38, 196 60, 191 102 C182 82, 164 70, 134 72 C110 74, 98 86, 89 102 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3.5"/>
+            <path d="M126 42 L134 68" stroke="#12090d" stroke-width="2.5"/>
+            <path d="M104 56 C122 46, 152 46, 174 58" stroke="${p.hairHi}" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `,
+          leo: `
+            <path d="M88 106 C82 60, 106 34, 144 35 C180 36, 200 62, 192 106 C182 86, 166 76, 140 78 C114 78, 98 88, 88 106 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3.5"/>
+            <path d="M120 38 L112 22 L134 35 L146 18 L156 37" fill="${p.hair}" stroke="#12090d" stroke-width="3" stroke-linejoin="round"/>
+          `,
+          victor: `
+            <path d="M84 114 C78 58, 108 28, 140 30 C172 28, 202 58, 196 114 C186 90, 176 74, 140 72 C104 74, 94 90, 84 114 Z" fill="${p.hair}" stroke="#12090d" stroke-width="3.5"/>
+            <path d="M140 34 L126 76 M140 34 L154 76" stroke="${p.hairHi}" stroke-width="5" stroke-linecap="round"/>
+            <path d="M98 62 C114 48, 132 48, 138 64" stroke="${p.hairHi}" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M182 62 C166 48, 148 48, 142 64" stroke="${p.hairHi}" stroke-width="4" stroke-linecap="round" fill="none"/>
+          `
+        }[charId];
+
+        const outfitMarkup = {
+          kevin: `
+            <path d="M62 246 C64 186, 94 166, 140 166 C186 166, 216 186, 218 246 Z" fill="${p.suit}" stroke="#12090d" stroke-width="4"/>
+            <path d="M118 166 L140 226 L162 166 Z" fill="${p.shirt}" stroke="#12090d" stroke-width="3"/>
+            <path d="M133 176 L147 176 L151 226 L140 238 L129 226 Z" fill="${p.accent}" stroke="#12090d" stroke-width="2.5"/>
+            <polygon points="132,167 148,167 144,180 136,180" fill="${p.accent}" stroke="#12090d" stroke-width="2.5"/>
+            <rect x="176" y="196" width="38" height="46" rx="4" fill="#fff6db" stroke="#12090d" stroke-width="2.5" transform="rotate(-7 195 218)"/>
+            <line x1="184" y1="208" x2="206" y2="205" stroke="#8a7a60" stroke-width="2.5"/>
+            <line x1="186" y1="217" x2="208" y2="214" stroke="#8a7a60" stroke-width="2.5"/>
+          `,
+          chloe: `
+            <path d="M66 246 C70 188, 98 168, 140 168 C182 168, 210 188, 214 246 Z" fill="${p.suit}" stroke="#12090d" stroke-width="4"/>
+            <path d="M118 168 C126 192, 154 192, 162 168 Z" fill="${p.shirt}" stroke="#12090d" stroke-width="3"/>
+            <circle cx="140" cy="184" r="5" fill="${p.accent}" stroke="#12090d" stroke-width="2"/>
+            <g transform="translate(184, 186) rotate(6)">
+              <polygon points="4,12 28,12 24,48 8,48" fill="#d9a574" stroke="#12090d" stroke-width="2.5"/>
+              <rect x="2" y="7" width="28" height="7" rx="3" fill="#ffffff" stroke="#12090d" stroke-width="2.5"/>
+              <line x1="18" y1="7" x2="22" y2="-8" stroke="#19c37d" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+          `,
+          derek: `
+            <path d="M60 246 C64 184, 92 166, 140 166 C188 166, 216 184, 220 246 Z" fill="${p.suit}" stroke="#12090d" stroke-width="4"/>
+            <path d="M118 166 L140 220 L162 166 Z" fill="${p.shirt}" stroke="#12090d" stroke-width="3"/>
+            <path d="M134 176 L146 176 L149 224 L140 234 L131 224 Z" fill="${p.accent}" stroke="#12090d" stroke-width="2.5"/>
+            <path d="M190 116 C204 128, 198 148, 168 152" stroke="#181c26" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <circle cx="166" cy="152" r="4.5" fill="#2c74e6" stroke="#12090d" stroke-width="2"/>
+          `,
+          leo: `
+            <path d="M62 246 C66 184, 96 168, 140 168 C184 168, 214 184, 218 246 Z" fill="${p.suit}" stroke="#12090d" stroke-width="4"/>
+            <path d="M98 166 C94 190, 118 202, 140 202 C162 202, 186 190, 182 166 C172 178, 158 184, 140 184 C122 184, 108 178, 98 166 Z" fill="${p.accent}" stroke="#12090d" stroke-width="3.5"/>
+            <rect x="174" y="200" width="38" height="22" rx="3" fill="#ffffff" stroke="#12090d" stroke-width="2.5" transform="rotate(-12 192 211)"/>
+            <rect x="177" y="203" width="10" height="16" fill="#2b7bf5" transform="rotate(-12 192 211)"/>
+          `,
+          victor: `
+            <path d="M54 246 C58 180, 90 162, 140 162 C190 162, 222 180, 226 246 Z" fill="${p.suit}" stroke="#12090d" stroke-width="4"/>
+            <path d="M104 164 L140 230 L176 164 L162 162 L140 204 L118 162 Z" fill="${p.suitShade}" stroke="#12090d" stroke-width="3"/>
+            <path d="M126 168 C122 186, 130 206, 140 218 C150 206, 158 186, 154 168 Z" fill="#fff7e6" stroke="#12090d" stroke-width="2.5"/>
+            <path d="M128 180 Q140 190 152 180 M130 194 Q140 204 150 194" stroke="#d9c6a3" stroke-width="2" fill="none"/>
+            <circle cx="140" cy="176" r="5.5" fill="${p.accent}" stroke="#12090d" stroke-width="2"/>
+            <polygon points="102,194 107,204 97,204" fill="${p.accent}" stroke="#12090d" stroke-width="2"/>
+          `
+        }[charId];
+
+        const glassesOverlay = charId === 'derek' ? `
+          <g class="char-glasses">
+            <rect x="106" y="102" width="26" height="16" rx="4" fill="rgba(210,235,255,0.28)" stroke="#12090d" stroke-width="2.8"/>
+            <rect x="148" y="102" width="26" height="16" rx="4" fill="rgba(210,235,255,0.28)" stroke="#12090d" stroke-width="2.8"/>
+            <line x1="132" y1="110" x2="148" y2="110" stroke="#12090d" stroke-width="2.8"/>
+          </g>
+        ` : (charId === 'victor' ? `
+          <g class="char-monocle">
+            <circle cx="161" cy="110" r="13" fill="rgba(255,240,180,0.16)" stroke="#f5c242" stroke-width="2.5"/>
+            <path d="M174 114 Q182 140 174 166" stroke="#f5c242" stroke-width="1.8" fill="none" stroke-dasharray="3 2"/>
+          </g>
+        ` : '');
+
+        return `
+          <svg viewBox="0 0 280 250" aria-hidden="true">
+            <g class="char-body-group">
+              ${outfitMarkup}
+
+              <!-- Neck & Head -->
+              <rect x="125" y="142" width="30" height="30" rx="10" fill="${p.skinShade}" stroke="#12090d" stroke-width="3.5"/>
+              <ellipse cx="94" cy="114" rx="9" ry="12" fill="${p.skin}" stroke="#12090d" stroke-width="3"/>
+              <ellipse cx="186" cy="114" rx="9" ry="12" fill="${p.skin}" stroke="#12090d" stroke-width="3"/>
+              <path d="M96 96 C96 58, 184 58, 184 96 C184 134, 166 158, 140 158 C114 158, 96 134, 96 96 Z" fill="${p.skin}" stroke="#12090d" stroke-width="3.8"/>
+
+              <!-- Cheek blush -->
+              <ellipse cx="110" cy="126" rx="8" ry="4" fill="rgba(235,95,110,0.22)"/>
+              <ellipse cx="170" cy="126" rx="8" ry="4" fill="rgba(235,95,110,0.22)"/>
+
+              <!-- Hair -->
+              ${hairMarkup}
+
+              <!-- Nose -->
+              <path d="M140 112 L137 123 L143 124" stroke="#b57d5e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+              <!-- ===== EXPRESSION 1: NORMAL ===== -->
+              <g class="face-normal">
+                <path d="M108 97 Q119 93 129 98" stroke="#12090d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <path d="M151 98 Q161 93 172 97" stroke="#12090d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <ellipse cx="119" cy="110" rx="6.5" ry="7.5" fill="#12090d"/>
+                <circle cx="121" cy="107" r="2.2" fill="#fff"/>
+                <ellipse cx="161" cy="110" rx="6.5" ry="7.5" fill="#12090d"/>
+                <circle cx="163" cy="107" r="2.2" fill="#fff"/>
+                <path class="mouth-talk" d="M128 136 Q140 144 152 136" stroke="#12090d" stroke-width="3.2" fill="#8f2432" stroke-linecap="round"/>
+              </g>
+
+              <!-- ===== EXPRESSION 2: SMUG ===== -->
+              <g class="face-smug">
+                <path d="M107 95 Q119 88 130 96" stroke="#12090d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <path d="M150 99 Q162 94 174 90" stroke="#12090d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <path d="M111 110 Q119 105 127 110" stroke="#12090d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <circle cx="119" cy="111" r="3.5" fill="#12090d"/>
+                <path d="M153 110 Q161 105 169 110" stroke="#12090d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <circle cx="161" cy="111" r="3.5" fill="#12090d"/>
+                <path class="mouth-talk" d="M127 137 Q144 146 156 131" stroke="#12090d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <!-- Smug Sparkle -->
+                <path d="M204 54 L208 64 L218 68 L208 72 L204 82 L200 72 L190 68 L200 64 Z" fill="#ffe680" stroke="#12090d" stroke-width="2"/>
+              </g>
+
+              <!-- ===== EXPRESSION 3: SHOCKED / SWEATING ===== -->
+              <g class="face-shocked">
+                <path d="M105 90 Q118 82 130 92" stroke="#12090d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M150 92 Q162 82 175 90" stroke="#12090d" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <circle cx="119" cy="110" r="10" fill="#fff" stroke="#12090d" stroke-width="3"/>
+                <circle cx="119" cy="110" r="3" fill="#12090d"/>
+                <circle cx="161" cy="110" r="10" fill="#fff" stroke="#12090d" stroke-width="3"/>
+                <circle cx="161" cy="110" r="3" fill="#12090d"/>
+                <path d="M126 136 Q133 130 140 135 Q147 130 154 136 Q152 149 140 149 Q128 149 126 136 Z" fill="#8c1528" stroke="#12090d" stroke-width="3"/>
+                <rect x="131" y="135" width="18" height="4" rx="1" fill="#fff"/>
+                <!-- Sweat drops -->
+                <path class="sweat-drop" d="M196 86 C196 86, 204 98, 204 103 A8 8 0 0 1 188 103 C188 98, 196 86, 196 86 Z" fill="#63d2ff" stroke="#12090d" stroke-width="2.2"/>
+                <path class="sweat-drop delay" d="M84 92 C84 92, 90 102, 90 106 A6 6 0 0 1 78 106 C78 102, 84 92, 84 92 Z" fill="#63d2ff" stroke="#12090d" stroke-width="2.2"/>
+                <!-- Comic Shock Bolts -->
+                <path d="M62 56 L78 72 L68 78 L86 92" stroke="#ffe14d" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M218 56 L202 72 L212 78 L194 92" stroke="#ffe14d" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+
+              <!-- ===== EXPRESSION 4: DEFEATED / BROKEN ===== -->
+              <g class="face-defeated">
+                <path d="M107 98 Q119 102 130 95" stroke="#12090d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <path d="M150 95 Q161 102 173 98" stroke="#12090d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+                <!-- X / Spiral eyes -->
+                <path d="M112 104 L126 116 M126 104 L112 116" stroke="#12090d" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M154 104 L168 116 M168 104 L154 116" stroke="#12090d" stroke-width="3.6" stroke-linecap="round"/>
+                <path d="M126 141 Q133 134 140 141 Q147 134 154 141" stroke="#12090d" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+                <!-- Band-aid on cheek -->
+                <rect x="156" y="122" width="18" height="8" rx="3" transform="rotate(-14 165 126)" fill="#ffd8b8" stroke="#12090d" stroke-width="2"/>
+                <!-- Orbiting Dizzy Stars -->
+                <g class="dizzy-stars">
+                  <polygon points="108,24 111,31 118,31 112,35 114,42 108,38 102,42 104,35 98,31 105,31" fill="#ffe66d" stroke="#12090d" stroke-width="1.8"/>
+                  <polygon points="172,28 174,34 180,34 175,37 177,43 172,40 167,43 169,37 164,34 170,34" fill="#ff7d90" stroke="#12090d" stroke-width="1.8"/>
+                  <ellipse cx="140" cy="34" rx="46" ry="10" fill="none" stroke="rgba(255,230,109,0.7)" stroke-width="2" stroke-dasharray="5 5"/>
+                </g>
+              </g>
+
+              ${glassesOverlay}
+            </g>
+          </svg>
+        `;
+      }
+
+      /* ================================================================
+         3. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+      ================================================================ */
+      const SoundFX = (() => {
+        let ctx = null;
+        let muted = false;
+
+        function ensureCtx() {
+          if (muted) return null;
+          if (!ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            ctx = new AC();
+          }
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          return ctx;
+        }
+
+        function playTone(freq, dur, type = 'triangle', vol = 0.14, delay = 0, slideTo = null) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (slideTo) {
+            osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.02);
+        }
+
+        function playNoiseBurst(dur = 0.14, vol = 0.22, delay = 0) {
+          const c = ensureCtx();
+          if (!c) return;
+          const now = c.currentTime + delay;
+          const len = Math.floor(c.sampleRate * dur);
+          const buf = c.createBuffer(1, len, c.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
+          }
+          const src = c.createBufferSource();
+          src.buffer = buf;
+          const filter = c.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(900, now);
+          const gain = c.createGain();
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(c.destination);
+          src.start(now);
+        }
+
+        return {
+          get muted() { return muted; },
+          toggleMute() {
+            muted = !muted;
+            return muted;
+          },
+          blip(freq = 320) {
+            playTone(freq + (Math.random() * 28 - 14), 0.045, 'square', 0.035);
+          },
+          objection() {
+            // Desk slam + dramatic Ace Attorney brass chord
+            playNoiseBurst(0.18, 0.35, 0);
+            playTone(145, 0.22, 'sine', 0.35, 0, 42);
+            playTone(293.66, 0.42, 'sawtooth', 0.11, 0.03); // D4
+            playTone(440.00, 0.45, 'sawtooth', 0.11, 0.04); // A4
+            playTone(587.33, 0.50, 'triangle', 0.16, 0.05); // D5
+            playTone(739.99, 0.52, 'triangle', 0.12, 0.06); // F#5
+          },
+          gavel() {
+            // Double wooden gavel knock
+            playNoiseBurst(0.06, 0.24, 0);
+            playTone(210, 0.09, 'triangle', 0.26, 0, 95);
+            playNoiseBurst(0.06, 0.22, 0.15);
+            playTone(230, 0.09, 'triangle', 0.24, 0.15, 100);
+          },
+          hit(combo = 1) {
+            const boost = Math.min(combo, 6) * 28;
+            playNoiseBurst(0.1, 0.2, 0);
+            playTone(523.25 + boost, 0.15, 'triangle', 0.16, 0);
+            playTone(659.25 + boost, 0.18, 'triangle', 0.16, 0.08);
+            playTone(783.99 + boost, 0.24, 'triangle', 0.18, 0.16);
+            playTone(1046.5 + boost, 0.35, 'sine', 0.18, 0.24);
+          },
+          cleanPass() {
+            playTone(587.33, 0.11, 'sine', 0.14, 0);
+            playTone(880.00, 0.22, 'sine', 0.16, 0.09);
+          },
+          penalty() {
+            playTone(185, 0.22, 'sawtooth', 0.15, 0, 140);
+            playTone(138.59, 0.36, 'sawtooth', 0.16, 0.14, 98);
+            playNoiseBurst(0.12, 0.18, 0.02);
+          },
+          tick() {
+            playTone(820, 0.04, 'square', 0.045, 0);
+          },
+          victory() {
+            const notes = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+            const times = [0, 0.1, 0.2, 0.32, 0.48, 0.58];
+            notes.forEach((n, i) => playTone(n, 0.32, 'triangle', 0.17, times[i]));
+          },
+          defeat() {
+            playTone(261.63, 0.28, 'sawtooth', 0.12, 0);
+            playTone(233.08, 0.28, 'sawtooth', 0.12, 0.22);
+            playTone(196.00, 0.45, 'sawtooth', 0.13, 0.44, 155);
+          }
+        };
+      })();
+
+      /* ================================================================
+         4. ENGLISH TTS HELPER
+      ================================================================ */
+      const Voice = (() => {
+        let autoEnabled = true;
+        let preferredVoice = null;
+
+        function loadVoice() {
+          if (!('speechSynthesis' in window)) return;
+          const voices = window.speechSynthesis.getVoices();
+          if (!voices || !voices.length) return;
+          preferredVoice =
+            voices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Google US|Natural|Daniel/i.test(v.name)) ||
+            voices.find(v => /en[-_]US/i.test(v.lang)) ||
+            voices.find(v => /^en/i.test(v.lang)) ||
+            null;
+        }
+
+        if ('speechSynthesis' in window) {
+          loadVoice();
+          window.speechSynthesis.onvoiceschanged = loadVoice;
+        }
+
+        function stop() {
+          if ('speechSynthesis' in window) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+        }
+
+        function speak(text, pitch = 1.0, force = false) {
+          if (!text || !('speechSynthesis' in window)) return;
+          if (!force && (!autoEnabled || SoundFX.muted)) return;
+          stop();
+          try {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'en-US';
+            u.rate = 0.98;
+            u.pitch = pitch;
+            if (preferredVoice) u.voice = preferredVoice;
+            window.speechSynthesis.speak(u);
+          } catch (_) {}
+        }
+
+        return {
+          get auto() { return autoEnabled; },
+          toggleAuto() {
+            autoEnabled = !autoEnabled;
+            if (!autoEnabled) stop();
+            return autoEnabled;
+          },
+          speak,
+          stop
+        };
+      })();
+
+      /* ================================================================
+         5. GAME STATE & DOM REFERENCES
+      ================================================================ */
+      const STORAGE_KEY = 'objection_english_court_progress_v1';
+      let progress = {};
+      try {
+        progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}') || {};
+      } catch (_) {
+        progress = {};
+      }
+
+      function saveProgress() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+        } catch (_) {}
+      }
+
+      const state = {
+        selectedCaseIdx: 0,
+        caseIdx: 0,
+        phase: 'start', // 'start' | 'testimony' | 'objectionAnim' | 'rebuttal' | 'ruling' | 'victory' | 'defeat'
+        queue: [], // indices into currentCase.statements
+        currentStmtIdx: 0,
+        isReexam: false,
+        solvedErrors: new Set(),
+        patience: 5,
+        maxPatience: 5,
+        totalErrors: 3,
+        witnessHp: 3,
+        score: 0,
+        caseScore: 0,
+        combo: 0,
+        maxCombo: 0,
+        mistakesInCase: 0,
+        // Typewriter & timer
+        typeTimer: null,
+        typedText: '',
+        fullText: '',
+        isTyping: false,
+        rafId: null,
+        timeLeft: 16,
+        timeTotal: 16,
+        lastTickTs: 0,
+        lastWholeSec: 99,
+        // Current rebuttal
+        shuffledRebuttals: [],
+        lastCorrectFix: '',
+        pendingAction: null
+      };
+
+      const el = {
+        app: document.getElementById('app'),
+        hudCaseBadge: document.getElementById('hudCaseBadge'),
+        patienceBadges: document.getElementById('patienceBadges'),
+        hpTrail: document.getElementById('hpTrail'),
+        hpFill: document.getElementById('hpFill'),
+        hpText: document.getElementById('hpText'),
+        scoreVal: document.getElementById('scoreVal'),
+        comboPill: document.getElementById('comboPill'),
+        btnMute: document.getElementById('btnMute'),
+        btnVoice: document.getElementById('btnVoice'),
+        btnMenu: document.getElementById('btnMenu'),
+        courtTheater: document.getElementById('courtTheater'),
+        speedlines: document.getElementById('speedlines'),
+        caseIntroBanner: document.getElementById('caseIntroBanner'),
+        introBannerTitle: document.getElementById('introBannerTitle'),
+        introBannerDesc: document.getElementById('introBannerDesc'),
+        witnessQuip: document.getElementById('witnessQuip'),
+        characterStage: document.getElementById('characterStage'),
+        standNameplate: document.getElementById('standNameplate'),
+        dialogueBox: document.getElementById('dialogueBox'),
+        speakerBadge: document.getElementById('speakerBadge'),
+        reexamChip: document.getElementById('reexamChip'),
+        statementChip: document.getElementById('statementChip'),
+        btnReplayTTS: document.getElementById('btnReplayTTS'),
+        timerRow: document.getElementById('timerRow'),
+        timerFill: document.getElementById('timerFill'),
+        timerNum: document.getElementById('timerNum'),
+        testimonyEn: document.getElementById('testimonyEn'),
+        testimonyIntent: document.getElementById('testimonyIntent'),
+        testimonyHint: document.getElementById('testimonyHint'),
+        judgeButtons: document.getElementById('judgeButtons'),
+        btnObjection: document.getElementById('btnObjection'),
+        btnPass: document.getElementById('btnPass'),
+        rebuttalPanel: document.getElementById('rebuttalPanel'),
+        rebuttalRetryHint: document.getElementById('rebuttalRetryHint'),
+        rebuttalGrid: document.getElementById('rebuttalGrid'),
+        rulingPanel: document.getElementById('rulingPanel'),
+        rulingTitle: document.getElementById('rulingTitle'),
+        rulingFix: document.getElementById('rulingFix'),
+        rulingExplain: document.getElementById('rulingExplain'),
+        btnSpeakFix: document.getElementById('btnSpeakFix'),
+        btnNextStep: document.getElementById('btnNextStep'),
+        comicFlash: document.getElementById('comicFlash'),
+        stampOverlay: document.getElementById('stampOverlay'),
+        comicStamp: document.getElementById('comicStamp'),
+        stampEn: document.getElementById('stampEn'),
+        stampZh: document.getElementById('stampZh'),
+        startScreen: document.getElementById('startScreen'),
+        caseSelectStrip: document.getElementById('caseSelectStrip'),
+        btnStartTrial: document.getElementById('btnStartTrial'),
+        victoryScreen: document.getElementById('victoryScreen'),
+        victoryHeadline: document.getElementById('victoryHeadline'),
+        victorySub: document.getElementById('victorySub'),
+        victoryRank: document.getElementById('victoryRank'),
+        victoryStats: document.getElementById('victoryStats'),
+        recapList: document.getElementById('recapList'),
+        btnNextCase: document.getElementById('btnNextCase'),
+        btnReplayCase: document.getElementById('btnReplayCase'),
+        btnBackToCases: document.getElementById('btnBackToCases'),
+        defeatScreen: document.getElementById('defeatScreen'),
+        defeatMsg: document.getElementById('defeatMsg'),
+        btnRetryDefeat: document.getElementById('btnRetryDefeat'),
+        btnDefeatMenu: document.getElementById('btnDefeatMenu')
+      };
+
+      /* ================================================================
+         6. VISUAL EFFECTS & HUD HELPERS
+      ================================================================ */
+      function currentCase() {
+        return CASES[state.caseIdx];
+      }
+
+      function currentStmt() {
+        return currentCase().statements[state.currentStmtIdx];
+      }
+
+      function renderPatience(shatterIdx = -1) {
+        el.patienceBadges.innerHTML = '';
+        for (let i = 0; i < state.maxPatience; i++) {
+          const span = document.createElement('span');
+          span.className = 'badge-icon';
+          if (i >= state.patience) span.classList.add('lost');
+          if (i === shatterIdx) {
+            span.classList.remove('lost');
+            span.classList.add('shatter');
+          }
+          span.textContent = '⚖️';
+          el.patienceBadges.appendChild(span);
+        }
+      }
+
+      function updateHP() {
+        const pct = Math.max(0, Math.round((state.witnessHp / state.totalErrors) * 100));
+        el.hpFill.style.width = pct + '%';
+        el.hpTrail.style.width = pct + '%';
+        el.hpText.textContent = pct + '%';
+      }
+
+      function updateScore(popCombo = false) {
+        el.scoreVal.textContent = state.score.toLocaleString();
+        el.comboPill.textContent = `x${state.combo}`;
+        if (popCombo && state.combo > 0) {
+          el.comboPill.classList.remove('pop');
+          void el.comboPill.offsetWidth;
+          el.comboPill.classList.add('pop');
+        }
+      }
+
+      function setExpression(expr) {
+        el.characterStage.classList.remove('expr-normal', 'expr-smug', 'expr-shocked', 'expr-defeated');
+        el.characterStage.classList.add(`expr-${expr}`);
+      }
+
+      let quipTimeout = null;
+      function showQuip(text, ms = 2600) {
+        clearTimeout(quipTimeout);
+        el.witnessQuip.textContent = text;
+        el.witnessQuip.classList.add('show');
+        quipTimeout = setTimeout(() => {
+          el.witnessQuip.classList.remove('show');
+        }, ms);
+      }
+
+      let introTimeout = null;
+      function showCaseIntroBanner(title, desc) {
+        clearTimeout(introTimeout);
+        el.introBannerTitle.textContent = title;
+        el.introBannerDesc.textContent = desc;
+        el.caseIntroBanner.classList.add('show');
+        introTimeout = setTimeout(() => {
+          el.caseIntroBanner.classList.remove('show');
+        }, 3200);
+      }
+
+      function triggerShake(hard = true) {
+        el.app.classList.remove('shake-hard', 'shake-light');
+        void el.app.offsetWidth;
+        el.app.classList.add(hard ? 'shake-hard' : 'shake-light');
+      }
+
+      function triggerFlash() {
+        el.comicFlash.classList.remove('fire');
+        void el.comicFlash.offsetWidth;
+        el.comicFlash.classList.add('fire');
+      }
+
+      let speedlineTimeout = null;
+      function triggerSpeedlines(ms = 900) {
+        clearTimeout(speedlineTimeout);
+        el.speedlines.classList.add('active');
+        el.courtTheater.classList.add('dramatic');
+        speedlineTimeout = setTimeout(() => {
+          el.speedlines.classList.remove('active');
+          el.courtTheater.classList.remove('dramatic');
+        }, ms);
+      }
+
+      function triggerStamp(enText, zhText, color = 'red') {
+        el.comicStamp.className = `comic-stamp ${color}`;
+        el.stampEn.textContent = enText;
+        el.stampZh.textContent = zhText;
+        el.stampOverlay.classList.remove('show');
+        void el.stampOverlay.offsetWidth;
+        el.stampOverlay.classList.add('show');
+      }
+
+      function renderCaseSelector() {
+        el.caseSelectStrip.innerHTML = '';
+        CASES.forEach((c, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'case-select-btn' + (idx === state.selectedCaseIdx ? ' selected' : '');
+          const rank = progress[c.id]?.rank;
+          btn.innerHTML = `
+            <span class="cs-num">CASE ${c.id}${c.id === 5 ? ' · BOSS' : ''}</span>
+            <span class="cs-name">${c.title}</span>
+            <span class="cs-rank">${rank ? `★ 已胜诉 · ${rank}级` : `⏱ ${c.timeLimit}s / 句`}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.selectedCaseIdx = idx;
+            renderCaseSelector();
+          });
+          el.caseSelectStrip.appendChild(btn);
+        });
+      }
+
+      /* ================================================================
+         7. TYPEWRITER & TENSION COUNTDOWN TIMER
+      ================================================================ */
+      function stopTypewriter() {
+        if (state.typeTimer) {
+          clearInterval(state.typeTimer);
+          state.typeTimer = null;
+        }
+        state.isTyping = false;
+        el.characterStage.classList.remove('talking');
+      }
+
+      function finishTypewriterImmediately() {
+        if (!state.isTyping) return;
+        stopTypewriter();
+        state.typedText = state.fullText;
+        el.testimonyEn.textContent = state.fullText;
+      }
+
+      function startTypewriter(text, blipFreq) {
+        stopTypewriter();
+        state.fullText = text;
+        state.typedText = '';
+        state.isTyping = true;
+        el.characterStage.classList.add('talking');
+        el.testimonyEn.innerHTML = '<span class="cursor"></span>';
+
+        let i = 0;
+        state.typeTimer = setInterval(() => {
+          i++;
+          state.typedText = text.slice(0, i);
+          el.testimonyEn.innerHTML = `${escapeHtml(state.typedText)}<span class="cursor"></span>`;
+          if (i % 3 === 1 && text[i - 1] !== ' ') {
+            SoundFX.blip(blipFreq);
+          }
+          if (i >= text.length) {
+            stopTypewriter();
+            el.testimonyEn.textContent = text;
+          }
+        }, 24);
+      }
+
+      function stopCountdown() {
+        if (state.rafId) {
+          cancelAnimationFrame(state.rafId);
+          state.rafId = null;
+        }
+      }
+
+      function startCountdown(seconds) {
+        stopCountdown();
+        state.timeTotal = seconds;
+        state.timeLeft = seconds;
+        state.lastTickTs = performance.now();
+        state.lastWholeSec = Math.ceil(seconds);
+        el.timerRow.style.visibility = 'visible';
+        renderTimerBar();
+
+        function step(now) {
+          if (state.phase !== 'testimony') return;
+          const dt = (now - state.lastTickTs) / 1000;
+          state.lastTickTs = now;
+          state.timeLeft = Math.max(0, state.timeLeft - dt);
+          renderTimerBar();
+
+          const whole = Math.ceil(state.timeLeft);
+          if (state.timeLeft > 0 && state.timeLeft <= 3.5 && whole !== state.lastWholeSec) {
+            state.lastWholeSec = whole;
+            SoundFX.tick();
+          }
+
+          if (state.timeLeft <= 0) {
+            handleTimeout();
+            return;
+          }
+          state.rafId = requestAnimationFrame(step);
+        }
+        state.rafId = requestAnimationFrame(step);
+      }
+
+      function renderTimerBar() {
+        const ratio = Math.max(0, Math.min(1, state.timeLeft / state.timeTotal));
+        el.timerFill.style.transform = `scaleX(${ratio})`;
+        el.timerNum.textContent = `${state.timeLeft.toFixed(1)}s`;
+        el.timerFill.classList.remove('warn', 'danger');
+        el.timerNum.classList.remove('danger');
+        if (state.timeLeft <= 3.5) {
+          el.timerFill.classList.add('danger');
+          el.timerNum.classList.add('danger');
+        } else if (ratio < 0.48) {
+          el.timerFill.classList.add('warn');
+        }
+      }
+
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* ================================================================
+         8. CORE GAMEPLAY FLOW
+      ================================================================ */
+      function startCase(idx) {
+        Voice.stop();
+        stopTypewriter();
+        stopCountdown();
+
+        state.caseIdx = idx;
+        state.selectedCaseIdx = idx;
+        const c = currentCase();
+
+        state.patience = state.maxPatience;
+        state.solvedErrors = new Set();
+        state.totalErrors = c.statements.filter(s => s.isError).length;
+        state.witnessHp = state.totalErrors;
+        state.caseScore = 0;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.mistakesInCase = 0;
+        state.isReexam = false;
+        state.queue = c.statements.map((_, i) => i);
+
+        // Hide overlays
+        el.startScreen.classList.remove('active');
+        el.victoryScreen.classList.remove('active');
+        el.defeatScreen.classList.remove('active');
+
+        // Setup Courtroom visuals
+        el.hudCaseBadge.textContent = `⚖️ CASE ${c.id}/5 · ${c.title}`;
+        el.standNameplate.textContent = c.standLabel;
+        el.characterStage.innerHTML = buildCharacterSVG(c.characterId);
+        setExpression('normal');
+        renderPatience();
+        updateHP();
+        updateScore();
+
+        SoundFX.gavel();
+        showCaseIntroBanner(`CASE ${c.id} · ${c.title} (${c.enTitle})`, c.intro);
+        showQuip(c.quips.start, 2800);
+
+        loadNextStatement();
+      }
+
+      function showActionPanel(mode) {
+        // mode: 'judge' | 'rebuttal' | 'ruling' | 'none'
+        el.judgeButtons.style.display = mode === 'judge' ? 'grid' : 'none';
+        el.rebuttalPanel.classList.toggle('active', mode === 'rebuttal');
+        el.rulingPanel.classList.toggle('active', mode === 'ruling');
+      }
+
+      function loadNextStatement() {
+        stopTypewriter();
+        stopCountdown();
+
+        const c = currentCase();
+
+        // Check if witness Credibility HP reached 0 => Case Victory!
+        if (state.witnessHp <= 0) {
+          triggerCaseVictory();
+          return;
+        }
+
+        // If current queue exhausted, loop remaining unsolved error statements (Ace Attorney Cross-Examination Loop!)
+        if (state.queue.length === 0) {
+          const remaining = [];
+          c.statements.forEach((s, i) => {
+            if (s.isError && !state.solvedErrors.has(i)) {
+              remaining.push(i);
+            }
+          });
+          if (remaining.length === 0) {
+            triggerCaseVictory();
+            return;
+          }
+          state.isReexam = true;
+          state.queue = remaining;
+          showCaseIntroBanner('🔍 证词重审 · Cross-Examination Loop', '证人还有漏网语病未击破！系统已开启重审提示！');
+        }
+
+        state.currentStmtIdx = state.queue.shift();
+        const stmt = currentStmt();
+
+        state.phase = 'testimony';
+        setExpression('normal');
+        el.speakerBadge.className = 'speaker-badge witness';
+        el.speakerBadge.textContent = `证人 · ${c.witnessName}`;
+        el.statementChip.textContent = `证词 ${state.currentStmtIdx + 1} / ${c.statements.length}`;
+        el.reexamChip.classList.toggle('show', state.isReexam);
+
+        el.testimonyIntent.textContent = stmt.intent;
+        el.testimonyHint.textContent = (state.isReexam && stmt.isError && stmt.hint)
+          ? `💡 重审提示：${stmt.hint}`
+          : '';
+
+        showActionPanel('judge');
+        el.btnObjection.disabled = false;
+        el.btnPass.disabled = false;
+
+        startTypewriter(stmt.en, c.blipFreq);
+        startCountdown(c.timeLimit);
+        Voice.speak(stmt.en, c.voicePitch, false);
+      }
+
+      /* ---------------- OBJECTION SLAM ---------------- */
+      function handleObjection() {
+        if (state.phase !== 'testimony') return;
+        finishTypewriterImmediately();
+        stopCountdown();
+        Voice.stop();
+
+        state.phase = 'objectionAnim';
+        el.btnObjection.disabled = true;
+        el.btnPass.disabled = true;
+
+        SoundFX.objection();
+        triggerFlash();
+        triggerShake(true);
+        triggerSpeedlines(950);
+        triggerStamp('OBJECTION!', '异 议 ！', 'red');
+
+        const c = currentCase();
+        const stmt = currentStmt();
+
+        setTimeout(() => {
+          if (stmt.isError) {
+            // Correct catch -> open Rebuttal Cards
+            setExpression('shocked');
+            showQuip(c.quips.shocked, 2800);
+            openRebuttalPhase(stmt);
+          } else {
+            // False objection on a clean sentence!
+            setExpression('smug');
+            showQuip(c.quips.smug, 2600);
+            applyPenalty(
+              'PENALTY!',
+              '异议驳回！',
+              '❌ 这句英语完全地道自然！胡乱拍桌扣除 1 枚法官耐心！',
+              `地道原句：${stmt.en}`,
+              stmt.cleanPraise,
+              stmt.en
+            );
+          }
+        }, 620);
+      }
+
+      /* ---------------- PASS / LET GO ---------------- */
+      function handlePass() {
+        if (state.phase !== 'testimony') return;
+        finishTypewriterImmediately();
+        stopCountdown();
+        Voice.stop();
+
+        const c = currentCase();
+        const stmt = currentStmt();
+
+        if (!stmt.isError) {
+          // Correctly passed a CLEAN sentence!
+          SoundFX.cleanPass();
+          state.combo++;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+          const pts = 150 + Math.round(state.timeLeft * 10) + state.combo * 30;
+          state.score += pts;
+          state.caseScore += pts;
+          updateScore(true);
+
+          triggerStamp('CLEAN!', '判断精准！', 'green');
+          showRulingPanel({
+            penalty: false,
+            title: `✅ 放过正确！+${pts} 分（连击 x${state.combo}）`,
+            fix: stmt.en,
+            explain: stmt.cleanPraise,
+            speakText: stmt.en,
+            btnLabel: '下一句证词 ▶'
+          });
+        } else {
+          // Missed a fatal Chinglish error!
+          setExpression('smug');
+          showQuip(c.quips.smug, 2600);
+          applyPenalty(
+            'MISSED!',
+            '漏网语病！',
+            '⚠️ 证人刚才暗藏了语病，被你放过去了！扣除 1 枚法官耐心！',
+            '该句已被记入「重审名单」，稍后将带提示再次审讯！',
+            `线索提示：${stmt.hint}。保持警惕，下一轮抓住它！`,
+            ''
+          );
+        }
+      }
+
+      /* ---------------- TIMEOUT ---------------- */
+      function handleTimeout() {
+        if (state.phase !== 'testimony') return;
+        finishTypewriterImmediately();
+        stopCountdown();
+        Voice.stop();
+
+        const c = currentCase();
+        const stmt = currentStmt();
+        setExpression('smug');
+        showQuip('犹豫就会败北！', 2400);
+
+        if (stmt.isError) {
+          applyPenalty(
+            'TIME UP!',
+            '超时失机！',
+            '⏱ 思考超时！证人趁机溜过了这句语病，扣除 1 枚法官耐心！',
+            '该句已记入「重审名单」，稍后将带提示再次审讯！',
+            `线索提示：${stmt.hint}。`,
+            ''
+          );
+        } else {
+          applyPenalty(
+            'TIME UP!',
+            '超时扣分！',
+            '⏱ 思考超时！其实这句是地道英语，可以直接「放过」，扣除 1 枚法官耐心！',
+            `地道原句：${stmt.en}`,
+            stmt.cleanPraise,
+            stmt.en
+          );
+        }
+      }
+
+      /* ---------------- REBUTTAL PHASE ---------------- */
+      function openRebuttalPhase(stmt) {
+        state.phase = 'rebuttal';
+        el.timerRow.style.visibility = 'hidden';
+        el.rebuttalRetryHint.textContent = '';
+
+        // Shuffle the 3 rebuttal choices
+        const cards = stmt.rebuttals.map((r, i) => ({ ...r, origIdx: i }));
+        for (let i = cards.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [cards[i], cards[j]] = [cards[j], cards[i]];
+        }
+        state.shuffledRebuttals = cards;
+
+        el.rebuttalGrid.innerHTML = '';
+        const labels = ['A', 'B', 'C'];
+        cards.forEach((card, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'rebuttal-card';
+          btn.dataset.idx = idx;
+          btn.innerHTML = `
+            <div class="card-head">
+              <span class="card-key">${idx + 1}</span>
+              <span class="card-tag">反驳方案 ${labels[idx]}</span>
+            </div>
+            <div class="card-text">${escapeHtml(card.text)}</div>
+          `;
+          btn.addEventListener('click', () => handleRebuttalPick(idx, btn));
+          el.rebuttalGrid.appendChild(btn);
+        });
+
+        showActionPanel('rebuttal');
+      }
+
+      function handleRebuttalPick(idx, btnEl) {
+        if (state.phase !== 'rebuttal') return;
+        const card = state.shuffledRebuttals[idx];
+        if (!card || btnEl.disabled) return;
+
+        const c = currentCase();
+        const stmt = currentStmt();
+
+        if (card.correct) {
+          // MASSIVE HIT!
+          btnEl.classList.add('correct-picked');
+          Array.from(el.rebuttalGrid.children).forEach(b => (b.disabled = true));
+
+          state.solvedErrors.add(state.currentStmtIdx);
+          state.witnessHp = Math.max(0, state.witnessHp - 1);
+          state.combo++;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+          const speedBonus = Math.round(state.timeLeft * 18);
+          const pts = 300 + speedBonus + state.combo * 80;
+          state.score += pts;
+          state.caseScore += pts;
+
+          updateHP();
+          updateScore(true);
+
+          SoundFX.hit(state.combo);
+          triggerFlash();
+          triggerShake(true);
+          triggerSpeedlines(850);
+
+          if (state.witnessHp === 0) {
+            setExpression('defeated');
+            showQuip(c.quips.defeated, 3200);
+            triggerStamp('TAKE THAT!', '绝杀击溃！', 'gold');
+          } else {
+            setExpression('shocked');
+            showQuip(c.quips.shocked, 2500);
+            triggerStamp('SUSTAINED!', '异议成立！', 'gold');
+          }
+
+          // Speak the authentic natural English fix!
+          Voice.speak(card.text, 1.0, false);
+
+          showRulingPanel({
+            penalty: false,
+            title: `⚖️ 异议成立！证人可信度重创！+${pts} 分（连击 x${state.combo}）`,
+            fix: `✅ 地道改法：${card.text}`,
+            explain: stmt.explanation,
+            speakText: card.text,
+            btnLabel: state.witnessHp === 0 ? '宣布判决！⚖️' : '继续质证 ▶'
+          });
+        } else {
+          // Wrong rebuttal card!
+          btnEl.disabled = true;
+          btnEl.classList.add('wrong-picked');
+
+          SoundFX.penalty();
+          triggerShake(false);
+          triggerStamp('OVERRULED!', '反驳驳回！', 'blue');
+
+          const shattered = state.patience - 1;
+          state.patience = Math.max(0, state.patience - 1);
+          state.combo = 0;
+          state.mistakesInCase++;
+          renderPatience(shattered);
+          updateScore();
+
+          setExpression('smug');
+          showQuip(c.quips.smug, 2200);
+          el.rebuttalRetryHint.textContent = `❌ 选错扣 1 耐心：${card.why || '这句不够地道，再选一次！'}`;
+
+          if (state.patience <= 0) {
+            setTimeout(triggerDefeat, 750);
+          }
+        }
+      }
+
+      /* ---------------- PENALTY & RULING PANEL ---------------- */
+      function applyPenalty(stampEn, stampZh, title, fix, explain, speakText) {
+        SoundFX.penalty();
+        triggerShake(false);
+        triggerStamp(stampEn, stampZh, 'blue');
+
+        const shattered = state.patience - 1;
+        state.patience = Math.max(0, state.patience - 1);
+        state.combo = 0;
+        state.mistakesInCase++;
+        renderPatience(shattered);
+        updateScore();
+
+        if (state.patience <= 0) {
+          state.phase = 'defeat';
+          showActionPanel('none');
+          setTimeout(triggerDefeat, 850);
+          return;
+        }
+
+        showRulingPanel({
+          penalty: true,
+          title,
+          fix,
+          explain,
+          speakText,
+          btnLabel: '继续审理 ▶'
+        });
+      }
+
+      function showRulingPanel({ penalty, title, fix, explain, speakText, btnLabel }) {
+        state.phase = 'ruling';
+        state.lastCorrectFix = speakText || '';
+        el.timerRow.style.visibility = 'hidden';
+
+        el.rulingPanel.classList.toggle('penalty-mode', !!penalty);
+        el.rulingTitle.textContent = title;
+        el.rulingFix.textContent = fix;
+        el.rulingExplain.textContent = explain;
+        el.btnNextStep.textContent = btnLabel || '继续质证 ▶';
+        el.btnSpeakFix.style.display = speakText ? 'inline-flex' : 'none';
+
+        showActionPanel('ruling');
+      }
+
+      /* ---------------- CASE VICTORY & DEFEAT ---------------- */
+      function triggerCaseVictory() {
+        stopTypewriter();
+        stopCountdown();
+        Voice.stop();
+        state.phase = 'victory';
+        setExpression('defeated');
+
+        const c = currentCase();
+        SoundFX.victory();
+        triggerSpeedlines(1100);
+
+        // Calculate rank
+        let rank = 'B';
+        if (state.mistakesInCase === 0) rank = 'S';
+        else if (state.mistakesInCase === 1) rank = 'A';
+
+        // Save best rank
+        const rankOrder = { S: 3, A: 2, B: 1 };
+        const prev = progress[c.id];
+        if (!prev || (rankOrder[rank] || 0) >= (rankOrder[prev.rank] || 0)) {
+          progress[c.id] = { rank, score: Math.max(state.caseScore, prev?.score || 0) };
+          saveProgress();
+        }
+
+        const isFinal = state.caseIdx === CASES.length - 1;
+        el.victoryHeadline.textContent = isFinal
+          ? '🏆 GRAND VERDICT! 全 5 案通关！语病彻底清算！'
+          : 'GUILTY OF CHINGLISH! 语病成立！';
+        el.victorySub.textContent = `CASE ${c.id} · ${c.title} — 证人 ${c.witnessName} 防线全面崩塌！`;
+        el.victoryRank.textContent = rank;
+        el.victoryStats.innerHTML = `
+          本案得分：${state.caseScore.toLocaleString()}（总分 ${state.score.toLocaleString()}）<br/>
+          最高连击：x${state.maxCombo} · 剩余耐心：${state.patience}/${state.maxPatience}
+        `;
+
+        // Build clickable TTS recap list
+        el.recapList.innerHTML = '';
+        c.statements.forEach((s) => {
+          const item = document.createElement('div');
+          if (s.isError) {
+            const correct = s.rebuttals.find(r => r.correct);
+            item.className = 'recap-item';
+            item.innerHTML = `
+              <div class="recap-lines">
+                <div class="recap-bad">❌ ${escapeHtml(s.en)}</div>
+                <div class="recap-good">✅ ${escapeHtml(correct.text)}</div>
+                <div class="recap-note">${escapeHtml(s.explanation)}</div>
+              </div>
+              <button class="recap-speak-btn" type="button">🔊 听地道句</button>
+            `;
+            item.addEventListener('click', () => Voice.speak(correct.text, 1.0, true));
+          } else {
+            item.className = 'recap-item clean-item';
+            item.innerHTML = `
+              <div class="recap-lines">
+                <div class="recap-good">🌟 地道示范：${escapeHtml(s.en)}</div>
+                <div class="recap-note">${escapeHtml(s.cleanPraise)}</div>
+              </div>
+              <button class="recap-speak-btn" type="button">🔊 朗读</button>
+            `;
+            item.addEventListener('click', () => Voice.speak(s.en, 1.0, true));
+          }
+          el.recapList.appendChild(item);
+        });
+
+        el.btnNextCase.textContent = isFinal ? '🔄 从第一案再战 ▶' : `下一案件：CASE ${c.id + 1} · ${CASES[state.caseIdx + 1].title} ▶`;
+        el.victoryScreen.classList.add('active');
+      }
+
+      function triggerDefeat() {
+        stopTypewriter();
+        stopCountdown();
+        Voice.stop();
+        state.phase = 'defeat';
+        SoundFX.defeat();
+
+        const c = currentCase();
+        el.defeatMsg.textContent = `在「CASE ${c.id} · ${c.title}」中，法官的 5 枚耐心徽章已耗尽，证人 ${c.witnessName} 得意地溜走了……调整节奏再来一次，把他的语病一网打尽！`;
+        el.defeatScreen.classList.add('active');
+      }
+
+      function openStartMenu() {
+        stopTypewriter();
+        stopCountdown();
+        Voice.stop();
+        state.phase = 'start';
+        renderCaseSelector();
+        el.victoryScreen.classList.remove('active');
+        el.defeatScreen.classList.remove('active');
+        el.startScreen.classList.add('active');
+      }
+
+      /* ================================================================
+         9. EVENT LISTENERS & KEYBOARD SHORTCUTS
+      ================================================================ */
+      el.btnStartTrial.addEventListener('click', () => startCase(state.selectedCaseIdx));
+      el.btnObjection.addEventListener('click', () => handleObjection());
+      el.btnPass.addEventListener('click', () => handlePass());
+      el.btnNextStep.addEventListener('click', () => {
+        if (state.phase === 'ruling') loadNextStatement();
+      });
+
+      el.dialogueBox.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        finishTypewriterImmediately();
+      });
+
+      el.btnReplayTTS.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const stmt = currentStmt();
+        if (stmt) Voice.speak(stmt.en, currentCase().voicePitch, true);
+      });
+
+      el.btnSpeakFix.addEventListener('click', () => {
+        if (state.lastCorrectFix) Voice.speak(state.lastCorrectFix, 1.0, true);
+      });
+
+      el.btnMute.addEventListener('click', () => {
+        const isMuted = SoundFX.toggleMute();
+        el.btnMute.textContent = isMuted ? '🔇 静音' : '🔊 音效';
+        el.btnMute.classList.toggle('off', isMuted);
+        if (isMuted) Voice.stop();
+      });
+
+      el.btnVoice.addEventListener('click', () => {
+        const auto = Voice.toggleAuto();
+        el.btnVoice.textContent = auto ? '🗣️ 自动读' : '🗣️ 手动读';
+        el.btnVoice.classList.toggle('off', !auto);
+      });
+
+      el.btnMenu.addEventListener('click', openStartMenu);
+
+      el.btnNextCase.addEventListener('click', () => {
+        const nextIdx = (state.caseIdx + 1) % CASES.length;
+        if (nextIdx === 0) state.score = 0;
+        startCase(nextIdx);
+      });
+      el.btnReplayCase.addEventListener('click', () => {
+        state.score = Math.max(0, state.score - state.caseScore);
+        startCase(state.caseIdx);
+      });
+      el.btnBackToCases.addEventListener('click', openStartMenu);
+      el.btnRetryDefeat.addEventListener('click', () => {
+        state.score = Math.max(0, state.score - state.caseScore);
+        startCase(state.caseIdx);
+      });
+      el.btnDefeatMenu.addEventListener('click', openStartMenu);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.repeat) return;
+
+        if (state.phase === 'testimony') {
+          if (e.code === 'Space' || e.key === 'o' || e.key === 'O') {
+            e.preventDefault();
+            handleObjection();
+          } else if (e.code === 'Enter' || e.code === 'ArrowRight') {
+            e.preventDefault();
+            handlePass();
+          } else if (e.key === 'r' || e.key === 'R') {
+            e.preventDefault();
+            const stmt = currentStmt();
+            if (stmt) Voice.speak(stmt.en, currentCase().voicePitch, true);
+          }
+        } else if (state.phase === 'rebuttal') {
+          if (e.key === '1' || e.key === '2' || e.key === '3') {
+            e.preventDefault();
+            const idx = Number(e.key) - 1;
+            const btn = el.rebuttalGrid.children[idx];
+            if (btn) handleRebuttalPick(idx, btn);
+          }
+        } else if (state.phase === 'ruling') {
+          if (e.code === 'Space' || e.code === 'Enter') {
+            e.preventDefault();
+            loadNextStatement();
+          } else if (e.key === 'r' || e.key === 'R') {
+            if (state.lastCorrectFix) Voice.speak(state.lastCorrectFix, 1.0, true);
+          }
+        } else if (state.phase === 'start') {
+          if (e.code === 'Enter' || e.code === 'Space') {
+            e.preventDefault();
+            startCase(state.selectedCaseIdx);
+          }
+        }
+      });
+
+      /* ================================================================
+         10. INITIAL BOOT
+      ================================================================ */
+      renderPatience();
+      updateHP();
+      updateScore();
+      renderCaseSelector();
+      // Pre-render Case 1 character behind start screen so backdrop looks alive
+      el.characterStage.innerHTML = buildCharacterSVG(CASES[0].characterId);
+    })();
+  </script>
+</body>
+</html>
