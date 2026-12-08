@@ -1,0 +1,3224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>形近词打地鼠 · Whack-a-Word</title>
+<style>
+  :root {
+    --sky-top: #6ECBFF;
+    --sky-mid: #B6EAFF;
+    --sky-low: #FFF6D6;
+    --grass-light: #93DF4F;
+    --grass-mid: #6EC438;
+    --grass-deep: #4A9824;
+    --wood-light: #D79652;
+    --wood-mid: #B36F32;
+    --wood-dark: #7A441A;
+    --wood-ink: #3E210C;
+    --cream: #FFFDF4;
+    --cream-warm: #FFF5DC;
+    --gold: #FFC82C;
+    --gold-deep: #D88A00;
+    --coral: #FF5D5D;
+    --coral-deep: #C93535;
+    --emerald: #27B564;
+    --emerald-deep: #158043;
+    --shadow-soft: 0 10px 26px rgba(49, 82, 18, 0.22);
+    --shadow-wood: 0 6px 0 #7A441A, 0 10px 22px rgba(62, 33, 12, 0.28);
+    --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-en: "SF Pro Rounded", "Trebuchet MS", "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-ui);
+    color: var(--wood-ink);
+    background: var(--grass-mid);
+    touch-action: manipulation;
+  }
+
+  /* ===== SCENIC STORYBOOK BACKGROUND ===== */
+  .scene {
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 25%, var(--sky-low) 36%, var(--grass-light) 36.2%, var(--grass-mid) 68%, var(--grass-deep) 100%);
+  }
+
+  .sky-decor {
+    position: absolute;
+    inset: 0 0 62% 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .sun-glow {
+    position: absolute;
+    top: -44px;
+    left: -28px;
+    width: 210px;
+    height: 210px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 248, 175, 0.96) 0%, rgba(255, 224, 112, 0.55) 42%, rgba(255, 224, 112, 0) 72%);
+    animation: sunPulse 7s ease-in-out infinite;
+  }
+
+  @keyframes sunPulse {
+    0%, 100% { transform: scale(1); opacity: 0.92; }
+    50% { transform: scale(1.07); opacity: 1; }
+  }
+
+  .cloud {
+    position: absolute;
+    opacity: 0.9;
+    filter: drop-shadow(0 4px 8px rgba(74, 146, 198, 0.14));
+  }
+
+  .cloud-1 { top: 14px; left: 10%; width: 138px; animation: driftRight 48s linear infinite; }
+  .cloud-2 { top: 44px; left: 54%; width: 112px; opacity: 0.82; animation: driftRight 62s linear infinite; animation-delay: -18s; }
+  .cloud-3 { top: 18px; left: 82%; width: 126px; animation: driftRight 54s linear infinite; animation-delay: -34s; }
+
+  @keyframes driftRight {
+    0% { transform: translateX(-18vw); }
+    100% { transform: translateX(118vw); }
+  }
+
+  /* Rolling hills + picket fence horizon */
+  .horizon-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(36% - 76px);
+    height: 112px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .hills-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .fence-strip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 34px;
+    height: 52px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='52' viewBox='0 0 64 52'%3E%3Crect x='0' y='16' width='64' height='7' fill='%23C68545'/%3E%3Crect x='0' y='16' width='64' height='2' fill='%23E3A96C'/%3E%3Crect x='0' y='36' width='64' height='7' fill='%23B97538'/%3E%3Cg%3E%3Cpath d='M6 12 L16 3 L26 12 L26 52 L6 52 Z' fill='%23E8B478' stroke='%23995B27' stroke-width='1.5'/%3E%3Cpath d='M10 14 L10 50' stroke='%23F6D2A2' stroke-width='2' opacity='0.55'/%3E%3Ccircle cx='16' cy='19.5' r='1.7' fill='%237A441A'/%3E%3Ccircle cx='16' cy='39.5' r='1.7' fill='%237A441A'/%3E%3C/g%3E%3Cg%3E%3Cpath d='M38 12 L48 3 L58 12 L58 52 L38 52 Z' fill='%23E1A86A' stroke='%23995B27' stroke-width='1.5'/%3E%3Cpath d='M42 14 L42 50' stroke='%23F6D2A2' stroke-width='2' opacity='0.5'/%3E%3Ccircle cx='48' cy='19.5' r='1.7' fill='%237A441A'/%3E%3Ccircle cx='48' cy='39.5' r='1.7' fill='%237A441A'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    background-size: 64px 52px;
+    filter: drop-shadow(0 4px 5px rgba(45, 79, 17, 0.2));
+  }
+
+  .meadow-flowers {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 72px;
+    height: 26px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='26' viewBox='0 0 220 26'%3E%3Cg fill='%2359AE2B'%3E%3Cpath d='M12 24 Q14 10 18 24 Q20 13 24 24 Z'/%3E%3Cpath d='M110 25 Q113 11 118 25 Q122 14 126 25 Z'/%3E%3Cpath d='M188 24 Q192 9 196 24 Z'/%3E%3C/g%3E%3Cg transform='translate(38,14)'%3E%3Ccircle cx='0' cy='-4' r='3.4' fill='%23FFFDF4'/%3E%3Ccircle cx='4' cy='0' r='3.4' fill='%23FFFDF4'/%3E%3Ccircle cx='0' cy='4' r='3.4' fill='%23FFFDF4'/%3E%3Ccircle cx='-4' cy='0' r='3.4' fill='%23FFFDF4'/%3E%3Ccircle cx='0' cy='0' r='2.8' fill='%23FFC933'/%3E%3C/g%3E%3Cg transform='translate(148,16)'%3E%3Ccircle cx='0' cy='-3.2' r='2.8' fill='%23FFE45E'/%3E%3Ccircle cx='3.2' cy='0' r='2.8' fill='%23FFE45E'/%3E%3Ccircle cx='0' cy='3.2' r='2.8' fill='%23FFE45E'/%3E%3Ccircle cx='-3.2' cy='0' r='2.8' fill='%23FFE45E'/%3E%3Ccircle cx='0' cy='0' r='2.2' fill='%23FF8B3D'/%3E%3C/g%3E%3Cg transform='translate(204,13)'%3E%3Ccircle cx='0' cy='-3' r='2.6' fill='%23FFB5C5'/%3E%3Ccircle cx='3' cy='0' r='2.6' fill='%23FFB5C5'/%3E%3Ccircle cx='0' cy='3' r='2.6' fill='%23FFB5C5'/%3E%3Ccircle cx='-3' cy='0' r='2.6' fill='%23FFB5C5'/%3E%3Ccircle cx='0' cy='0' r='2' fill='%23FFF3A1'/%3E%3C/g%3E%3C/svg%3E");
+    background-repeat: repeat-x;
+    opacity: 0.92;
+  }
+
+  .meadow-sunpatch {
+    position: absolute;
+    left: 50%;
+    top: 42%;
+    transform: translateX(-50%);
+    width: min(1040px, 96vw);
+    height: 54vh;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(190, 245, 110, 0.34) 0%, rgba(147, 223, 79, 0.08) 58%, rgba(147, 223, 79, 0) 76%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ===== TOP HUD ===== */
+  .hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px 6px;
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    flex-shrink: 0;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 38px;
+    padding: 0 13px;
+    border-radius: 999px;
+    background: rgba(255, 253, 244, 0.92);
+    border: 2px solid rgba(154, 94, 40, 0.35);
+    box-shadow: 0 3px 0 rgba(122, 68, 26, 0.22), 0 4px 12px rgba(45, 79, 17, 0.14);
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--wood-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    backdrop-filter: blur(6px);
+  }
+
+  .pill-btn {
+    cursor: pointer;
+    font-family: inherit;
+    transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.12s ease;
+  }
+
+  .pill-btn:hover {
+    background: #FFFFFF;
+    transform: translateY(-1px);
+  }
+
+  .pill-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(122, 68, 26, 0.25);
+  }
+
+  .pill-icon-only {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+    font-size: 16px;
+  }
+
+  .pill-back {
+    background: linear-gradient(180deg, #FFFDF5 0%, #FDECC8 100%);
+    border-color: #B36F32;
+  }
+
+  .pill-round {
+    background: linear-gradient(180deg, #FFF5CF 0%, #FFE082 100%);
+    border-color: #C7821A;
+    color: #5C3205;
+  }
+
+  .pill-timer {
+    min-width: 78px;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pill-timer.urgent {
+    background: #FFE5E5;
+    border-color: var(--coral);
+    color: var(--coral-deep);
+    animation: urgentPulse 0.6s ease-in-out infinite;
+  }
+
+  @keyframes urgentPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 38px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(255, 253, 244, 0.92);
+    border: 2px solid rgba(154, 94, 40, 0.32);
+    box-shadow: 0 3px 0 rgba(122, 68, 26, 0.22);
+  }
+
+  .heart-svg {
+    width: 21px;
+    height: 21px;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  }
+
+  .heart-svg.empty {
+    opacity: 0.25;
+    transform: scale(0.84);
+    filter: grayscale(1);
+  }
+
+  .heart-svg.heal-pop {
+    animation: heartHeal 0.55s cubic-bezier(0.34, 1.7, 0.64, 1);
+  }
+
+  .heart-svg.break-pop {
+    animation: heartBreak 0.42s ease;
+  }
+
+  @keyframes heartHeal {
+    0% { transform: scale(0.6); }
+    55% { transform: scale(1.42); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes heartBreak {
+    0% { transform: scale(1.25) rotate(0deg); }
+    35% { transform: scale(1.1) rotate(-14deg); }
+    70% { transform: scale(0.9) rotate(12deg); }
+    100% { transform: scale(0.84) rotate(0deg); }
+  }
+
+  .pill-combo {
+    background: linear-gradient(180deg, #FFF2DF 0%, #FFD59E 100%);
+    border-color: #D4791B;
+    color: #7D3900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pill-combo.hot {
+    background: linear-gradient(180deg, #FFE082 0%, #FF9F43 100%);
+    border-color: #C95B00;
+    color: #4D1D00;
+  }
+
+  .pill-score {
+    background: linear-gradient(180deg, #E8FBE8 0%, #C6F3C8 100%);
+    border-color: #2D9A54;
+    color: #13572B;
+    min-width: 96px;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pop-bump {
+    animation: statBump 0.28s cubic-bezier(0.34, 1.6, 0.64, 1);
+  }
+
+  @keyframes statBump {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  /* ===== TOP WOODEN SIGNBOARD ===== */
+  .signboard-area {
+    position: relative;
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4px 14px 4px;
+    flex-shrink: 0;
+  }
+
+  .wooden-sign {
+    position: relative;
+    width: min(670px, 95vw);
+    background: linear-gradient(180deg, #E4A865 0%, #C8813D 52%, #B56E2C 100%);
+    border: 4px solid #6E3B15;
+    border-radius: 22px;
+    padding: 9px 18px 10px;
+    box-shadow: 0 7px 0 #6E3B15, 0 12px 24px rgba(52, 33, 10, 0.28), inset 0 2px 0 rgba(255, 232, 195, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .wooden-sign::before,
+  .wooden-sign::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #A76B3E, #4D270C);
+    box-shadow: 0 1px 0 rgba(255, 226, 180, 0.5);
+  }
+  .wooden-sign::before { left: 10px; }
+  .wooden-sign::after { right: 10px; }
+
+  .wooden-sign.sign-flip {
+    animation: signFlip 0.3s cubic-bezier(0.34, 1.5, 0.64, 1);
+  }
+
+  @keyframes signFlip {
+    0% { transform: scale(0.94) rotateX(18deg); }
+    60% { transform: scale(1.02) rotateX(-4deg); }
+    100% { transform: scale(1) rotateX(0deg); }
+  }
+
+  .sign-inner-plaque {
+    flex: 1;
+    min-width: 0;
+    background: linear-gradient(180deg, #FFFDF6 0%, #FFF4D9 100%);
+    border: 2.5px solid #8A4F1E;
+    border-radius: 14px;
+    padding: 7px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: inset 0 2px 5px rgba(138, 79, 30, 0.14);
+  }
+
+  .prompt-meaning-block {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+
+  .prompt-tag {
+    font-size: 12px;
+    font-weight: 800;
+    color: #9A5518;
+    background: #FFE8B5;
+    border: 1.5px solid #DDA146;
+    border-radius: 999px;
+    padding: 2px 9px;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+  }
+
+  .prompt-zh {
+    font-size: clamp(24px, 3.6vw, 34px);
+    font-weight: 900;
+    color: #2E1708;
+    letter-spacing: 0.5px;
+    line-height: 1.15;
+  }
+
+  .prompt-pos {
+    font-family: var(--font-en);
+    font-size: 14px;
+    font-weight: 800;
+    font-style: italic;
+    color: #8D5524;
+  }
+
+  .audio-cue-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: 2.5px solid #2D8E53;
+    background: linear-gradient(180deg, #4FE085 0%, #27B564 100%);
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 8px 14px;
+    font-family: var(--font-ui);
+    font-weight: 900;
+    font-size: 15px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #197A42;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .audio-cue-btn:hover {
+    filter: brightness(1.05);
+    transform: translateY(-1px);
+  }
+
+  .audio-cue-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #197A42;
+  }
+
+  .audio-cue-ipa {
+    font-family: var(--font-en);
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.22);
+    padding: 1px 7px;
+    border-radius: 8px;
+    letter-spacing: 0.2px;
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+  }
+
+  .eq-bars span {
+    width: 3px;
+    height: 5px;
+    background: #FFFFFF;
+    border-radius: 2px;
+    transition: height 0.15s ease;
+  }
+
+  .audio-cue-btn.speaking .eq-bars span:nth-child(1) { animation: eqBounce 0.45s ease-in-out infinite; }
+  .audio-cue-btn.speaking .eq-bars span:nth-child(2) { animation: eqBounce 0.45s ease-in-out 0.12s infinite; }
+  .audio-cue-btn.speaking .eq-bars span:nth-child(3) { animation: eqBounce 0.45s ease-in-out 0.24s infinite; }
+
+  @keyframes eqBounce {
+    0%, 100% { height: 4px; }
+    50% { height: 14px; }
+  }
+
+  /* Wave fuse progress bar inside wooden signboard bottom */
+  .wave-bar-track {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: -6px;
+    height: 8px;
+    background: #572D0D;
+    border-radius: 999px;
+    border: 1.5px solid #3B1D07;
+    overflow: hidden;
+  }
+
+  .wave-bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #52E07A 0%, #FFE047 65%, #FF6B5B 100%);
+    transform-origin: left center;
+    transition: width 0.08s linear;
+  }
+
+  /* Memory trick / feedback banner */
+  .feedback-ribbon {
+    margin-top: 11px;
+    min-height: 36px;
+    max-width: min(740px, 95vw);
+    padding: 6px 16px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: clamp(13px, 1.75vw, 15px);
+    font-weight: 800;
+    text-align: center;
+    background: rgba(255, 253, 244, 0.9);
+    border: 2px solid rgba(138, 79, 30, 0.28);
+    color: #5A3514;
+    box-shadow: 0 4px 12px rgba(45, 79, 17, 0.14);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  }
+
+  .feedback-ribbon.good {
+    background: linear-gradient(180deg, #ECFFF3 0%, #D2FBE0 100%);
+    border-color: #27B564;
+    color: #0F5C30;
+  }
+
+  .feedback-ribbon.golden {
+    background: linear-gradient(180deg, #FFFBE0 0%, #FFE78A 100%);
+    border-color: #D88A00;
+    color: #6B3C00;
+  }
+
+  .feedback-ribbon.bad {
+    background: linear-gradient(180deg, #FFF0F0 0%, #FFD5D5 100%);
+    border-color: #E34848;
+    color: #8E1616;
+  }
+
+  .feedback-ribbon.escape {
+    background: linear-gradient(180deg, #FFF8E6 0%, #FFE6B3 100%);
+    border-color: #D98B1E;
+    color: #6E3B00;
+  }
+
+  .feedback-ribbon.flash-in {
+    animation: ribbonPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes ribbonPop {
+    0% { transform: scale(0.92) translateY(-4px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  /* ===== 3x3 MEADOW PLAYFIELD ===== */
+  .meadow-stage {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 840px;
+    margin: 0 auto;
+    padding: 6px 20px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .meadow-stage.shake-hit {
+    animation: stageShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  @keyframes stageShake {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    18% { transform: translate3d(-10px, 3px, 0) rotate(-0.6deg); }
+    38% { transform: translate3d(9px, -3px, 0) rotate(0.6deg); }
+    58% { transform: translate3d(-6px, 2px, 0) rotate(-0.35deg); }
+    78% { transform: translate3d(5px, -1px, 0); }
+  }
+
+  .burrow-grid {
+    width: 100%;
+    height: 100%;
+    max-height: 555px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 1.8vh, 18px) clamp(10px, 2.4vw, 28px);
+    align-items: end;
+  }
+
+  .hole-cell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 118px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+    outline: none;
+  }
+
+  /* Back soil rim + deep dark pit */
+  .burrow-back {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(88%, 212px);
+    height: 52px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .burrow-shadow {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 106%;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(33, 68, 12, 0.34);
+    filter: blur(4px);
+  }
+
+  .burrow-mound-back {
+    position: absolute;
+    bottom: 3px;
+    left: 0;
+    right: 0;
+    height: 46px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 30%, #9E6334 0%, #76441E 65%, #552E11 100%);
+    border: 2.5px solid #4A270D;
+  }
+
+  .burrow-pit {
+    position: absolute;
+    bottom: 9px;
+    left: 10%;
+    right: 10%;
+    height: 33px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 62%, #190C04 0%, #2F1809 68%, #47250F 100%);
+    box-shadow: inset 0 6px 10px rgba(0, 0, 0, 0.72);
+  }
+
+  /* Clipped mask where mole pops out from inside the hole */
+  .mole-clip {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(94%, 224px);
+    height: calc(100% - 12px);
+    min-height: 122px;
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 3;
+    pointer-events: none;
+    border-radius: 0 0 46% 46% / 0 0 18px 18px;
+  }
+
+  .mole-entity {
+    position: relative;
+    width: min(78%, 152px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    transform: translateY(112%);
+    transition: transform 0.25s cubic-bezier(0.34, 1.42, 0.64, 1);
+    will-change: transform;
+    pointer-events: none;
+  }
+
+  .hole-cell.is-up .mole-entity {
+    transform: translateY(4%);
+    pointer-events: auto;
+  }
+
+  .hole-cell.is-bonked .mole-entity {
+    transform: translateY(14%) scaleX(1.16) scaleY(0.78);
+    transition: transform 0.14s cubic-bezier(0.22, 1.5, 0.36, 1);
+  }
+
+  .hole-cell.is-taunt .mole-entity {
+    transform: translateY(2%);
+    animation: moleTauntWiggle 0.42s ease-in-out;
+  }
+
+  .hole-cell.is-escaped .mole-entity {
+    transform: translateY(24%);
+    transition: transform 0.22s ease-in;
+  }
+
+  .hole-cell.hint-glow .word-hat {
+    box-shadow: 0 0 0 4px #FFE047, 0 5px 0 #9E5E00, 0 8px 18px rgba(255, 200, 44, 0.65);
+    animation: hintPulse 0.45s ease-in-out infinite alternate;
+  }
+
+  @keyframes hintPulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.07); }
+  }
+
+  @keyframes moleTauntWiggle {
+    0%, 100% { transform: translateY(2%) rotate(0deg); }
+    25% { transform: translateY(0%) rotate(-8deg); }
+    55% { transform: translateY(0%) rotate(8deg); }
+    80% { transform: translateY(2%) rotate(-4deg); }
+  }
+
+  /* Golden Crown above hat */
+  .golden-crown {
+    display: none;
+    width: 44px;
+    height: 28px;
+    margin-bottom: -7px;
+    z-index: 4;
+    filter: drop-shadow(0 2px 5px rgba(216, 138, 0, 0.6));
+    animation: crownFloat 1.2s ease-in-out infinite alternate;
+  }
+
+  .hole-cell.is-golden .golden-crown {
+    display: block;
+  }
+
+  @keyframes crownFloat {
+    from { transform: translateY(0) rotate(-3deg); }
+    to { transform: translateY(-3px) rotate(3deg); }
+  }
+
+  /* Word Hat Plaque perched cleanly on mole's head */
+  .word-hat {
+    position: relative;
+    z-index: 3;
+    min-width: 96px;
+    max-width: 176px;
+    padding: 5px 12px 6px;
+    margin-bottom: -14px;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF7E0 100%);
+    border: 3px solid #754016;
+    box-shadow: 0 4px 0 #754016, 0 6px 12px rgba(49, 25, 6, 0.25);
+    text-align: center;
+    transform-origin: bottom center;
+  }
+
+  .word-hat::after {
+    content: "";
+    position: absolute;
+    left: 12%;
+    right: 12%;
+    bottom: -7px;
+    height: 6px;
+    border-radius: 999px;
+    background: #C44634;
+    border: 1.5px solid #6E2016;
+  }
+
+  .hole-cell.is-golden .word-hat {
+    background: linear-gradient(180deg, #FFFBE0 0%, #FFE066 100%);
+    border-color: #A86400;
+    box-shadow: 0 4px 0 #9E5E00, 0 0 18px rgba(255, 214, 51, 0.85);
+  }
+
+  .hole-cell.is-golden .word-hat::after {
+    background: #F59E0B;
+    border-color: #8A4A00;
+  }
+
+  .word-hat-text {
+    font-family: var(--font-en);
+    font-size: clamp(16px, 2.25vw, 22px);
+    font-weight: 900;
+    color: #271306;
+    letter-spacing: 0.2px;
+    line-height: 1.1;
+    white-space: nowrap;
+    display: block;
+  }
+
+  .word-hat-text.long-word {
+    font-size: clamp(14px, 1.85vw, 18.5px);
+  }
+
+  /* Spinning Bonk Stars */
+  .bonk-stars {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 96px;
+    height: 36px;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 6;
+  }
+
+  .hole-cell.is-bonked .bonk-stars {
+    opacity: 1;
+    animation: orbitSpin 0.65s linear infinite;
+  }
+
+  @keyframes orbitSpin {
+    0% { transform: translateX(-50%) rotate(0deg) scale(1); }
+    50% { transform: translateX(-50%) rotate(180deg) scale(1.08); }
+    100% { transform: translateX(-50%) rotate(360deg) scale(1); }
+  }
+
+  /* Mole SVG */
+  .mole-svg {
+    width: clamp(86px, 11.5vw, 118px);
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 4px 6px rgba(35, 18, 5, 0.25));
+  }
+
+  /* Mole face states toggled via CSS */
+  .mole-svg .face-bonked,
+  .mole-svg .face-taunt,
+  .mole-svg .face-escaped,
+  .mole-svg .fur-gold {
+    display: none;
+  }
+
+  .hole-cell.is-golden .mole-svg .fur-normal { display: none; }
+  .hole-cell.is-golden .mole-svg .fur-gold { display: block; }
+  .hole-cell.is-golden .mole-svg .eyelid-cover { fill: #F6B21A; }
+
+  .hole-cell.is-bonked .mole-svg .face-normal { display: none; }
+  .hole-cell.is-bonked .mole-svg .face-bonked { display: block; }
+
+  .hole-cell.is-taunt .mole-svg .face-normal { display: none; }
+  .hole-cell.is-taunt .mole-svg .face-taunt { display: block; }
+
+  .hole-cell.is-escaped .mole-svg .face-normal { display: none; }
+  .hole-cell.is-escaped .mole-svg .face-escaped { display: block; }
+
+  /* Front curved soil rim sitting IN FRONT of the mole base */
+  .burrow-front {
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(92%, 222px);
+    height: 32px;
+    pointer-events: none;
+    z-index: 4;
+  }
+
+  .hole-key-badge {
+    position: absolute;
+    right: 10%;
+    bottom: 4px;
+    z-index: 6;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: rgba(62, 33, 12, 0.45);
+    color: rgba(255, 253, 244, 0.85);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  body.using-keyboard .hole-key-badge {
+    opacity: 1;
+  }
+
+  /* ===== MALLET & PARTICLES OVERLAY ===== */
+  .fx-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    overflow: hidden;
+  }
+
+  .mallet-swing {
+    position: fixed;
+    width: 112px;
+    height: 112px;
+    margin-left: -26px;
+    margin-top: -86px;
+    transform-origin: 78% 82%;
+    pointer-events: none;
+    animation: malletWhack 0.34s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+    filter: drop-shadow(0 8px 10px rgba(45, 24, 8, 0.34));
+  }
+
+  @keyframes malletWhack {
+    0% { transform: rotate(46deg) scale(0.95); opacity: 0.9; }
+    38% { transform: rotate(-42deg) scale(1.12); opacity: 1; }
+    65% { transform: rotate(-20deg) scale(1); opacity: 1; }
+    100% { transform: rotate(12deg) scale(0.85); opacity: 0; }
+  }
+
+  .impact-ring {
+    position: fixed;
+    width: 84px;
+    height: 84px;
+    margin-left: -42px;
+    margin-top: -42px;
+    border-radius: 50%;
+    border: 5px solid #FFE047;
+    animation: ringExpand 0.36s ease-out forwards;
+  }
+
+  .impact-ring.bad {
+    border-color: #FF6464;
+  }
+
+  @keyframes ringExpand {
+    0% { transform: scale(0.25); opacity: 1; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+
+  .float-callout {
+    position: fixed;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-en);
+    font-weight: 900;
+    font-size: 24px;
+    white-space: nowrap;
+    text-shadow: 0 3px 0 rgba(52, 26, 6, 0.65), 0 0 12px rgba(255, 255, 255, 0.85);
+    animation: floatUpPop 0.82s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  .float-callout.good { color: #FFF8C2; }
+  .float-callout.golden { color: #FFD93D; font-size: 27px; }
+  .float-callout.bad { color: #FF7878; font-size: 22px; }
+
+  @keyframes floatUpPop {
+    0% { transform: translate(-50%, -10%) scale(0.6); opacity: 0; }
+    22% { transform: translate(-50%, -65%) scale(1.16); opacity: 1; }
+    100% { transform: translate(-50%, -150%) scale(0.96); opacity: 0; }
+  }
+
+  .particle {
+    position: fixed;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    margin-top: -8px;
+    pointer-events: none;
+    animation: particleFly 0.62s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+  }
+
+  @keyframes particleFly {
+    0% { transform: translate(0, 0) scale(1.1) rotate(0deg); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.2) rotate(var(--rot)); opacity: 0; }
+  }
+
+  /* ===== MODAL OVERLAYS (START / PAUSE / END) ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(34, 58, 16, 0.48);
+    backdrop-filter: blur(5px);
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .story-card {
+    position: relative;
+    width: min(560px, 94vw);
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF4D6 100%);
+    border: 5px solid #8A4F1E;
+    border-radius: 28px;
+    padding: 24px 26px 24px;
+    box-shadow: 0 10px 0 #6B3A13, 0 22px 46px rgba(32, 22, 8, 0.4);
+    text-align: center;
+  }
+
+  .story-card.wide {
+    width: min(760px, 95vw);
+    padding: 22px 24px;
+  }
+
+  .mascot-stage {
+    position: relative;
+    width: 170px;
+    height: 126px;
+    margin: 0 auto 6px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .mascot-bob {
+    animation: mascotIdle 2.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  @keyframes mascotIdle {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+
+  .title-cn {
+    margin: 0;
+    font-size: clamp(28px, 4.5vw, 38px);
+    font-weight: 900;
+    color: #3E210C;
+    letter-spacing: 0.5px;
+    line-height: 1.15;
+  }
+
+  .title-en {
+    margin: 4px 0 10px;
+    font-family: var(--font-en);
+    font-size: 15px;
+    font-weight: 800;
+    color: #A46224;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+  }
+
+  .subtitle-tip {
+    margin: 0 auto 16px;
+    max-width: 440px;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #6B421D;
+    line-height: 1.5;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 0 18px;
+  }
+
+  .mode-card {
+    position: relative;
+    cursor: pointer;
+    padding: 12px 10px;
+    border-radius: 16px;
+    border: 2.5px solid #D9B484;
+    background: #FFFFFF;
+    text-align: center;
+    font-family: inherit;
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+
+  .mode-card:hover {
+    border-color: #B36F32;
+    transform: translateY(-1px);
+  }
+
+  .mode-card.selected {
+    border-color: #27B564;
+    background: linear-gradient(180deg, #F0FFF6 0%, #D9FBE6 100%);
+    box-shadow: 0 4px 0 #219653;
+  }
+
+  .mode-icon {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .mode-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: #3B200B;
+    display: block;
+  }
+
+  .mode-desc {
+    font-size: 12px;
+    font-weight: 700;
+    color: #7D532B;
+    margin-top: 3px;
+    display: block;
+    line-height: 1.3;
+  }
+
+  .cta-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    border: 3px solid #16763E;
+    background: linear-gradient(180deg, #4FE085 0%, #24B361 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 20px;
+    font-weight: 900;
+    padding: 13px 34px;
+    border-radius: 18px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #16763E, 0 10px 20px rgba(22, 118, 62, 0.28);
+    transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.12s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+
+  .btn-primary:active {
+    transform: translateY(3px);
+    box-shadow: 0 3px 0 #16763E;
+  }
+
+  .btn-secondary {
+    border: 2.5px solid #A86B34;
+    background: linear-gradient(180deg, #FFFDF5 0%, #FBE8C2 100%);
+    color: #5A300F;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 11px 20px;
+    border-radius: 15px;
+    cursor: pointer;
+    text-decoration: none;
+    box-shadow: 0 4px 0 #9D612C;
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    filter: brightness(1.03);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary:active {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #9D612C;
+  }
+
+  .best-banner {
+    margin-top: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #8C561E;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 224, 130, 0.42);
+    padding: 5px 14px;
+    border-radius: 999px;
+  }
+
+  .rules-mini {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #7D532B;
+  }
+
+  /* End screen stats & review list */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+
+  .stat-box {
+    background: #FFFFFF;
+    border: 2px solid #E2C397;
+    border-radius: 15px;
+    padding: 10px 8px;
+  }
+
+  .stat-val {
+    font-family: var(--font-en);
+    font-size: 24px;
+    font-weight: 900;
+    color: #3E210C;
+    line-height: 1.1;
+  }
+
+  .stat-lbl {
+    font-size: 12px;
+    font-weight: 800;
+    color: #8A5D30;
+    margin-top: 3px;
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    text-align: left;
+  }
+
+  .review-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #4D280C;
+  }
+
+  .review-hint {
+    font-size: 12px;
+    font-weight: 700;
+    color: #8B5D2E;
+  }
+
+  .review-list {
+    max-height: 36vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding-right: 4px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .review-item {
+    background: #FFFFFF;
+    border: 2px solid #E5C9A1;
+    border-radius: 15px;
+    padding: 10px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .review-item.had-mistake {
+    border-color: #F08B8B;
+    background: #FFF9F9;
+  }
+
+  .review-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .review-words-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .tts-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 10px;
+    border: 2px solid #27B564;
+    background: #E9FBF0;
+    color: #135A31;
+    font-family: var(--font-en);
+    font-size: 14px;
+    font-weight: 900;
+    cursor: pointer;
+    transition: transform 0.1s ease, background 0.12s ease;
+  }
+
+  .tts-chip:hover {
+    background: #D4F7E2;
+    transform: translateY(-1px);
+  }
+
+  .tts-chip.decoy {
+    border-color: #D7B992;
+    background: #FFF8EB;
+    color: #6B421D;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .tts-chip.decoy:hover {
+    background: #FDECC9;
+  }
+
+  .tts-chip.decoy.tripped {
+    border-color: #E35D5D;
+    background: #FFEAEA;
+    color: #9C1F1F;
+  }
+
+  .review-badge {
+    font-size: 11.5px;
+    font-weight: 900;
+    padding: 2px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .review-badge.ok { background: #DCF9E7; color: #16763E; }
+  .review-badge.miss { background: #FFE2E2; color: #B42323; }
+  .review-badge.esc { background: #FFF0CC; color: #995B00; }
+
+  .review-trick {
+    font-size: 13px;
+    font-weight: 700;
+    color: #633D18;
+    line-height: 1.4;
+    background: #FFF8E6;
+    border-radius: 9px;
+    padding: 5px 10px;
+  }
+
+  /* Round transition toast banner */
+  .round-toast {
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%) scale(0.8);
+    z-index: 45;
+    padding: 14px 30px;
+    border-radius: 22px;
+    background: linear-gradient(180deg, #FFF7C2 0%, #FFD54F 100%);
+    border: 4px solid #8A4F1E;
+    box-shadow: 0 8px 0 #733F14, 0 16px 34px rgba(40, 22, 6, 0.35);
+    font-size: clamp(22px, 3.6vw, 32px);
+    font-weight: 900;
+    color: #4D2404;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .round-toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .round-toast small {
+    display: block;
+    font-size: 14px;
+    font-weight: 800;
+    color: #7D4410;
+    margin-top: 2px;
+  }
+
+  /* ===== RESPONSIVE ADJUSTMENTS ===== */
+  @media (max-width: 780px) {
+    .hud {
+      padding: 8px 10px 4px;
+      gap: 6px;
+    }
+    .pill, .hearts-wrap {
+      height: 34px;
+      padding: 0 9px;
+      font-size: 12.5px;
+    }
+    .pill-icon-only {
+      width: 34px;
+      padding: 0;
+    }
+    .heart-svg {
+      width: 17px;
+      height: 17px;
+    }
+    .wooden-sign {
+      padding: 7px 10px 8px;
+      border-width: 3px;
+      border-radius: 17px;
+    }
+    .wooden-sign::before, .wooden-sign::after {
+      display: none;
+    }
+    .sign-inner-plaque {
+      padding: 6px 10px;
+      gap: 8px;
+    }
+    .prompt-tag {
+      display: none;
+    }
+    .audio-cue-btn {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .audio-cue-ipa {
+      display: none;
+    }
+    .feedback-ribbon {
+      margin-top: 9px;
+      font-size: 12.5px;
+      padding: 5px 12px;
+      min-height: 32px;
+    }
+    .meadow-stage {
+      padding: 4px 10px 12px;
+    }
+    .burrow-grid {
+      gap: 8px 8px;
+    }
+    .hole-cell {
+      min-height: 102px;
+    }
+    .word-hat {
+      min-width: 74px;
+      padding: 4px 8px 5px;
+      border-width: 2.5px;
+      margin-bottom: -11px;
+    }
+    .mole-svg {
+      width: clamp(68px, 21vw, 94px);
+    }
+    .mode-grid {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .mode-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      padding: 10px 12px;
+    }
+    .mode-icon { margin-bottom: 0; font-size: 22px; }
+    .stats-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-height: 700px) and (min-width: 781px) {
+    .hud { padding: 6px 14px 4px; }
+    .wooden-sign { padding: 6px 14px 7px; }
+    .feedback-ribbon { margin-top: 8px; min-height: 30px; padding: 4px 14px; }
+    .meadow-stage { padding: 2px 18px 10px; }
+    .mole-svg { width: clamp(78px, 10vw, 102px); }
+  }
+</style>
+</head>
+<body>
+<div class="scene" id="scene">
+  <!-- Sky & Clouds -->
+  <div class="sky-decor" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <svg class="cloud cloud-1" viewBox="0 0 140 58" fill="none">
+      <path d="M24 50h92c11 0 19-7 19-16 0-8-6-15-14-16C118 8 108 2 96 2c-10 0-19 5-23 13-3-2-7-4-12-4-10 0-18 7-20 16-10 1-17 7-17 15 0 5 4 8 0 8z" fill="#FFFFFF"/>
+      <ellipse cx="42" cy="40" rx="26" ry="15" fill="#FFFFFF"/>
+      <ellipse cx="75" cy="30" rx="28" ry="20" fill="#FFFFFF"/>
+      <ellipse cx="106" cy="39" rx="24" ry="14" fill="#FFFFFF"/>
+    </svg>
+    <svg class="cloud cloud-2" viewBox="0 0 120 48" fill="none">
+      <ellipse cx="34" cy="32" rx="24" ry="13" fill="#FFFFFF"/>
+      <ellipse cx="64" cy="24" rx="26" ry="17" fill="#FFFFFF"/>
+      <ellipse cx="90" cy="32" rx="21" ry="12" fill="#FFFFFF"/>
+    </svg>
+    <svg class="cloud cloud-3" viewBox="0 0 130 52" fill="none">
+      <ellipse cx="38" cy="35" rx="25" ry="13" fill="#FFFFFF"/>
+      <ellipse cx="68" cy="25" rx="27" ry="18" fill="#FFFFFF"/>
+      <ellipse cx="98" cy="35" rx="22" ry="12" fill="#FFFFFF"/>
+    </svg>
+  </div>
+
+  <!-- Distant Hills + Wooden Garden Fence -->
+  <div class="horizon-layer" aria-hidden="true">
+    <svg class="hills-svg" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0 78 Q220 8 480 60 T980 50 T1440 68 L1440 120 L0 120 Z" fill="#9DE364" opacity="0.88"/>
+      <path d="M0 88 Q340 34 720 74 T1440 66 L1440 120 L0 120 Z" fill="#82D347"/>
+    </svg>
+    <div class="fence-strip"></div>
+    <div class="meadow-flowers"></div>
+  </div>
+  <div class="meadow-sunpatch" aria-hidden="true"></div>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-group">
+      <a class="pill pill-btn pill-back" href="../../index.html" id="backLobbyBtn">← 返回大厅</a>
+      <div class="pill pill-round" id="roundPill">R1/3 · 热身</div>
+      <div class="pill pill-timer" id="timerPill">⏱ 60s</div>
+    </div>
+
+    <div class="hud-group">
+      <div class="hearts-wrap" id="heartsWrap" aria-label="生命值"></div>
+      <div class="pill pill-combo" id="comboPill">🔥 x0</div>
+      <div class="pill pill-score" id="scorePill">⭐ 0</div>
+      <button class="pill pill-btn pill-icon-only" id="hudAudioBtn" title="重播读音 (Space)">🔊</button>
+      <button class="pill pill-btn pill-icon-only" id="soundToggleBtn" title="静音/开启声音">🎵</button>
+      <button class="pill pill-btn pill-icon-only" id="pauseBtn" title="暂停 (P)">⏸</button>
+    </div>
+  </header>
+
+  <!-- Wooden Signboard Target + Memory Trick Ribbon -->
+  <section class="signboard-area">
+    <div class="wooden-sign" id="woodenSign">
+      <div class="sign-inner-plaque">
+        <div class="prompt-meaning-block">
+          <span class="prompt-tag" id="promptTag">敲出对应地鼠</span>
+          <span class="prompt-zh" id="promptZh">准备抄起木锤！</span>
+          <span class="prompt-pos" id="promptPos"></span>
+        </div>
+        <button class="audio-cue-btn" id="signAudioBtn" type="button" title="点击重听单词发音">
+          <span class="eq-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+          <span>听读音</span>
+          <span class="audio-cue-ipa" id="promptIpa">/ready/</span>
+        </button>
+      </div>
+      <div class="wave-bar-track" aria-hidden="true">
+        <div class="wave-bar-fill" id="waveBarFill"></div>
+      </div>
+    </div>
+
+    <div class="feedback-ribbon" id="feedbackRibbon">
+      <span>🌟 留意头戴金冠的「金色地鼠」：双倍得分还能回血！</span>
+    </div>
+  </section>
+
+  <!-- 3x3 Meadow Playfield -->
+  <main class="meadow-stage" id="meadowStage">
+    <div class="burrow-grid" id="burrowGrid"></div>
+  </main>
+</div>
+
+<!-- Floating Mallet & Particles Layer -->
+<div class="fx-layer" id="fxLayer" aria-hidden="true"></div>
+
+<!-- Round Banner Toast -->
+<div class="round-toast" id="roundToast" aria-live="polite"></div>
+
+<!-- Start Screen Modal -->
+<div class="overlay" id="startOverlay">
+  <div class="story-card">
+    <div class="mascot-stage">
+      <div class="mascot-bob" id="mascotHolder"></div>
+    </div>
+    <h1 class="title-cn">形近词打地鼠</h1>
+    <div class="title-en">Whack-a-Word · Sunlit Meadow</div>
+    <p class="subtitle-tip">
+      木牌给出<strong>中文释义 + 英文读音</strong>，草坪里的地鼠却戴着真假难辨的形近词帽子！眼疾手快敲中正确地鼠，顺便记住爆笑谐音口诀～
+    </p>
+
+    <div class="mode-grid" id="modeGrid">
+      <button type="button" class="mode-card selected" data-mode="standard">
+        <span class="mode-icon">⚡</span>
+        <div>
+          <span class="mode-name">标准 60 秒</span>
+          <span class="mode-desc">3 轮提速 · 18 组形近词冲榜</span>
+        </div>
+      </button>
+      <button type="button" class="mode-card" data-mode="endless">
+        <span class="mode-icon">♾️</span>
+        <div>
+          <span class="mode-name">无尽练词</span>
+          <span class="mode-desc">不限时 · 错词循环巩固</span>
+        </div>
+      </button>
+      <button type="button" class="mode-card" data-mode="cozy">
+        <span class="mode-icon">🌱</span>
+        <div>
+          <span class="mode-name">萌新慢速</span>
+          <span class="mode-desc">90 秒宽松节奏 · 轻松认词</span>
+        </div>
+      </button>
+    </div>
+
+    <div class="cta-row">
+      <button type="button" class="btn-primary" id="startGameBtn">抄起木锤 ▶</button>
+    </div>
+
+    <div class="rules-mini">
+      <span>🎯 敲对：+100×连击 + 速记口诀</span>
+      <span>😝 敲错：地鼠吐舌嘲讽 -1❤️</span>
+      <span>👑 金色地鼠：2×分 + 回血</span>
+    </div>
+
+    <div class="best-banner" id="startBestBanner" style="display:none;"></div>
+  </div>
+</div>
+
+<!-- Pause Modal -->
+<div class="overlay hidden" id="pauseOverlay">
+  <div class="story-card">
+    <h2 class="title-cn" style="font-size:30px;">☕ 歇口气再敲</h2>
+    <p class="subtitle-tip" style="margin-top:8px;">地鼠们暂时躲回洞里打盹了，随时继续！</p>
+    <div class="cta-row" style="margin-top:16px;">
+      <button type="button" class="btn-primary" id="resumeBtn">继续打地鼠 ▶</button>
+      <button type="button" class="btn-secondary" id="finishNowBtn">结算本局手账</button>
+      <button type="button" class="btn-secondary" id="pauseRestartBtn">重新开始</button>
+      <button type="button" class="btn-secondary" id="pauseHomeBtn">切换模式</button>
+    </div>
+  </div>
+</div>
+
+<!-- End / Review Screen Modal -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="story-card wide">
+    <h2 class="title-cn" id="endTitle" style="font-size:30px;">🏆 护院神锤！</h2>
+    <p class="subtitle-tip" id="endSubtitle" style="margin:6px auto 10px;">这波形近词全部拿捏！</p>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-val" id="endScore">0</div>
+        <div class="stat-lbl" id="endScoreLbl">本局得分</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="endCombo">0</div>
+        <div class="stat-lbl">最高连击</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="endAcc">100%</div>
+        <div class="stat-lbl">命中率</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="endCleared">0</div>
+        <div class="stat-lbl">敲中词数</div>
+      </div>
+    </div>
+
+    <div class="review-header">
+      <span class="review-title">📖 本局形近词手账</span>
+      <span class="review-hint">点击任意英文词即可听发音 🔊</span>
+    </div>
+    <div class="review-list" id="reviewList"></div>
+
+    <div class="cta-row">
+      <button type="button" class="btn-primary" id="playAgainBtn">再来一局 ▶</button>
+      <button type="button" class="btn-secondary" id="changeModeBtn">切换模式</button>
+      <a class="btn-secondary" href="../../index.html">← 返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     18 CLASSIC CONFUSABLE WORD SETS (3 Escalating Rounds x 6 Sets)
+     ========================================================================= */
+  const WORD_SETS = [
+    // --- Round 1: Warm-up Lawn ---
+    {
+      round: 1,
+      word: 'quiet',
+      meaning: '安静的',
+      pos: 'adj.',
+      ipa: '/ˈkwaɪət/',
+      decoys: [
+        { word: 'quite', meaning: '相当' },
+        { word: 'quilt', meaning: '被子' },
+        { word: 'quit', meaning: '放弃' }
+      ],
+      trick: 'quiet 结尾是 et，像在嘘声里安安静静待着；quite 的 e 在最后表示“相当”！'
+    },
+    {
+      round: 1,
+      word: 'dessert',
+      meaning: '甜点',
+      pos: 'n.',
+      ipa: '/dɪˈzɜːrt/',
+      decoys: [
+        { word: 'desert', meaning: '沙漠' },
+        { word: 'deserve', meaning: '值得' }
+      ],
+      trick: 'dessert 有两个 s，美味甜点让人想吃两份(ss)；沙漠 desert 只有一个 s！'
+    },
+    {
+      round: 1,
+      word: 'diary',
+      meaning: '日记',
+      pos: 'n.',
+      ipa: '/ˈdaɪəri/',
+      decoys: [
+        { word: 'dairy', meaning: '乳制品' },
+        { word: 'daily', meaning: '每日的' }
+      ],
+      trick: 'diary 里有 I (我)，每天写自己的日记；dairy 把 ai 放前面，联想奶牛产乳制品！'
+    },
+    {
+      round: 1,
+      word: 'angel',
+      meaning: '天使',
+      pos: 'n.',
+      ipa: '/ˈeɪndʒəl/',
+      decoys: [
+        { word: 'angle', meaning: '角度' },
+        { word: 'anger', meaning: '愤怒' }
+      ],
+      trick: 'angel 结尾是 el，天使优雅(elegant)；angle 结尾像个直角尺，量的是角度！'
+    },
+    {
+      round: 1,
+      word: 'snack',
+      meaning: '零食',
+      pos: 'n.',
+      ipa: '/snæk/',
+      decoys: [
+        { word: 'snake', meaning: '蛇' },
+        { word: 'sneak', meaning: '溜走' }
+      ],
+      trick: 'snack 里有个 c，像张嘴咔嚓啃零食；snake 拖着长尾巴 e，小心那是蛇！'
+    },
+    {
+      round: 1,
+      word: 'flour',
+      meaning: '面粉',
+      pos: 'n.',
+      ipa: '/flaʊər/',
+      decoys: [
+        { word: 'flower', meaning: '花朵' },
+        { word: 'floor', meaning: '地板' }
+      ],
+      trick: 'flour 里藏着 our，我们的面粉做面包；flower 里的 w 像盛开的花瓣！'
+    },
+
+    // --- Round 2: Orchard Speed-Up ---
+    {
+      round: 2,
+      word: 'loose',
+      meaning: '松的',
+      pos: 'adj.',
+      ipa: '/luːs/',
+      decoys: [
+        { word: 'lose', meaning: '丢失' },
+        { word: 'loss', meaning: '损失' }
+      ],
+      trick: 'loose 有两个 o，像裤腰松松垮垮(oo)；lose 丢掉了一个 o，所以是丢失！'
+    },
+    {
+      round: 2,
+      word: 'breath',
+      meaning: '呼吸 (名词)',
+      pos: 'n.',
+      ipa: '/breθ/',
+      decoys: [
+        { word: 'breathe', meaning: '呼吸 v.' },
+        { word: 'bread', meaning: '面包' }
+      ],
+      trick: '短的 breath 是名词“一口气”；加上尾巴 e 变成动词 breathe 去呼吸！'
+    },
+    {
+      round: 2,
+      word: 'broad',
+      meaning: '宽阔的',
+      pos: 'adj.',
+      ipa: '/brɔːd/',
+      decoys: [
+        { word: 'abroad', meaning: '在国外' },
+        { word: 'board', meaning: '木板' }
+      ],
+      trick: 'b + road(大路) = broad 宽阔的；前面加 a 去远方就是 abroad(在国外)！'
+    },
+    {
+      round: 2,
+      word: 'medal',
+      meaning: '奖牌',
+      pos: 'n.',
+      ipa: '/ˈmedl/',
+      decoys: [
+        { word: 'metal', meaning: '金属' },
+        { word: 'mental', meaning: '精神的' }
+      ],
+      trick: 'medal 中间是 d，夺冠(D)领奖牌；metal 中间是 t，像钢铁(T)一样是金属！'
+    },
+    {
+      round: 2,
+      word: 'wander',
+      meaning: '漫步',
+      pos: 'v.',
+      ipa: '/ˈwɒndər/',
+      decoys: [
+        { word: 'wonder', meaning: '好奇' },
+        { word: 'winner', meaning: '赢家' }
+      ],
+      trick: 'wander 中间是 a，像迈开双腿(A)四处漫步；wonder 中间是 o，瞪大眼睛(O)好奇！'
+    },
+    {
+      round: 2,
+      word: 'prize',
+      meaning: '奖品',
+      pos: 'n.',
+      ipa: '/praɪz/',
+      decoys: [
+        { word: 'price', meaning: '价格' },
+        { word: 'pride', meaning: '骄傲' }
+      ],
+      trick: 'prize 里有 z，中大奖超赞；price 里是 c，像硬币(coin)标价格！'
+    },
+
+    // --- Round 3: Meadow Fever ---
+    {
+      round: 3,
+      word: 'adapt',
+      meaning: '适应',
+      pos: 'v.',
+      ipa: '/əˈdæpt/',
+      decoys: [
+        { word: 'adopt', meaning: '收养/采纳' },
+        { word: 'adept', meaning: '熟练的' }
+      ],
+      trick: 'adapt 中间是 a，All 都能适应；adopt 中间是 o，像张开臂弯(O)收养采纳！'
+    },
+    {
+      round: 3,
+      word: 'affect',
+      meaning: '影响 (动词)',
+      pos: 'v.',
+      ipa: '/əˈfekt/',
+      decoys: [
+        { word: 'effect', meaning: '效果 n.' },
+        { word: 'effort', meaning: '努力' }
+      ],
+      trick: 'Affect 以 A 开头是 Action(动词·影响)；Effect 以 E 开头是 End result(名词·效果)！'
+    },
+    {
+      round: 3,
+      word: 'custom',
+      meaning: '习俗',
+      pos: 'n.',
+      ipa: '/ˈkʌstəm/',
+      decoys: [
+        { word: 'costume', meaning: '戏服' },
+        { word: 'customer', meaning: '顾客' }
+      ],
+      trick: 'costume 多了个 e，花钱(cost)买件漂亮戏服；短一点的 custom 是传统习俗！'
+    },
+    {
+      round: 3,
+      word: 'chef',
+      meaning: '主厨',
+      pos: 'n.',
+      ipa: '/ʃef/',
+      decoys: [
+        { word: 'chief', meaning: '首领' },
+        { word: 'cliff', meaning: '悬崖' }
+      ],
+      trick: 'chef 简短干练，专注做菜的主厨；chief 多了个 i，像戴着皇冠的首领！'
+    },
+    {
+      round: 3,
+      word: 'steal',
+      meaning: '偷窃',
+      pos: 'v.',
+      ipa: '/stiːl/',
+      decoys: [
+        { word: 'steel', meaning: '钢铁' },
+        { word: 'still', meaning: '仍然' }
+      ],
+      trick: 'steal 藏着 ea，小偷专门偷吃(eat)；steel 有硬邦邦的两个 ee，就是钢铁！'
+    },
+    {
+      round: 3,
+      word: 'principal',
+      meaning: '校长',
+      pos: 'n.',
+      ipa: '/ˈprɪnsəpəl/',
+      decoys: [
+        { word: 'principle', meaning: '原则' },
+        { word: 'prince', meaning: '王子' }
+      ],
+      trick: 'principal 结尾是 pal(伙伴)，校长是你的好朋友；principle 结尾 le 是规则原则！'
+    }
+  ];
+
+  const MODE_CONFIG = {
+    standard: {
+      label: '标准 60 秒',
+      totalTimeMs: 60000,
+      endless: false,
+      waveDurations: [4700, 3900, 3300],
+      molesPerWave: [3, 4, 4],
+      goldenChance: [0.16, 0.22, 0.28]
+    },
+    endless: {
+      label: '无尽练词',
+      totalTimeMs: 0,
+      endless: true,
+      waveDurations: [5400, 4600, 4000],
+      molesPerWave: [3, 3, 4],
+      goldenChance: [0.18, 0.22, 0.26]
+    },
+    cozy: {
+      label: '萌新慢速',
+      totalTimeMs: 90000,
+      endless: false,
+      waveDurations: [6400, 5600, 5000],
+      molesPerWave: [3, 3, 3],
+      goldenChance: [0.22, 0.26, 0.3]
+    }
+  };
+
+  const ROUND_META = [
+    { num: 1, name: '热身草坪', sub: '瞄准帽子，稳稳开敲！' },
+    { num: 2, name: '加速果园', sub: '地鼠变机灵了，连击走起！' },
+    { num: 3, name: '终极狂欢', sub: '考场易混词来袭，金色地鼠翻倍！' }
+  ];
+
+  const MAX_HEARTS = 4;
+  const BEST_KEY = 'whack_word_best_v1';
+
+  /* =========================================================================
+     DOM REFERENCES
+     ========================================================================= */
+  const el = {
+    roundPill: document.getElementById('roundPill'),
+    timerPill: document.getElementById('timerPill'),
+    heartsWrap: document.getElementById('heartsWrap'),
+    comboPill: document.getElementById('comboPill'),
+    scorePill: document.getElementById('scorePill'),
+    hudAudioBtn: document.getElementById('hudAudioBtn'),
+    soundToggleBtn: document.getElementById('soundToggleBtn'),
+    pauseBtn: document.getElementById('pauseBtn'),
+    woodenSign: document.getElementById('woodenSign'),
+    promptTag: document.getElementById('promptTag'),
+    promptZh: document.getElementById('promptZh'),
+    promptPos: document.getElementById('promptPos'),
+    promptIpa: document.getElementById('promptIpa'),
+    signAudioBtn: document.getElementById('signAudioBtn'),
+    waveBarFill: document.getElementById('waveBarFill'),
+    feedbackRibbon: document.getElementById('feedbackRibbon'),
+    meadowStage: document.getElementById('meadowStage'),
+    burrowGrid: document.getElementById('burrowGrid'),
+    fxLayer: document.getElementById('fxLayer'),
+    roundToast: document.getElementById('roundToast'),
+    startOverlay: document.getElementById('startOverlay'),
+    mascotHolder: document.getElementById('mascotHolder'),
+    modeGrid: document.getElementById('modeGrid'),
+    startGameBtn: document.getElementById('startGameBtn'),
+    startBestBanner: document.getElementById('startBestBanner'),
+    pauseOverlay: document.getElementById('pauseOverlay'),
+    resumeBtn: document.getElementById('resumeBtn'),
+    finishNowBtn: document.getElementById('finishNowBtn'),
+    pauseRestartBtn: document.getElementById('pauseRestartBtn'),
+    pauseHomeBtn: document.getElementById('pauseHomeBtn'),
+    endOverlay: document.getElementById('endOverlay'),
+    endTitle: document.getElementById('endTitle'),
+    endSubtitle: document.getElementById('endSubtitle'),
+    endScore: document.getElementById('endScore'),
+    endScoreLbl: document.getElementById('endScoreLbl'),
+    endCombo: document.getElementById('endCombo'),
+    endAcc: document.getElementById('endAcc'),
+    endCleared: document.getElementById('endCleared'),
+    reviewList: document.getElementById('reviewList'),
+    playAgainBtn: document.getElementById('playAgainBtn'),
+    changeModeBtn: document.getElementById('changeModeBtn')
+  };
+
+  /* =========================================================================
+     SVG ARTWORKS (Hand-crafted Storybook Moles, Crown, Mallet, Hearts)
+     ========================================================================= */
+  let moleSvgUid = 0;
+
+  function createMoleSVG() {
+    moleSvgUid += 1;
+    const brownId = `furBrown_${moleSvgUid}`;
+    const goldId = `furGold_${moleSvgUid}`;
+    return `
+      <svg class="mole-svg" viewBox="0 0 120 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${brownId}" x1="60" y1="14" x2="60" y2="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#A66A43"/>
+            <stop offset="55%" stop-color="#844E2D"/>
+            <stop offset="100%" stop-color="#60361C"/>
+          </linearGradient>
+          <linearGradient id="${goldId}" x1="60" y1="14" x2="60" y2="108" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFE66D"/>
+            <stop offset="55%" stop-color="#F6B21A"/>
+            <stop offset="100%" stop-color="#C87A08"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Normal Cocoa Fur -->
+        <g class="fur-normal">
+          <circle cx="24" cy="36" r="13" fill="#7D4A2A" stroke="#4D2912" stroke-width="3"/>
+          <circle cx="25" cy="37" r="7" fill="#F4A8B2"/>
+          <circle cx="96" cy="36" r="13" fill="#7D4A2A" stroke="#4D2912" stroke-width="3"/>
+          <circle cx="95" cy="37" r="7" fill="#F4A8B2"/>
+          <path d="M18 110 C18 46 28 16 60 16 C92 16 102 46 102 110 Z" fill="url(#${brownId})" stroke="#4D2912" stroke-width="3.2"/>
+          <ellipse cx="60" cy="96" rx="28" ry="22" fill="#F5DFC0"/>
+        </g>
+
+        <!-- Golden Bonus Fur -->
+        <g class="fur-gold">
+          <circle cx="24" cy="36" r="13" fill="#E39A0E" stroke="#7E4800" stroke-width="3"/>
+          <circle cx="25" cy="37" r="7" fill="#FFF1B0"/>
+          <circle cx="96" cy="36" r="13" fill="#E39A0E" stroke="#7E4800" stroke-width="3"/>
+          <circle cx="95" cy="37" r="7" fill="#FFF1B0"/>
+          <path d="M18 110 C18 46 28 16 60 16 C92 16 102 46 102 110 Z" fill="url(#${goldId})" stroke="#7E4800" stroke-width="3.2"/>
+          <ellipse cx="60" cy="96" rx="28" ry="22" fill="#FFF7D1"/>
+          <path d="M35 32 L38 25 L41 32 L48 35 L41 38 L38 45 L35 38 L28 35 Z" fill="#FFFFFF" opacity="0.85"/>
+        </g>
+
+        <!-- Rosy Cheeks & Whiskers -->
+        <ellipse cx="32" cy="65" rx="9" ry="5.5" fill="#FF8599" opacity="0.72"/>
+        <ellipse cx="88" cy="65" rx="9" ry="5.5" fill="#FF8599" opacity="0.72"/>
+        <g stroke="#4D2912" stroke-width="2" stroke-linecap="round" opacity="0.7">
+          <line x1="26" y1="62" x2="12" y2="59"/>
+          <line x1="25" y1="68" x2="11" y2="69"/>
+          <line x1="94" y1="62" x2="108" y2="59"/>
+          <line x1="95" y1="68" x2="109" y2="69"/>
+        </g>
+
+        <!-- Snout & Pink Nose -->
+        <ellipse cx="60" cy="64" rx="16" ry="11" fill="#F9E5CB"/>
+        <ellipse cx="60" cy="59" rx="8.5" ry="5.8" fill="#FF738B" stroke="#5A222E" stroke-width="1.8"/>
+        <ellipse cx="57.5" cy="57.2" rx="2.6" ry="1.4" fill="#FFD3DC"/>
+
+        <!-- FACE 1: Cheerful Normal -->
+        <g class="face-normal">
+          <circle cx="43" cy="49" r="6.5" fill="#231208"/>
+          <circle cx="41" cy="46.8" r="2.4" fill="#FFFFFF"/>
+          <circle cx="45" cy="51.2" r="1.2" fill="#FFFFFF"/>
+          <circle cx="77" cy="49" r="6.5" fill="#231208"/>
+          <circle cx="75" cy="46.8" r="2.4" fill="#FFFFFF"/>
+          <circle cx="79" cy="51.2" r="1.2" fill="#FFFFFF"/>
+          <path d="M53 69 Q56.5 74 60 69 Q63.5 74 67 69" stroke="#4D2912" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </g>
+
+        <!-- FACE 2: Bonked (Dizzy X/Spiral Eyes + Head Lump) -->
+        <g class="face-bonked">
+          <ellipse cx="60" cy="22" rx="11" ry="8" fill="#FF7373" stroke="#7A1C1C" stroke-width="2.2"/>
+          <path d="M56 18 Q60 15 64 18" stroke="#FFD6D6" stroke-width="2" stroke-linecap="round"/>
+          <g stroke="#2B1406" stroke-width="3" stroke-linecap="round">
+            <line x1="37" y1="44" x2="48" y2="54"/>
+            <line x1="48" y1="44" x2="37" y2="54"/>
+            <line x1="72" y1="44" x2="83" y2="54"/>
+            <line x1="83" y1="44" x2="72" y2="54"/>
+          </g>
+          <ellipse cx="60" cy="72" rx="6" ry="4.5" fill="#4D2912"/>
+        </g>
+
+        <!-- FACE 3: Decoy Hit (Cheeky Taunt + Sticking Out Tongue!) -->
+        <g class="face-taunt">
+          <path d="M36 48 Q43 41 50 48" stroke="#231208" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+          <circle cx="77" cy="48" r="6.5" fill="#231208"/>
+          <circle cx="75" cy="45.8" r="2.4" fill="#FFFFFF"/>
+          <path d="M49 68 Q60 76 71 68" stroke="#4D2912" stroke-width="2.6" stroke-linecap="round" fill="#591C1C"/>
+          <path d="M54 71 C54 85 66 85 66 71 Z" fill="#FF6B8B" stroke="#7A1D33" stroke-width="2"/>
+          <line x1="60" y1="71" x2="60" y2="79" stroke="#C93B5B" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+
+        <!-- FACE 4: Escaped (Cheeky Smirk) -->
+        <g class="face-escaped">
+          <circle cx="43" cy="50" r="6" fill="#231208"/>
+          <rect class="eyelid-cover" x="35" y="42" width="16" height="6" rx="2" fill="#844E2D"/>
+          <line x1="36" y1="48" x2="50" y2="48" stroke="#4D2912" stroke-width="2.2" stroke-linecap="round"/>
+          <circle cx="77" cy="50" r="6" fill="#231208"/>
+          <rect class="eyelid-cover" x="69" y="42" width="16" height="6" rx="2" fill="#844E2D"/>
+          <line x1="70" y1="48" x2="84" y2="48" stroke="#4D2912" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M54 71 Q64 73 70 66" stroke="#4D2912" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+        </g>
+
+        <!-- Little Paws Gripping Rim -->
+        <g>
+          <ellipse cx="26" cy="96" rx="11" ry="8" fill="#F4B6B2" stroke="#5A2E14" stroke-width="2.4"/>
+          <line x1="22" y1="92" x2="22" y2="99" stroke="#8F4C46" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="28" y1="92" x2="28" y2="99" stroke="#8F4C46" stroke-width="1.6" stroke-linecap="round"/>
+          <ellipse cx="94" cy="96" rx="11" ry="8" fill="#F4B6B2" stroke="#5A2E14" stroke-width="2.4"/>
+          <line x1="92" y1="92" x2="92" y2="99" stroke="#8F4C46" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="98" y1="92" x2="98" y2="99" stroke="#8F4C46" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  function createCrownSVG() {
+    return `
+      <svg class="golden-crown" viewBox="0 0 54 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M6 28 L3 10 L17 18 L27 5 L37 18 L51 10 L48 28 Z" fill="#FFD93D" stroke="#9A5900" stroke-width="2.6" stroke-linejoin="round"/>
+        <rect x="6" y="25" width="42" height="6" rx="3" fill="#F59E0B" stroke="#9A5900" stroke-width="2.2"/>
+        <circle cx="27" cy="5" r="3.4" fill="#FFF7B2" stroke="#9A5900" stroke-width="1.6"/>
+        <circle cx="3" cy="10" r="2.6" fill="#FFF7B2" stroke="#9A5900" stroke-width="1.5"/>
+        <circle cx="51" cy="10" r="2.6" fill="#FFF7B2" stroke="#9A5900" stroke-width="1.5"/>
+        <circle cx="27" cy="20" r="2.8" fill="#FF4D6D"/>
+      </svg>
+    `;
+  }
+
+  function createBonkStarsSVG() {
+    return `
+      <svg class="bonk-stars" viewBox="0 0 100 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 14 L20.8 19.6 L27 20.5 L22.5 24.8 L23.5 31 L18 28 L12.5 31 L13.5 24.8 L9 20.5 L15.2 19.6 Z" fill="#FFE047" stroke="#A66300" stroke-width="1.6"/>
+        <path d="M50 3 L52.5 8 L58 8.8 L54 12.6 L55 18 L50 15.3 L45 18 L46 12.6 L42 8.8 L47.5 8 Z" fill="#FFF49C" stroke="#A66300" stroke-width="1.5"/>
+        <path d="M82 14 L84.8 19.6 L91 20.5 L86.5 24.8 L87.5 31 L82 28 L76.5 31 L77.5 24.8 L73 20.5 L79.2 19.6 Z" fill="#FFE047" stroke="#A66300" stroke-width="1.6"/>
+      </svg>
+    `;
+  }
+
+  function createBurrowFrontSVG() {
+    return `
+      <svg class="burrow-front" viewBox="0 0 220 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 14 Q110 34 206 14 Q212 24 196 30 Q110 39 24 30 Q8 24 14 14 Z" fill="#854E24" stroke="#4D2910" stroke-width="2.4"/>
+        <path d="M36 22 Q110 34 184 22" stroke="#A86A3A" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+        <ellipse cx="48" cy="24" rx="6" ry="3" fill="#613414" opacity="0.7"/>
+        <ellipse cx="168" cy="24" rx="7" ry="3.2" fill="#613414" opacity="0.7"/>
+        <ellipse cx="114" cy="29" rx="5" ry="2.4" fill="#613414" opacity="0.65"/>
+        <!-- Little grass tufts -->
+        <path d="M16 26 Q11 12 4 16 Q12 18 14 27 Z" fill="#4FA325"/>
+        <path d="M22 27 Q20 11 28 13 Q23 19 25 28 Z" fill="#63BE34"/>
+        <path d="M204 26 Q209 12 216 16 Q208 18 206 27 Z" fill="#4FA325"/>
+        <path d="M198 27 Q200 11 192 13 Q197 19 195 28 Z" fill="#63BE34"/>
+      </svg>
+    `;
+  }
+
+  function createMalletSVG() {
+    return `
+      <svg viewBox="0 0 112 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Handle -->
+        <g transform="rotate(-38 72 72)">
+          <rect x="66" y="42" width="14" height="64" rx="7" fill="#E3A864" stroke="#633310" stroke-width="3.2"/>
+          <rect x="66" y="82" width="14" height="22" rx="6" fill="#E54D4D" stroke="#633310" stroke-width="3"/>
+          <line x1="71" y1="48" x2="71" y2="78" stroke="#F8D29D" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          <!-- Mallet Head -->
+          <rect x="34" y="14" width="76" height="36" rx="12" fill="#C47835" stroke="#5A2C0C" stroke-width="3.5"/>
+          <rect x="38" y="18" width="68" height="10" rx="5" fill="#E39D5B" opacity="0.65"/>
+          <ellipse cx="38" cy="32" rx="7" ry="15" fill="#F2C78C" stroke="#5A2C0C" stroke-width="3"/>
+          <ellipse cx="106" cy="32" rx="7" ry="15" fill="#A15A20" stroke="#5A2C0C" stroke-width="3"/>
+          <line x1="56" y1="16" x2="56" y2="48" stroke="#7A4115" stroke-width="2.2" opacity="0.45"/>
+          <line x1="88" y1="16" x2="88" y2="48" stroke="#7A4115" stroke-width="2.2" opacity="0.45"/>
+        </g>
+      </svg>
+    `;
+  }
+
+  function createHeartSVG(filled) {
+    return `
+      <svg class="heart-svg ${filled ? '' : 'empty'}" viewBox="0 0 24 24" fill="none">
+        <path d="M12 20.6 C12 20.6 3.2 15.1 3.2 8.7 C3.2 5.6 5.6 3.4 8.4 3.4 C10.1 3.4 11.4 4.3 12 5.5 C12.6 4.3 13.9 3.4 15.6 3.4 C18.4 3.4 20.8 5.6 20.8 8.7 C20.8 15.1 12 20.6 12 20.6 Z"
+          fill="${filled ? '#FF4F6B' : '#B8A692'}"
+          stroke="${filled ? '#A81E38' : '#7A6856'}"
+          stroke-width="2"
+          stroke-linejoin="round"/>
+        ${filled ? '<ellipse cx="8.2" cy="7.6" rx="2" ry="1.2" transform="rotate(-26 8.2 7.6)" fill="#FFB8C4"/>' : ''}
+      </svg>
+    `;
+  }
+
+  /* =========================================================================
+     WEB AUDIO CARTOON SFX + ENGLISH TTS ENGINE
+     ========================================================================= */
+  const SoundEngine = (() => {
+    let ctx = null;
+    let enabled = true;
+    let preferredVoice = null;
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function pickEnglishVoice() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return;
+      const priority = [
+        v => /Samantha|Alex|Ava|Daniel|Karen/i.test(v.name) && /^en/i.test(v.lang),
+        v => /Google US English|Google UK English/i.test(v.name),
+        v => /^en-US$/i.test(v.lang),
+        v => /^en-GB$/i.test(v.lang),
+        v => /^en/i.test(v.lang)
+      ];
+      for (const test of priority) {
+        const found = voices.find(test);
+        if (found) {
+          preferredVoice = found;
+          return;
+        }
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      pickEnglishVoice();
+      window.speechSynthesis.onvoiceschanged = pickEnglishVoice;
+    }
+
+    function speak(word, onStart, onEnd) {
+      if (!enabled || !('speechSynthesis' in window) || !word) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(word);
+        utter.lang = preferredVoice ? preferredVoice.lang : 'en-US';
+        if (preferredVoice) utter.voice = preferredVoice;
+        utter.rate = 0.94;
+        utter.pitch = 1.03;
+        utter.volume = 1;
+        if (onStart) utter.onstart = onStart;
+        if (onEnd) {
+          utter.onend = onEnd;
+          utter.onerror = onEnd;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    function stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function playTone(freq, endFreq, dur, type = 'sine', vol = 0.16, delay = 0) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== freq) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + dur);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    return {
+      isEnabled: () => enabled,
+      toggle() {
+        enabled = !enabled;
+        if (!enabled) stopSpeech();
+        return enabled;
+      },
+      unlock() {
+        ensureCtx();
+        pickEnglishVoice();
+      },
+      speak,
+      stopSpeech,
+      pop() {
+        playTone(230, 520, 0.11, 'sine', 0.11);
+      },
+      bonk(combo = 1) {
+        // Cartoon wooden bonk + rising sparkle chime
+        playTone(170, 72, 0.11, 'triangle', 0.28);
+        playTone(420, 220, 0.07, 'square', 0.07);
+        const boost = Math.min(combo, 8) * 35;
+        playTone(540 + boost, 660 + boost, 0.12, 'sine', 0.14, 0.05);
+        playTone(760 + boost, 980 + boost, 0.16, 'triangle', 0.14, 0.11);
+      },
+      golden() {
+        playTone(185, 80, 0.11, 'triangle', 0.25);
+        const notes = [587.3, 739.9, 880, 1174.6];
+        notes.forEach((n, idx) => {
+          playTone(n, n * 1.03, 0.17, 'triangle', 0.15, 0.04 + idx * 0.055);
+        });
+      },
+      wrong() {
+        // Comical descending boing/womp
+        playTone(320, 160, 0.16, 'sawtooth', 0.14);
+        playTone(230, 118, 0.22, 'sawtooth', 0.14, 0.12);
+      },
+      escape() {
+        playTone(460, 190, 0.16, 'sine', 0.1);
+      },
+      tick() {
+        playTone(820, 720, 0.045, 'triangle', 0.08);
+      },
+      roundUp() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => {
+          playTone(n, n, 0.18, 'triangle', 0.14, i * 0.07);
+        });
+      },
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((n, i) => {
+          playTone(n, n, 0.24, 'triangle', 0.15, i * 0.085);
+        });
+      },
+      click() {
+        playTone(520, 640, 0.05, 'sine', 0.08);
+      }
+    };
+  })();
+
+  /* =========================================================================
+     GAME STATE
+     ========================================================================= */
+  const state = {
+    phase: 'start', // 'start' | 'playing' | 'paused' | 'ended'
+    mode: 'standard',
+    round: 1,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hearts: MAX_HEARTS,
+    timeRemainingMs: 60000,
+    lastTickSec: 6,
+    hits: 0,
+    misses: 0, // wrong decoy whacks
+    escapes: 0,
+    questionsServed: 0,
+    deck: [],
+    currentSet: null,
+    wavePhase: 'idle', // 'idle' | 'active' | 'cooldown'
+    waveDurationMs: 4500,
+    waveRemainingMs: 0,
+    cooldownMs: 0,
+    goldenStreakCounter: 0,
+    holes: [],
+    encountered: new Map(),
+    rafId: 0,
+    lastFrameTs: 0,
+    roundToastTimer: 0
+  };
+
+  /* =========================================================================
+     HELPERS
+     ========================================================================= */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function loadBestScores() {
+    try {
+      return JSON.parse(localStorage.getItem(BEST_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveBestScore(mode, score) {
+    const all = loadBestScores();
+    const prev = all[mode] || 0;
+    const isNew = score > prev && score > 0;
+    if (isNew) {
+      all[mode] = score;
+      try { localStorage.setItem(BEST_KEY, JSON.stringify(all)); } catch (_) {}
+    }
+    return { prev, isNew };
+  }
+
+  function updateStartBestBanner() {
+    const all = loadBestScores();
+    const best = all[state.mode] || 0;
+    if (best > 0) {
+      el.startBestBanner.style.display = 'inline-flex';
+      el.startBestBanner.textContent = `🏆 当前「${MODE_CONFIG[state.mode].label}」最高分：${best}`;
+    } else {
+      el.startBestBanner.style.display = 'none';
+    }
+  }
+
+  function buildDeckForStart() {
+    const r1 = shuffle(WORD_SETS.filter(s => s.round === 1));
+    const r2 = shuffle(WORD_SETS.filter(s => s.round === 2));
+    const r3 = shuffle(WORD_SETS.filter(s => s.round === 3));
+    return [...r1, ...r2, ...r3];
+  }
+
+  function refillDeck() {
+    // Prioritize words with mistakes or escapes first when looping!
+    const tricky = [];
+    const rest = [];
+    WORD_SETS.forEach(s => {
+      const rec = state.encountered.get(s.word);
+      if (rec && (rec.mistakes.length > 0 || rec.escapes > 0)) {
+        tricky.push(s);
+      } else {
+        rest.push(s);
+      }
+    });
+    return [...shuffle(tricky), ...shuffle(rest)];
+  }
+
+  function speakCurrentWord() {
+    if (!state.currentSet) return;
+    el.signAudioBtn.classList.add('speaking');
+    SoundEngine.speak(
+      state.currentSet.word,
+      () => el.signAudioBtn.classList.add('speaking'),
+      () => el.signAudioBtn.classList.remove('speaking')
+    );
+    // Fallback removal in case browser doesn't fire onend
+    window.setTimeout(() => el.signAudioBtn.classList.remove('speaking'), 1100);
+  }
+
+  function setFeedback(text, tone = '') {
+    el.feedbackRibbon.className = 'feedback-ribbon' + (tone ? ' ' + tone : '');
+    el.feedbackRibbon.textContent = text;
+    void el.feedbackRibbon.offsetWidth;
+    el.feedbackRibbon.classList.add('flash-in');
+  }
+
+  function showRoundToast(roundNum) {
+    const info = ROUND_META[Math.min(roundNum - 1, 2)];
+    el.roundToast.innerHTML = `第 ${info.num} 轮 · ${info.name}<small>${info.sub}</small>`;
+    el.roundToast.classList.add('show');
+    window.clearTimeout(state.roundToastTimer);
+    state.roundToastTimer = window.setTimeout(() => {
+      el.roundToast.classList.remove('show');
+    }, 1500);
+  }
+
+  function renderHearts(animIndex = -1, animType = '') {
+    let html = '';
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      html += createHeartSVG(i < state.hearts);
+    }
+    el.heartsWrap.innerHTML = html;
+    if (animIndex >= 0 && animIndex < MAX_HEARTS && animType) {
+      const svgs = el.heartsWrap.querySelectorAll('.heart-svg');
+      if (svgs[animIndex]) {
+        svgs[animIndex].classList.add(animType);
+      }
+    }
+  }
+
+  function updateHUD(bumpScore = false, bumpCombo = false) {
+    const cfg = MODE_CONFIG[state.mode];
+    const info = ROUND_META[Math.min(state.round - 1, 2)];
+    el.roundPill.textContent = `R${state.round}/3 · ${info.name}`;
+
+    if (cfg.endless) {
+      el.timerPill.textContent = '♾️ 练词';
+      el.timerPill.classList.remove('urgent');
+    } else {
+      const secs = Math.max(0, Math.ceil(state.timeRemainingMs / 1000));
+      el.timerPill.textContent = `⏱ ${secs}s`;
+      el.timerPill.classList.toggle('urgent', secs <= 10 && secs > 0);
+    }
+
+    el.comboPill.textContent = `🔥 x${state.combo}`;
+    el.comboPill.classList.toggle('hot', state.combo >= 3);
+    el.scorePill.textContent = `⭐ ${state.score}`;
+
+    if (bumpScore) {
+      el.scorePill.classList.remove('pop-bump');
+      void el.scorePill.offsetWidth;
+      el.scorePill.classList.add('pop-bump');
+    }
+    if (bumpCombo) {
+      el.comboPill.classList.remove('pop-bump');
+      void el.comboPill.offsetWidth;
+      el.comboPill.classList.add('pop-bump');
+    }
+  }
+
+  /* =========================================================================
+     BUILD 3x3 BURROW GRID & START MASCOT
+     ========================================================================= */
+  function buildMascot() {
+    el.mascotHolder.innerHTML = `
+      <div style="position:relative;width:154px;height:124px;display:flex;align-items:flex-end;justify-content:center;">
+        <div style="position:absolute;bottom:2px;width:146px;height:36px;border-radius:50%;background:#75441E;border:3px solid #4A270D;"></div>
+        <div style="position:absolute;bottom:8px;width:118px;height:22px;border-radius:50%;background:#261206;"></div>
+        <div style="position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;margin-bottom:10px;">
+          <div class="word-hat" style="min-width:86px;padding:3px 10px 4px;margin-bottom:-10px;">
+            <span class="word-hat-text" style="font-size:17px;">quiet?</span>
+          </div>
+          <div style="width:94px;">${createMoleSVG()}</div>
+        </div>
+        <div style="position:absolute;bottom:0;width:154px;height:26px;z-index:3;">${createBurrowFrontSVG()}</div>
+      </div>
+    `;
+  }
+
+  function buildBurrowGrid() {
+    el.burrowGrid.innerHTML = '';
+    state.holes = [];
+
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'hole-cell';
+      cell.dataset.index = String(i);
+      cell.setAttribute('role', 'button');
+      cell.setAttribute('aria-label', `地鼠洞 ${i + 1}`);
+
+      cell.innerHTML = `
+        <div class="burrow-back">
+          <div class="burrow-shadow"></div>
+          <div class="burrow-mound-back"></div>
+          <div class="burrow-pit"></div>
+        </div>
+        <div class="mole-clip">
+          <div class="mole-entity">
+            ${createBonkStarsSVG()}
+            ${createCrownSVG()}
+            <div class="word-hat">
+              <span class="word-hat-text"></span>
+            </div>
+            ${createMoleSVG()}
+          </div>
+        </div>
+        ${createBurrowFrontSVG()}
+        <span class="hole-key-badge">${i + 1}</span>
+      `;
+
+      const wordTextEl = cell.querySelector('.word-hat-text');
+
+      const holeObj = {
+        index: i,
+        el: cell,
+        wordTextEl,
+        active: false,
+        word: '',
+        meaning: '',
+        isCorrect: false,
+        isGolden: false,
+        hit: false
+      };
+
+      cell.addEventListener('pointerdown', (ev) => {
+        ev.preventDefault();
+        handleHoleWhack(i, ev.clientX, ev.clientY);
+      });
+
+      state.holes.push(holeObj);
+      el.burrowGrid.appendChild(cell);
+    }
+  }
+
+  function clearAllHoles() {
+    state.holes.forEach(h => {
+      h.active = false;
+      h.hit = false;
+      h.isCorrect = false;
+      h.isGolden = false;
+      h.word = '';
+      h.meaning = '';
+      h.el.classList.remove('is-up', 'is-bonked', 'is-taunt', 'is-escaped', 'is-golden', 'hint-glow');
+    });
+  }
+
+  /* =========================================================================
+     VISUAL FX (MALLET SWING, STARS, FLOATING SCORE)
+     ========================================================================= */
+  function spawnMalletFX(x, y, kind = 'good') {
+    // Mallet SVG
+    const mallet = document.createElement('div');
+    mallet.className = 'mallet-swing';
+    mallet.style.left = `${x}px`;
+    mallet.style.top = `${y}px`;
+    mallet.innerHTML = createMalletSVG();
+    el.fxLayer.appendChild(mallet);
+    window.setTimeout(() => mallet.remove(), 380);
+
+    // Impact ring
+    const ring = document.createElement('div');
+    ring.className = 'impact-ring' + (kind === 'bad' ? ' bad' : '');
+    ring.style.left = `${x}px`;
+    ring.style.top = `${y}px`;
+    el.fxLayer.appendChild(ring);
+    window.setTimeout(() => ring.remove(), 400);
+
+    // Particles
+    const count = kind === 'golden' ? 14 : kind === 'good' ? 9 : 6;
+    const colors = kind === 'golden'
+      ? ['#FFD93D', '#FFF7B2', '#FF9F1C', '#4FE085']
+      : kind === 'good'
+        ? ['#FFE047', '#FFFFFF', '#52E07A', '#FF9F43']
+        : ['#FF6B6B', '#FFD166', '#A66A43'];
+
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const dist = 42 + Math.random() * 58;
+      p.style.left = `${x}px`;
+      p.style.top = `${y}px`;
+      p.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+      p.style.setProperty('--dy', `${Math.sin(angle) * dist - 18}px`);
+      p.style.setProperty('--rot', `${(Math.random() - 0.5) * 320}deg`);
+      const color = colors[i % colors.length];
+      p.innerHTML = kind === 'bad'
+        ? `<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5" fill="${color}"/></svg>`
+        : `<svg viewBox="0 0 18 18"><path d="M9 1 L11.4 6.1 L17 6.9 L12.9 10.8 L13.9 16.4 L9 13.7 L4.1 16.4 L5.1 10.8 L1 6.9 L6.6 6.1 Z" fill="${color}" stroke="#8C5200" stroke-width="1"/></svg>`;
+      el.fxLayer.appendChild(p);
+      window.setTimeout(() => p.remove(), 650);
+    }
+  }
+
+  function spawnCallout(x, y, text, tone = 'good') {
+    const tag = document.createElement('div');
+    tag.className = `float-callout ${tone}`;
+    tag.style.left = `${x}px`;
+    tag.style.top = `${y - 24}px`;
+    tag.textContent = text;
+    el.fxLayer.appendChild(tag);
+    window.setTimeout(() => tag.remove(), 860);
+  }
+
+  function triggerStageShake() {
+    el.meadowStage.classList.remove('shake-hit');
+    void el.meadowStage.offsetWidth;
+    el.meadowStage.classList.add('shake-hit');
+  }
+
+  /* =========================================================================
+     WAVE & QUESTION FLOW
+     ========================================================================= */
+  function ensureEncounterRecord(set) {
+    let rec = state.encountered.get(set.word);
+    if (!rec) {
+      rec = {
+        set,
+        hits: 0,
+        mistakes: [],
+        escapes: 0,
+        order: state.encountered.size
+      };
+      state.encountered.set(set.word, rec);
+    }
+    return rec;
+  }
+
+  function computeRoundForProgress() {
+    // Advance round cleanly every 6 served questions (Round 1: 1-6, Round 2: 7-12, Round 3: 13+)
+    if (state.questionsServed < 6) return 1;
+    if (state.questionsServed < 12) return 2;
+    return 3;
+  }
+
+  function startNextQuestion() {
+    if (state.phase !== 'playing') return;
+
+    clearAllHoles();
+
+    if (state.deck.length === 0) {
+      state.deck = refillDeck();
+    }
+
+    const nextRound = computeRoundForProgress();
+    if (nextRound !== state.round) {
+      state.round = nextRound;
+      SoundEngine.roundUp();
+      showRoundToast(state.round);
+    }
+
+    const set = state.deck.shift();
+    state.currentSet = set;
+    state.questionsServed += 1;
+    ensureEncounterRecord(set);
+
+    const cfg = MODE_CONFIG[state.mode];
+    const rIdx = Math.min(state.round - 1, 2);
+
+    // Update top wooden signboard
+    el.promptTag.textContent = state.mode === 'cozy' ? '慢速认词' : `第 ${state.questionsServed} 题`;
+    el.promptZh.textContent = set.meaning;
+    el.promptPos.textContent = set.pos;
+    el.promptIpa.textContent = set.ipa;
+
+    el.woodenSign.classList.remove('sign-flip');
+    void el.woodenSign.offsetWidth;
+    el.woodenSign.classList.add('sign-flip');
+
+    updateHUD();
+
+    // Auto-speak English target word
+    speakCurrentWord();
+
+    // Decide how many moles pop out (3 or 4)
+    const desiredCount = cfg.molesPerWave[rIdx];
+    const moleCandidates = [
+      { word: set.word, meaning: set.meaning, isCorrect: true }
+    ];
+
+    const shuffledDecoys = shuffle(set.decoys);
+    for (let i = 0; i < desiredCount - 1; i++) {
+      const decoy = shuffledDecoys[i % shuffledDecoys.length];
+      moleCandidates.push({
+        word: decoy.word,
+        meaning: decoy.meaning,
+        isCorrect: false
+      });
+    }
+
+    // Decide Golden Mole bonus (more likely when hearts < 4 or every 5 questions)
+    state.goldenStreakCounter += 1;
+    let goldenProb = cfg.goldenChance[rIdx];
+    if (state.hearts < MAX_HEARTS) goldenProb += 0.14;
+    const isGoldenWave = (state.goldenStreakCounter >= 5) || (Math.random() < goldenProb);
+    if (isGoldenWave) {
+      state.goldenStreakCounter = 0;
+    }
+
+    // Choose random distinct burrows among 0..8
+    const chosenIndices = shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8]).slice(0, moleCandidates.length);
+    const shuffledMoles = shuffle(moleCandidates);
+
+    shuffledMoles.forEach((m, idx) => {
+      const hole = state.holes[chosenIndices[idx]];
+      hole.active = true;
+      hole.hit = false;
+      hole.word = m.word;
+      hole.meaning = m.meaning;
+      hole.isCorrect = m.isCorrect;
+      hole.isGolden = m.isCorrect && isGoldenWave;
+
+      hole.wordTextEl.textContent = m.word;
+      hole.wordTextEl.classList.toggle('long-word', m.word.length >= 8);
+      hole.el.classList.toggle('is-golden', hole.isGolden);
+      hole.el.classList.add('is-up');
+    });
+
+    SoundEngine.pop();
+
+    if (isGoldenWave) {
+      setFeedback('👑 金色地鼠出没！敲中它双倍得分 + 回复 1 颗心！', 'golden');
+    }
+
+    state.waveDurationMs = cfg.waveDurations[rIdx];
+    state.waveRemainingMs = state.waveDurationMs;
+    state.wavePhase = 'active';
+    el.waveBarFill.style.width = '100%';
+  }
+
+  function handleHoleWhack(holeIndex, clientX, clientY) {
+    if (state.phase !== 'playing') return;
+    const hole = state.holes[holeIndex];
+    if (!hole) return;
+
+    // Fallback coordinates for keyboard presses
+    let fxX = clientX;
+    let fxY = clientY;
+    if (!fxX || !fxY) {
+      const rect = hole.el.getBoundingClientRect();
+      fxX = rect.left + rect.width * 0.5;
+      fxY = rect.top + rect.height * 0.48;
+    }
+
+    // Empty burrow click: soft thud mallet animation, no penalty
+    if (!hole.active || hole.hit || state.wavePhase !== 'active') {
+      spawnMalletFX(fxX, fxY, 'bad');
+      SoundEngine.click();
+      return;
+    }
+
+    hole.hit = true;
+    const rec = ensureEncounterRecord(state.currentSet);
+
+    if (hole.isCorrect) {
+      // ===== RIGHT MOLE BONKED! =====
+      hole.el.classList.add('is-bonked');
+      hole.el.classList.remove('hint-glow');
+
+      state.hits += 1;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      rec.hits += 1;
+
+      const multiplier = Math.min(state.combo, 5);
+      const basePoints = 100 * multiplier;
+      let earned = hole.isGolden ? basePoints * 2 : basePoints;
+      let goldenMsg = '';
+
+      if (hole.isGolden) {
+        if (state.hearts < MAX_HEARTS) {
+          const healedIndex = state.hearts;
+          state.hearts += 1;
+          renderHearts(healedIndex, 'heal-pop');
+          goldenMsg = ' 👑 +1❤️';
+        } else {
+          earned += 100;
+          goldenMsg = ' 👑 满血+100!';
+        }
+        SoundEngine.golden();
+        spawnMalletFX(fxX, fxY, 'golden');
+        spawnCallout(fxX, fxY, `+${earned}${goldenMsg}`, 'golden');
+      } else {
+        SoundEngine.bonk(state.combo);
+        spawnMalletFX(fxX, fxY, 'good');
+        const comboText = state.combo >= 2 ? ` ×${multiplier}!` : '';
+        spawnCallout(fxX, fxY, `+${earned}${comboText}`, 'good');
+      }
+
+      state.score += earned;
+      updateHUD(true, true);
+
+      // Repeat English word for reinforcement
+      speakCurrentWord();
+
+      // Show crisp 1-line memory trick!
+      setFeedback(`💡 ${state.currentSet.trick}`, hole.isGolden ? 'golden' : 'good');
+
+      // Other moles duck immediately
+      state.holes.forEach(h => {
+        if (h.index !== holeIndex && h.active) {
+          h.active = false;
+          h.el.classList.remove('is-up', 'hint-glow');
+        }
+      });
+
+      state.wavePhase = 'cooldown';
+      state.cooldownMs = 740;
+      el.waveBarFill.style.width = '0%';
+    } else {
+      // ===== WRONG DECOY MOLE WHACKED! =====
+      hole.el.classList.add('is-taunt');
+      state.misses += 1;
+      state.combo = 0;
+      if (!rec.mistakes.includes(hole.word)) {
+        rec.mistakes.push(hole.word);
+      }
+
+      const lostHeartIndex = state.hearts - 1;
+      state.hearts = Math.max(0, state.hearts - 1);
+      renderHearts(lostHeartIndex, 'break-pop');
+      updateHUD(false, true);
+
+      SoundEngine.wrong();
+      triggerStageShake();
+      spawnMalletFX(fxX, fxY, 'bad');
+      spawnCallout(fxX, fxY, `${hole.word} (${hole.meaning})!`, 'bad');
+
+      // Flash the exact contrast!
+      setFeedback(
+        `😝 你打到了 ${hole.word}（${hole.meaning}）！「${state.currentSet.meaning}」是 ${state.currentSet.word}`,
+        'bad'
+      );
+
+      if (state.hearts <= 0) {
+        state.wavePhase = 'cooldown';
+        state.cooldownMs = 620;
+        window.setTimeout(() => {
+          if (state.phase === 'playing' && state.hearts <= 0) {
+            endGame('hearts');
+          }
+        }, 560);
+        return;
+      }
+
+      // Highlight the true target mole & give +1.3s grace window for corrective whack!
+      const correctHole = state.holes.find(h => h.active && h.isCorrect && !h.hit);
+      if (correctHole) {
+        correctHole.el.classList.add('hint-glow');
+        state.waveRemainingMs = Math.min(state.waveDurationMs, state.waveRemainingMs + 1350);
+      }
+
+      // Decoy ducks down after mocking the player
+      window.setTimeout(() => {
+        if (hole.el.classList.contains('is-taunt')) {
+          hole.active = false;
+          hole.el.classList.remove('is-up', 'is-taunt');
+        }
+      }, 620);
+    }
+  }
+
+  function handleWaveEscape() {
+    if (!state.currentSet) return;
+    const rec = ensureEncounterRecord(state.currentSet);
+    rec.escapes += 1;
+    state.escapes += 1;
+    state.combo = 0;
+    updateHUD(false, true);
+    SoundEngine.escape();
+
+    // Right mole gives a cheeky smirk before ducking!
+    state.holes.forEach(h => {
+      if (h.active && h.isCorrect && !h.hit) {
+        h.el.classList.add('is-escaped');
+      } else if (h.active) {
+        h.el.classList.remove('is-up', 'hint-glow');
+      }
+      h.active = false;
+    });
+
+    setFeedback(
+      `😏 溜走啦！「${state.currentSet.meaning}」是 ${state.currentSet.word} — ${state.currentSet.trick}`,
+      'escape'
+    );
+
+    state.wavePhase = 'cooldown';
+    state.cooldownMs = 820;
+  }
+
+  /* =========================================================================
+     MAIN GAME LOOP (RAF Delta-Time — Clean Pause & Zero Drift)
+     ========================================================================= */
+  function gameLoop(ts) {
+    if (state.phase !== 'playing') {
+      state.rafId = 0;
+      return;
+    }
+
+    if (!state.lastFrameTs) state.lastFrameTs = ts;
+    const dt = Math.min(100, Math.max(0, ts - state.lastFrameTs));
+    state.lastFrameTs = ts;
+
+    const cfg = MODE_CONFIG[state.mode];
+
+    // Countdown timer for timed modes
+    if (!cfg.endless) {
+      state.timeRemainingMs -= dt;
+      const secs = Math.max(0, Math.ceil(state.timeRemainingMs / 1000));
+      if (secs <= 5 && secs > 0 && secs < state.lastTickSec) {
+        state.lastTickSec = secs;
+        SoundEngine.tick();
+      }
+      updateHUD();
+      if (state.timeRemainingMs <= 0) {
+        endGame('time');
+        return;
+      }
+    }
+
+    // Wave / cooldown timer
+    if (state.wavePhase === 'active') {
+      state.waveRemainingMs -= dt;
+      const pct = Math.max(0, (state.waveRemainingMs / state.waveDurationMs) * 100);
+      el.waveBarFill.style.width = `${pct}%`;
+      if (state.waveRemainingMs <= 0) {
+        handleWaveEscape();
+      }
+    } else if (state.wavePhase === 'cooldown') {
+      state.cooldownMs -= dt;
+      if (state.cooldownMs <= 0) {
+        startNextQuestion();
+      }
+    }
+
+    state.rafId = window.requestAnimationFrame(gameLoop);
+  }
+
+  /* =========================================================================
+     LIFECYCLE (START / PAUSE / RESUME / END)
+     ========================================================================= */
+  function startGame() {
+    SoundEngine.unlock();
+    SoundEngine.click();
+
+    const cfg = MODE_CONFIG[state.mode];
+    state.phase = 'playing';
+    state.round = 1;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.hearts = MAX_HEARTS;
+    state.timeRemainingMs = cfg.totalTimeMs;
+    state.lastTickSec = 6;
+    state.hits = 0;
+    state.misses = 0;
+    state.escapes = 0;
+    state.questionsServed = 0;
+    state.goldenStreakCounter = 0;
+    state.deck = buildDeckForStart();
+    state.encountered = new Map();
+    state.currentSet = null;
+    state.wavePhase = 'cooldown';
+    state.cooldownMs = 260;
+    state.lastFrameTs = 0;
+
+    clearAllHoles();
+    renderHearts();
+    updateHUD();
+    setFeedback('🌟 听读音、看中文，瞄准戴着正确单词帽子的地鼠！');
+
+    el.startOverlay.classList.add('hidden');
+    el.pauseOverlay.classList.add('hidden');
+    el.endOverlay.classList.add('hidden');
+
+    showRoundToast(1);
+
+    if (state.rafId) window.cancelAnimationFrame(state.rafId);
+    state.rafId = window.requestAnimationFrame(gameLoop);
+  }
+
+  function pauseGame() {
+    if (state.phase !== 'playing') return;
+    SoundEngine.click();
+    SoundEngine.stopSpeech();
+    state.phase = 'paused';
+    if (state.rafId) {
+      window.cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+    }
+    el.pauseOverlay.classList.remove('hidden');
+  }
+
+  function resumeGame() {
+    if (state.phase !== 'paused') return;
+    SoundEngine.click();
+    state.phase = 'playing';
+    state.lastFrameTs = 0;
+    el.pauseOverlay.classList.add('hidden');
+    state.rafId = window.requestAnimationFrame(gameLoop);
+  }
+
+  function returnToModeSelect() {
+    SoundEngine.click();
+    SoundEngine.stopSpeech();
+    state.phase = 'start';
+    if (state.rafId) {
+      window.cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+    }
+    clearAllHoles();
+    el.pauseOverlay.classList.add('hidden');
+    el.endOverlay.classList.add('hidden');
+    updateStartBestBanner();
+    el.startOverlay.classList.remove('hidden');
+  }
+
+  function endGame(reason = 'time') {
+    state.phase = 'ended';
+    SoundEngine.stopSpeech();
+    if (state.rafId) {
+      window.cancelAnimationFrame(state.rafId);
+      state.rafId = 0;
+    }
+    clearAllHoles();
+    el.pauseOverlay.classList.add('hidden');
+
+    const totalWhacks = state.hits + state.misses;
+    const acc = totalWhacks > 0 ? Math.round((state.hits / totalWhacks) * 100) : 0;
+    const { isNew } = saveBestScore(state.mode, state.score);
+
+    if (reason === 'hearts') {
+      el.endTitle.textContent = '😝 地鼠们得逞啦！';
+      el.endSubtitle.textContent = '4 颗心用完啦，快翻翻下面的易混词手账复仇吧！';
+      SoundEngine.wrong();
+    } else if (state.hits >= 14 && acc >= 85) {
+      el.endTitle.textContent = '🏆 护院神锤大师！';
+      el.endSubtitle.textContent = '火眼金睛！形近词地鼠完全骗不到你！';
+      SoundEngine.victory();
+    } else if (state.hits >= 8) {
+      el.endTitle.textContent = '🌟 形近词克星！';
+      el.endSubtitle.textContent = '节奏越来越稳啦，把踩坑的词再点一遍听发音！';
+      SoundEngine.victory();
+    } else {
+      el.endTitle.textContent = '🔨 热身完成！';
+      el.endSubtitle.textContent = '多听读音对比拼写，下一局直接起飞！';
+      SoundEngine.roundUp();
+    }
+
+    el.endScore.textContent = String(state.score);
+    el.endScoreLbl.textContent = isNew ? '🎉 新纪录！' : '本局得分';
+    el.endCombo.textContent = `x${state.maxCombo}`;
+    el.endAcc.textContent = `${acc}%`;
+    el.endCleared.textContent = String(state.hits);
+
+    renderReviewBook();
+    el.endOverlay.classList.remove('hidden');
+  }
+
+  function renderReviewBook() {
+    const items = Array.from(state.encountered.values());
+    if (!items.length) {
+      el.reviewList.innerHTML = '<div class="review-item">本局还没有遇到形近词，快开一局试试吧！</div>';
+      return;
+    }
+
+    // Sort: words with mistakes first, then escapes, then order encountered
+    items.sort((a, b) => {
+      const scoreA = (a.mistakes.length > 0 ? 2 : 0) + (a.escapes > 0 ? 1 : 0);
+      const scoreB = (b.mistakes.length > 0 ? 2 : 0) + (b.escapes > 0 ? 1 : 0);
+      if (scoreB !== scoreA) return scoreB - scoreA;
+      return a.order - b.order;
+    });
+
+    el.reviewList.innerHTML = '';
+
+    items.forEach(rec => {
+      const { set, mistakes, escapes, hits } = rec;
+      const hadMistake = mistakes.length > 0;
+
+      const card = document.createElement('div');
+      card.className = 'review-item' + (hadMistake ? ' had-mistake' : '');
+
+      const badgeClass = hadMistake ? 'miss' : escapes > 0 && hits === 0 ? 'esc' : 'ok';
+      const badgeText = hadMistake
+        ? `✗ 踩坑 ${mistakes.length} 次`
+        : escapes > 0 && hits === 0
+          ? '💨 溜走了'
+          : '✓ 已敲中';
+
+      const decoyHtml = set.decoys.map(d => {
+        const tripped = mistakes.includes(d.word);
+        return `<button type="button" class="tts-chip decoy ${tripped ? 'tripped' : ''}" data-speak="${d.word}">🔊 ${d.word} <span>(${d.meaning})</span></button>`;
+      }).join('');
+
+      card.innerHTML = `
+        <div class="review-item-top">
+          <div class="review-words-row">
+            <button type="button" class="tts-chip" data-speak="${set.word}">🔊 ${set.word} <span>· ${set.meaning}</span></button>
+            <span style="font-size:12px;font-weight:800;color:#9A6C3D;">vs</span>
+            ${decoyHtml}
+          </div>
+          <span class="review-badge ${badgeClass}">${badgeText}</span>
+        </div>
+        <div class="review-trick">💡 ${set.trick}</div>
+      `;
+
+      el.reviewList.appendChild(card);
+    });
+  }
+
+  /* =========================================================================
+     EVENT LISTENERS
+     ========================================================================= */
+  el.modeGrid.addEventListener('click', (ev) => {
+    const btn = ev.target.closest('.mode-card');
+    if (!btn) return;
+    SoundEngine.unlock();
+    SoundEngine.click();
+    state.mode = btn.dataset.mode;
+    el.modeGrid.querySelectorAll('.mode-card').forEach(c => c.classList.toggle('selected', c === btn));
+    updateStartBestBanner();
+  });
+
+  el.startGameBtn.addEventListener('click', startGame);
+  el.playAgainBtn.addEventListener('click', startGame);
+  el.changeModeBtn.addEventListener('click', returnToModeSelect);
+
+  el.pauseBtn.addEventListener('click', () => {
+    if (state.phase === 'playing') pauseGame();
+    else if (state.phase === 'paused') resumeGame();
+  });
+  el.resumeBtn.addEventListener('click', resumeGame);
+  el.pauseRestartBtn.addEventListener('click', startGame);
+  el.pauseHomeBtn.addEventListener('click', returnToModeSelect);
+  el.finishNowBtn.addEventListener('click', () => endGame('manual'));
+
+  el.signAudioBtn.addEventListener('click', () => {
+    SoundEngine.unlock();
+    speakCurrentWord();
+  });
+  el.hudAudioBtn.addEventListener('click', () => {
+    SoundEngine.unlock();
+    speakCurrentWord();
+  });
+
+  el.soundToggleBtn.addEventListener('click', () => {
+    const on = SoundEngine.toggle();
+    el.soundToggleBtn.textContent = on ? '🎵' : '🔇';
+    el.soundToggleBtn.title = on ? '点击静音' : '点击开启声音';
+  });
+
+  // Review book clickable TTS chips (event delegation)
+  el.reviewList.addEventListener('click', (ev) => {
+    const chip = ev.target.closest('[data-speak]');
+    if (!chip) return;
+    SoundEngine.unlock();
+    SoundEngine.speak(chip.dataset.speak);
+  });
+
+  // Keyboard shortcuts: 1-9 whack burrows, Space/R replay audio, P/Esc pause
+  window.addEventListener('keydown', (ev) => {
+    if (ev.key >= '1' && ev.key <= '9') {
+      document.body.classList.add('using-keyboard');
+      if (state.phase === 'playing') {
+        handleHoleWhack(Number(ev.key) - 1, 0, 0);
+      }
+      return;
+    }
+    if ((ev.code === 'Space' || ev.key === 'r' || ev.key === 'R') && state.phase === 'playing') {
+      ev.preventDefault();
+      speakCurrentWord();
+      return;
+    }
+    if (ev.key === 'p' || ev.key === 'P' || ev.key === 'Escape') {
+      if (state.phase === 'playing') pauseGame();
+      else if (state.phase === 'paused') resumeGame();
+    }
+  });
+
+  window.addEventListener('pointerdown', () => {
+    document.body.classList.remove('using-keyboard');
+  });
+
+  /* =========================================================================
+     INIT
+     ========================================================================= */
+  buildMascot();
+  buildBurrowGrid();
+  renderHearts();
+  updateHUD();
+  updateStartBestBanner();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>英语麻将连连看 · Pair Match</title>
+<style>
+  :root {
+    --walnut-dark: #26140b;
+    --walnut-mid: #4a2815;
+    --walnut-light: #6b3d22;
+    --brass: #d4a64a;
+    --brass-bright: #f5d37b;
+    --felt-center: #145e47;
+    --felt-mid: #0f4b38;
+    --felt-edge: #082b20;
+    --ivory-top: #fffef9;
+    --ivory-bot: #f3e9d2;
+    --ivory-side: #d8c8a8;
+    --bamboo-lip: #2b7a59;
+    --bamboo-lip-dark: #1d573f;
+    --ink: #1e2421;
+    --ink-muted: #606d66;
+    --gold: #f5bd42;
+    --gold-glow: rgba(245, 189, 66, 0.55);
+    --coral: #d95d47;
+    --jade: #1b8a6b;
+    --sapphire: #2f6db5;
+    --plum: #7d4b9c;
+    --amber: #d48622;
+    --tile-radius: 14px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI", sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: #f7f3e8;
+    background: var(--walnut-dark);
+  }
+
+  /* Subtle walnut wood grain backdrop */
+  body {
+    background-color: #2c170c;
+    background-image:
+      repeating-linear-gradient(
+        92deg,
+        rgba(255, 220, 180, 0.025) 0px,
+        rgba(255, 220, 180, 0.025) 2px,
+        transparent 2px,
+        transparent 11px
+      ),
+      radial-gradient(ellipse at 50% 0%, #522d18 0%, #2b160b 65%, #1a0c06 100%);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* FX overlay canvas for golden spark arcs & confetti */
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* ========== TOP HUD ========== */
+  .hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 16px;
+    background: linear-gradient(180deg, rgba(42, 22, 12, 0.96) 0%, rgba(28, 14, 7, 0.94) 100%);
+    border-bottom: 1.5px solid rgba(212, 166, 74, 0.35);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    background: rgba(255, 245, 224, 0.08);
+    border: 1px solid rgba(212, 166, 74, 0.32);
+    color: #f3e4c3;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .back-btn:hover {
+    background: rgba(245, 211, 123, 0.16);
+    border-color: rgba(245, 211, 123, 0.6);
+  }
+
+  .back-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Mode switcher pills in HUD */
+  .mode-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0, 0, 0, 0.28);
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 232, 185, 0.12);
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+  }
+  .mode-tabs::-webkit-scrollbar { display: none; }
+
+  .mode-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 9px;
+    background: transparent;
+    color: #ccbca0;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .mode-tab:hover {
+    color: #fff6e2;
+    background: rgba(255, 245, 224, 0.07);
+  }
+
+  .mode-tab.active {
+    background: linear-gradient(180deg, #1f7d5f 0%, #145943 100%);
+    color: #fffdf5;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 8px rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(245, 211, 123, 0.45);
+  }
+
+  /* Right HUD stats */
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.32);
+    border: 1px solid rgba(212, 166, 74, 0.22);
+    font-size: 13px;
+    font-weight: 700;
+    color: #f6ecd7;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat-pill .label {
+    font-size: 11px;
+    font-weight: 600;
+    color: #bcae92;
+  }
+
+  .stat-pill.board-pill {
+    background: rgba(20, 94, 71, 0.45);
+    border-color: rgba(114, 214, 175, 0.35);
+    color: #d6ffee;
+  }
+
+  .stat-pill.timer-pill.bonus-flash {
+    border-color: #6ee7b7;
+    box-shadow: 0 0 12px rgba(110, 231, 183, 0.45);
+    color: #a7f3d0;
+  }
+
+  .combo-pill {
+    background: linear-gradient(135deg, rgba(245, 189, 66, 0.22), rgba(217, 93, 71, 0.22));
+    border-color: rgba(245, 189, 66, 0.5);
+    color: #ffd978;
+    min-width: 68px;
+    justify-content: center;
+    transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+  }
+
+  .combo-pill.idle {
+    opacity: 0.52;
+    background: rgba(0, 0, 0, 0.25);
+    border-color: rgba(212, 166, 74, 0.18);
+    color: #b7a88e;
+  }
+
+  .combo-pill.pop {
+    transform: scale(1.16);
+  }
+
+  .score-pill {
+    color: #ffe08a;
+    min-width: 78px;
+    justify-content: center;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: 1px solid rgba(212, 166, 74, 0.32);
+    background: rgba(255, 245, 224, 0.08);
+    color: #f6e7c4;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover {
+    background: rgba(245, 211, 123, 0.18);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.94);
+  }
+
+  .icon-btn.muted {
+    opacity: 0.55;
+    color: #b8aa93;
+  }
+
+  /* ========== TABLETOP STAGE ========== */
+  .table-outer {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .mahjong-table {
+    position: relative;
+    width: 100%;
+    max-width: 1120px;
+    height: 100%;
+    border-radius: 22px;
+    padding: 12px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    /* Walnut rail + brass inlay + emerald felt */
+    background:
+      radial-gradient(ellipse at 50% 42%, var(--felt-center) 0%, var(--felt-mid) 56%, var(--felt-edge) 100%);
+    border: 6px solid #59331c;
+    box-shadow:
+      inset 0 0 0 2px rgba(212, 166, 74, 0.42),
+      inset 0 12px 34px rgba(0, 0, 0, 0.55),
+      inset 0 -8px 24px rgba(0, 0, 0, 0.45),
+      0 18px 46px rgba(0, 0, 0, 0.62);
+    overflow: hidden;
+  }
+
+  /* Subtle woven felt texture */
+  .mahjong-table::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.25) 0.6px, transparent 0.6px),
+      radial-gradient(rgba(0, 0, 0, 0.35) 0.6px, transparent 0.6px);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+  }
+
+  /* Brass corner ornaments */
+  .corner-ornament {
+    position: absolute;
+    width: 24px;
+    height: 24px;
+    pointer-events: none;
+    border: 2px solid rgba(245, 211, 123, 0.45);
+    z-index: 2;
+  }
+  .corner-tl { top: 8px; left: 8px; border-right: none; border-bottom: none; border-top-left-radius: 8px; }
+  .corner-tr { top: 8px; right: 8px; border-left: none; border-bottom: none; border-top-right-radius: 8px; }
+  .corner-bl { bottom: 8px; left: 8px; border-right: none; border-top: none; border-bottom-left-radius: 8px; }
+  .corner-br { bottom: 8px; right: 8px; border-left: none; border-top: none; border-bottom-right-radius: 8px; }
+
+  /* ========== TABLE SUB-BAR ========== */
+  .table-bar {
+    position: relative;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 6px 10px;
+    flex-shrink: 0;
+  }
+
+  .progress-cluster {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .pairs-counter {
+    font-size: 13px;
+    font-weight: 700;
+    color: #d6f5e8;
+    background: rgba(0, 0, 0, 0.24);
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    white-space: nowrap;
+  }
+
+  .star-gauge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .star-gauge-track {
+    width: 118px;
+    height: 9px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid rgba(255, 240, 200, 0.16);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .star-gauge-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #f59e0b 0%, #facc15 55%, #6ee7b7 100%);
+    transition: width 0.35s ease;
+  }
+
+  .live-stars {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #fcd34d;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    white-space: nowrap;
+  }
+
+  /* Center match phrase toast */
+  .phrase-ribbon {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    pointer-events: none;
+  }
+
+  .phrase-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(12, 36, 28, 0.72);
+    border: 1px solid rgba(245, 211, 123, 0.35);
+    color: #fff6dc;
+    font-size: 13px;
+    font-weight: 600;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease, border-color 0.2s ease;
+  }
+
+  .phrase-chip.glow {
+    border-color: #fcd34d;
+    background: rgba(24, 72, 54, 0.92);
+    transform: scale(1.04);
+  }
+
+  .phrase-chip .gloss {
+    color: #9be8c7;
+    font-weight: 500;
+    font-size: 12px;
+  }
+
+  /* Power buttons */
+  .power-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .power-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 11px;
+    border: 1px solid rgba(245, 211, 123, 0.4);
+    background: linear-gradient(180deg, rgba(255, 248, 230, 0.16) 0%, rgba(255, 235, 190, 0.07) 100%);
+    color: #fff4d6;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .power-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(245, 211, 123, 0.28) 0%, rgba(245, 189, 66, 0.14) 100%);
+    border-color: rgba(252, 211, 77, 0.8);
+    transform: translateY(-1px);
+  }
+
+  .power-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.32);
+  }
+
+  .power-btn:disabled {
+    opacity: 0.42;
+    cursor: default;
+  }
+
+  /* ========== TILE BOARD ========== */
+  .board-wrap {
+    position: relative;
+    z-index: 4;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 6px 8px;
+  }
+
+  .board-grid {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    max-width: 960px;
+    max-height: 580px;
+    gap: 14px 16px;
+    align-content: center;
+    justify-content: center;
+  }
+
+  .board-grid.cols-4-rows-3 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    max-width: 820px;
+    max-height: 460px;
+  }
+
+  .board-grid.cols-4-rows-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    max-width: 840px;
+    max-height: 550px;
+  }
+
+  .board-grid.cols-5-rows-4 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    max-width: 1000px;
+    max-height: 560px;
+    gap: 12px 14px;
+  }
+
+  /* Slot container keeps grid rock-steady when tiles vanish */
+  .tile-slot {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 72px;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+  }
+
+  .tile-slot.cleared::after {
+    content: "";
+    position: absolute;
+    inset: 8px 6px 4px;
+    border-radius: 12px;
+    border: 1.5px dashed rgba(255, 245, 220, 0.08);
+    background: rgba(0, 0, 0, 0.07);
+    pointer-events: none;
+  }
+
+  /* ========== 3D IVORY MAHJONG TILE ========== */
+  .tile {
+    position: relative;
+    width: 100%;
+    height: calc(100% - 8px);
+    padding: 12px 10px 10px;
+    border: none;
+    border-radius: var(--tile-radius);
+    background: linear-gradient(175deg, var(--ivory-top) 0%, #fbf5e6 55%, var(--ivory-bot) 100%);
+    color: var(--ink);
+    font-family: var(--font-display);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    overflow: hidden;
+    /* Tactile 3D ivory body + jade bamboo mahjong backing + table drop shadow */
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(196, 178, 142, 0.55),
+      0 4px 0 var(--ivory-side),
+      0 8px 0 var(--bamboo-lip),
+      0 9px 0 var(--bamboo-lip-dark),
+      0 14px 20px rgba(0, 0, 0, 0.42);
+    transition:
+      transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.14s ease;
+    will-change: transform;
+  }
+
+  /* Top category stripe */
+  .tile::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--stripe, var(--jade));
+    opacity: 0.92;
+  }
+
+  /* Subtle glossy inner porcelain highlight */
+  .tile::after {
+    content: "";
+    position: absolute;
+    inset: 6px 5px 5px;
+    border-radius: 10px;
+    border: 1px solid rgba(185, 166, 130, 0.25);
+    pointer-events: none;
+  }
+
+  .tile:hover:not(.matched):not(.selected) {
+    transform: translateY(-3px);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(196, 178, 142, 0.55),
+      0 5px 0 var(--ivory-side),
+      0 10px 0 var(--bamboo-lip),
+      0 11px 0 var(--bamboo-lip-dark),
+      0 18px 24px rgba(0, 0, 0, 0.48);
+  }
+
+  .tile:active:not(.matched) {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      0 2px 0 var(--ivory-side),
+      0 5px 0 var(--bamboo-lip),
+      0 6px 0 var(--bamboo-lip-dark),
+      0 8px 12px rgba(0, 0, 0, 0.38);
+  }
+
+  .tile.selected {
+    transform: translateY(-6px) scale(1.03);
+    background: linear-gradient(175deg, #fffdf2 0%, #fff7db 62%, #fae9b8 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 1),
+      0 0 0 3px #f6c343,
+      0 5px 0 #d9b562,
+      0 10px 0 #b8841f,
+      0 11px 0 #8a6010,
+      0 0 26px rgba(246, 195, 67, 0.72),
+      0 18px 28px rgba(0, 0, 0, 0.5);
+    z-index: 6;
+  }
+
+  .tile.hinted {
+    animation: hintPulse 0.9s ease-in-out infinite alternate;
+    z-index: 5;
+  }
+
+  @keyframes hintPulse {
+    0% {
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        0 0 0 2.5px #fbbf24,
+        0 4px 0 var(--ivory-side),
+        0 8px 0 var(--bamboo-lip),
+        0 0 16px rgba(251, 191, 36, 0.65),
+        0 14px 20px rgba(0, 0, 0, 0.42);
+    }
+    100% {
+      transform: translateY(-6px) scale(1.025);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 1),
+        0 0 0 4px #fde68a,
+        0 5px 0 #d9b562,
+        0 10px 0 var(--bamboo-lip),
+        0 0 32px rgba(252, 211, 77, 0.92),
+        0 18px 26px rgba(0, 0, 0, 0.48);
+    }
+  }
+
+  .tile.wobble {
+    animation: tileWobble 0.36s ease;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+      0 0 0 2.5px #e05d4b,
+      0 4px 0 #d4ada2,
+      0 8px 0 #9f4438,
+      0 12px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  @keyframes tileWobble {
+    0%, 100% { transform: translateX(0) rotate(0deg); }
+    20% { transform: translateX(-7px) rotate(-2deg); }
+    45% { transform: translateX(7px) rotate(2deg); }
+    70% { transform: translateX(-4px) rotate(-1deg); }
+    88% { transform: translateX(3px) rotate(0.6deg); }
+  }
+
+  .tile.pop-out {
+    pointer-events: none;
+    animation: tilePopOut 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    z-index: 10;
+  }
+
+  @keyframes tilePopOut {
+    0% {
+      transform: translateY(-6px) scale(1.06);
+      opacity: 1;
+      filter: brightness(1.15);
+    }
+    45% {
+      transform: translateY(-12px) scale(1.14);
+      opacity: 1;
+      filter: brightness(1.3);
+    }
+    100% {
+      transform: translateY(-4px) scale(0.35);
+      opacity: 0;
+    }
+  }
+
+  .tile.matched {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .tile.deal-in {
+    animation: tileDealIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    animation-delay: var(--deal-delay, 0ms);
+  }
+
+  @keyframes tileDealIn {
+    0% {
+      opacity: 0;
+      transform: translateY(18px) scale(0.86);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .tile-tag {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(30, 36, 33, 0.06);
+    color: var(--tag-color, var(--ink-muted));
+    line-height: 1.2;
+  }
+
+  .tile-corner-dot {
+    position: absolute;
+    top: 12px;
+    left: 11px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--stripe, var(--jade));
+    opacity: 0.72;
+  }
+
+  .tile-text {
+    font-size: clamp(18px, 2.3vw, 27px);
+    font-weight: 800;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.18;
+    letter-spacing: -0.01em;
+    padding: 8px 4px 0;
+    max-width: 100%;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+
+  .tile-text.medium-word {
+    font-size: clamp(16px, 1.95vw, 23px);
+  }
+
+  .tile-text.long-word {
+    font-size: clamp(14px, 1.65vw, 20px);
+    letter-spacing: -0.02em;
+  }
+
+  .tile-text.zh-word {
+    font-size: clamp(18px, 2.15vw, 26px);
+    font-weight: 800;
+    color: #252b27;
+    letter-spacing: 0.04em;
+  }
+
+  /* Floating score/combo callouts */
+  .float-callout {
+    position: fixed;
+    pointer-events: none;
+    z-index: 70;
+    font-weight: 900;
+    font-size: 20px;
+    color: #ffe382;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 18px rgba(245, 189, 66, 0.75);
+    transform: translate(-50%, -50%);
+    animation: floatUpFade 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    white-space: nowrap;
+  }
+
+  .float-callout .sub-bonus {
+    display: inline-block;
+    margin-left: 6px;
+    font-size: 14px;
+    color: #7bf2c1;
+    background: rgba(8, 43, 32, 0.85);
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(123, 242, 193, 0.55);
+  }
+
+  @keyframes floatUpFade {
+    0% { opacity: 0; transform: translate(-50%, -25%) scale(0.75); }
+    18% { opacity: 1; transform: translate(-50%, -55%) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -145%) scale(0.96); }
+  }
+
+  /* ========== OVERLAYS (START & VICTORY) ========== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(10, 24, 18, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.24s ease;
+  }
+
+  .overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 740px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    border-radius: 24px;
+    padding: 26px 28px 24px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #17664d 0%, #0d3e2e 58%, #08281d 100%);
+    border: 4px solid #63391f;
+    box-shadow:
+      inset 0 0 0 1.5px rgba(245, 211, 123, 0.45),
+      0 26px 64px rgba(0, 0, 0, 0.68);
+    color: #fbf4e4;
+    transform: translateY(14px) scale(0.97);
+    transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .overlay.open .modal-card {
+    transform: translateY(0) scale(1);
+  }
+
+  /* Start Screen Hero */
+  .start-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 18px;
+  }
+
+  .mini-tiles-demo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+
+  .demo-tile {
+    position: relative;
+    min-width: 86px;
+    padding: 12px 16px 10px;
+    border-radius: 12px;
+    background: linear-gradient(175deg, #fffef9 0%, #f3e9d2 100%);
+    color: #1e2421;
+    font-weight: 800;
+    font-size: 19px;
+    box-shadow:
+      inset 0 1px 0 #fff,
+      0 3px 0 #d8c8a8,
+      0 6px 0 #2b7a59,
+      0 10px 18px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+  }
+
+  .demo-tile::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--demo-stripe, #1b8a6b);
+  }
+
+  .demo-tile.left { transform: rotate(-4deg); }
+  .demo-tile.right { transform: rotate(4deg); }
+
+  .demo-spark {
+    font-size: 22px;
+    color: #fcd34d;
+    filter: drop-shadow(0 0 10px rgba(252, 211, 77, 0.85));
+    animation: sparkBeat 1.4s ease-in-out infinite;
+  }
+
+  @keyframes sparkBeat {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.22); opacity: 1; }
+  }
+
+  .start-title {
+    margin: 0;
+    font-size: clamp(24px, 3.2vw, 32px);
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    color: #fff8e6;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .start-subtitle {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: #bce8d6;
+    font-weight: 500;
+  }
+
+  /* 4 Mode Cards Grid */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .mode-card {
+    position: relative;
+    text-align: left;
+    padding: 14px 15px;
+    border-radius: 16px;
+    border: 1.5px solid rgba(255, 240, 200, 0.16);
+    background: rgba(5, 24, 17, 0.54);
+    color: #f8f1e2;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: transform 0.14s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  }
+
+  .mode-card:hover {
+    transform: translateY(-2px);
+    background: rgba(14, 56, 41, 0.74);
+    border-color: rgba(245, 211, 123, 0.55);
+  }
+
+  .mode-card.selected {
+    background: linear-gradient(155deg, rgba(28, 108, 81, 0.85) 0%, rgba(13, 55, 41, 0.9) 100%);
+    border-color: #f6c343;
+    box-shadow: 0 0 0 2px rgba(246, 195, 67, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .mode-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mode-card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff9ec;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .mode-card-stars {
+    font-size: 13px;
+    color: #fcd34d;
+    letter-spacing: 1px;
+  }
+
+  .mode-card-en {
+    font-size: 12px;
+    color: #9adbc0;
+    font-weight: 600;
+  }
+
+  .mode-card-sample {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+    font-size: 12px;
+    color: #f7e6bf;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 4px 9px;
+    border-radius: 8px;
+    width: fit-content;
+  }
+
+  .start-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 34px;
+    border: none;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fbd25b 0%, #e5a324 100%);
+    color: #2c1607;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.65),
+      0 5px 0 #9f6710,
+      0 12px 24px rgba(0, 0, 0, 0.42);
+    transition: transform 0.12s ease, filter 0.14s ease, box-shadow 0.12s ease;
+  }
+
+  .primary-btn:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
+
+  .primary-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #9f6710, 0 5px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(245, 211, 123, 0.45);
+    background: rgba(255, 248, 230, 0.1);
+    color: #fff3d4;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+
+  .secondary-btn:hover {
+    background: rgba(245, 211, 123, 0.2);
+  }
+
+  .secondary-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* ========== VICTORY MODAL ========== */
+  .victory-head {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .victory-stars {
+    font-size: 40px;
+    letter-spacing: 8px;
+    line-height: 1.1;
+    margin-bottom: 6px;
+    color: #fcd34d;
+    text-shadow: 0 4px 16px rgba(252, 211, 77, 0.55);
+  }
+
+  .victory-stars .dim {
+    color: rgba(255, 255, 255, 0.2);
+    text-shadow: none;
+  }
+
+  .victory-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff8e4;
+  }
+
+  .victory-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: #a9e4cb;
+  }
+
+  .victory-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+
+  .metric-box {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px solid rgba(245, 211, 123, 0.22);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+
+  .metric-val {
+    font-size: 19px;
+    font-weight: 900;
+    color: #ffe28a;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-lbl {
+    font-size: 11px;
+    color: #b7d7c9;
+    margin-top: 2px;
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #d6f5e8;
+    margin-bottom: 8px;
+  }
+
+  .review-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-bottom: 18px;
+  }
+
+  .review-list::-webkit-scrollbar { width: 6px; }
+  .review-list::-webkit-scrollbar-thumb {
+    background: rgba(245, 211, 123, 0.35);
+    border-radius: 999px;
+  }
+
+  .review-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 245, 220, 0.18);
+    background: rgba(255, 250, 238, 0.08);
+    color: #fff8e8;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+
+  .review-item:hover {
+    background: rgba(245, 211, 123, 0.18);
+    border-color: rgba(245, 211, 123, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .review-item.speaking {
+    border-color: #6ee7b7;
+    background: rgba(27, 138, 107, 0.38);
+  }
+
+  .review-pair-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .review-en {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fffdf5;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .review-en .arrow {
+    color: #f6c343;
+    margin: 0 5px;
+    font-weight: 700;
+  }
+
+  .review-gloss {
+    font-size: 11.5px;
+    color: #a8dec7;
+  }
+
+  .review-speaker {
+    font-size: 16px;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+
+  .victory-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 980px) {
+    .hud {
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+    .mode-tabs {
+      order: 3;
+      width: 100%;
+      justify-content: flex-start;
+    }
+    .hud-stats {
+      margin-left: auto;
+    }
+    .table-outer {
+      padding: 8px 10px 10px;
+    }
+    .mahjong-table {
+      padding: 10px 10px 12px;
+      border-width: 4px;
+      border-radius: 16px;
+    }
+    .star-gauge-wrap { display: none; }
+  }
+
+  @media (max-width: 640px) {
+    .back-btn { padding: 6px 9px; font-size: 12px; }
+    .stat-pill { padding: 5px 7px; font-size: 12px; }
+    .stat-pill .label { display: none; }
+    .mode-tab { padding: 5px 9px; font-size: 12px; }
+    .table-bar {
+      flex-wrap: wrap;
+      gap: 6px;
+      padding-bottom: 6px;
+    }
+    .phrase-ribbon {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .power-btn {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+    .board-grid {
+      gap: 9px 8px !important;
+      max-height: none;
+    }
+    .board-grid.cols-4-rows-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+    }
+    .board-grid.cols-4-rows-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(0, 1fr));
+    }
+    .board-grid.cols-5-rows-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-rows: repeat(5, minmax(0, 1fr));
+    }
+    .tile {
+      border-radius: 11px;
+      padding: 10px 5px 6px;
+      height: calc(100% - 6px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        0 3px 0 var(--ivory-side),
+        0 6px 0 var(--bamboo-lip),
+        0 7px 0 var(--bamboo-lip-dark),
+        0 9px 14px rgba(0, 0, 0, 0.38);
+    }
+    .tile-tag {
+      top: 7px;
+      right: 6px;
+      font-size: 9px;
+      padding: 1px 4px;
+    }
+    .tile-corner-dot {
+      top: 9px;
+      left: 7px;
+      width: 5px;
+      height: 5px;
+    }
+    .tile-text { font-size: 15px; }
+    .tile-text.medium-word { font-size: 13.5px; }
+    .tile-text.long-word { font-size: 12px; }
+    .tile-text.zh-word { font-size: 16px; }
+    .mode-grid { grid-template-columns: 1fr; }
+    .victory-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .review-list { grid-template-columns: 1fr; }
+    .modal-card { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+  <canvas id="fx-canvas"></canvas>
+
+  <!-- TOP HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+    </div>
+
+    <nav class="mode-tabs" id="hud-mode-tabs" aria-label="学习模式切换"></nav>
+
+    <div class="hud-stats">
+      <div class="stat-pill board-pill" id="hud-board">第 1/3 关</div>
+      <div class="stat-pill timer-pill" id="hud-timer" title="本关用时">⏱ 00:00</div>
+      <div class="stat-pill combo-pill idle" id="hud-combo" title="连击倍数">🔥 x0</div>
+      <div class="stat-pill score-pill" id="hud-score" title="当前得分">★ 0</div>
+      <button class="icon-btn" id="btn-sound" type="button" title="开关音效与发音" aria-label="开关音效与发音">🔊</button>
+    </div>
+  </header>
+
+  <!-- MAIN MAHJONG TABLETOP -->
+  <main class="table-outer">
+    <section class="mahjong-table" aria-label="麻将配对桌面">
+      <span class="corner-ornament corner-tl"></span>
+      <span class="corner-ornament corner-tr"></span>
+      <span class="corner-ornament corner-bl"></span>
+      <span class="corner-ornament corner-br"></span>
+
+      <div class="table-bar">
+        <div class="progress-cluster">
+          <div class="pairs-counter" id="pairs-counter">剩余 6 对</div>
+          <div class="star-gauge-wrap" title="速度与连击奖励条">
+            <div class="star-gauge-track">
+              <div class="star-gauge-fill" id="star-gauge-fill"></div>
+            </div>
+            <div class="live-stars" id="live-stars">★★★</div>
+          </div>
+        </div>
+
+        <div class="phrase-ribbon">
+          <div class="phrase-chip" id="phrase-chip">点选两张配对麻将牌，连线消除</div>
+        </div>
+
+        <div class="power-controls">
+          <button class="power-btn" id="btn-hint" type="button" title="高亮提示一对 (快捷键 H)">💡 提示一对</button>
+          <button class="power-btn" id="btn-shuffle" type="button" title="重新洗牌 (快捷键 S)">🔀 洗牌</button>
+        </div>
+      </div>
+
+      <div class="board-wrap">
+        <div class="board-grid cols-4-rows-3" id="board-grid" role="grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- START SCREEN OVERLAY -->
+  <div class="overlay open" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+    <div class="modal-card">
+      <div class="start-hero">
+        <div class="mini-tiles-demo" aria-hidden="true">
+          <div class="demo-tile left" style="--demo-stripe:#1b8a6b">go</div>
+          <div class="demo-spark">✦</div>
+          <div class="demo-tile right" style="--demo-stripe:#d48622">went</div>
+        </div>
+        <h1 class="start-title" id="start-title">英语麻将连连看 · Pair Match</h1>
+        <p class="start-subtitle">点选两张配对牌，金光连线消除并自动朗读 · 每模式 3 关渐进挑战</p>
+      </div>
+
+      <div class="mode-grid" id="start-mode-grid"></div>
+
+      <div class="start-actions">
+        <button class="primary-btn" id="btn-start-play" type="button">🀄 开始配对</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY / BOARD CLEAR OVERLAY -->
+  <div class="overlay" id="victory-overlay" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card">
+      <div class="victory-head">
+        <div class="victory-stars" id="victory-stars">★★★</div>
+        <h2 class="victory-title" id="victory-title">本关清空！</h2>
+        <p class="victory-sub" id="victory-sub">漂亮的一手清台！</p>
+      </div>
+
+      <div class="victory-metrics">
+        <div class="metric-box">
+          <div class="metric-val" id="vic-score">0</div>
+          <div class="metric-lbl">本局总分</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="vic-time">00:00</div>
+          <div class="metric-lbl">用时</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="vic-acc">100%</div>
+          <div class="metric-lbl">准确率</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="vic-combo">x0</div>
+          <div class="metric-lbl">最高连击</div>
+        </div>
+      </div>
+
+      <div class="review-header">
+        <span>📖 本关词对复盘（点击听英文朗读）</span>
+        <span id="review-count">6 对</span>
+      </div>
+      <div class="review-list" id="review-list"></div>
+
+      <div class="victory-actions">
+        <button class="primary-btn" id="btn-next-board" type="button">下一关 →</button>
+        <button class="secondary-btn" id="btn-replay-board" type="button">🔄 重玩本关</button>
+        <button class="secondary-btn" id="btn-switch-mode" type="button">🎯 换题型</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. CURRICULUM DATA (4 MODES)
+     ========================================================= */
+  const MODES = [
+    {
+      id: 'verbs',
+      icon: '⚡',
+      name: '不规则动词',
+      en: 'Irregular Verbs',
+      sample: 'go ↔ went',
+      sideA: { label: '原形', stripe: '#1b8a6b', tagColor: '#136b52' },
+      sideB: { label: '过去式', stripe: '#d48622', tagColor: '#a66310' },
+      speakFormat: (p) => `${p.a}, ${p.b}`,
+      pairs: [
+        { id: 'v1', a: 'go', b: 'went', gloss: '去' },
+        { id: 'v2', a: 'eat', b: 'ate', gloss: '吃' },
+        { id: 'v3', a: 'buy', b: 'bought', gloss: '买' },
+        { id: 'v4', a: 'bring', b: 'brought', gloss: '带来' },
+        { id: 'v5', a: 'catch', b: 'caught', gloss: '抓住' },
+        { id: 'v6', a: 'teach', b: 'taught', gloss: '教' },
+        { id: 'v7', a: 'speak', b: 'spoke', gloss: '说' },
+        { id: 'v8', a: 'write', b: 'wrote', gloss: '写' },
+        { id: 'v9', a: 'fly', b: 'flew', gloss: '飞' },
+        { id: 'v10', a: 'draw', b: 'drew', gloss: '画' },
+        { id: 'v11', a: 'know', b: 'knew', gloss: '知道' },
+        { id: 'v12', a: 'swim', b: 'swam', gloss: '游泳' },
+        { id: 'v13', a: 'choose', b: 'chose', gloss: '选择' },
+        { id: 'v14', a: 'break', b: 'broke', gloss: '打破' },
+        { id: 'v15', a: 'forget', b: 'forgot', gloss: '忘记' },
+        { id: 'v16', a: 'begin', b: 'began', gloss: '开始' }
+      ]
+    },
+    {
+      id: 'collocations',
+      icon: '🤝',
+      name: '黄金固定搭配',
+      en: 'Collocations',
+      sample: 'make ↔ a mistake',
+      sideA: { label: '搭配前', stripe: '#2f6db5', tagColor: '#235591' },
+      sideB: { label: '搭配后', stripe: '#d95d47', tagColor: '#b04330' },
+      speakFormat: (p) => `${p.a} ${p.b}`,
+      pairs: [
+        { id: 'c1', a: 'make', b: 'a mistake', gloss: '犯错' },
+        { id: 'c2', a: 'take', b: 'a break', gloss: '休息一下' },
+        { id: 'c3', a: 'pay', b: 'attention', gloss: '注意' },
+        { id: 'c4', a: 'catch', b: 'a cold', gloss: '感冒' },
+        { id: 'c5', a: 'keep', b: 'a secret', gloss: '保守秘密' },
+        { id: 'c6', a: 'break', b: 'the ice', gloss: '打破僵局' },
+        { id: 'c7', a: 'save', b: 'time', gloss: '省时间' },
+        { id: 'c8', a: 'miss', b: 'the bus', gloss: '错过公交' },
+        { id: 'c9', a: 'do', b: 'homework', gloss: '做作业' },
+        { id: 'c10', a: 'have', b: 'a nap', gloss: '小睡一下' },
+        { id: 'c11', a: 'tell', b: 'the truth', gloss: '说实话' },
+        { id: 'c12', a: 'heavy', b: 'rain', gloss: '大雨' },
+        { id: 'c13', a: 'strong', b: 'coffee', gloss: '浓咖啡' },
+        { id: 'c14', a: 'deep', b: 'sleep', gloss: '深度睡眠' },
+        { id: 'c15', a: 'fast', b: 'food', gloss: '快餐' },
+        { id: 'c16', a: 'high', b: 'speed', gloss: '高速' }
+      ]
+    },
+    {
+      id: 'antonyms',
+      icon: '☯️',
+      name: '反义词对决',
+      en: 'Antonyms',
+      sample: 'ancient ↔ modern',
+      sideA: { label: '反义', stripe: '#7d4b9c', tagColor: '#62367d' },
+      sideB: { label: '反义', stripe: '#7d4b9c', tagColor: '#62367d' },
+      speakFormat: (p) => `${p.a}, ${p.b}`,
+      pairs: [
+        { id: 'a1', a: 'ancient', b: 'modern', gloss: '古老的 ↔ 现代的' },
+        { id: 'a2', a: 'generous', b: 'stingy', gloss: '慷慨的 ↔ 吝啬的' },
+        { id: 'a3', a: 'noisy', b: 'quiet', gloss: '吵闹的 ↔ 安静的' },
+        { id: 'a4', a: 'shallow', b: 'deep', gloss: '浅的 ↔ 深的' },
+        { id: 'a5', a: 'victory', b: 'defeat', gloss: '胜利 ↔ 失败' },
+        { id: 'a6', a: 'expand', b: 'shrink', gloss: '扩张 ↔ 收缩' },
+        { id: 'a7', a: 'optimistic', b: 'pessimistic', gloss: '乐观的 ↔ 悲观的' },
+        { id: 'a8', a: 'fragile', b: 'sturdy', gloss: '脆弱的 ↔ 结实的' },
+        { id: 'a9', a: 'scarce', b: 'abundant', gloss: '稀缺的 ↔ 丰富的' },
+        { id: 'a10', a: 'accept', b: 'refuse', gloss: '接受 ↔ 拒绝' },
+        { id: 'a11', a: 'brave', b: 'cowardly', gloss: '勇敢的 ↔ 胆怯的' },
+        { id: 'a12', a: 'temporary', b: 'permanent', gloss: '暂时的 ↔ 永久的' }
+      ]
+    },
+    {
+      id: 'vocab',
+      icon: '📖',
+      name: '高频英中配对',
+      en: 'Core Vocab',
+      sample: 'curious ↔ 好奇的',
+      sideA: { label: 'EN', stripe: '#1b8a6b', tagColor: '#136b52' },
+      sideB: { label: '中文', stripe: '#c94c4c', tagColor: '#9e3434' },
+      speakFormat: (p) => p.a,
+      pairs: [
+        { id: 'w1', a: 'curious', b: '好奇的', gloss: 'curious · 好奇的' },
+        { id: 'w2', a: 'schedule', b: '日程表', gloss: 'schedule · 日程表' },
+        { id: 'w3', a: 'luggage', b: '行李', gloss: 'luggage · 行李' },
+        { id: 'w4', a: 'receipt', b: '收据', gloss: 'receipt · 收据' },
+        { id: 'w5', a: 'whisper', b: '低语', gloss: 'whisper · 低语' },
+        { id: 'w6', a: 'glacier', b: '冰川', gloss: 'glacier · 冰川' },
+        { id: 'w7', a: 'horizon', b: '地平线', gloss: 'horizon · 地平线' },
+        { id: 'w8', a: 'compass', b: '指南针', gloss: 'compass · 指南针' },
+        { id: 'w9', a: 'harvest', b: '丰收', gloss: 'harvest · 丰收' },
+        { id: 'w10', a: 'lantern', b: '灯笼', gloss: 'lantern · 灯笼' },
+        { id: 'w11', a: 'anchor', b: '船锚', gloss: 'anchor · 船锚' },
+        { id: 'w12', a: 'miracle', b: '奇迹', gloss: 'miracle · 奇迹' },
+        { id: 'w13', a: 'voyage', b: '航行', gloss: 'voyage · 航行' },
+        { id: 'w14', a: 'shelter', b: '庇护所', gloss: 'shelter · 庇护所' }
+      ]
+    }
+  ];
+
+  const BOARD_CONFIGS = [
+    { board: 1, pairs: 6, gridClass: 'cols-4-rows-3', parSec: 32, twoStarSec: 54 },
+    { board: 2, pairs: 8, gridClass: 'cols-4-rows-4', parSec: 46, twoStarSec: 76 },
+    { board: 3, pairs: 10, gridClass: 'cols-5-rows-4', parSec: 62, twoStarSec: 98 }
+  ];
+
+  /* =========================================================
+     2. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+     ========================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66, 1318.51, 1567.98];
+    }
+
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    playMahjongClack(delay = 0, pitch = 1) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+
+      // Crisp ivory noise click
+      const bufSize = Math.floor(ctx.sampleRate * 0.018);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.24));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2200 * pitch, now);
+      filter.Q.setValueAtTime(1.8, now);
+
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.32, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.018);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      // Woody ivory body resonance
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(860 * pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(480 * pitch, now + 0.045);
+
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    playDeselect() {
+      this.playMahjongClack(0, 0.72);
+    }
+
+    playMatch(combo) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      // Double tile snap clack
+      this.playMahjongClack(0, 1.05);
+      this.playMahjongClack(0.038, 1.24);
+
+      const now = ctx.currentTime + 0.045;
+      const idx = Math.min(Math.max(0, combo - 1), this.scale.length - 1);
+      const root = this.scale[idx];
+      const notes = [root, root * 1.25, root * 1.5];
+
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.042;
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+
+        overtone.type = 'triangle';
+        overtone.frequency.setValueAtTime(freq * 2, t);
+
+        const oGain = ctx.createGain();
+        oGain.gain.setValueAtTime(0.06, t);
+        oGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.22);
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.17 - i * 0.025, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.42);
+
+        osc.connect(gain);
+        overtone.connect(oGain);
+        oGain.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(t);
+        overtone.start(t);
+        osc.stop(t + 0.45);
+        overtone.stop(t + 0.45);
+      });
+    }
+
+    playMismatch() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(195, now);
+      osc.frequency.exponentialRampToValueAtTime(118, now + 0.14);
+
+      gain.gain.setValueAtTime(0.22, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    playHint() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [987.77, 1318.51].forEach((freq, i) => {
+        const t = now + i * 0.085;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.14, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }
+
+    playShuffle() {
+      if (!this.enabled) return;
+      for (let i = 0; i < 6; i++) {
+        this.playMahjongClack(i * 0.036, 0.85 + Math.random() * 0.42);
+      }
+    }
+
+    playVictory() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const fanfare = [523.25, 659.25, 783.99, 880.00, 1046.50, 1318.51];
+      fanfare.forEach((freq, i) => {
+        const t = now + i * 0.078;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === fanfare.length - 1 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.17, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.62);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.65);
+      });
+    }
+  }
+
+  /* =========================================================
+     3. WEB SPEECH TTS HELPER
+     ========================================================= */
+  class SpeechHelper {
+    constructor() {
+      this.voice = null;
+      this.loadVoices();
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+      }
+    }
+
+    loadVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return;
+      this.voice =
+        voices.find((v) => /en-US/i.test(v.lang) && /Samantha|Alex|Ava|Google US|Natural/i.test(v.name)) ||
+        voices.find((v) => /en-US/i.test(v.lang)) ||
+        voices.find((v) => /^en/i.test(v.lang)) ||
+        null;
+    }
+
+    speak(text, { force = false, enabled = true, onEnd = null } = {}) {
+      if (!force && !enabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        if (this.voice) utter.voice = this.voice;
+        utter.rate = 0.96;
+        utter.pitch = 1.02;
+        utter.volume = 0.95;
+        if (onEnd) {
+          utter.onend = onEnd;
+          utter.onerror = onEnd;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        if (onEnd) onEnd();
+      }
+    }
+  }
+
+  /* =========================================================
+     4. CANVAS FX ENGINE (GOLDEN SPARK ARC + CONFETTI)
+     ========================================================= */
+  class FXEngine {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.arcs = [];
+      this.particles = [];
+      this.rafId = null;
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+    }
+
+    resize() {
+      this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = window.innerWidth;
+      this.h = window.innerHeight;
+      this.canvas.width = Math.floor(this.w * this.dpr);
+      this.canvas.height = Math.floor(this.h * this.dpr);
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    }
+
+    spawnMatchFX(p1, p2, combo = 1) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const bend = Math.min(85, Math.max(26, dist * 0.22)) * (Math.random() > 0.5 ? 1 : -1);
+      const cx = (p1.x + p2.x) * 0.5 + nx * bend;
+      const cy = (p1.y + p2.y) * 0.5 + ny * bend;
+
+      this.arcs.push({
+        x1: p1.x, y1: p1.y,
+        cx, cy,
+        x2: p2.x, y2: p2.y,
+        age: 0,
+        duration: 460
+      });
+
+      const colors = ['#fde68a', '#f5bd42', '#6ee7b7', '#fff8dc', '#fb923c', '#34d399'];
+      const burstCount = Math.min(26, 14 + combo * 2);
+
+      // Burst from both tile centers + arc midpoint
+      const mid = {
+        x: 0.25 * p1.x + 0.5 * cx + 0.25 * p2.x,
+        y: 0.25 * p1.y + 0.5 * cy + 0.25 * p2.y
+      };
+
+      [p1, p2].forEach((pt) => {
+        for (let i = 0; i < burstCount; i++) {
+          const angle = (Math.PI * 2 * i) / burstCount + (Math.random() - 0.5) * 0.45;
+          const speed = 2.2 + Math.random() * 5.2;
+          this.particles.push({
+            x: pt.x,
+            y: pt.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.4,
+            size: 3.5 + Math.random() * 4.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            shape: Math.random() > 0.35 ? 'rect' : 'star',
+            life: 1,
+            decay: 0.018 + Math.random() * 0.016
+          });
+        }
+      });
+
+      for (let i = 0; i < 10; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 1.5 + Math.random() * 3.8;
+        this.particles.push({
+          x: mid.x,
+          y: mid.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 3 + Math.random() * 3.5,
+          rot: 0,
+          vrot: 0.2,
+          color: '#fef08a',
+          shape: 'star',
+          life: 1,
+          decay: 0.025 + Math.random() * 0.015
+        });
+      }
+
+      this.kick();
+    }
+
+    spawnVictoryConfetti() {
+      const colors = ['#fcd34d', '#f59e0b', '#6ee7b7', '#34d399', '#fb7185', '#fff7db'];
+      for (let i = 0; i < 72; i++) {
+        const fromLeft = i % 2 === 0;
+        const x = fromLeft ? this.w * (0.18 + Math.random() * 0.25) : this.w * (0.57 + Math.random() * 0.25);
+        const y = this.h * (0.45 + Math.random() * 0.15);
+        const angle = -Math.PI * 0.5 + (Math.random() - 0.5) * 1.15;
+        const speed = 5 + Math.random() * 7.5;
+        this.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2.2,
+          size: 5 + Math.random() * 5,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.26,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          shape: Math.random() > 0.3 ? 'rect' : 'star',
+          life: 1,
+          decay: 0.009 + Math.random() * 0.008
+        });
+      }
+      this.kick();
+    }
+
+    kick() {
+      if (this.rafId !== null) return;
+      this.lastTime = performance.now();
+      const step = (now) => {
+        const dt = Math.min(40, now - this.lastTime);
+        this.lastTime = now;
+        this.render(dt);
+        if (this.arcs.length > 0 || this.particles.length > 0) {
+          this.rafId = requestAnimationFrame(step);
+        } else {
+          this.rafId = null;
+          this.ctx.clearRect(0, 0, this.w, this.h);
+        }
+      };
+      this.rafId = requestAnimationFrame(step);
+    }
+
+    render(dt) {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.w, this.h);
+
+      // Draw golden spark arcs
+      for (let i = this.arcs.length - 1; i >= 0; i--) {
+        const a = this.arcs[i];
+        a.age += dt;
+        const progress = a.age / a.duration;
+        if (progress >= 1) {
+          this.arcs.splice(i, 1);
+          continue;
+        }
+        const alpha = progress < 0.25 ? progress / 0.25 : 1 - (progress - 0.25) / 0.75;
+        const jitter = (1 - progress) * 4;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = Math.max(0, alpha);
+
+        // Outer warm gold aura
+        ctx.beginPath();
+        ctx.moveTo(a.x1, a.y1);
+        ctx.quadraticCurveTo(a.cx, a.cy, a.x2, a.y2);
+        ctx.strokeStyle = 'rgba(245, 189, 66, 0.55)';
+        ctx.lineWidth = 14 * (1 - progress * 0.45);
+        ctx.shadowColor = '#f5bd42';
+        ctx.shadowBlur = 22;
+        ctx.stroke();
+
+        // Crisp electric gold core with subtle spark segments
+        ctx.beginPath();
+        const steps = 14;
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          const inv = 1 - t;
+          let px = inv * inv * a.x1 + 2 * inv * t * a.cx + t * t * a.x2;
+          let py = inv * inv * a.y1 + 2 * inv * t * a.cy + t * t * a.y2;
+          if (s > 0 && s < steps) {
+            px += (Math.random() - 0.5) * jitter * 2.2;
+            py += (Math.random() - 0.5) * jitter * 2.2;
+          }
+          if (s === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = '#fff9d6';
+        ctx.lineWidth = 3.6;
+        ctx.shadowColor = '#fde68a';
+        ctx.shadowBlur = 12;
+        ctx.stroke();
+
+        // Glowing endpoint rings
+        [
+          { x: a.x1, y: a.y1 },
+          { x: a.x2, y: a.y2 }
+        ].forEach((end) => {
+          ctx.beginPath();
+          ctx.arc(end.x, end.y, 10 + progress * 24, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(253, 230, 138, 0.8)';
+          ctx.lineWidth = 2.5 * (1 - progress);
+          ctx.stroke();
+        });
+
+        ctx.restore();
+      }
+
+      // Draw confetti & sparks
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.x += p.vx * (dt / 16.67);
+        p.y += p.vy * (dt / 16.67);
+        p.vy += 0.16 * (dt / 16.67);
+        p.vx *= 0.988;
+        p.rot += p.vrot * (dt / 16.67);
+        p.life -= p.decay * (dt / 16.67);
+
+        if (p.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.fillStyle = p.color;
+
+        if (p.shape === 'rect') {
+          ctx.fillRect(-p.size * 0.5, -p.size * 0.3, p.size, p.size * 0.62);
+        } else {
+          // 4-point diamond spark
+          const r = p.size * 0.72;
+          ctx.beginPath();
+          ctx.moveTo(0, -r);
+          ctx.lineTo(r * 0.36, -r * 0.36);
+          ctx.lineTo(r, 0);
+          ctx.lineTo(r * 0.36, r * 0.36);
+          ctx.lineTo(0, r);
+          ctx.lineTo(-r * 0.36, r * 0.36);
+          ctx.lineTo(-r, 0);
+          ctx.lineTo(-r * 0.36, -r * 0.36);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  /* =========================================================
+     5. GAME STATE & HELPERS
+     ========================================================= */
+  const STORAGE_KEY = 'pairMatch_bestStars_v1';
+
+  const sound = new SoundEngine();
+  const speech = new SpeechHelper();
+  const fx = new FXEngine(document.getElementById('fx-canvas'));
+
+  const dom = {
+    hudModeTabs: document.getElementById('hud-mode-tabs'),
+    hudBoard: document.getElementById('hud-board'),
+    hudTimer: document.getElementById('hud-timer'),
+    hudCombo: document.getElementById('hud-combo'),
+    hudScore: document.getElementById('hud-score'),
+    btnSound: document.getElementById('btn-sound'),
+    pairsCounter: document.getElementById('pairs-counter'),
+    starGaugeFill: document.getElementById('star-gauge-fill'),
+    liveStars: document.getElementById('live-stars'),
+    phraseChip: document.getElementById('phrase-chip'),
+    btnHint: document.getElementById('btn-hint'),
+    btnShuffle: document.getElementById('btn-shuffle'),
+    boardGrid: document.getElementById('board-grid'),
+    startOverlay: document.getElementById('start-overlay'),
+    startModeGrid: document.getElementById('start-mode-grid'),
+    btnStartPlay: document.getElementById('btn-start-play'),
+    victoryOverlay: document.getElementById('victory-overlay'),
+    victoryStars: document.getElementById('victory-stars'),
+    victoryTitle: document.getElementById('victory-title'),
+    victorySub: document.getElementById('victory-sub'),
+    vicScore: document.getElementById('vic-score'),
+    vicTime: document.getElementById('vic-time'),
+    vicAcc: document.getElementById('vic-acc'),
+    vicCombo: document.getElementById('vic-combo'),
+    reviewCount: document.getElementById('review-count'),
+    reviewList: document.getElementById('review-list'),
+    btnNextBoard: document.getElementById('btn-next-board'),
+    btnReplayBoard: document.getElementById('btn-replay-board'),
+    btnSwitchMode: document.getElementById('btn-switch-mode')
+  };
+
+  const state = {
+    modeId: 'verbs',
+    boardIndex: 0, // 0, 1, 2
+    tiles: [],     // { uid, pairId, side: 'a'|'b', text, matched, slotIndex }
+    boardPairs: [],
+    clearedPairs: [],
+    usedPairIds: new Set(),
+    selectedUid: null,
+    wobbleTimer: null,
+    wobbleUids: [],
+    hintedUids: [],
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    attempts: 0,
+    matches: 0,
+    hintsUsed: 0,
+    elapsedSec: 0,
+    timeBonusSec: 0,
+    timerId: null,
+    playing: false,
+    bestStars: loadBestStars()
+  };
+
+  function loadBestStars() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveBestStars(modeId, stars) {
+    const prev = state.bestStars[modeId] || 0;
+    if (stars > prev) {
+      state.bestStars[modeId] = stars;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state.bestStars));
+      } catch (_) {}
+    }
+  }
+
+  function getMode(id = state.modeId) {
+    return MODES.find((m) => m.id === id) || MODES[0];
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const rem = s % 60;
+    return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function renderStarsText(count) {
+    return '★'.repeat(count) + '☆'.repeat(Math.max(0, 3 - count));
+  }
+
+  /* =========================================================
+     6. RENDER HUD & MODE SELECTORS
+     ========================================================= */
+  function renderHudModeTabs() {
+    dom.hudModeTabs.innerHTML = '';
+    MODES.forEach((mode) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `mode-tab${mode.id === state.modeId ? ' active' : ''}`;
+      btn.textContent = `${mode.icon} ${mode.name}`;
+      btn.addEventListener('click', () => {
+        sound.playMahjongClack(0, 1.05);
+        switchModeAndStart(mode.id);
+      });
+      dom.hudModeTabs.appendChild(btn);
+    });
+  }
+
+  function renderStartModeCards() {
+    dom.startModeGrid.innerHTML = '';
+    MODES.forEach((mode) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `mode-card${mode.id === state.modeId ? ' selected' : ''}`;
+      const earned = state.bestStars[mode.id] || 0;
+      const starHtml = earned > 0 ? `<span class="mode-card-stars">${renderStarsText(earned)}</span>` : '<span class="mode-card-stars" style="opacity:0.35">☆☆☆</span>';
+
+      card.innerHTML = `
+        <div class="mode-card-head">
+          <div class="mode-card-title"><span>${mode.icon}</span><span>${mode.name}</span></div>
+          ${starHtml}
+        </div>
+        <div class="mode-card-en">${mode.en} · ${mode.pairs.length} 组精选词对</div>
+        <div class="mode-card-sample">🀄 ${mode.sample}</div>
+      `;
+
+      card.addEventListener('click', () => {
+        sound.playMahjongClack(0, 1.08);
+        state.modeId = mode.id;
+        renderStartModeCards();
+        renderHudModeTabs();
+      });
+
+      card.addEventListener('dblclick', () => {
+        state.modeId = mode.id;
+        switchModeAndStart(mode.id);
+      });
+
+      dom.startModeGrid.appendChild(card);
+    });
+  }
+
+  function updateHUD() {
+    const cfg = BOARD_CONFIGS[state.boardIndex];
+    dom.hudBoard.textContent = `第 ${cfg.board}/3 关`;
+    dom.hudTimer.textContent = `⏱ ${formatTime(state.elapsedSec)}`;
+    dom.hudScore.textContent = `★ ${state.score}`;
+
+    dom.hudCombo.textContent = `🔥 x${state.combo}`;
+    dom.hudCombo.classList.toggle('idle', state.combo < 2);
+
+    const remaining = cfg.pairs - state.matches;
+    dom.pairsCounter.textContent = remaining > 0 ? `剩余 ${remaining} 对` : '全部清空！';
+
+    // Live star speed gauge (effective time accounts for time bonus!)
+    const effectiveTime = Math.max(0, state.elapsedSec - state.timeBonusSec);
+    const pct = Math.max(8, Math.min(100, 100 - (effectiveTime / (cfg.twoStarSec + 20)) * 92));
+    dom.starGaugeFill.style.width = `${pct}%`;
+
+    const currentStars = computeStars();
+    dom.liveStars.textContent = renderStarsText(currentStars);
+
+    const hasRemaining = remaining > 0 && state.playing;
+    dom.btnHint.disabled = !hasRemaining;
+    dom.btnShuffle.disabled = !hasRemaining || remaining < 1;
+  }
+
+  function computeStars() {
+    const cfg = BOARD_CONFIGS[state.boardIndex];
+    const effectiveTime = Math.max(0, state.elapsedSec - state.timeBonusSec);
+    const accuracy = state.attempts > 0 ? state.matches / state.attempts : 1;
+    let stars = 3;
+    if (effectiveTime > cfg.twoStarSec || accuracy < 0.62) {
+      stars = 1;
+    } else if (effectiveTime > cfg.parSec || accuracy < 0.8 || state.hintsUsed >= 3) {
+      stars = 2;
+    }
+    return stars;
+  }
+
+  /* =========================================================
+     7. BOARD DEALING & RENDERING
+     ========================================================= */
+  function pickPairsForBoard(mode, count) {
+    // Prefer unseen pairs in this 3-board session first
+    const unseen = shuffleArray(mode.pairs.filter((p) => !state.usedPairIds.has(p.id)));
+    const seen = shuffleArray(mode.pairs.filter((p) => state.usedPairIds.has(p.id)));
+    const chosen = unseen.slice(0, count);
+    if (chosen.length < count) {
+      chosen.push(...seen.slice(0, count - chosen.length));
+    }
+    chosen.forEach((p) => state.usedPairIds.add(p.id));
+    return chosen;
+  }
+
+  function switchModeAndStart(modeId) {
+    state.modeId = modeId;
+    state.boardIndex = 0;
+    state.score = 0;
+    state.usedPairIds = new Set();
+    closeAllOverlays();
+    renderHudModeTabs();
+    startBoard(0);
+  }
+
+  function startBoard(boardIdx, { resetScore = false } = {}) {
+    stopTimer();
+    clearWobble();
+    state.boardIndex = boardIdx;
+    if (resetScore) state.score = 0;
+    state.selectedUid = null;
+    state.hintedUids = [];
+    state.combo = 0;
+    state.bestCombo = 0;
+    state.attempts = 0;
+    state.matches = 0;
+    state.hintsUsed = 0;
+    state.elapsedSec = 0;
+    state.timeBonusSec = 0;
+    state.clearedPairs = [];
+    state.playing = true;
+
+    const mode = getMode();
+    const cfg = BOARD_CONFIGS[boardIdx];
+    const pairs = pickPairsForBoard(mode, cfg.pairs);
+    state.boardPairs = pairs;
+
+    const rawTiles = [];
+    pairs.forEach((p) => {
+      rawTiles.push({ uid: `${p.id}_a`, pairId: p.id, side: 'a', text: p.a, matched: false });
+      rawTiles.push({ uid: `${p.id}_b`, pairId: p.id, side: 'b', text: p.b, matched: false });
+    });
+
+    const shuffled = shuffleArray(rawTiles);
+    // Avoid trivial adjacent horizontal pair clustering where possible (1 quick polish pass)
+    for (let i = 0; i < shuffled.length - 1; i += 2) {
+      if (shuffled[i].pairId === shuffled[i + 1].pairId) {
+        const swapIdx = (i + 3) % shuffled.length;
+        [shuffled[i + 1], shuffled[swapIdx]] = [shuffled[swapIdx], shuffled[i + 1]];
+      }
+    }
+
+    state.tiles = shuffled.map((t, idx) => ({ ...t, slotIndex: idx }));
+
+    dom.boardGrid.className = `board-grid ${cfg.gridClass}`;
+    setPhraseChip(`${mode.icon} ${mode.name} · 点选两张配对麻将牌`, '', false);
+    renderBoard(true);
+    updateHUD();
+    startTimer();
+  }
+
+  function buildTileElement(tile, mode, animateDeal, idx) {
+    const sideMeta = tile.side === 'a' ? mode.sideA : mode.sideB;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'tile';
+    if (animateDeal) {
+      btn.classList.add('deal-in');
+      btn.style.setProperty('--deal-delay', `${Math.min(idx * 22, 320)}ms`);
+    }
+    if (tile.matched) btn.classList.add('matched');
+    if (tile.uid === state.selectedUid) btn.classList.add('selected');
+    if (state.hintedUids.includes(tile.uid)) btn.classList.add('hinted');
+
+    btn.dataset.uid = tile.uid;
+    btn.style.setProperty('--stripe', sideMeta.stripe);
+    btn.style.setProperty('--tag-color', sideMeta.tagColor);
+
+    const isZh = /[\u4e00-\u9fff]/.test(tile.text);
+    let textCls = 'tile-text';
+    if (isZh) {
+      textCls += ' zh-word';
+    } else if (tile.text.length >= 9) {
+      textCls += ' long-word';
+    } else if (tile.text.length >= 7) {
+      textCls += ' medium-word';
+    }
+
+    btn.innerHTML = `
+      <span class="tile-corner-dot" aria-hidden="true"></span>
+      <span class="tile-tag">${sideMeta.label}</span>
+      <span class="${textCls}">${tile.text}</span>
+    `;
+
+    btn.addEventListener('click', () => handleTileClick(tile.uid));
+    return btn;
+  }
+
+  function renderBoard(animateDeal = false) {
+    const mode = getMode();
+    dom.boardGrid.innerHTML = '';
+
+    state.tiles.forEach((tile, idx) => {
+      const slot = document.createElement('div');
+      slot.className = `tile-slot${tile.matched ? ' cleared' : ''}`;
+      slot.dataset.slot = String(idx);
+
+      const tileEl = buildTileElement(tile, mode, animateDeal, idx);
+      slot.appendChild(tileEl);
+      dom.boardGrid.appendChild(slot);
+    });
+  }
+
+  function getTileEl(uid) {
+    return dom.boardGrid.querySelector(`.tile[data-uid="${uid}"]`);
+  }
+
+  function getTileCenter(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+  }
+
+  /* =========================================================
+     8. INTERACTION & MATCH RESOLUTION
+     ========================================================= */
+  function clearWobble() {
+    if (state.wobbleTimer) {
+      clearTimeout(state.wobbleTimer);
+      state.wobbleTimer = null;
+    }
+    state.wobbleUids.forEach((uid) => {
+      const el = getTileEl(uid);
+      if (el) el.classList.remove('wobble');
+    });
+    state.wobbleUids = [];
+  }
+
+  function clearHint() {
+    state.hintedUids.forEach((uid) => {
+      const el = getTileEl(uid);
+      if (el) el.classList.remove('hinted');
+    });
+    state.hintedUids = [];
+  }
+
+  function handleTileClick(uid) {
+    if (!state.playing) return;
+    const tile = state.tiles.find((t) => t.uid === uid);
+    if (!tile || tile.matched) return;
+
+    // Immediately dismiss any active mismatch wobble so fast tapping never feels blocked
+    clearWobble();
+
+    // Tapping the same tile deselects it
+    if (state.selectedUid === uid) {
+      const prevEl = getTileEl(uid);
+      if (prevEl) prevEl.classList.remove('selected');
+      state.selectedUid = null;
+      sound.playDeselect();
+      return;
+    }
+
+    // First tile selected
+    if (!state.selectedUid) {
+      state.selectedUid = uid;
+      const el = getTileEl(uid);
+      if (el) el.classList.add('selected');
+      sound.playMahjongClack(0, 1.02);
+      return;
+    }
+
+    // Second tile selected -> evaluate match
+    const firstTile = state.tiles.find((t) => t.uid === state.selectedUid);
+    const firstEl = getTileEl(state.selectedUid);
+    const secondEl = getTileEl(uid);
+    state.selectedUid = null;
+    state.attempts += 1;
+
+    if (firstTile && firstTile.pairId === tile.pairId) {
+      resolveMatch(firstTile, tile, firstEl, secondEl);
+    } else {
+      resolveMismatch(firstEl, secondEl, firstTile ? firstTile.uid : null, tile.uid);
+    }
+  }
+
+  function resolveMatch(tileA, tileB, elA, elB) {
+    clearHint();
+    tileA.matched = true;
+    tileB.matched = true;
+    state.matches += 1;
+    state.combo += 1;
+    if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+
+    const mode = getMode();
+    const pairObj = state.boardPairs.find((p) => p.id === tileA.pairId);
+    if (pairObj) state.clearedPairs.push(pairObj);
+
+    // Score & speed time bonus
+    const points = 100 + (state.combo - 1) * 35;
+    state.score += points;
+    const bonusSec = state.combo >= 3 ? 3 : state.combo === 2 ? 2 : 1;
+    state.timeBonusSec += bonusSec;
+
+    // Visual coordinates before popping
+    const p1 = elA ? getTileCenter(elA) : { x: window.innerWidth * 0.45, y: window.innerHeight * 0.5 };
+    const p2 = elB ? getTileCenter(elB) : { x: window.innerWidth * 0.55, y: window.innerHeight * 0.5 };
+
+    fx.spawnMatchFX(p1, p2, state.combo);
+    sound.playMatch(state.combo);
+
+    // Floating score / combo / time bonus callout at midpoint
+    const midX = (p1.x + p2.x) * 0.5;
+    const midY = Math.min(p1.y, p2.y) - 10;
+    spawnFloatCallout(midX, midY, points, state.combo, bonusSec);
+
+    // Flash timer pill & pop combo pill
+    dom.hudTimer.classList.add('bonus-flash');
+    setTimeout(() => dom.hudTimer.classList.remove('bonus-flash'), 420);
+    dom.hudCombo.classList.add('pop');
+    setTimeout(() => dom.hudCombo.classList.remove('pop'), 220);
+
+    // Pop tiles smoothly and mark slots cleared
+    [elA, elB].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('selected', 'hinted');
+      el.classList.add('pop-out');
+      const slot = el.parentElement;
+      setTimeout(() => {
+        el.classList.remove('pop-out');
+        el.classList.add('matched');
+        if (slot) slot.classList.add('cleared');
+      }, 310);
+    });
+
+    // Display matched phrase & speak English TTS
+    if (pairObj) {
+      const displayMain = `${pairObj.a} ↔ ${pairObj.b}`;
+      const glossText = mode.id === 'vocab' ? '' : pairObj.gloss;
+      setPhraseChip(displayMain, glossText, true);
+      speech.speak(mode.speakFormat(pairObj), { enabled: sound.enabled });
+    }
+
+    updateHUD();
+
+    // Check board completion
+    const cfg = BOARD_CONFIGS[state.boardIndex];
+    if (state.matches >= cfg.pairs) {
+      state.playing = false;
+      stopTimer();
+      setTimeout(() => showVictory(), 520);
+    }
+  }
+
+  function resolveMismatch(elA, elB, uidA, uidB) {
+    state.combo = 0;
+    sound.playMismatch();
+
+    [elA, elB].forEach((el) => {
+      if (!el) return;
+      el.classList.remove('selected');
+      el.classList.add('wobble');
+    });
+
+    state.wobbleUids = [uidA, uidB].filter(Boolean);
+    state.wobbleTimer = setTimeout(() => {
+      clearWobble();
+    }, 380);
+
+    updateHUD();
+  }
+
+  function spawnFloatCallout(x, y, points, combo, bonusSec) {
+    const el = document.createElement('div');
+    el.className = 'float-callout';
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    const comboStr = combo >= 2 ? `COMBO x${combo} · ` : '';
+    el.innerHTML = `${comboStr}+${points}<span class="sub-bonus">⚡ +${bonusSec}s 奖励</span>`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 950);
+  }
+
+  function setPhraseChip(mainText, gloss, glow) {
+    dom.phraseChip.innerHTML = gloss
+      ? `<span>${mainText}</span><span class="gloss">${gloss}</span>`
+      : `<span>${mainText}</span>`;
+    dom.phraseChip.classList.toggle('glow', Boolean(glow));
+    if (glow) {
+      setTimeout(() => dom.phraseChip.classList.remove('glow'), 700);
+    }
+  }
+
+  /* =========================================================
+     9. POWER BUTTONS: HINT & SHUFFLE
+     ========================================================= */
+  function useHint() {
+    if (!state.playing) return;
+    const unmatched = state.tiles.filter((t) => !t.matched);
+    if (unmatched.length < 2) return;
+
+    clearHint();
+    let targetPairId = null;
+
+    // If a tile is currently selected, hint its exact partner!
+    if (state.selectedUid) {
+      const sel = unmatched.find((t) => t.uid === state.selectedUid);
+      if (sel) targetPairId = sel.pairId;
+    }
+
+    if (!targetPairId) {
+      const randomTile = unmatched[Math.floor(Math.random() * unmatched.length)];
+      targetPairId = randomTile.pairId;
+    }
+
+    const pairTiles = unmatched.filter((t) => t.pairId === targetPairId);
+    if (pairTiles.length === 2) {
+      state.hintsUsed += 1;
+      state.hintedUids = pairTiles.map((t) => t.uid);
+      state.hintedUids.forEach((uid) => {
+        const el = getTileEl(uid);
+        if (el) el.classList.add('hinted');
+      });
+      sound.playHint();
+      updateHUD();
+    }
+  }
+
+  function useShuffle() {
+    if (!state.playing) return;
+    const activeIndices = [];
+    const activeTiles = [];
+
+    state.tiles.forEach((t, idx) => {
+      if (!t.matched) {
+        activeIndices.push(idx);
+        activeTiles.push(t);
+      }
+    });
+
+    if (activeTiles.length < 2) return;
+
+    clearWobble();
+    clearHint();
+    state.selectedUid = null;
+
+    let shuffled = shuffleArray(activeTiles);
+    // Guarantee visible rearrangement
+    if (activeTiles.length === 2) {
+      shuffled = [activeTiles[1], activeTiles[0]];
+    } else if (shuffled.every((t, i) => t.uid === activeTiles[i].uid)) {
+      shuffled.push(shuffled.shift());
+    }
+
+    activeIndices.forEach((slotIdx, i) => {
+      state.tiles[slotIdx] = { ...shuffled[i], slotIndex: slotIdx };
+    });
+
+    sound.playShuffle();
+    renderBoard(true);
+    updateHUD();
+  }
+
+  /* =========================================================
+     10. TIMER & OVERLAYS (START / VICTORY)
+     ========================================================= */
+  function startTimer() {
+    stopTimer();
+    state.timerId = setInterval(() => {
+      if (!state.playing) return;
+      state.elapsedSec += 1;
+      updateHUD();
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  function closeAllOverlays() {
+    dom.startOverlay.classList.remove('open');
+    dom.victoryOverlay.classList.remove('open');
+  }
+
+  function showStartOverlay() {
+    state.playing = false;
+    stopTimer();
+    dom.victoryOverlay.classList.remove('open');
+    renderStartModeCards();
+    dom.startOverlay.classList.add('open');
+  }
+
+  function showVictory() {
+    const mode = getMode();
+    const cfg = BOARD_CONFIGS[state.boardIndex];
+    const stars = computeStars();
+    const accuracy = state.attempts > 0 ? Math.round((state.matches / state.attempts) * 100) : 100;
+    const isFinalBoard = state.boardIndex >= BOARD_CONFIGS.length - 1;
+
+    saveBestStars(mode.id, stars);
+    sound.playVictory();
+    fx.spawnVictoryConfetti();
+
+    dom.victoryStars.innerHTML =
+      '★'.repeat(stars) + (stars < 3 ? `<span class="dim">${'★'.repeat(3 - stars)}</span>` : '');
+
+    if (isFinalBoard) {
+      dom.victoryTitle.textContent = `🏆 ${mode.name} · 全部 3 关制霸！`;
+      dom.victorySub.textContent = `太强了！所有 ${cfg.pairs} 对麻将牌完美收官`;
+      dom.btnNextBoard.textContent = '🀄 再战一轮';
+    } else {
+      dom.victoryTitle.textContent = `第 ${cfg.board}/3 关清空！`;
+      const nextPairs = BOARD_CONFIGS[state.boardIndex + 1].pairs;
+      dom.victorySub.textContent =
+        stars === 3
+          ? `三星清台！下一关升级至 ${nextPairs} 对牌`
+          : `节奏稳健！下一关挑战 ${nextPairs} 对牌`;
+      dom.btnNextBoard.textContent = `下一关 (第 ${cfg.board + 1}/3 关) →`;
+    }
+
+    dom.vicScore.textContent = String(state.score);
+    dom.vicTime.textContent = formatTime(state.elapsedSec);
+    dom.vicAcc.textContent = `${accuracy}%`;
+    dom.vicCombo.textContent = `x${state.bestCombo}`;
+    dom.reviewCount.textContent = `${state.clearedPairs.length} 对`;
+
+    dom.reviewList.innerHTML = '';
+    state.clearedPairs.forEach((p) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'review-item';
+      const glossLine = mode.id === 'vocab' ? '点击听标准发音' : p.gloss;
+      btn.innerHTML = `
+        <div class="review-pair-main">
+          <div class="review-en">${p.a}<span class="arrow">↔</span>${p.b}</div>
+          <div class="review-gloss">${glossLine}</div>
+        </div>
+        <span class="review-speaker" aria-hidden="true">🔊</span>
+      `;
+      btn.addEventListener('click', () => {
+        dom.reviewList.querySelectorAll('.review-item.speaking').forEach((n) => n.classList.remove('speaking'));
+        btn.classList.add('speaking');
+        sound.playMahjongClack(0, 1.15);
+        speech.speak(mode.speakFormat(p), {
+          force: true,
+          onEnd: () => btn.classList.remove('speaking')
+        });
+        setTimeout(() => btn.classList.remove('speaking'), 1800);
+      });
+      dom.reviewList.appendChild(btn);
+    });
+
+    dom.victoryOverlay.classList.add('open');
+  }
+
+  /* =========================================================
+     11. EVENT WIRING & BOOTSTRAP
+     ========================================================= */
+  dom.btnStartPlay.addEventListener('click', () => {
+    sound.playMahjongClack(0, 1.15);
+    switchModeAndStart(state.modeId);
+  });
+
+  dom.btnHint.addEventListener('click', useHint);
+  dom.btnShuffle.addEventListener('click', useShuffle);
+
+  dom.btnSound.addEventListener('click', () => {
+    sound.enabled = !sound.enabled;
+    dom.btnSound.textContent = sound.enabled ? '🔊' : '🔇';
+    dom.btnSound.classList.toggle('muted', !sound.enabled);
+    if (sound.enabled) {
+      sound.playMahjongClack(0, 1.12);
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+
+  dom.btnNextBoard.addEventListener('click', () => {
+    sound.playMahjongClack(0, 1.12);
+    closeAllOverlays();
+    if (state.boardIndex < BOARD_CONFIGS.length - 1) {
+      startBoard(state.boardIndex + 1);
+    } else {
+      state.usedPairIds = new Set();
+      startBoard(0, { resetScore: true });
+    }
+  });
+
+  dom.btnReplayBoard.addEventListener('click', () => {
+    sound.playMahjongClack(0, 1.02);
+    closeAllOverlays();
+    startBoard(state.boardIndex);
+  });
+
+  dom.btnSwitchMode.addEventListener('click', () => {
+    sound.playMahjongClack(0, 1.0);
+    showStartOverlay();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!state.playing) return;
+    if (e.key === 'h' || e.key === 'H') useHint();
+    else if (e.key === 's' || e.key === 'S') useShuffle();
+    else if (e.key === 'Escape' && state.selectedUid) {
+      const el = getTileEl(state.selectedUid);
+      if (el) el.classList.remove('selected');
+      state.selectedUid = null;
+      sound.playDeselect();
+    }
+  });
+
+  // Initial UI render + preview board behind start screen
+  renderHudModeTabs();
+  renderStartModeCards();
+  startBoard(0);
+  state.playing = false;
+  stopTimer();
+})();
+</script>
+</body>
+</html>

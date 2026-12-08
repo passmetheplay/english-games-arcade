@@ -1,0 +1,3068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>单词水果忍者 · Word Ninja</title>
+<style>
+  :root {
+    --wood-dark: #1d120b;
+    --wood-mid: #3a2315;
+    --wood-warm: #5b3720;
+    --gold: #f6c453;
+    --gold-bright: #ffe28a;
+    --cyan: #5ce1e6;
+    --crimson: #ef4444;
+    --jade: #34d399;
+    --cream: #fff8ea;
+    --muted: #d9c4a5;
+    --panel-bg: rgba(26, 15, 9, 0.9);
+    --panel-border: rgba(246, 196, 83, 0.38);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--wood-dark);
+    color: var(--cream);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    overflow: hidden;
+    background: #22140c;
+  }
+
+  #gameCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    background: linear-gradient(180deg, rgba(20, 11, 6, 0.94) 0%, rgba(28, 16, 9, 0.78) 80%, rgba(28, 16, 9, 0) 100%);
+    pointer-events: none;
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    pointer-events: auto;
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(246, 196, 83, 0.32);
+    background: rgba(34, 20, 12, 0.85);
+    color: var(--cream);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .hud-btn:hover {
+    background: rgba(74, 44, 24, 0.92);
+    border-color: var(--gold);
+  }
+
+  .hud-btn.icon-only {
+    width: 36px;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .hud-btn.off {
+    opacity: 0.5;
+    border-color: rgba(255, 255, 255, 0.16);
+  }
+
+  /* Category Banner */
+  .category-banner {
+    justify-self: center;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(61, 35, 18, 0.94), rgba(33, 18, 10, 0.95));
+    border: 1.5px solid rgba(246, 196, 83, 0.6);
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 232, 160, 0.22);
+    pointer-events: auto;
+    min-width: 0;
+    max-width: 100%;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .category-banner.frenzy {
+    border-color: #ffe28a;
+    background: linear-gradient(135deg, rgba(145, 76, 12, 0.95), rgba(82, 34, 10, 0.96));
+    box-shadow: 0 0 26px rgba(246, 196, 83, 0.55), inset 0 1px 0 rgba(255, 245, 200, 0.45);
+  }
+
+  .cat-stage-pill {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(246, 196, 83, 0.18);
+    color: var(--gold-bright);
+    border: 1px solid rgba(246, 196, 83, 0.4);
+    white-space: nowrap;
+  }
+
+  .cat-main {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .cat-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .cat-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff9ec;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .cat-en {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold);
+    white-space: nowrap;
+  }
+
+  /* Stat pills */
+  .stat-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 10px;
+    background: rgba(24, 13, 8, 0.84);
+    border: 1px solid rgba(246, 196, 83, 0.24);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .stat-pill .label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .stat-pill .val {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--cream);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-pill.score-pill .val { color: var(--gold-bright); }
+  .stat-pill.combo-pill .val { color: var(--cyan); }
+  .stat-pill.timer-pill.urgent {
+    border-color: rgba(239, 68, 68, 0.8);
+    background: rgba(120, 18, 18, 0.82);
+  }
+  .stat-pill.timer-pill.urgent .val { color: #fecaca; }
+
+  .lives-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    background: rgba(24, 13, 8, 0.84);
+    border: 1px solid rgba(246, 196, 83, 0.24);
+    font-size: 16px;
+  }
+
+  .heart {
+    display: inline-block;
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+  .heart.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.82);
+  }
+
+  /* ==================== FLOATING BANNERS ==================== */
+  .toast-banner {
+    position: absolute;
+    top: 70px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 25;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    max-width: calc(100vw - 32px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .toast-banner.danger {
+    background: linear-gradient(135deg, rgba(145, 22, 22, 0.96), rgba(92, 14, 14, 0.96));
+    border: 1.5px solid rgba(252, 165, 165, 0.72);
+    color: #fff5f5;
+  }
+
+  .toast-banner.frenzy {
+    background: linear-gradient(135deg, rgba(180, 96, 12, 0.96), rgba(124, 45, 18, 0.96));
+    border: 1.5px solid #ffe28a;
+    color: #fffbeb;
+  }
+
+  .toast-banner.stage {
+    background: linear-gradient(135deg, rgba(17, 94, 89, 0.96), rgba(15, 62, 68, 0.96));
+    border: 1.5px solid rgba(94, 234, 212, 0.7);
+    color: #f0fdfa;
+  }
+
+  /* Frenzy Progress Strip */
+  .frenzy-meter {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 19;
+    width: 240px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(246, 196, 83, 0.3);
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  .frenzy-meter.active { opacity: 1; }
+  .frenzy-meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #5ce1e6, #f6c453, #ff8a3d);
+    border-radius: 999px;
+    transition: width 0.1s linear;
+  }
+
+  /* ==================== OVERLAYS (ROCK-STEADY) ==================== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at 50% 35%, rgba(28, 16, 8, 0.62), rgba(12, 6, 3, 0.84));
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .card {
+    width: min(740px, 100%);
+    max-height: calc(100dvh - 28px);
+    overflow-y: auto;
+    background: linear-gradient(180deg, rgba(44, 26, 15, 0.97) 0%, rgba(25, 14, 8, 0.98) 100%);
+    border: 1.5px solid var(--panel-border);
+    border-radius: 20px;
+    padding: 24px 26px 22px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 168, 0.2);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .title-block h1 {
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--cream);
+    line-height: 1.15;
+  }
+
+  .title-block h1 span {
+    color: var(--gold);
+  }
+
+  .subtitle {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .best-badge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    padding: 7px 12px;
+    border-radius: 12px;
+    background: rgba(246, 196, 83, 0.12);
+    border: 1px solid rgba(246, 196, 83, 0.34);
+    white-space: nowrap;
+  }
+
+  .best-badge .k {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .best-badge .v {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin: 14px 0 8px;
+  }
+
+  /* Category / Mode Grid */
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .mode-option {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    text-align: left;
+    padding: 11px 13px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(246, 196, 83, 0.22);
+    background: rgba(18, 10, 6, 0.62);
+    color: var(--cream);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .mode-option:hover {
+    border-color: rgba(246, 196, 83, 0.62);
+    background: rgba(66, 38, 20, 0.68);
+  }
+
+  .mode-option.selected {
+    border-color: var(--gold-bright);
+    background: linear-gradient(135deg, rgba(102, 57, 22, 0.85), rgba(52, 28, 12, 0.88));
+    box-shadow: inset 0 0 0 1px rgba(255, 226, 138, 0.32);
+  }
+
+  .mode-option.featured {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, rgba(72, 41, 18, 0.8), rgba(34, 18, 10, 0.85));
+  }
+
+  .mode-option.featured.selected {
+    background: linear-gradient(135deg, rgba(128, 68, 20, 0.9), rgba(62, 31, 12, 0.92));
+  }
+
+  .mode-ico {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .mode-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .mode-name {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mode-tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: rgba(92, 225, 230, 0.18);
+    color: var(--cyan);
+  }
+
+  .mode-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Speed Selector */
+  .speed-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+  }
+
+  .speed-btn {
+    padding: 10px 10px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(246, 196, 83, 0.22);
+    background: rgba(18, 10, 6, 0.62);
+    color: var(--cream);
+    cursor: pointer;
+    text-align: center;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .speed-btn:hover {
+    border-color: rgba(246, 196, 83, 0.58);
+  }
+
+  .speed-btn.selected {
+    border-color: var(--gold-bright);
+    background: rgba(105, 58, 22, 0.85);
+  }
+
+  .speed-btn .sp-title {
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .speed-btn .sp-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Action Buttons (zero bouncing!) */
+  .actions-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .btn-primary {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 13px;
+    background: linear-gradient(180deg, #ffd46b 0%, #e79e28 100%);
+    color: #261306;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(231, 158, 40, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    transition: filter 0.15s ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.07);
+  }
+
+  .btn-primary:active {
+    filter: brightness(0.96);
+  }
+
+  .btn-secondary {
+    height: 48px;
+    padding: 0 18px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(246, 196, 83, 0.38);
+    background: rgba(34, 20, 12, 0.88);
+    color: var(--cream);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(68, 40, 22, 0.92);
+    border-color: var(--gold);
+  }
+
+  .tips-strip {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 248, 234, 0.05);
+    border: 1px solid rgba(255, 248, 234, 0.1);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    justify-content: center;
+  }
+
+  /* ==================== SUMMARY OVERLAY ==================== */
+  .summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .rank-badge {
+    width: 64px;
+    height: 64px;
+    flex-shrink: 0;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffd46b, #d97706);
+    color: #241004;
+    font-weight: 900;
+    box-shadow: 0 8px 24px rgba(217, 119, 6, 0.4);
+  }
+
+  .rank-badge .r-letter {
+    font-size: 28px;
+    line-height: 1;
+  }
+
+  .rank-badge .r-title {
+    font-size: 10px;
+    margin-top: 2px;
+  }
+
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+
+  .s-box {
+    padding: 10px 10px;
+    border-radius: 12px;
+    background: rgba(16, 9, 5, 0.65);
+    border: 1px solid rgba(246, 196, 83, 0.22);
+    text-align: center;
+  }
+
+  .s-box .k {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .s-box .v {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--cream);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .s-box.highlight .v { color: var(--gold-bright); }
+
+  .new-best-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    vertical-align: middle;
+  }
+
+  .words-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 12px 0 8px;
+  }
+
+  .words-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .word-chip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    border: 1px solid rgba(246, 196, 83, 0.25);
+    background: rgba(20, 12, 7, 0.78);
+    color: var(--cream);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .word-chip:hover {
+    border-color: var(--cyan);
+    background: rgba(45, 30, 18, 0.92);
+  }
+
+  .word-chip.speaking {
+    border-color: var(--gold-bright);
+    background: rgba(105, 62, 22, 0.88);
+  }
+
+  .word-chip .wc-ico {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .word-chip .wc-text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .word-chip .wc-en {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .word-chip .wc-zh {
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  .word-chip .wc-cnt {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--gold);
+    background: rgba(246, 196, 83, 0.14);
+    padding: 1px 5px;
+    border-radius: 999px;
+  }
+
+  .mistakes-box {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 11px;
+    background: rgba(127, 29, 29, 0.28);
+    border: 1px solid rgba(248, 113, 113, 0.35);
+    font-size: 12.5px;
+    color: #fecaca;
+    line-height: 1.5;
+  }
+
+  .mistakes-box strong {
+    color: #fff;
+  }
+
+  .pause-card {
+    width: min(400px, 100%);
+    text-align: center;
+  }
+
+  .pause-card h2 {
+    font-size: 24px;
+    font-weight: 900;
+    margin-bottom: 6px;
+  }
+
+  .pause-card p {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin-bottom: 18px;
+  }
+
+  .pause-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .pause-actions .btn-primary,
+  .pause-actions .btn-secondary {
+    width: 100%;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 960px) {
+    .hud {
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      gap: 6px 8px;
+      padding: 8px 10px;
+    }
+    .hud-left { grid-column: 1; grid-row: 1; }
+    .hud-right { grid-column: 2; grid-row: 1; flex-wrap: wrap; justify-content: flex-end; }
+    .category-banner {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      padding: 5px 12px;
+    }
+    .cat-name { font-size: 15px; }
+    .cat-en { display: none; }
+    .toast-banner { top: 102px; font-size: 13.5px; }
+    .frenzy-meter { top: 96px; }
+    .stat-pill { height: 32px; padding: 0 8px; font-size: 12px; }
+    .stat-pill .label { display: none; }
+    .hud-btn { height: 32px; padding: 0 9px; font-size: 12px; }
+    .hud-btn.icon-only { width: 32px; }
+    .lives-box { height: 32px; padding: 0 7px; font-size: 14px; }
+  }
+
+  @media (max-width: 600px) {
+    .card { padding: 18px 16px; border-radius: 16px; }
+    .title-block h1 { font-size: 22px; }
+    .mode-grid { grid-template-columns: 1fr; }
+    .summary-stats { grid-template-columns: repeat(2, 1fr); }
+    .words-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .actions-row { flex-direction: column; }
+    .actions-row .btn-primary, .actions-row .btn-secondary { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- TOP HUD -->
+  <header class="hud" id="hud">
+    <div class="hud-left">
+      <a class="hud-btn" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+    </div>
+
+    <div class="category-banner" id="categoryBanner">
+      <span class="cat-stage-pill" id="stagePill">准备就绪</span>
+      <div class="cat-main">
+        <span class="cat-label">切目标：</span>
+        <span class="cat-name" id="catName">🍎 美食与水果</span>
+        <span class="cat-en" id="catEn">Food &amp; Fruit</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="lives-box" id="livesBox" title="剩余生命">
+        <span class="heart" data-i="0">❤️</span>
+        <span class="heart" data-i="1">❤️</span>
+        <span class="heart" data-i="2">❤️</span>
+      </div>
+      <div class="stat-pill score-pill" title="得分">
+        <span class="label">得分</span>
+        <span class="val" id="scoreVal">0</span>
+      </div>
+      <div class="stat-pill combo-pill" title="最高连击 / 当前连击">
+        <span class="label">连击</span>
+        <span class="val" id="comboVal">0</span>
+      </div>
+      <div class="stat-pill timer-pill" id="timerPill" title="剩余时间">
+        <span class="label">时间</span>
+        <span class="val" id="timerVal">60s</span>
+      </div>
+      <button class="hud-btn icon-only" id="sfxBtn" type="button" title="音效开关">🔊</button>
+      <button class="hud-btn icon-only" id="voiceBtn" type="button" title="英语朗读开关">🗣️</button>
+      <button class="hud-btn icon-only" id="pauseBtn" type="button" title="暂停 (Space / Esc)">⏸</button>
+    </div>
+  </header>
+
+  <!-- FRENZY PROGRESS BAR -->
+  <div class="frenzy-meter" id="frenzyMeter">
+    <div class="frenzy-meter-fill" id="frenzyMeterFill"></div>
+  </div>
+
+  <!-- FLOATING TOAST BANNER -->
+  <div class="toast-banner" id="toastBanner"></div>
+
+  <!-- START OVERLAY -->
+  <div class="overlay" id="startOverlay">
+    <div class="card">
+      <div class="card-header">
+        <div class="title-block">
+          <h1>⚔️ 单词水果忍者 · <span>Word Ninja</span></h1>
+          <p class="subtitle">滑动刀光或直接点击，切开属于顶部主题的英文单词！避开带火星的错误分类炸弹，5连击触发「🍉 狂热果雨」！</p>
+        </div>
+        <div class="best-badge">
+          <span class="k">最高纪录</span>
+          <span class="v" id="startBestScore">0</span>
+        </div>
+      </div>
+
+      <div class="section-label">选择玩法或主题分类</div>
+      <div class="mode-grid" id="modeGrid">
+        <button class="mode-option featured selected" type="button" data-mode="campaign">
+          <div class="mode-ico">🏆</div>
+          <div class="mode-info">
+            <div class="mode-name">4关挑战模式 <span class="mode-tag">推荐 · 4×30秒</span></div>
+            <div class="mode-desc">依次挑战美食、动作、情绪、自然 4 大主题，过关回复 1 颗心</div>
+          </div>
+        </button>
+        <button class="mode-option" type="button" data-mode="food">
+          <div class="mode-ico">🍎</div>
+          <div class="mode-info">
+            <div class="mode-name">美食与水果 <span class="mode-tag">60秒</span></div>
+            <div class="mode-desc">Food &amp; Fruit · apple, mango, sushi...</div>
+          </div>
+        </button>
+        <button class="mode-option" type="button" data-mode="verbs">
+          <div class="mode-ico">🏃</div>
+          <div class="mode-info">
+            <div class="mode-name">动作动词 <span class="mode-tag">60秒</span></div>
+            <div class="mode-desc">Action Verbs · climb, explore, glide...</div>
+          </div>
+        </button>
+        <button class="mode-option" type="button" data-mode="feelings">
+          <div class="mode-ico">😊</div>
+          <div class="mode-info">
+            <div class="mode-name">正向情绪词 <span class="mode-tag">60秒</span></div>
+            <div class="mode-desc">Positive Feelings · joyful, brave, calm...</div>
+          </div>
+        </button>
+        <button class="mode-option" type="button" data-mode="nature">
+          <div class="mode-ico">🐾</div>
+          <div class="mode-info">
+            <div class="mode-name">自然与动物 <span class="mode-tag">60秒</span></div>
+            <div class="mode-desc">Nature &amp; Animals · dolphin, glacier, panda...</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="section-label">飞行速度与难度</div>
+      <div class="speed-row" id="speedRow">
+        <button class="speed-btn" type="button" data-speed="easy">
+          <div class="sp-title">🌱 轻松 Easy</div>
+          <div class="sp-sub">慢速飞行 · 牌面显示中文</div>
+        </button>
+        <button class="speed-btn selected" type="button" data-speed="normal">
+          <div class="sp-title">⚔️ 标准 Normal</div>
+          <div class="sp-sub">经典节奏 · 切开显示释义</div>
+        </button>
+        <button class="speed-btn" type="button" data-speed="fast">
+          <div class="sp-title">⚡ 疾风 Fast</div>
+          <div class="sp-sub">高速连发 · 1.3× 得分加成</div>
+        </button>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn-primary" id="startBtn" type="button">⚔️ 开始切词 Start</button>
+        <a class="btn-secondary" href="../../index.html">← 返回大厅</a>
+      </div>
+
+      <div class="tips-strip">
+        <span>🗡️ 一刀连切多词触发 <strong>DOUBLE / 3x BLITZ</strong></span>
+        <span>🍉 5连击开启 <strong>无炸弹狂热果雨</strong></span>
+        <span>🗣️ 每次切中自动朗读英语单词</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE OVERLAY -->
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="card pause-card">
+      <h2>⏸ 道场暂停</h2>
+      <p>深吸一口气，准备好继续挥刀切词！</p>
+      <div class="pause-actions">
+        <button class="btn-primary" id="resumeBtn" type="button">▶ 继续游戏</button>
+        <button class="btn-secondary" id="pauseRestartBtn" type="button">🔄 重新开始</button>
+        <button class="btn-secondary" id="pauseMenuBtn" type="button">🧭 更换主题</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY OVERLAY -->
+  <div class="overlay hidden" id="summaryOverlay">
+    <div class="card">
+      <div class="summary-top">
+        <div class="title-block">
+          <h1 id="summaryTitle">🎉 修行完成！</h1>
+          <p class="subtitle" id="summarySubtitle">点击下方任意单词卡，可随时重听英语发音。</p>
+        </div>
+        <div class="rank-badge" id="rankBadge">
+          <span class="r-letter" id="rankLetter">S</span>
+          <span class="r-title" id="rankTitle">剑道宗师</span>
+        </div>
+      </div>
+
+      <div class="summary-stats">
+        <div class="s-box highlight">
+          <div class="k">最终得分</div>
+          <div class="v" id="sumScore">0</div>
+        </div>
+        <div class="s-box">
+          <div class="k">切中单词</div>
+          <div class="v" id="sumSliced">0</div>
+        </div>
+        <div class="s-box">
+          <div class="k">最高连击</div>
+          <div class="v" id="sumCombo">0</div>
+        </div>
+        <div class="s-box">
+          <div class="k">切词准确率</div>
+          <div class="v" id="sumAcc">100%</div>
+        </div>
+      </div>
+
+      <div class="words-header">
+        <div class="section-label" style="margin:0;">本次切中的英文单词（点击听发音 🔊）</div>
+        <button class="hud-btn" id="readAllBtn" type="button" style="height:30px;font-size:12px;">🔊 依次朗读</button>
+      </div>
+      <div class="words-grid" id="summaryWords"></div>
+
+      <div class="mistakes-box hidden" id="mistakesBox"></div>
+
+      <div class="actions-row">
+        <button class="btn-primary" id="playAgainBtn" type="button">⚔️ 再来一局</button>
+        <button class="btn-secondary" id="backMenuBtn" type="button">🧭 切换主题</button>
+        <a class="btn-secondary" href="../../index.html">← 大厅</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==========================================================================
+     1. VOCABULARY DATA (4 Fun Categories, Exact Targets & Distractors)
+     ========================================================================== */
+  const CATEGORIES = {
+    food: {
+      id: 'food',
+      icon: '🍎',
+      name: '美食与水果',
+      en: 'Food & Fruit',
+      accent: '#ff6b57',
+      targets: [
+        { word: 'apple',  zh: '苹果', icon: '🍎', color: ['#ef4444', '#b91c1c'], juice: '#ff5252' },
+        { word: 'peach',  zh: '桃子', icon: '🍑', color: ['#fb923c', '#ea580c'], juice: '#ffa166' },
+        { word: 'grape',  zh: '葡萄', icon: '🍇', color: ['#a855f7', '#6d28d9'], juice: '#c084fc' },
+        { word: 'mango',  zh: '芒果', icon: '🥭', color: ['#f59e0b', '#d97706'], juice: '#fbbf24' },
+        { word: 'lemon',  zh: '柠檬', icon: '🍋', color: ['#eab308', '#a16207'], juice: '#fde047' },
+        { word: 'bread',  zh: '面包', icon: '🍞', color: ['#d97706', '#92400e'], juice: '#f6c453' },
+        { word: 'cheese', zh: '奶酪', icon: '🧀', color: ['#facc15', '#ca8a04'], juice: '#fde047' },
+        { word: 'honey',  zh: '蜂蜜', icon: '🍯', color: ['#f59e0b', '#b45309'], juice: '#fcd34d' },
+        { word: 'berry',  zh: '浆果', icon: '🍓', color: ['#ec4899', '#be185d'], juice: '#f472b6' },
+        { word: 'melon',  zh: '甜瓜', icon: '🍈', color: ['#22c55e', '#15803d'], juice: '#4ade80' },
+        { word: 'salad',  zh: '沙拉', icon: '🥗', color: ['#10b981', '#047857'], juice: '#34d399' },
+        { word: 'sushi',  zh: '寿司', icon: '🍣', color: ['#f97316', '#c2410c'], juice: '#fb923c' }
+      ],
+      distractors: [
+        { word: 'chair',  zh: '椅子',   icon: '🪑', reason: 'chair 是家具，不是美食与水果！' },
+        { word: 'train',  zh: '火车',   icon: '🚆', reason: 'train 是交通工具，不是美食与水果！' },
+        { word: 'cloud',  zh: '云朵',   icon: '☁️', reason: 'cloud 是天空自然物，不是美食与水果！' },
+        { word: 'heavy',  zh: '沉重的', icon: '🏋️', reason: 'heavy 是形容词，不是美食与水果！' },
+        { word: 'jump',   zh: '跳跃',   icon: '🦘', reason: 'jump 是动词，不是美食与水果！' },
+        { word: 'river',  zh: '河流',   icon: '🌊', reason: 'river 是自然地理，不是美食与水果！' },
+        { word: 'pencil', zh: '铅笔',   icon: '✏️', reason: 'pencil 是文具，不是美食与水果！' },
+        { word: 'clock',  zh: '时钟',   icon: '🕰️', reason: 'clock 是计时器，不是美食与水果！' }
+      ]
+    },
+    verbs: {
+      id: 'verbs',
+      icon: '🏃',
+      name: '动作动词',
+      en: 'Action Verbs',
+      accent: '#38bdf8',
+      targets: [
+        { word: 'jump',    zh: '跳跃', icon: '🦘', color: ['#38bdf8', '#0369a1'], juice: '#7dd3fc' },
+        { word: 'climb',   zh: '攀爬', icon: '🧗', color: ['#f97316', '#c2410c'], juice: '#fb923c' },
+        { word: 'swim',    zh: '游泳', icon: '🏊', color: ['#06b6d4', '#0e7490'], juice: '#22d3ee' },
+        { word: 'whisper', zh: '低语', icon: '🤫', color: ['#8b5cf6', '#5b21b6'], juice: '#a78bfa' },
+        { word: 'explore', zh: '探索', icon: '🧭', color: ['#10b981', '#047857'], juice: '#34d399' },
+        { word: 'create',  zh: '创造', icon: '🎨', color: ['#ec4899', '#be185d'], juice: '#f472b6' },
+        { word: 'sprint',  zh: '冲刺', icon: '🏃', color: ['#ef4444', '#b91c1c'], juice: '#f87171' },
+        { word: 'rescue',  zh: '救援', icon: '🛟', color: ['#f59e0b', '#b45309'], juice: '#fbbf24' },
+        { word: 'laugh',   zh: '大笑', icon: '😄', color: ['#eab308', '#a16207'], juice: '#fde047' },
+        { word: 'build',   zh: '建造', icon: '🧱', color: ['#ea580c', '#9a3412'], juice: '#fb923c' },
+        { word: 'glide',   zh: '滑行', icon: '🪂', color: ['#0ea5e9', '#0369a1'], juice: '#38bdf8' },
+        { word: 'dance',   zh: '跳舞', icon: '💃', color: ['#d946ef', '#86198f'], juice: '#e879f9' }
+      ],
+      distractors: [
+        { word: 'table',    zh: '桌子',   icon: '🪑', reason: 'table 是家具名词，不是动作动词！' },
+        { word: 'yellow',   zh: '黄色的', icon: '💛', reason: 'yellow 是颜色词，不是动作动词！' },
+        { word: 'mountain', zh: '高山',   icon: '⛰️', reason: 'mountain 是地形名词，不是动作动词！' },
+        { word: 'quiet',    zh: '安静的', icon: '🌙', reason: 'quiet 是形容词，不是动作动词！' },
+        { word: 'bottle',   zh: '瓶子',   icon: '🍼', reason: 'bottle 是物品名词，不是动作动词！' },
+        { word: 'winter',   zh: '冬天',   icon: '❄️', reason: 'winter 是季节名词，不是动作动词！' },
+        { word: 'mirror',   zh: '镜子',   icon: '🪞', reason: 'mirror 是物品名词，不是动作动词！' },
+        { word: 'silver',   zh: '银色的', icon: '🪙', reason: 'silver 是颜色/金属词，不是动作动词！' }
+      ]
+    },
+    feelings: {
+      id: 'feelings',
+      icon: '😊',
+      name: '正向情绪词',
+      en: 'Positive Feelings',
+      accent: '#facc15',
+      targets: [
+        { word: 'joyful',   zh: '喜悦的', icon: '😁', color: ['#f59e0b', '#b45309'], juice: '#fcd34d' },
+        { word: 'proud',    zh: '自豪的', icon: '🦁', color: ['#ea580c', '#9a3412'], juice: '#fb923c' },
+        { word: 'calm',     zh: '平静的', icon: '🧘', color: ['#14b8a6', '#0f766e'], juice: '#5eead4' },
+        { word: 'cheerful', zh: '开朗的', icon: '☀️', color: ['#eab308', '#a16207'], juice: '#fde047' },
+        { word: 'excited',  zh: '兴奋的', icon: '🤩', color: ['#ec4899', '#be185d'], juice: '#f472b6' },
+        { word: 'grateful', zh: '感恩的', icon: '🙏', color: ['#8b5cf6', '#5b21b6'], juice: '#c4b5fd' },
+        { word: 'brave',    zh: '勇敢的', icon: '🛡️', color: ['#ef4444', '#b91c1c'], juice: '#fca5a5' },
+        { word: 'lively',   zh: '活泼的', icon: '✨', color: ['#06b6d4', '#0e7490'], juice: '#67e8f9' },
+        { word: 'relaxed',  zh: '放松的', icon: '🍃', color: ['#22c55e', '#15803d'], juice: '#86efac' },
+        { word: 'eager',    zh: '热切的', icon: '🔥', color: ['#f97316', '#c2410c'], juice: '#fdba74' }
+      ],
+      distractors: [
+        { word: 'angry',   zh: '生气的', icon: '😠', reason: 'angry 是负面情绪，不是正向情绪！' },
+        { word: 'gloomy',  zh: '阴郁的', icon: '🌧️', reason: 'gloomy 是负面情绪，不是正向情绪！' },
+        { word: 'nervous', zh: '紧张的', icon: '😰', reason: 'nervous 是负面情绪，不是正向情绪！' },
+        { word: 'bored',   zh: '无聊的', icon: '🥱', reason: 'bored 是负面情绪，不是正向情绪！' },
+        { word: 'bitter',  zh: '怨恨的', icon: '😣', reason: 'bitter 是负面情绪，不是正向情绪！' },
+        { word: 'jealous', zh: '嫉妒的', icon: '😒', reason: 'jealous 是负面情绪，不是正向情绪！' },
+        { word: 'lonely',  zh: '孤独的', icon: '🥀', reason: 'lonely 是负面情绪，不是正向情绪！' },
+        { word: 'upset',   zh: '沮丧的', icon: '😢', reason: 'upset 是负面情绪，不是正向情绪！' }
+      ]
+    },
+    nature: {
+      id: 'nature',
+      icon: '🐾',
+      name: '自然与动物',
+      en: 'Nature & Animals',
+      accent: '#34d399',
+      targets: [
+        { word: 'dolphin', zh: '海豚', icon: '🐬', color: ['#0ea5e9', '#0369a1'], juice: '#38bdf8' },
+        { word: 'falcon',  zh: '猎鹰', icon: '🦅', color: ['#d97706', '#92400e'], juice: '#fbbf24' },
+        { word: 'forest',  zh: '森林', icon: '🌲', color: ['#16a34a', '#166534'], juice: '#4ade80' },
+        { word: 'glacier', zh: '冰川', icon: '🧊', color: ['#06b6d4', '#155e75'], juice: '#67e8f9' },
+        { word: 'panda',   zh: '熊猫', icon: '🐼', color: ['#10b981', '#065f46'], juice: '#6ee7b7' },
+        { word: 'volcano', zh: '火山', icon: '🌋', color: ['#dc2626', '#991b1b'], juice: '#f87171' },
+        { word: 'coral',   zh: '珊瑚', icon: '🪸', color: ['#f43f5e', '#be123c'], juice: '#fb7185' },
+        { word: 'meadow',  zh: '草地', icon: '🌿', color: ['#65a30d', '#3f6212'], juice: '#a3e635' },
+        { word: 'tiger',   zh: '老虎', icon: '🐯', color: ['#f97316', '#c2410c'], juice: '#fb923c' },
+        { word: 'whale',   zh: '鲸鱼', icon: '🐋', color: ['#2563eb', '#1e40af'], juice: '#60a5fa' }
+      ],
+      distractors: [
+        { word: 'hammer', zh: '锤子', icon: '🔨', reason: 'hammer 是人造工具，不是自然与动物！' },
+        { word: 'ticket', zh: '票券', icon: '🎫', reason: 'ticket 是日常物品，不是自然与动物！' },
+        { word: 'subway', zh: '地铁', icon: '🚇', reason: 'subway 是交通工具，不是自然与动物！' },
+        { word: 'wallet', zh: '钱包', icon: '👛', reason: 'wallet 是随身物品，不是自然与动物！' },
+        { word: 'screen', zh: '屏幕', icon: '🖥️', reason: 'screen 是电子设备，不是自然与动物！' },
+        { word: 'jacket', zh: '夹克', icon: '🧥', reason: 'jacket 是衣物，不是自然与动物！' },
+        { word: 'engine', zh: '引擎', icon: '⚙️', reason: 'engine 是机械零件，不是自然与动物！' },
+        { word: 'kettle', zh: '水壶', icon: '🫖', reason: 'kettle 是家用器具，不是自然与动物！' }
+      ]
+    }
+  };
+
+  const CAMPAIGN_ORDER = ['food', 'verbs', 'feelings', 'nature'];
+
+  const SPEED_PRESETS = {
+    easy: {
+      label: 'Easy',
+      gravity: 510,
+      spawnInterval: 1.55,
+      frenzyInterval: 0.42,
+      maxOnScreen: 5,
+      bombChance: 0.24,
+      scoreMult: 1.0,
+      showGloss: true
+    },
+    normal: {
+      label: 'Normal',
+      gravity: 690,
+      spawnInterval: 1.18,
+      frenzyInterval: 0.34,
+      maxOnScreen: 7,
+      bombChance: 0.30,
+      scoreMult: 1.0,
+      showGloss: false
+    },
+    fast: {
+      label: 'Fast',
+      gravity: 880,
+      spawnInterval: 0.88,
+      frenzyInterval: 0.27,
+      maxOnScreen: 9,
+      bombChance: 0.33,
+      scoreMult: 1.3,
+      showGloss: false
+    }
+  };
+
+  /* ==========================================================================
+     2. WEB AUDIO ENGINE & WEB SPEECH TTS
+     ========================================================================== */
+  const AudioEngine = (() => {
+    let ctx = null;
+    let noiseBuffer = null;
+    let lastWhooshAt = 0;
+
+    function ensure() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      if (!noiseBuffer && ctx) {
+        const len = ctx.sampleRate * 0.6;
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      return ctx;
+    }
+
+    function playWhoosh(intensity = 1) {
+      if (!state.sfxOn) return;
+      const nowMs = performance.now();
+      if (nowMs - lastWhooshAt < 110) return;
+      lastWhooshAt = nowMs;
+      const c = ensure();
+      if (!c || !noiseBuffer) return;
+
+      const t = c.currentTime;
+      const src = c.createBufferSource();
+      src.buffer = noiseBuffer;
+
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.Q.setValueAtTime(2.6, t);
+      filter.frequency.setValueAtTime(520, t);
+      filter.frequency.exponentialRampToValueAtTime(2400 * Math.min(1.4, intensity), t + 0.06);
+      filter.frequency.exponentialRampToValueAtTime(380, t + 0.16);
+
+      const gain = c.createGain();
+      const vol = Math.min(0.22, 0.12 * intensity);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.035);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.17);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      src.start(t);
+      src.stop(t + 0.18);
+    }
+
+    function playSlice(combo = 1) {
+      if (!state.sfxOn) return;
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime;
+
+      // 1) Crisp katana blade shing
+      const shing = c.createOscillator();
+      const shingGain = c.createGain();
+      shing.type = 'triangle';
+      const pitchBoost = Math.min(1.55, 1 + (combo - 1) * 0.055);
+      shing.frequency.setValueAtTime(980 * pitchBoost, t);
+      shing.frequency.exponentialRampToValueAtTime(2200 * pitchBoost, t + 0.045);
+      shing.frequency.exponentialRampToValueAtTime(640 * pitchBoost, t + 0.12);
+      shingGain.gain.setValueAtTime(0.001, t);
+      shingGain.gain.linearRampToValueAtTime(0.14, t + 0.01);
+      shingGain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      shing.connect(shingGain);
+      shingGain.connect(c.destination);
+      shing.start(t);
+      shing.stop(t + 0.14);
+
+      // 2) Juicy fruit pop
+      const pop = c.createOscillator();
+      const popGain = c.createGain();
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(320 * pitchBoost, t);
+      pop.frequency.exponentialRampToValueAtTime(760 * pitchBoost, t + 0.055);
+      pop.frequency.exponentialRampToValueAtTime(210, t + 0.14);
+      popGain.gain.setValueAtTime(0.001, t);
+      popGain.gain.linearRampToValueAtTime(0.24, t + 0.012);
+      popGain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+      pop.connect(popGain);
+      popGain.connect(c.destination);
+      pop.start(t);
+      pop.stop(t + 0.16);
+
+      // 3) Wet splash hiss
+      if (noiseBuffer) {
+        const splash = c.createBufferSource();
+        splash.buffer = noiseBuffer;
+        const hp = c.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(1700, t);
+        const sg = c.createGain();
+        sg.gain.setValueAtTime(0.11, t);
+        sg.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        splash.connect(hp);
+        hp.connect(sg);
+        sg.connect(c.destination);
+        splash.start(t);
+        splash.stop(t + 0.12);
+      }
+    }
+
+    function playMultiSlice(count) {
+      if (!state.sfxOn) return;
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      const nCount = Math.min(notes.length, Math.max(2, count + 1));
+      for (let i = 0; i < nCount; i++) {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        const st = t + i * 0.048;
+        osc.frequency.setValueAtTime(notes[i], st);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.14, st + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.28);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(st);
+        osc.stop(st + 0.3);
+      }
+    }
+
+    function playFrenzyStart() {
+      if (!state.sfxOn) return;
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime;
+      // Taiko hit
+      const drum = c.createOscillator();
+      const dg = c.createGain();
+      drum.type = 'sine';
+      drum.frequency.setValueAtTime(150, t);
+      drum.frequency.exponentialRampToValueAtTime(52, t + 0.24);
+      dg.gain.setValueAtTime(0.32, t);
+      dg.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      drum.connect(dg);
+      dg.connect(c.destination);
+      drum.start(t);
+      drum.stop(t + 0.3);
+
+      // Japanese pentatonic flourish
+      const penta = [440, 523.25, 659.25, 783.99, 1046.5];
+      penta.forEach((freq, idx) => {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'triangle';
+        const st = t + 0.04 + idx * 0.055;
+        o.frequency.setValueAtTime(freq, st);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.16, st + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.36);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(st);
+        o.stop(st + 0.38);
+      });
+    }
+
+    function playBomb() {
+      if (!state.sfxOn) return;
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime;
+
+      // Low boom
+      const boom = c.createOscillator();
+      const bg = c.createGain();
+      boom.type = 'sawtooth';
+      boom.frequency.setValueAtTime(135, t);
+      boom.frequency.exponentialRampToValueAtTime(32, t + 0.38);
+      bg.gain.setValueAtTime(0.3, t);
+      bg.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+      boom.connect(bg);
+      bg.connect(c.destination);
+      boom.start(t);
+      boom.stop(t + 0.44);
+
+      // Explosion noise
+      if (noiseBuffer) {
+        const src = c.createBufferSource();
+        src.buffer = noiseBuffer;
+        const lp = c.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(1200, t);
+        lp.frequency.exponentialRampToValueAtTime(140, t + 0.42);
+        const ng = c.createGain();
+        ng.gain.setValueAtTime(0.34, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+        src.connect(lp);
+        lp.connect(ng);
+        ng.connect(c.destination);
+        src.start(t);
+        src.stop(t + 0.46);
+      }
+    }
+
+    function playStageClear() {
+      if (!state.sfxOn) return;
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = c.createOscillator();
+        const g = c.createGain();
+        o.type = 'triangle';
+        const st = t + i * 0.08;
+        o.frequency.setValueAtTime(f, st);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.15, st + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 0.36);
+        o.connect(g);
+        g.connect(c.destination);
+        o.start(st);
+        o.stop(st + 0.38);
+      });
+    }
+
+    return { ensure, playWhoosh, playSlice, playMultiSlice, playFrenzyStart, playBomb, playStageClear };
+  })();
+
+  const Voice = (() => {
+    let enVoice = null;
+
+    function pickVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      if (!voices || !voices.length) return null;
+      enVoice =
+        voices.find(v => v.lang === 'en-US' && /Samantha|Alex|Google US|Daniel|Karen/i.test(v.name)) ||
+        voices.find(v => v.lang === 'en-US') ||
+        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('en')) ||
+        null;
+      return enVoice;
+    }
+
+    if ('speechSynthesis' in window) {
+      pickVoice();
+      window.speechSynthesis.onvoiceschanged = pickVoice;
+    }
+
+    function speak(word, force = false) {
+      if (!force && !state.voiceOn) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(word);
+        u.lang = 'en-US';
+        u.rate = 0.96;
+        u.pitch = 1.02;
+        u.volume = 0.95;
+        if (!enVoice) pickVoice();
+        if (enVoice) u.voice = enVoice;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    function stop() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    return { speak, stop };
+  })();
+
+  /* ==========================================================================
+     3. GAME STATE & DOM REFERENCES
+     ========================================================================== */
+  const STORAGE_KEY = 'word_ninja_best_v1';
+
+  const dom = {
+    canvas: document.getElementById('gameCanvas'),
+    categoryBanner: document.getElementById('categoryBanner'),
+    stagePill: document.getElementById('stagePill'),
+    catName: document.getElementById('catName'),
+    catEn: document.getElementById('catEn'),
+    livesBox: document.getElementById('livesBox'),
+    scoreVal: document.getElementById('scoreVal'),
+    comboVal: document.getElementById('comboVal'),
+    timerPill: document.getElementById('timerPill'),
+    timerVal: document.getElementById('timerVal'),
+    sfxBtn: document.getElementById('sfxBtn'),
+    voiceBtn: document.getElementById('voiceBtn'),
+    pauseBtn: document.getElementById('pauseBtn'),
+    frenzyMeter: document.getElementById('frenzyMeter'),
+    frenzyMeterFill: document.getElementById('frenzyMeterFill'),
+    toastBanner: document.getElementById('toastBanner'),
+    startOverlay: document.getElementById('startOverlay'),
+    startBestScore: document.getElementById('startBestScore'),
+    modeGrid: document.getElementById('modeGrid'),
+    speedRow: document.getElementById('speedRow'),
+    startBtn: document.getElementById('startBtn'),
+    pauseOverlay: document.getElementById('pauseOverlay'),
+    resumeBtn: document.getElementById('resumeBtn'),
+    pauseRestartBtn: document.getElementById('pauseRestartBtn'),
+    pauseMenuBtn: document.getElementById('pauseMenuBtn'),
+    summaryOverlay: document.getElementById('summaryOverlay'),
+    summaryTitle: document.getElementById('summaryTitle'),
+    summarySubtitle: document.getElementById('summarySubtitle'),
+    rankLetter: document.getElementById('rankLetter'),
+    rankTitle: document.getElementById('rankTitle'),
+    sumScore: document.getElementById('sumScore'),
+    sumSliced: document.getElementById('sumSliced'),
+    sumCombo: document.getElementById('sumCombo'),
+    sumAcc: document.getElementById('sumAcc'),
+    summaryWords: document.getElementById('summaryWords'),
+    mistakesBox: document.getElementById('mistakesBox'),
+    readAllBtn: document.getElementById('readAllBtn'),
+    playAgainBtn: document.getElementById('playAgainBtn'),
+    backMenuBtn: document.getElementById('backMenuBtn')
+  };
+
+  const ctx = dom.canvas.getContext('2d');
+  let bgCanvas = document.createElement('canvas');
+  let bgCtx = bgCanvas.getContext('2d');
+
+  const state = {
+    phase: 'menu', // menu | playing | paused | summary
+    selectedMode: 'campaign', // campaign | food | verbs | feelings | nature
+    selectedSpeed: 'normal', // easy | normal | fast
+    stageIndex: 0,
+    categoryId: 'food',
+    timeLeft: 60,
+    lives: 3,
+    score: 0,
+    combo: 0,
+    bestCombo: 0,
+    nextFrenzyCombo: 5,
+    frenzyTime: 0,
+    frenzyDuration: 7.0,
+    stagePauseTime: 0,
+    spawnTimer: 0.4,
+    sfxOn: true,
+    voiceOn: true,
+    bestScore: Number(localStorage.getItem(STORAGE_KEY) || 0) || 0,
+    slicedCount: 0,
+    bombHits: 0,
+    slicedWordMap: new Map(), // key -> { word, zh, icon, count, category }
+    mistakes: [], // { word, zh, reason }
+    // Visual & FX
+    width: window.innerWidth,
+    height: window.innerHeight,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+    shake: 0,
+    damageFlash: 0,
+    frenzyGlow: 0,
+    toastTimer: 0,
+    readAllTimer: null,
+    // Entities
+    targets: [],
+    halves: [],
+    particles: [],
+    splatters: [],
+    slashFlashes: [],
+    floatTexts: [],
+    petals: [],
+    // Swipe input
+    pointerDown: false,
+    pointerId: null,
+    trail: [], // { x, y, t }
+    multiSliceWindow: [], // { t, x, y }
+    wordBag: [],
+    distractorBag: []
+  };
+
+  dom.startBestScore.textContent = state.bestScore.toLocaleString();
+
+  /* ==========================================================================
+     4. DOJO WOODEN BACKDROP RENDERER (CACHED HIGH-DPI OFFSCREEN)
+     ========================================================================== */
+  function buildDojoBackdrop() {
+    const w = state.width;
+    const h = state.height;
+    const dpr = state.dpr;
+    bgCanvas.width = Math.max(1, Math.floor(w * dpr));
+    bgCanvas.height = Math.max(1, Math.floor(h * dpr));
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Base rich cedar wood gradient
+    const baseGrad = bgCtx.createLinearGradient(0, 0, 0, h);
+    baseGrad.addColorStop(0, '#3a2214');
+    baseGrad.addColorStop(0.45, '#51301c');
+    baseGrad.addColorStop(1, '#2b180d');
+    bgCtx.fillStyle = baseGrad;
+    bgCtx.fillRect(0, 0, w, h);
+
+    // Horizontal Japanese cedar planks
+    const plankCount = Math.max(6, Math.round(h / 108));
+    const plankH = h / plankCount;
+
+    for (let i = 0; i < plankCount; i++) {
+      const y = i * plankH;
+      const shade = (i % 2 === 0 ? 1 : -1) * 7 + ((i * 19) % 11 - 5);
+      const r = Math.min(110, Math.max(48, 80 + shade));
+      const g = Math.min(72, Math.max(28, 48 + Math.round(shade * 0.6)));
+      const b = Math.min(44, Math.max(16, 27 + Math.round(shade * 0.35)));
+
+      const pGrad = bgCtx.createLinearGradient(0, y, 0, y + plankH);
+      pGrad.addColorStop(0, `rgb(${r + 8}, ${g + 5}, ${b + 3})`);
+      pGrad.addColorStop(0.5, `rgb(${r}, ${g}, ${b})`);
+      pGrad.addColorStop(1, `rgb(${Math.max(16, r - 14)}, ${Math.max(10, g - 10)}, ${Math.max(6, b - 7)})`);
+      bgCtx.fillStyle = pGrad;
+      bgCtx.fillRect(0, y, w, plankH);
+
+      // Subtle wood grain waves
+      bgCtx.save();
+      bgCtx.beginPath();
+      bgCtx.rect(0, y, w, plankH);
+      bgCtx.clip();
+
+      const grainLines = 7;
+      for (let gIdx = 0; gIdx < grainLines; gIdx++) {
+        const gy = y + ((gIdx + 0.5) / grainLines) * plankH;
+        const amp = 2 + ((i * 3 + gIdx * 7) % 5);
+        const freq = 0.0045 + ((gIdx % 3) * 0.0018);
+        const phase = i * 1.9 + gIdx * 1.1;
+        bgCtx.beginPath();
+        for (let x = 0; x <= w; x += 28) {
+          const yy = gy + Math.sin(x * freq + phase) * amp + Math.cos(x * freq * 0.45) * (amp * 0.5);
+          if (x === 0) bgCtx.moveTo(x, yy);
+          else bgCtx.lineTo(x, yy);
+        }
+        bgCtx.strokeStyle = gIdx % 2 === 0 ? 'rgba(22, 11, 5, 0.16)' : 'rgba(255, 200, 130, 0.045)';
+        bgCtx.lineWidth = 1.2 + (gIdx % 2) * 0.7;
+        bgCtx.stroke();
+      }
+      bgCtx.restore();
+
+      // Plank seam shadow & highlight
+      bgCtx.fillStyle = 'rgba(15, 7, 3, 0.58)';
+      bgCtx.fillRect(0, y, w, 2.2);
+      bgCtx.fillStyle = 'rgba(255, 210, 145, 0.07)';
+      bgCtx.fillRect(0, y + 2.2, w, 1.2);
+    }
+
+    // Vertical wooden dojo pillars on left & right edges
+    const pillarW = Math.max(18, Math.min(34, w * 0.025));
+    const drawPillar = (x) => {
+      const pg = bgCtx.createLinearGradient(x, 0, x + pillarW, 0);
+      pg.addColorStop(0, '#1a0e07');
+      pg.addColorStop(0.5, '#341d10');
+      pg.addColorStop(1, '#140a05');
+      bgCtx.fillStyle = pg;
+      bgCtx.fillRect(x, 0, pillarW, h);
+    };
+    drawPillar(0);
+    drawPillar(w - pillarW);
+
+    // Subtle burned-in dojo crest watermark in center
+    bgCtx.save();
+    bgCtx.translate(w * 0.5, h * 0.54);
+    const crestR = Math.min(w, h) * 0.17;
+    bgCtx.strokeStyle = 'rgba(20, 10, 5, 0.22)';
+    bgCtx.lineWidth = Math.max(4, crestR * 0.06);
+    bgCtx.beginPath();
+    bgCtx.arc(0, 0, crestR, 0, Math.PI * 2);
+    bgCtx.stroke();
+
+    bgCtx.lineWidth = Math.max(2, crestR * 0.025);
+    bgCtx.beginPath();
+    bgCtx.arc(0, 0, crestR * 0.84, 0, Math.PI * 2);
+    bgCtx.stroke();
+
+    bgCtx.fillStyle = 'rgba(20, 10, 5, 0.18)';
+    bgCtx.font = `900 ${Math.round(crestR * 0.78)}px "PingFang SC", "Hiragino Sans GB", serif`;
+    bgCtx.textAlign = 'center';
+    bgCtx.textBaseline = 'middle';
+    bgCtx.fillText('刃', 0, crestR * 0.04);
+    bgCtx.restore();
+
+    // Warm golden lantern glows from top-left and top-right
+    const lanternGlow = (lx, ly, rad) => {
+      const g = bgCtx.createRadialGradient(lx, ly, 4, lx, ly, rad);
+      g.addColorStop(0, 'rgba(255, 214, 118, 0.26)');
+      g.addColorStop(0.35, 'rgba(255, 168, 64, 0.12)');
+      g.addColorStop(1, 'rgba(255, 140, 30, 0)');
+      bgCtx.fillStyle = g;
+      bgCtx.fillRect(0, 0, w, h);
+    };
+    lanternGlow(w * 0.14, h * 0.14, Math.max(w, h) * 0.42);
+    lanternGlow(w * 0.86, h * 0.14, Math.max(w, h) * 0.42);
+
+    // Cozy warm vignette around edges
+    const vig = bgCtx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.76);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(10, 4, 2, 0.55)');
+    bgCtx.fillStyle = vig;
+    bgCtx.fillRect(0, 0, w, h);
+  }
+
+  function initPetals() {
+    state.petals = [];
+    const count = 16;
+    for (let i = 0; i < count; i++) {
+      state.petals.push({
+        x: Math.random() * state.width,
+        y: Math.random() * state.height,
+        vx: -14 - Math.random() * 18,
+        vy: 12 + Math.random() * 18,
+        size: 3 + Math.random() * 4.5,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 1.8,
+        alpha: 0.12 + Math.random() * 0.18,
+        warm: Math.random() > 0.35
+      });
+    }
+  }
+
+  function handleResize() {
+    state.width = window.innerWidth;
+    state.height = window.innerHeight;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dom.canvas.width = Math.max(1, Math.floor(state.width * state.dpr));
+    dom.canvas.height = Math.max(1, Math.floor(state.height * state.dpr));
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    buildDojoBackdrop();
+  }
+
+  window.addEventListener('resize', handleResize);
+  handleResize();
+  initPetals();
+
+  /* ==========================================================================
+     5. WORD BAG & TARGET SPAWNING
+     ========================================================================== */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function resetBags() {
+    const cat = CATEGORIES[state.categoryId];
+    state.wordBag = shuffle(cat.targets);
+    state.distractorBag = shuffle(cat.distractors);
+  }
+
+  function nextTargetItem() {
+    const cat = CATEGORIES[state.categoryId];
+    if (!state.wordBag.length) state.wordBag = shuffle(cat.targets);
+    return state.wordBag.pop();
+  }
+
+  function nextDistractorItem() {
+    const cat = CATEGORIES[state.categoryId];
+    if (!state.distractorBag.length) state.distractorBag = shuffle(cat.distractors);
+    return state.distractorBag.pop();
+  }
+
+  function measureTileSize(word, showGloss) {
+    const compact = state.width < 640;
+    const fontSize = compact ? 20 : 25;
+    ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    const textW = ctx.measureText(word).width;
+    const padX = compact ? 52 : 66;
+    const w = Math.max(compact ? 128 : 158, Math.min(compact ? 198 : 244, Math.ceil(textW + padX)));
+    const h = compact ? (showGloss ? 64 : 56) : (showGloss ? 74 : 64);
+    return { w, h, fontSize };
+  }
+
+  function spawnWave(isFrenzy) {
+    const preset = SPEED_PRESETS[state.selectedSpeed];
+    const activeCount = state.targets.length;
+    if (!isFrenzy && activeCount >= preset.maxOnScreen) return;
+
+    const count = isFrenzy
+      ? (Math.random() < 0.45 ? 2 : 1)
+      : (Math.random() < 0.34 && activeCount <= preset.maxOnScreen - 2 ? 2 : 1);
+
+    let bombSpawnedInWave = false;
+    const hudSafeTop = state.width < 960 ? 128 : 96;
+
+    for (let i = 0; i < count; i++) {
+      const isBomb = !isFrenzy && !bombSpawnedInWave && Math.random() < preset.bombChance;
+      if (isBomb) bombSpawnedInWave = true;
+
+      const data = isBomb ? nextDistractorItem() : nextTargetItem();
+      const showGloss = !isBomb && preset.showGloss;
+      const { w, h, fontSize } = measureTileSize(data.word, showGloss);
+
+      const margin = Math.max(w * 0.62, 68);
+      const spawnX = margin + Math.random() * Math.max(40, state.width - margin * 2);
+      const spawnY = state.height + h * 0.65 + i * 24;
+
+      // Peak height comfortably inside playable middle-upper zone
+      const minApexY = hudSafeTop + h * 0.65;
+      const maxApexY = Math.max(minApexY + 60, state.height * 0.46);
+      const apexY = minApexY + Math.random() * (maxApexY - minApexY);
+      const travelY = Math.max(200, spawnY - apexY);
+
+      const g = isFrenzy ? preset.gravity * 0.78 : preset.gravity;
+      const vy = -Math.sqrt(2 * g * travelY);
+
+      // Horizontal drift aims gently toward opposite side of screen center
+      const centerBias = (state.width * 0.5 - spawnX) * (0.36 + Math.random() * 0.32);
+      const randVx = (Math.random() - 0.5) * 140;
+      const vx = Math.max(-280, Math.min(280, centerBias + randVx));
+
+      state.targets.push({
+        id: Math.random().toString(36).slice(2),
+        isBomb,
+        word: data.word,
+        zh: data.zh,
+        icon: data.icon,
+        reason: data.reason || '',
+        color: isBomb ? ['#372529', '#1c1215'] : data.color,
+        juice: isBomb ? '#ef4444' : data.juice,
+        x: spawnX,
+        y: spawnY,
+        vx,
+        vy,
+        g,
+        w,
+        h,
+        fontSize,
+        showGloss,
+        rot: (Math.random() - 0.5) * 0.16,
+        vrot: (Math.random() - 0.5) * 0.32,
+        age: 0,
+        frenzyBonus: isFrenzy,
+        sparkTimer: 0
+      });
+    }
+  }
+
+  /* ==========================================================================
+     6. SLICING, SPLITTING HALVES & JUICY FX
+     ========================================================================== */
+  function showToast(text, kind = 'stage', duration = 2.4) {
+    dom.toastBanner.textContent = text;
+    dom.toastBanner.className = `toast-banner ${kind} show`;
+    state.toastTimer = duration;
+  }
+
+  function addSplatter(x, y, color) {
+    const blobs = [];
+    const n = 5 + Math.floor(Math.random() * 5);
+    for (let i = 0; i < n; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = (i === 0 ? 0 : 12 + Math.random() * 34);
+      blobs.push({
+        dx: Math.cos(ang) * dist,
+        dy: Math.sin(ang) * dist,
+        r: i === 0 ? (18 + Math.random() * 14) : (4 + Math.random() * 10)
+      });
+    }
+    state.splatters.push({ x, y, color, blobs, life: 4.5, maxLife: 4.5 });
+    if (state.splatters.length > 18) state.splatters.shift();
+  }
+
+  function spawnJuiceBurst(x, y, color, count = 20, speedScale = 1) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (110 + Math.random() * 340) * speedScale;
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 60,
+        r: 2.5 + Math.random() * 5.2,
+        color,
+        g: 620,
+        life: 0.45 + Math.random() * 0.42,
+        maxLife: 0.85,
+        kind: 'juice'
+      });
+    }
+  }
+
+  function spawnBombExplosion(x, y) {
+    // Fiery sparks
+    for (let i = 0; i < 24; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 160 + Math.random() * 400;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        r: 3 + Math.random() * 4.5,
+        color: i % 2 === 0 ? '#fbbf24' : '#ef4444',
+        g: 360,
+        life: 0.4 + Math.random() * 0.35,
+        maxLife: 0.75,
+        kind: 'spark'
+      });
+    }
+    // Smoke clouds
+    for (let i = 0; i < 16; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 40 + Math.random() * 160;
+      state.particles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 45,
+        r: 14 + Math.random() * 20,
+        color: i % 3 === 0 ? '#57534e' : '#292524',
+        g: -45,
+        life: 0.65 + Math.random() * 0.45,
+        maxLife: 1.1,
+        kind: 'smoke'
+      });
+    }
+    // Shockwave
+    state.slashFlashes.push({
+      x, y,
+      angle: 0,
+      len: 120,
+      color: '#ef4444',
+      life: 0.34,
+      maxLife: 0.34,
+      ring: true
+    });
+  }
+
+  function createSplitHalves(target, slashAngle) {
+    const perpX = -Math.sin(slashAngle);
+    const perpY = Math.cos(slashAngle);
+
+    [-1, 1].forEach((side) => {
+      state.halves.push({
+        x: target.x + perpX * side * 6,
+        y: target.y + perpY * side * 6,
+        vx: target.vx + perpX * side * (130 + Math.random() * 75),
+        vy: Math.min(target.vy, -80) + perpY * side * 90 - 40,
+        g: target.g * 1.12,
+        w: target.w,
+        h: target.h,
+        fontSize: target.fontSize,
+        word: target.word,
+        zh: target.zh,
+        icon: target.icon,
+        color: target.color,
+        juice: target.juice,
+        showGloss: target.showGloss,
+        rot: target.rot,
+        vrot: side * (3.6 + Math.random() * 2.4),
+        cutAngle: slashAngle - target.rot,
+        side,
+        life: 1.25,
+        maxLife: 1.25
+      });
+    });
+  }
+
+  function addFloatText(x, y, text, subtext, color = '#ffe28a', scale = 1) {
+    state.floatTexts.push({
+      x: Math.max(90, Math.min(state.width - 90, x)),
+      y: Math.max(96, Math.min(state.height - 60, y)),
+      vy: -78,
+      text,
+      subtext: subtext || '',
+      color,
+      scale,
+      life: 1.05,
+      maxLife: 1.05
+    });
+  }
+
+  function sliceTarget(target, slashAngle) {
+    if (target.isBomb) {
+      // Wrong-category bomb sliced!
+      state.bombHits += 1;
+      state.lives = Math.max(0, state.lives - 1);
+      state.combo = 0;
+      state.frenzyTime = 0;
+      state.shake = 18;
+      state.damageFlash = 0.72;
+
+      spawnBombExplosion(target.x, target.y);
+      AudioEngine.playBomb();
+      addFloatText(target.x, target.y - 10, '💥 错切 -1 ❤️', `${target.word} · ${target.zh}`, '#fca5a5', 1.12);
+      showToast(`💥 "${target.word}" (${target.zh}) — ${target.reason}`, 'danger', 3.1);
+
+      state.mistakes.push({
+        word: target.word,
+        zh: target.zh,
+        reason: target.reason
+      });
+
+      updateHUD();
+
+      if (state.lives <= 0) {
+        finishRound(false);
+      }
+      return;
+    }
+
+    // Valid target sliced!
+    const preset = SPEED_PRESETS[state.selectedSpeed];
+    state.slicedCount += 1;
+    state.combo += 1;
+    if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+
+    const inFrenzy = state.frenzyTime > 0 || target.frenzyBonus;
+    const basePts = 100;
+    const comboBonus = Math.min(100, (state.combo - 1) * 10);
+    const pts = Math.round((basePts + comboBonus) * preset.scoreMult * (inFrenzy ? 2 : 1));
+    state.score += pts;
+
+    // Record word for summary TTS review
+    const key = `${state.categoryId}:${target.word}`;
+    if (state.slicedWordMap.has(key)) {
+      state.slicedWordMap.get(key).count += 1;
+    } else {
+      state.slicedWordMap.set(key, {
+        word: target.word,
+        zh: target.zh,
+        icon: target.icon,
+        count: 1,
+        category: CATEGORIES[state.categoryId].name
+      });
+    }
+
+    // Visual juice
+    createSplitHalves(target, slashAngle);
+    addSplatter(target.x, target.y, target.juice);
+    spawnJuiceBurst(target.x, target.y, target.juice, inFrenzy ? 26 : 19, inFrenzy ? 1.15 : 1);
+    if (inFrenzy) spawnJuiceBurst(target.x, target.y, '#ffe28a', 8, 1.2);
+
+    state.slashFlashes.push({
+      x: target.x,
+      y: target.y,
+      angle: slashAngle,
+      len: Math.max(target.w, target.h) * 1.45,
+      color: inFrenzy ? '#ffe28a' : '#7ef9ff',
+      life: 0.22,
+      maxLife: 0.22,
+      ring: false
+    });
+
+    addFloatText(
+      target.x,
+      target.y - 12,
+      `+${pts}`,
+      `${target.word} · ${target.zh}`,
+      inFrenzy ? '#ffe28a' : '#ffffff',
+      inFrenzy ? 1.12 : 1
+    );
+
+    AudioEngine.playSlice(state.combo);
+    Voice.speak(target.word);
+
+    // Multi-slice detection (within 180ms)
+    const now = performance.now();
+    state.multiSliceWindow = state.multiSliceWindow.filter(m => now - m.t <= 190);
+    state.multiSliceWindow.push({ t: now, x: target.x, y: target.y });
+
+    if (state.multiSliceWindow.length >= 2) {
+      const mCount = state.multiSliceWindow.length;
+      const bonus = mCount * 50;
+      state.score += bonus;
+      const label = mCount === 2 ? '⚡ DOUBLE SLICE!' : (mCount === 3 ? '⚡ 3x BLITZ!' : `🔥 ${mCount}x ULTRA BLITZ!`);
+      addFloatText(target.x, target.y - 54, `${label} +${bonus}`, '', '#5ce1e6', 1.24);
+      AudioEngine.playMultiSlice(mCount);
+      state.shake = Math.max(state.shake, 5);
+    }
+
+    // Frenzy trigger at 5-combo (and every +10 combo thereafter)
+    if (state.frenzyTime <= 0 && state.combo >= state.nextFrenzyCombo) {
+      triggerFrenzy();
+      state.nextFrenzyCombo = state.combo + 10;
+    }
+
+    updateHUD();
+  }
+
+  function triggerFrenzy() {
+    state.frenzyTime = state.frenzyDuration;
+    state.frenzyGlow = 1;
+    // Clear existing bombs on screen with harmless sparkle poof so Frenzy is 100% safe!
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      if (t.isBomb) {
+        spawnJuiceBurst(t.x, t.y, '#ffe28a', 10, 0.7);
+        state.targets.splice(i, 1);
+      }
+    }
+    AudioEngine.playFrenzyStart();
+    showToast('🍉 狂热果雨 FRENZY! 无炸弹 · 双倍得分！', 'frenzy', 3.0);
+    dom.categoryBanner.classList.add('frenzy');
+    dom.frenzyMeter.classList.add('active');
+  }
+
+  /* ==========================================================================
+     7. GEOMETRY HIT TESTING (SWIPE SEGMENT + SINGLE CLICK/TAP)
+     ========================================================================== */
+  function pointInRotatedBox(px, py, target, pad = 10) {
+    const dx = px - target.x;
+    const dy = py - target.y;
+    const c = Math.cos(-target.rot);
+    const s = Math.sin(-target.rot);
+    const lx = dx * c - dy * s;
+    const ly = dx * s + dy * c;
+    return Math.abs(lx) <= target.w * 0.5 + pad && Math.abs(ly) <= target.h * 0.5 + pad;
+  }
+
+  function segmentHitsTarget(x1, y1, x2, y2, target) {
+    // Quick bounding radius reject
+    const rad = Math.hypot(target.w * 0.5, target.h * 0.5) + 12;
+    const minX = Math.min(x1, x2) - rad;
+    const maxX = Math.max(x1, x2) + rad;
+    const minY = Math.min(y1, y2) - rad;
+    const maxY = Math.max(y1, y2) + rad;
+    if (target.x < minX || target.x > maxX || target.y < minY || target.y > maxY) return false;
+
+    // Sample points along segment for exact rotated-rect hit
+    const dist = Math.hypot(x2 - x1, y2 - y1);
+    const steps = Math.max(2, Math.ceil(dist / 12));
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const sx = x1 + (x2 - x1) * t;
+      const sy = y1 + (y2 - y1) * t;
+      if (pointInRotatedBox(sx, sy, target, 8)) return true;
+    }
+    return false;
+  }
+
+  function checkSwipeSegment(x1, y1, x2, y2) {
+    if (state.phase !== 'playing') return;
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const hitTargets = [];
+
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const target = state.targets[i];
+      if (segmentHitsTarget(x1, y1, x2, y2, target)) {
+        hitTargets.push(target);
+        state.targets.splice(i, 1);
+      }
+    }
+
+    for (const t of hitTargets) {
+      if (state.phase !== 'playing') break;
+      sliceTarget(t, angle);
+    }
+  }
+
+  function checkDirectTap(x, y) {
+    if (state.phase !== 'playing') return;
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const target = state.targets[i];
+      if (pointInRotatedBox(x, y, target, 14)) {
+        state.targets.splice(i, 1);
+        const angle = -Math.PI * 0.22 + (Math.random() - 0.5) * 0.3;
+        // Add a brief stylized katana trail across the tapped target
+        const now = performance.now();
+        const span = 62;
+        state.trail.push(
+          { x: x - Math.cos(angle) * span, y: y - Math.sin(angle) * span, t: now - 30 },
+          { x, y, t: now - 12 },
+          { x: x + Math.cos(angle) * span, y: y + Math.sin(angle) * span, t: now }
+        );
+        AudioEngine.playWhoosh(0.95);
+        sliceTarget(target, angle);
+        return;
+      }
+    }
+  }
+
+  /* ==========================================================================
+     8. POINTER EVENTS (MOUSE + TOUCH)
+     ========================================================================== */
+  function getCanvasPos(e) {
+    const rect = dom.canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  dom.canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase !== 'playing') return;
+    AudioEngine.ensure();
+    state.pointerDown = true;
+    state.pointerId = e.pointerId;
+    if (dom.canvas.setPointerCapture) {
+      try { dom.canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+    const p = getCanvasPos(e);
+    state.trail = [{ x: p.x, y: p.y, t: performance.now() }];
+    // Allow effortless single tap/click to slice immediately!
+    checkDirectTap(p.x, p.y);
+  });
+
+  dom.canvas.addEventListener('pointermove', (e) => {
+    if (!state.pointerDown || e.pointerId !== state.pointerId) return;
+    if (state.phase !== 'playing') return;
+    const p = getCanvasPos(e);
+    const now = performance.now();
+    const prev = state.trail.length ? state.trail[state.trail.length - 1] : null;
+    if (prev) {
+      const dist = Math.hypot(p.x - prev.x, p.y - prev.y);
+      if (dist < 3) return;
+      if (dist > 22) AudioEngine.playWhoosh(Math.min(1.5, dist / 35));
+      checkSwipeSegment(prev.x, prev.y, p.x, p.y);
+    }
+    state.trail.push({ x: p.x, y: p.y, t: now });
+    if (state.trail.length > 26) state.trail.shift();
+  });
+
+  function endPointer(e) {
+    if (state.pointerId !== null && e.pointerId !== state.pointerId) return;
+    state.pointerDown = false;
+    state.pointerId = null;
+  }
+
+  dom.canvas.addEventListener('pointerup', endPointer);
+  dom.canvas.addEventListener('pointercancel', endPointer);
+
+  /* ==========================================================================
+     9. GAME FLOW (START, STAGES, PAUSE, SUMMARY)
+     ========================================================================== */
+  function setCategory(catId) {
+    state.categoryId = catId;
+    const cat = CATEGORIES[catId];
+    dom.catName.textContent = `${cat.icon} ${cat.name}`;
+    dom.catEn.textContent = cat.en;
+    if (state.selectedMode === 'campaign') {
+      dom.stagePill.textContent = `第 ${state.stageIndex + 1}/4 关`;
+    } else {
+      dom.stagePill.textContent = `60秒街机 · ${SPEED_PRESETS[state.selectedSpeed].label}`;
+    }
+    resetBags();
+  }
+
+  function updateHUD() {
+    dom.scoreVal.textContent = state.score.toLocaleString();
+    dom.comboVal.textContent = state.combo > 0 ? `🔥 ${state.combo}` : '0';
+    const sec = Math.max(0, Math.ceil(state.timeLeft));
+    dom.timerVal.textContent = `${sec}s`;
+    dom.timerPill.classList.toggle('urgent', state.phase === 'playing' && sec <= 10 && sec > 0);
+
+    const hearts = dom.livesBox.querySelectorAll('.heart');
+    hearts.forEach((h, i) => {
+      h.classList.toggle('lost', i >= state.lives);
+    });
+  }
+
+  function startGame() {
+    AudioEngine.ensure();
+    clearReadAll();
+    Voice.stop();
+
+    state.phase = 'playing';
+    state.stageIndex = 0;
+    state.lives = 3;
+    state.score = 0;
+    state.combo = 0;
+    state.bestCombo = 0;
+    state.nextFrenzyCombo = 5;
+    state.frenzyTime = 0;
+    state.frenzyGlow = 0;
+    state.stagePauseTime = 0;
+    state.spawnTimer = 0.45;
+    state.slicedCount = 0;
+    state.bombHits = 0;
+    state.slicedWordMap.clear();
+    state.mistakes = [];
+    state.targets = [];
+    state.halves = [];
+    state.particles = [];
+    state.splatters = [];
+    state.slashFlashes = [];
+    state.floatTexts = [];
+    state.trail = [];
+    state.multiSliceWindow = [];
+    state.shake = 0;
+    state.damageFlash = 0;
+
+    if (state.selectedMode === 'campaign') {
+      state.timeLeft = 30;
+      setCategory(CAMPAIGN_ORDER[0]);
+      showToast(`⚔️ 第 1 关开始：切「${CATEGORIES[CAMPAIGN_ORDER[0]].icon} ${CATEGORIES[CAMPAIGN_ORDER[0]].name}」`, 'stage', 2.4);
+    } else {
+      state.timeLeft = 60;
+      setCategory(state.selectedMode);
+      const c = CATEGORIES[state.selectedMode];
+      showToast(`⚔️ 开始！切「${c.icon} ${c.name}」避开炸弹词！`, 'stage', 2.3);
+    }
+
+    dom.categoryBanner.classList.remove('frenzy');
+    dom.frenzyMeter.classList.remove('active');
+    dom.startOverlay.classList.add('hidden');
+    dom.pauseOverlay.classList.add('hidden');
+    dom.summaryOverlay.classList.add('hidden');
+    updateHUD();
+  }
+
+  function advanceCampaignStage() {
+    state.stageIndex += 1;
+    if (state.stageIndex >= CAMPAIGN_ORDER.length) {
+      finishRound(true);
+      return;
+    }
+
+    // Stage clear bonus + heal 1 life up to 3
+    AudioEngine.playStageClear();
+    state.score += 200;
+    if (state.lives < 3) state.lives += 1;
+    state.targets = [];
+    state.frenzyTime = 0;
+    dom.categoryBanner.classList.remove('frenzy');
+    dom.frenzyMeter.classList.remove('active');
+
+    const nextCatId = CAMPAIGN_ORDER[state.stageIndex];
+    state.timeLeft = 30;
+    state.stagePauseTime = 1.65;
+    setCategory(nextCatId);
+
+    const cat = CATEGORIES[nextCatId];
+    showToast(`🎉 过关 +200！下一关：${cat.icon} ${cat.name} (${cat.en})`, 'stage', 2.8);
+    updateHUD();
+  }
+
+  function finishRound(survived) {
+    state.phase = 'summary';
+    state.frenzyTime = 0;
+    dom.categoryBanner.classList.remove('frenzy');
+    dom.frenzyMeter.classList.remove('active');
+    dom.pauseOverlay.classList.add('hidden');
+
+    const isNewBest = state.score > state.bestScore;
+    if (isNewBest) {
+      state.bestScore = state.score;
+      try { localStorage.setItem(STORAGE_KEY, String(state.bestScore)); } catch (_) {}
+      dom.startBestScore.textContent = state.bestScore.toLocaleString();
+    }
+
+    const totalAttempts = state.slicedCount + state.bombHits;
+    const acc = totalAttempts > 0 ? Math.round((state.slicedCount / totalAttempts) * 100) : 100;
+
+    // Rank calculation
+    let rank = 'C';
+    let rTitle = '道场学徒';
+    if (state.score >= 3200 && acc >= 85) { rank = 'S'; rTitle = '剑道宗师'; }
+    else if (state.score >= 2000 && acc >= 75) { rank = 'A'; rTitle = '疾风剑豪'; }
+    else if (state.score >= 1000) { rank = 'B'; rTitle = '敏锐忍者'; }
+
+    dom.summaryTitle.textContent = survived
+      ? (state.selectedMode === 'campaign' ? '🏆 4大主题全通！' : '🎉 时间到 · 修行完成！')
+      : '💥 生命耗尽 · 稍后再战！';
+    dom.summarySubtitle.textContent = state.slicedWordMap.size > 0
+      ? `本局共掌握 ${state.slicedWordMap.size} 个不同英文单词，点击任意卡片重听英语发音。`
+      : '本局还没切到目标词，再来一局试试看！';
+
+    dom.rankLetter.textContent = rank;
+    dom.rankTitle.textContent = rTitle;
+    dom.sumScore.innerHTML = `${state.score.toLocaleString()}${isNewBest ? '<span class="new-best-tag">NEW</span>' : ''}`;
+    dom.sumSliced.textContent = String(state.slicedCount);
+    dom.sumCombo.textContent = `x${state.bestCombo}`;
+    dom.sumAcc.textContent = `${acc}%`;
+
+    // Render sliced words grid (clickable for English TTS)
+    dom.summaryWords.innerHTML = '';
+    const words = Array.from(state.slicedWordMap.values());
+    if (!words.length) {
+      const empty = document.createElement('div');
+      empty.style.cssText = 'grid-column: 1 / -1; text-align:center; padding:18px; color:var(--muted); font-size:13px;';
+      empty.textContent = '暂无切中记录 — 下局看到目标分类的单词果断挥刀！';
+      dom.summaryWords.appendChild(empty);
+      dom.readAllBtn.disabled = true;
+      dom.readAllBtn.style.opacity = '0.45';
+    } else {
+      dom.readAllBtn.disabled = false;
+      dom.readAllBtn.style.opacity = '1';
+      words.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'word-chip';
+        btn.dataset.word = item.word;
+        btn.innerHTML = `
+          <span class="wc-ico">${item.icon}</span>
+          <span class="wc-text">
+            <span class="wc-en"><span>${item.word}</span>${item.count > 1 ? `<span class="wc-cnt">×${item.count}</span>` : ''}</span>
+            <span class="wc-zh">${item.zh} · 🔊</span>
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          clearReadAll();
+          highlightChip(btn);
+          Voice.speak(item.word, true);
+        });
+        dom.summaryWords.appendChild(btn);
+      });
+    }
+
+    // Mistakes review box
+    if (state.mistakes.length > 0) {
+      const unique = [];
+      const seen = new Set();
+      for (const m of state.mistakes) {
+        if (!seen.has(m.word)) {
+          seen.add(m.word);
+          unique.push(m);
+        }
+      }
+      dom.mistakesBox.innerHTML = `<strong>💣 错切炸弹复盘：</strong> ` +
+        unique.map(m => `<span><b>${m.word}</b>(${m.zh}) — ${m.reason}</span>`).join(' ｜ ');
+      dom.mistakesBox.classList.remove('hidden');
+    } else {
+      dom.mistakesBox.classList.add('hidden');
+    }
+
+    if (survived) AudioEngine.playStageClear();
+    dom.summaryOverlay.classList.remove('hidden');
+  }
+
+  function highlightChip(chipEl) {
+    dom.summaryWords.querySelectorAll('.word-chip.speaking').forEach(el => el.classList.remove('speaking'));
+    chipEl.classList.add('speaking');
+    setTimeout(() => chipEl.classList.remove('speaking'), 900);
+  }
+
+  function clearReadAll() {
+    if (state.readAllTimer) {
+      clearTimeout(state.readAllTimer);
+      state.readAllTimer = null;
+    }
+  }
+
+  function togglePause() {
+    if (state.phase === 'playing') {
+      state.phase = 'paused';
+      dom.pauseOverlay.classList.remove('hidden');
+    } else if (state.phase === 'paused') {
+      state.phase = 'playing';
+      dom.pauseOverlay.classList.add('hidden');
+    }
+  }
+
+  function showMenu() {
+    clearReadAll();
+    Voice.stop();
+    state.phase = 'menu';
+    state.targets = [];
+    state.halves = [];
+    state.frenzyTime = 0;
+    dom.categoryBanner.classList.remove('frenzy');
+    dom.frenzyMeter.classList.remove('active');
+    dom.pauseOverlay.classList.add('hidden');
+    dom.summaryOverlay.classList.add('hidden');
+    dom.startOverlay.classList.remove('hidden');
+    dom.stagePill.textContent = '准备就绪';
+  }
+
+  /* ==========================================================================
+     10. UI EVENT BINDINGS
+     ========================================================================== */
+  dom.modeGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.mode-option');
+    if (!btn) return;
+    dom.modeGrid.querySelectorAll('.mode-option').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.selectedMode = btn.dataset.mode;
+    const previewCat = state.selectedMode === 'campaign' ? 'food' : state.selectedMode;
+    const cat = CATEGORIES[previewCat];
+    dom.catName.textContent = `${cat.icon} ${cat.name}`;
+    dom.catEn.textContent = cat.en;
+  });
+
+  dom.speedRow.addEventListener('click', (e) => {
+    const btn = e.target.closest('.speed-btn');
+    if (!btn) return;
+    dom.speedRow.querySelectorAll('.speed-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.selectedSpeed = btn.dataset.speed;
+  });
+
+  dom.startBtn.addEventListener('click', startGame);
+  dom.playAgainBtn.addEventListener('click', startGame);
+  dom.backMenuBtn.addEventListener('click', showMenu);
+  dom.pauseBtn.addEventListener('click', togglePause);
+  dom.resumeBtn.addEventListener('click', togglePause);
+  dom.pauseRestartBtn.addEventListener('click', startGame);
+  dom.pauseMenuBtn.addEventListener('click', showMenu);
+
+  dom.sfxBtn.addEventListener('click', () => {
+    state.sfxOn = !state.sfxOn;
+    dom.sfxBtn.textContent = state.sfxOn ? '🔊' : '🔇';
+    dom.sfxBtn.classList.toggle('off', !state.sfxOn);
+  });
+
+  dom.voiceBtn.addEventListener('click', () => {
+    state.voiceOn = !state.voiceOn;
+    dom.voiceBtn.classList.toggle('off', !state.voiceOn);
+    if (!state.voiceOn) Voice.stop();
+  });
+
+  dom.readAllBtn.addEventListener('click', () => {
+    clearReadAll();
+    const chips = Array.from(dom.summaryWords.querySelectorAll('.word-chip'));
+    if (!chips.length) return;
+    let idx = 0;
+    const step = () => {
+      if (state.phase !== 'summary' || idx >= chips.length) return;
+      const chip = chips[idx++];
+      chip.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      highlightChip(chip);
+      Voice.speak(chip.dataset.word, true);
+      state.readAllTimer = setTimeout(step, 1050);
+    };
+    step();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Escape' || e.code === 'Space') {
+      if (state.phase === 'playing' || state.phase === 'paused') {
+        e.preventDefault();
+        togglePause();
+      }
+    } else if (e.code === 'Enter' && state.phase === 'menu') {
+      startGame();
+    }
+  });
+
+  /* ==========================================================================
+     11. DRAWING HELPERS (ROUNDED TARGETS, HALVES, BOMBS, KATANA TRAIL)
+     ========================================================================== */
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function drawTokenBody(c, obj, isBomb, age) {
+    const hw = obj.w * 0.5;
+    const hh = obj.h * 0.5;
+    const radius = hh * 0.62;
+
+    // Drop shadow
+    c.save();
+    c.shadowColor = isBomb ? 'rgba(0, 0, 0, 0.6)' : 'rgba(18, 8, 3, 0.48)';
+    c.shadowBlur = 16;
+    c.shadowOffsetY = 8;
+
+    // Main juicy pill gradient
+    const grad = c.createLinearGradient(0, -hh, 0, hh);
+    grad.addColorStop(0, obj.color[0]);
+    grad.addColorStop(1, obj.color[1]);
+    roundRectPath(c, -hw, -hh, obj.w, obj.h, radius);
+    c.fillStyle = grad;
+    c.fill();
+    c.restore();
+
+    // Inner fruit rind / metallic rim
+    roundRectPath(c, -hw + 2.5, -hh + 2.5, obj.w - 5, obj.h - 5, Math.max(8, radius - 2.5));
+    c.strokeStyle = isBomb
+      ? `rgba(248, 113, 113, ${0.42 + Math.sin(age * 9) * 0.22})`
+      : 'rgba(255, 255, 255, 0.42)';
+    c.lineWidth = isBomb ? 2.2 : 2.4;
+    c.stroke();
+
+    // Glossy top specular sheen
+    if (!isBomb) {
+      c.save();
+      roundRectPath(c, -hw + 8, -hh + 5, obj.w - 16, hh * 0.62, radius * 0.55);
+      const gloss = c.createLinearGradient(0, -hh + 5, 0, -hh + 5 + hh * 0.62);
+      gloss.addColorStop(0, 'rgba(255, 255, 255, 0.36)');
+      gloss.addColorStop(1, 'rgba(255, 255, 255, 0.02)');
+      c.fillStyle = gloss;
+      c.fill();
+      c.restore();
+    } else {
+      // Subtle iron diagonal hazard texture on bomb token
+      c.save();
+      roundRectPath(c, -hw + 3, -hh + 3, obj.w - 6, obj.h - 6, Math.max(8, radius - 3));
+      c.clip();
+      c.strokeStyle = 'rgba(239, 68, 68, 0.14)';
+      c.lineWidth = 6;
+      for (let sx = -hw - obj.h; sx < hw + obj.h; sx += 20) {
+        c.beginPath();
+        c.moveTo(sx, -hh);
+        c.lineTo(sx + obj.h, hh);
+        c.stroke();
+      }
+      c.restore();
+
+      // Subtle pulsing fuse & glowing spark at top-right corner
+      const fx = hw - 16;
+      const fy = -hh + 2;
+      c.save();
+      c.strokeStyle = '#d6b27c';
+      c.lineWidth = 2.6;
+      c.lineCap = 'round';
+      c.beginPath();
+      c.moveTo(fx, fy);
+      c.quadraticCurveTo(fx + 6, fy - 11, fx + 13, fy - 13);
+      c.stroke();
+
+      const pulse = 0.72 + Math.sin(age * 16) * 0.28;
+      const sparkX = fx + 13;
+      const sparkY = fy - 13;
+      const sg = c.createRadialGradient(sparkX, sparkY, 1, sparkX, sparkY, 13 * pulse);
+      sg.addColorStop(0, 'rgba(255, 252, 210, 0.98)');
+      sg.addColorStop(0.45, 'rgba(251, 146, 60, 0.78)');
+      sg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+      c.fillStyle = sg;
+      c.beginPath();
+      c.arc(sparkX, sparkY, 13 * pulse, 0, Math.PI * 2);
+      c.fill();
+
+      // Tiny star cross spark
+      c.strokeStyle = '#fff9c4';
+      c.lineWidth = 1.6;
+      const rSp = 5.5 * pulse;
+      c.beginPath();
+      c.moveTo(sparkX - rSp, sparkY);
+      c.lineTo(sparkX + rSp, sparkY);
+      c.moveTo(sparkX, sparkY - rSp);
+      c.lineTo(sparkX, sparkY + rSp);
+      c.stroke();
+      c.restore();
+    }
+
+    // Icon badge + crisp English word
+    const iconX = -hw + (obj.h * 0.44);
+    const iconY = obj.showGloss ? -4 : 1;
+    c.font = `${Math.round(obj.fontSize * 1.05)}px "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText(obj.icon, iconX, iconY);
+
+    const textCenterX = (-hw + obj.h * 0.78 + hw - 12) * 0.5;
+    const textY = obj.showGloss ? -8 : 1;
+    c.font = `900 ${obj.fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.lineWidth = 4;
+    c.strokeStyle = 'rgba(20, 8, 4, 0.58)';
+    c.strokeText(obj.word, textCenterX, textY);
+    c.fillStyle = isBomb ? '#ffe4e6' : '#ffffff';
+    c.fillText(obj.word, textCenterX, textY);
+
+    // Subtle Chinese gloss on Easy mode
+    if (obj.showGloss && obj.zh) {
+      c.font = `700 ${Math.max(11, Math.round(obj.fontSize * 0.5))}px "PingFang SC", sans-serif`;
+      c.fillStyle = 'rgba(255, 248, 225, 0.9)';
+      c.fillText(obj.zh, textCenterX, 17);
+    }
+  }
+
+  function drawKatanaTrail(now) {
+    // Keep only recent 170ms of trail points
+    state.trail = state.trail.filter(p => now - p.t <= 170);
+    if (state.trail.length < 2) return;
+
+    const pts = state.trail;
+    const inFrenzy = state.frenzyTime > 0;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    for (let i = 1; i < pts.length; i++) {
+      const p0 = pts[i - 1];
+      const p1 = pts[i];
+      const frac = i / (pts.length - 1);
+      const ageAlpha = Math.max(0, 1 - (now - p1.t) / 170);
+      const width = Math.max(1.5, frac * 15 * ageAlpha);
+
+      // Outer luminous cyan / gold glow
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.strokeStyle = inFrenzy
+        ? `rgba(255, 204, 72, ${0.52 * ageAlpha})`
+        : `rgba(92, 225, 230, ${0.55 * ageAlpha})`;
+      ctx.lineWidth = width * 2.1;
+      ctx.stroke();
+
+      // Inner razor white-gold core
+      ctx.beginPath();
+      ctx.moveTo(p0.x, p0.y);
+      ctx.lineTo(p1.x, p1.y);
+      ctx.strokeStyle = `rgba(255, 253, 240, ${0.95 * ageAlpha})`;
+      ctx.lineWidth = Math.max(1, width * 0.62);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* ==========================================================================
+     12. MAIN SIMULATION & RENDER LOOP (60FPS)
+     ========================================================================== */
+  let lastTs = performance.now();
+
+  function update(dt) {
+    // Ambient floating dojo petals / warm motes always drift softly
+    for (const p of state.petals) {
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+      if (p.x < -20) p.x = state.width + 20;
+      if (p.y > state.height + 20) {
+        p.y = -16;
+        p.x = Math.random() * state.width;
+      }
+    }
+
+    // Toast fade
+    if (state.toastTimer > 0) {
+      state.toastTimer -= dt;
+      if (state.toastTimer <= 0) {
+        dom.toastBanner.classList.remove('show');
+      }
+    }
+
+    if (state.phase !== 'playing') return;
+
+    // Screen shake & flashes decay
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - dt * 52);
+    if (state.damageFlash > 0) state.damageFlash = Math.max(0, state.damageFlash - dt * 2.2);
+
+    // Stage transition breath
+    if (state.stagePauseTime > 0) {
+      state.stagePauseTime -= dt;
+    } else {
+      // Countdown timer
+      const prevSec = Math.ceil(state.timeLeft);
+      state.timeLeft -= dt;
+      if (Math.ceil(state.timeLeft) !== prevSec) {
+        updateHUD();
+      }
+      if (state.timeLeft <= 0) {
+        if (state.selectedMode === 'campaign') {
+          advanceCampaignStage();
+        } else {
+          finishRound(true);
+        }
+        return;
+      }
+
+      // Frenzy timer
+      const inFrenzy = state.frenzyTime > 0;
+      if (inFrenzy) {
+        state.frenzyTime = Math.max(0, state.frenzyTime - dt);
+        dom.frenzyMeterFill.style.width = `${(state.frenzyTime / state.frenzyDuration) * 100}%`;
+        if (state.frenzyTime <= 0) {
+          dom.categoryBanner.classList.remove('frenzy');
+          dom.frenzyMeter.classList.remove('active');
+        }
+      }
+
+      // Spawn timer
+      const preset = SPEED_PRESETS[state.selectedSpeed];
+      state.spawnTimer -= dt;
+      if (state.spawnTimer <= 0) {
+        spawnWave(state.frenzyTime > 0);
+        const interval = state.frenzyTime > 0 ? preset.frenzyInterval : preset.spawnInterval;
+        state.spawnTimer = interval * (0.78 + Math.random() * 0.44);
+      }
+    }
+
+    // Update flying targets
+    for (let i = state.targets.length - 1; i >= 0; i--) {
+      const t = state.targets[i];
+      t.age += dt;
+      t.vy += t.g * dt;
+      t.x += t.vx * dt;
+      t.y += t.vy * dt;
+      t.rot = Math.max(-0.28, Math.min(0.28, t.rot + t.vrot * dt));
+
+      // Soft bounce off side edges so words stay fully readable on screen
+      const pad = t.w * 0.5 + 14;
+      if (t.x < pad && t.vx < 0) {
+        t.x = pad;
+        t.vx = Math.abs(t.vx) * 0.72;
+      } else if (t.x > state.width - pad && t.vx > 0) {
+        t.x = state.width - pad;
+        t.vx = -Math.abs(t.vx) * 0.72;
+      }
+
+      // Emit subtle fuse spark particles on bomb targets
+      if (t.isBomb) {
+        t.sparkTimer -= dt;
+        if (t.sparkTimer <= 0) {
+          t.sparkTimer = 0.09;
+          const cos = Math.cos(t.rot);
+          const sin = Math.sin(t.rot);
+          const fx = t.w * 0.5 - 3;
+          const fy = -t.h * 0.5 - 11;
+          const wx = t.x + fx * cos - fy * sin;
+          const wy = t.y + fx * sin + fy * cos;
+          state.particles.push({
+            x: wx,
+            y: wy,
+            vx: (Math.random() - 0.5) * 70,
+            vy: -40 - Math.random() * 65,
+            r: 1.8 + Math.random() * 2,
+            color: Math.random() > 0.4 ? '#fde047' : '#fb923c',
+            g: 220,
+            life: 0.25 + Math.random() * 0.16,
+            maxLife: 0.4,
+            kind: 'spark'
+          });
+        }
+      }
+
+      // Fell off bottom
+      if (t.vy > 0 && t.y > state.height + t.h + 30) {
+        if (!t.isBomb && state.frenzyTime <= 0 && state.combo > 0) {
+          // Missed a valid word: reset combo gently (never unfairly drains a life)
+          state.combo = 0;
+          state.nextFrenzyCombo = 5;
+          addFloatText(t.x, state.height - 46, '漏掉', `${t.word} (${t.zh})`, '#fca5a5', 0.85);
+          updateHUD();
+        }
+        state.targets.splice(i, 1);
+      }
+    }
+
+    // Update split halves
+    for (let i = state.halves.length - 1; i >= 0; i--) {
+      const h = state.halves[i];
+      h.life -= dt;
+      h.vy += h.g * dt;
+      h.x += h.vx * dt;
+      h.y += h.vy * dt;
+      h.rot += h.vrot * dt;
+      if (h.life <= 0 || h.y > state.height + 160) {
+        state.halves.splice(i, 1);
+      }
+    }
+
+    // Update juice & smoke particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      if (p.kind === 'smoke') p.r += dt * 16;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Update wall splatters
+    for (let i = state.splatters.length - 1; i >= 0; i--) {
+      state.splatters[i].life -= dt;
+      if (state.splatters[i].life <= 0) state.splatters.splice(i, 1);
+    }
+
+    // Update slash flashes
+    for (let i = state.slashFlashes.length - 1; i >= 0; i--) {
+      state.slashFlashes[i].life -= dt;
+      if (state.slashFlashes[i].life <= 0) state.slashFlashes.splice(i, 1);
+    }
+
+    // Update floating score/feedback texts
+    for (let i = state.floatTexts.length - 1; i >= 0; i--) {
+      const f = state.floatTexts[i];
+      f.life -= dt;
+      f.y += f.vy * dt;
+      f.vy *= 0.94;
+      if (f.life <= 0) state.floatTexts.splice(i, 1);
+    }
+  }
+
+  function render(now) {
+    ctx.save();
+
+    // Apply micro screen shake
+    if (state.shake > 0.2) {
+      const sx = (Math.random() - 0.5) * state.shake;
+      const sy = (Math.random() - 0.5) * state.shake;
+      ctx.translate(sx, sy);
+    }
+
+    // 1. Cached wooden dojo wall backdrop
+    ctx.drawImage(bgCanvas, 0, 0, state.width, state.height);
+
+    // 2. Ambient warm floating petals / lantern dust
+    for (const p of state.petals) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.warm
+        ? `rgba(255, 214, 138, ${p.alpha})`
+        : `rgba(255, 196, 206, ${p.alpha})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 3. Frenzy golden border aura
+    if (state.frenzyTime > 0) {
+      const pulse = 0.22 + Math.sin(now * 0.01) * 0.08;
+      const aura = ctx.createRadialGradient(
+        state.width * 0.5, state.height * 0.5, Math.min(state.width, state.height) * 0.35,
+        state.width * 0.5, state.height * 0.5, Math.max(state.width, state.height) * 0.72
+      );
+      aura.addColorStop(0, 'rgba(255, 200, 60, 0)');
+      aura.addColorStop(1, `rgba(255, 185, 40, ${pulse})`);
+      ctx.fillStyle = aura;
+      ctx.fillRect(0, 0, state.width, state.height);
+    }
+
+    // 4. Juice splatters stained on the dojo wall
+    for (const s of state.splatters) {
+      const alpha = Math.min(0.32, (s.life / s.maxLife) * 0.36);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = s.color;
+      for (const b of s.blobs) {
+        ctx.beginPath();
+        ctx.arc(s.x + b.dx, s.y + b.dy, b.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 5. Split spinning halves
+    for (const h of state.halves) {
+      const alpha = Math.min(1, h.life / 0.45);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(h.x, h.y);
+      ctx.rotate(h.rot);
+
+      // Clip along actual cut line!
+      ctx.save();
+      ctx.rotate(h.cutAngle);
+      ctx.beginPath();
+      const big = Math.max(h.w, h.h) * 1.4;
+      if (h.side < 0) {
+        ctx.rect(-big, -big, big * 2, big);
+      } else {
+        ctx.rect(-big, 0, big * 2, big);
+      }
+      ctx.clip();
+      ctx.rotate(-h.cutAngle);
+
+      drawTokenBody(ctx, h, false, 0);
+
+      // Fresh glowing cut edge along the slice line
+      ctx.rotate(h.cutAngle);
+      ctx.strokeStyle = 'rgba(255, 255, 240, 0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-h.w * 0.6, 0);
+      ctx.lineTo(h.w * 0.6, 0);
+      ctx.stroke();
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    // 6. Active flying word targets & bomb tokens
+    for (const t of state.targets) {
+      ctx.save();
+      ctx.translate(t.x, t.y);
+      ctx.rotate(t.rot);
+      drawTokenBody(ctx, t, t.isBomb, t.age);
+      ctx.restore();
+    }
+
+    // 7. Juice droplets, sparks & bomb smoke
+    for (const p of state.particles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = p.kind === 'smoke' ? alpha * 0.58 : alpha;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, Math.max(0.5, p.r * (p.kind === 'juice' ? (0.45 + alpha * 0.55) : 1)), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 8. Blade slash gleam lines & explosion shockwaves
+    for (const fl of state.slashFlashes) {
+      const progress = 1 - fl.life / fl.maxLife;
+      const alpha = Math.max(0, fl.life / fl.maxLife);
+      ctx.save();
+      ctx.translate(fl.x, fl.y);
+      if (fl.ring) {
+        ctx.strokeStyle = fl.color;
+        ctx.globalAlpha = alpha * 0.85;
+        ctx.lineWidth = 6 * alpha;
+        ctx.beginPath();
+        ctx.arc(0, 0, 26 + progress * 135, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        ctx.rotate(fl.angle);
+        ctx.globalAlpha = alpha;
+        const grad = ctx.createLinearGradient(-fl.len * 0.5, 0, fl.len * 0.5, 0);
+        grad.addColorStop(0, 'rgba(255,255,255,0)');
+        grad.addColorStop(0.5, fl.color);
+        grad.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = 8 * alpha;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-fl.len * 0.5, 0);
+        ctx.lineTo(fl.len * 0.5, 0);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.6 * alpha;
+        ctx.beginPath();
+        ctx.moveTo(-fl.len * 0.36, 0);
+        ctx.lineTo(fl.len * 0.36, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 9. Floating feedback texts
+    for (const f of state.floatTexts) {
+      const alpha = Math.min(1, (f.life / f.maxLife) * 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const mainSize = Math.round(24 * f.scale);
+      ctx.font = `900 ${mainSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.lineWidth = 5;
+      ctx.strokeStyle = 'rgba(18, 8, 4, 0.78)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+
+      if (f.subtext) {
+        ctx.font = `700 13.5px "PingFang SC", -apple-system, sans-serif`;
+        ctx.lineWidth = 3.5;
+        ctx.strokeStyle = 'rgba(18, 8, 4, 0.78)';
+        ctx.strokeText(f.subtext, f.x, f.y + 22);
+        ctx.fillStyle = '#fff6e0';
+        ctx.fillText(f.subtext, f.x, f.y + 22);
+      }
+      ctx.restore();
+    }
+
+    // 10. Glowing Katana Swipe Trail
+    drawKatanaTrail(now);
+
+    // 11. Damage red flash vignette on bomb hit
+    if (state.damageFlash > 0.01) {
+      ctx.fillStyle = `rgba(220, 38, 38, ${state.damageFlash * 0.34})`;
+      ctx.fillRect(0, 0, state.width, state.height);
+    }
+
+    ctx.restore();
+  }
+
+  function loop(ts) {
+    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    update(dt);
+    render(ts);
+    requestAnimationFrame(loop);
+  }
+
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

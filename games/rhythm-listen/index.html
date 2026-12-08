@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>听词钢琴块 · Rhythm Listen</title>
+<style>
+  :root {
+    --bg-deep: #060814;
+    --bg-mid: #0d1228;
+    --glass-bg: rgba(15, 21, 46, 0.72);
+    --glass-strong: rgba(13, 18, 40, 0.90);
+    --glass-border: rgba(180, 210, 255, 0.16);
+    --text-main: #f4f7ff;
+    --text-sub: #a9b8dc;
+    --text-muted: #7688b3;
+    --cyan: #38bdf8;
+    --violet: #a78bfa;
+    --pink: #f472b6;
+    --amber: #fbbf24;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 50% 0%, #171d45 0%, #090d20 55%, #050712 100%);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+  }
+
+  .app-shell {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== TOP HUD ===== */
+  .top-hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    min-height: 54px;
+    background: linear-gradient(180deg, rgba(8, 11, 28, 0.92), rgba(10, 14, 34, 0.78));
+    border-bottom: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    flex-shrink: 0;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-center {
+    flex: 1;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .btn-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(180, 210, 255, 0.18);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .btn-pill:hover {
+    background: rgba(255, 255, 255, 0.13);
+    border-color: rgba(180, 210, 255, 0.34);
+  }
+
+  .btn-pill:active {
+    transform: scale(0.96);
+  }
+
+  .btn-pill.active {
+    background: rgba(56, 189, 248, 0.2);
+    border-color: rgba(56, 189, 248, 0.55);
+    color: #e0f5ff;
+  }
+
+  .btn-pill.icon-only {
+    width: 34px;
+    padding: 0;
+    font-size: 15px;
+  }
+
+  .track-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(167, 139, 250, 0.18), rgba(56, 189, 248, 0.16));
+    border: 1px solid rgba(167, 139, 250, 0.36);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #e9e4ff;
+    white-space: nowrap;
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .heart-icon {
+    font-size: 15px;
+    line-height: 1;
+    color: #fb7185;
+    text-shadow: 0 0 10px rgba(251, 113, 133, 0.65);
+    transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  }
+
+  .heart-icon.lost {
+    color: #475569;
+    text-shadow: none;
+    opacity: 0.35;
+    transform: scale(0.84);
+  }
+
+  .progress-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .progress-bar-bg {
+    width: 76px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--violet), var(--pink));
+    transition: width 0.25s ease;
+  }
+
+  .progress-text {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+    min-width: 34px;
+    text-align: right;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat-chip .label {
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+
+  .stat-chip.combo-chip {
+    border-color: rgba(56, 189, 248, 0.3);
+    color: #7dd3fc;
+  }
+
+  .stat-chip.combo-chip.fever {
+    background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(244, 114, 182, 0.26), rgba(56, 189, 248, 0.26));
+    border-color: rgba(251, 191, 36, 0.78);
+    color: #fef08a;
+    box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+  }
+
+  .stat-chip.score-chip {
+    color: #fff;
+    min-width: 82px;
+    justify-content: center;
+  }
+
+  /* ===== PROMPT STAGE BANNER ===== */
+  .prompt-stage {
+    position: relative;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    min-height: 82px;
+    background: linear-gradient(180deg, rgba(11, 16, 38, 0.84), rgba(8, 12, 28, 0.56));
+    border-bottom: 1px solid rgba(180, 210, 255, 0.12);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    flex-shrink: 0;
+  }
+
+  .prompt-inner {
+    width: 100%;
+    max-width: 740px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 16px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(180, 210, 255, 0.16);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .prompt-inner.fever {
+    border-color: rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 24px rgba(251, 191, 36, 0.22), inset 0 1px 0 rgba(254, 240, 138, 0.25);
+  }
+
+  .prompt-audio-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 52px;
+    height: 46px;
+    padding: 0 14px;
+    border-radius: 13px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.22));
+    color: #fff;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease, background 0.16s ease, box-shadow 0.2s ease;
+  }
+
+  .prompt-audio-btn:hover {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.36), rgba(167, 139, 250, 0.34));
+    box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+  }
+
+  .prompt-audio-btn:active {
+    transform: scale(0.95);
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 18px;
+  }
+
+  .eq-bars span {
+    width: 3px;
+    height: 6px;
+    border-radius: 99px;
+    background: #7dd3fc;
+    transition: height 0.12s ease;
+  }
+
+  .prompt-audio-btn.speaking .eq-bars span {
+    animation: eqPulse 0.55s ease-in-out infinite alternate;
+  }
+
+  .prompt-audio-btn.speaking .eq-bars span:nth-child(2) { animation-delay: 0.12s; background: #c4b5fd; }
+  .prompt-audio-btn.speaking .eq-bars span:nth-child(3) { animation-delay: 0.24s; background: #f9a8d4; }
+  .prompt-audio-btn.speaking .eq-bars span:nth-child(4) { animation-delay: 0.08s; background: #fde68a; }
+
+  @keyframes eqPulse {
+    0% { height: 5px; }
+    100% { height: 18px; }
+  }
+
+  .prompt-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .prompt-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+
+  .fever-pill {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fbbf24, #f472b6, #38bdf8);
+    color: #0b0f24;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .fever-pill.show {
+    display: inline-flex;
+  }
+
+  .prompt-main {
+    font-size: 21px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .prompt-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-sub);
+    min-height: 22px;
+  }
+
+  .chunk-slot {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-muted);
+    transition: all 0.2s ease;
+  }
+
+  .chunk-slot.done {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: #a7f3d0;
+  }
+
+  .chunk-slot.current {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: rgba(56, 189, 248, 0.65);
+    color: #e0f2fe;
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+  }
+
+  .prompt-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+
+  .key-hint-pill {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* ===== STAGE CANVAS WRAPPER ===== */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: pointer;
+  }
+
+  /* ===== OVERLAYS ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: radial-gradient(ellipse at 50% 25%, rgba(20, 26, 62, 0.84), rgba(5, 7, 18, 0.94));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 1;
+    transition: opacity 0.22s ease;
+    overflow-y: auto;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 780px;
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    padding: 24px 26px;
+    border-radius: 24px;
+    background: linear-gradient(160deg, rgba(19, 25, 56, 0.94), rgba(10, 14, 34, 0.96));
+    border: 1px solid rgba(180, 210, 255, 0.2);
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .modal-card.compact {
+    max-width: 420px;
+    text-align: center;
+  }
+
+  .hero-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    background: linear-gradient(90deg, #ffffff 10%, #bae6fd 50%, #e9d5ff 95%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .brand-logo {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 23px;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(167, 139, 250, 0.34));
+    border: 1px solid rgba(186, 230, 253, 0.36);
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.22);
+    -webkit-text-fill-color: initial;
+    flex-shrink: 0;
+  }
+
+  .brand-sub {
+    margin-top: 4px;
+    font-size: 13.5px;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  /* Mode Switcher */
+  .mode-section {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    flex: 1;
+    min-width: 280px;
+    padding: 5px;
+    border-radius: 16px;
+    background: rgba(5, 8, 22, 0.65);
+    border: 1px solid rgba(180, 210, 255, 0.14);
+  }
+
+  .mode-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-sub);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+  }
+
+  .mode-tab:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+  }
+
+  .mode-tab.active {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.24), rgba(167, 139, 250, 0.24));
+    border-color: rgba(125, 211, 252, 0.48);
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(56, 189, 248, 0.16);
+  }
+
+  .mode-tab-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .mode-tab-desc {
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  .mode-tab.active .mode-tab-desc {
+    color: #cbe7ff;
+  }
+
+  .assist-toggle-card {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(180, 210, 255, 0.15);
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-sub);
+    transition: all 0.16s ease;
+  }
+
+  .assist-toggle-card.on {
+    border-color: rgba(52, 211, 153, 0.48);
+    background: rgba(52, 211, 153, 0.12);
+    color: #d1fae5;
+  }
+
+  .toggle-dot {
+    width: 34px;
+    height: 19px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    position: relative;
+    transition: background 0.18s ease;
+  }
+
+  .toggle-dot::after {
+    content: "";
+    position: absolute;
+    top: 2.5px;
+    left: 2.5px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+
+  .assist-toggle-card.on .toggle-dot {
+    background: var(--emerald);
+  }
+
+  .assist-toggle-card.on .toggle-dot::after {
+    transform: translateX(15px);
+  }
+
+  /* Track Cards */
+  .tracks-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 11px;
+    margin-bottom: 18px;
+  }
+
+  .track-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 15px;
+    border-radius: 16px;
+    border: 1px solid rgba(180, 210, 255, 0.15);
+    background: rgba(255, 255, 255, 0.04);
+    text-align: left;
+    cursor: pointer;
+    color: var(--text-main);
+    transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease, transform 0.14s ease;
+  }
+
+  .track-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(180, 210, 255, 0.32);
+    transform: translateY(-1px);
+  }
+
+  .track-card.selected {
+    background: linear-gradient(145deg, rgba(56, 189, 248, 0.18), rgba(167, 139, 250, 0.16));
+    border-color: rgba(125, 211, 252, 0.72);
+    box-shadow: 0 0 24px rgba(56, 189, 248, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  }
+
+  .track-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .track-num {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 2px 8px;
+    border-radius: 99px;
+  }
+
+  .diff-easy { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.36); }
+  .diff-normal { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.36); }
+  .diff-fast { background: rgba(167, 139, 250, 0.2); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.4); }
+  .diff-turbo { background: rgba(251, 191, 36, 0.2); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.42); }
+
+  .track-best {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--amber);
+  }
+
+  .track-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .track-desc {
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+
+  .track-meta-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+
+  /* Start CTA (NO bouncing animation!) */
+  .start-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 6px;
+  }
+
+  .controls-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #e2e8f0;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 28px;
+    border-radius: 14px;
+    border: 1px solid rgba(186, 230, 253, 0.5);
+    background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 55%, #ec4899 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(99, 102, 241, 0.36);
+    transition: filter 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+  }
+
+  .btn-primary:hover {
+    filter: brightness(1.09);
+    box-shadow: 0 12px 34px rgba(56, 189, 248, 0.42);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 42px;
+    padding: 0 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(180, 210, 255, 0.22);
+    background: rgba(255, 255, 255, 0.07);
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(180, 210, 255, 0.38);
+  }
+
+  /* Pause Overlay */
+  .pause-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  /* Result Overlay */
+  .result-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .rank-badge {
+    width: 78px;
+    height: 78px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 42px;
+    font-weight: 900;
+    flex-shrink: 0;
+    letter-spacing: -1px;
+  }
+
+  .rank-S {
+    background: linear-gradient(135deg, #fde047, #f59e0b 55%, #f472b6);
+    color: #1e1330;
+    box-shadow: 0 0 36px rgba(251, 191, 36, 0.48);
+  }
+
+  .rank-A {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #ffffff;
+    box-shadow: 0 0 30px rgba(56, 189, 248, 0.4);
+  }
+
+  .rank-B {
+    background: linear-gradient(135deg, #34d399, #14b8a6);
+    color: #06251f;
+    box-shadow: 0 0 24px rgba(52, 211, 153, 0.32);
+  }
+
+  .rank-C {
+    background: linear-gradient(135deg, #94a3b8, #64748b);
+    color: #ffffff;
+  }
+
+  .result-title {
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .result-sub {
+    font-size: 13.5px;
+    color: var(--text-sub);
+    margin-top: 4px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .result-stat-card {
+    padding: 12px 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(180, 210, 255, 0.14);
+    text-align: center;
+  }
+
+  .result-stat-val {
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .result-stat-lbl {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .review-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+  }
+
+  .review-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-bottom: 18px;
+  }
+
+  .review-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(180, 210, 255, 0.14);
+    cursor: pointer;
+    text-align: left;
+    color: var(--text-main);
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .review-item:hover {
+    background: rgba(56, 189, 248, 0.14);
+    border-color: rgba(56, 189, 248, 0.42);
+  }
+
+  .review-item.missed {
+    background: rgba(251, 113, 133, 0.1);
+    border-color: rgba(251, 113, 133, 0.4);
+  }
+
+  .review-en {
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .review-zh {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .review-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+
+  .review-tag.ok {
+    background: rgba(52, 211, 153, 0.18);
+    color: #6ee7b7;
+  }
+
+  .review-tag.miss {
+    background: rgba(251, 113, 133, 0.22);
+    color: #fda4af;
+  }
+
+  .result-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Scrollbar polish */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(180, 210, 255, 0.22); border-radius: 99px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 820px) {
+    .top-hud {
+      padding: 6px 8px;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 48px;
+    }
+    .track-badge { display: none; }
+    .progress-bar-bg { width: 46px; }
+    .btn-pill { height: 30px; padding: 0 9px; font-size: 12px; }
+    .btn-pill.icon-only { width: 30px; }
+    .stat-chip { height: 28px; padding: 0 8px; font-size: 11.5px; }
+    .hearts-wrap { padding: 3px 7px; }
+    .heart-icon { font-size: 13px; }
+    .prompt-stage { padding: 6px 8px; min-height: 70px; }
+    .prompt-inner { padding: 7px 10px; gap: 9px; }
+    .prompt-main { font-size: 17px; }
+    .prompt-meta { display: none; }
+    .modal-card { padding: 18px 16px; border-radius: 18px; }
+    .brand-title { font-size: 21px; }
+    .tracks-grid { grid-template-columns: 1fr; }
+    .result-stats { grid-template-columns: repeat(2, 1fr); }
+    .review-list { grid-template-columns: 1fr; }
+    .start-footer { flex-direction: column; align-items: stretch; }
+    .btn-primary { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <a class="btn-pill" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+      <div class="track-badge" id="hudTrackBadge">🎹 Track 1 · 晨光小星星</div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hearts-wrap" id="hudHearts" aria-label="生命值">
+        <span class="heart-icon">♥</span>
+        <span class="heart-icon">♥</span>
+        <span class="heart-icon">♥</span>
+        <span class="heart-icon">♥</span>
+        <span class="heart-icon">♥</span>
+      </div>
+      <div class="progress-box" title="曲目进度">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="hudProgressFill"></div></div>
+        <span class="progress-text" id="hudProgressText">0/16</span>
+      </div>
+      <div class="stat-chip combo-chip" id="hudComboChip">
+        <span class="label">Combo</span>
+        <span id="hudComboVal">0</span>
+      </div>
+      <div class="stat-chip score-chip" id="hudScoreChip">
+        <span id="hudScoreVal">0</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button class="btn-pill" id="hudReplayBtn" type="button" title="重播当前英语发音 (空格/R)">🔊 重听</button>
+      <button class="btn-pill active" id="hudAssistBtn" type="button" title="切换中文辅助字幕">中 字幕开</button>
+      <button class="btn-pill icon-only active" id="hudSoundBtn" type="button" title="切换钢琴与音效">🎹</button>
+      <button class="btn-pill icon-only" id="hudPauseBtn" type="button" title="暂停 / 继续 (P)">⏸</button>
+    </div>
+  </header>
+
+  <!-- PROMPT STAGE -->
+  <section class="prompt-stage">
+    <div class="prompt-inner" id="promptCard">
+      <button class="prompt-audio-btn" id="promptAudioBtn" type="button" title="点击重听发音 (Space)">
+        <span>🔊</span>
+        <span class="eq-bars"><span></span><span></span><span></span><span></span></span>
+      </button>
+
+      <div class="prompt-content">
+        <div class="prompt-eyebrow">
+          <span id="promptEyebrowText">🎧 听音辨词 · 准备就绪</span>
+          <span class="fever-pill" id="promptFeverPill">✨ ENCORE FEVER ×2</span>
+        </div>
+        <div class="prompt-main" id="promptMainText">选择一首曲目，按下琴键开始演奏</div>
+        <div class="prompt-sub" id="promptSubText">点击对应英文琴键或按 D / F / J / K 奏出旋律</div>
+      </div>
+
+      <div class="prompt-meta">
+        <span class="key-hint-pill" id="promptMetaBadge">按 Space 重听</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME CANVAS -->
+  <main class="stage-wrap" id="stageWrap">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- START OVERLAY -->
+    <div class="overlay" id="startOverlay">
+      <div class="modal-card">
+        <div class="hero-header">
+          <div>
+            <div class="brand-title">
+              <span class="brand-logo">🎹</span>
+              <span>听词钢琴块 · Rhythm Listen</span>
+            </div>
+            <p class="brand-sub">听英语、踩准琴键，把高频词汇与地道语流弹成一首完整钢琴曲！连击 ×6 触发黄金 <strong>ENCORE FEVER</strong> 双倍得分。</p>
+          </div>
+        </div>
+
+        <div class="mode-section">
+          <div class="mode-tabs" role="tablist">
+            <button class="mode-tab active" data-mode="listen" type="button">
+              <span class="mode-tab-title">🎧 听音辨词模式</span>
+              <span class="mode-tab-desc">听英语发音，点击正确英文琴键</span>
+            </button>
+            <button class="mode-tab" data-mode="phrase" type="button">
+              <span class="mode-tab-title">🎵 语流连句模式</span>
+              <span class="mode-tab-desc">看中文语境，逐块连奏自然英语句</span>
+            </button>
+          </div>
+
+          <button class="assist-toggle-card on" id="startAssistToggle" type="button">
+            <span>辅助字幕</span>
+            <span class="toggle-dot"></span>
+          </button>
+        </div>
+
+        <div class="tracks-grid" id="tracksGrid"></div>
+
+        <div class="start-footer">
+          <div class="controls-hint">
+            支持 <strong>触屏 / 鼠标点击</strong> 或键盘 <span class="kbd">D</span> <span class="kbd">F</span> <span class="kbd">J</span> <span class="kbd">K</span> / <span class="kbd">1</span> <span class="kbd">2</span> <span class="kbd">3</span> <span class="kbd">4</span> · <span class="kbd">Space</span> 重听 · 点击前排任意位置均可判定
+          </div>
+          <button class="btn-primary" id="startPlayBtn" type="button">开始演奏 ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAUSE OVERLAY -->
+    <div class="overlay hidden" id="pauseOverlay">
+      <div class="modal-card compact">
+        <div style="font-size:38px;margin-bottom:8px;">🎼</div>
+        <h2 style="font-size:22px;font-weight:800;">演奏已暂停</h2>
+        <p style="font-size:13px;color:var(--text-sub);margin-top:6px;">深呼吸，随时回到节拍中</p>
+        <div class="pause-actions">
+          <button class="btn-primary" id="resumeBtn" type="button">继续演奏 ▶</button>
+          <button class="btn-secondary" id="pauseRestartBtn" type="button">重新演奏本曲</button>
+          <button class="btn-secondary" id="pauseMenuBtn" type="button">返回选曲界面</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- END / RESULT OVERLAY -->
+    <div class="overlay hidden" id="resultOverlay">
+      <div class="modal-card">
+        <div class="result-header">
+          <div class="rank-badge rank-S" id="resultRankBadge">S</div>
+          <div>
+            <div class="result-title" id="resultTitle">演奏圆满落幕！</div>
+            <div class="result-sub" id="resultSub">Track 1 · 晨光小星星 · 听音辨词模式</div>
+          </div>
+        </div>
+
+        <div class="result-stats">
+          <div class="result-stat-card">
+            <div class="result-stat-val" id="resScore">0</div>
+            <div class="result-stat-lbl">总分 Score</div>
+          </div>
+          <div class="result-stat-card">
+            <div class="result-stat-val" id="resAcc">100%</div>
+            <div class="result-stat-lbl">准确率 Accuracy</div>
+          </div>
+          <div class="result-stat-card">
+            <div class="result-stat-val" id="resMaxCombo">0</div>
+            <div class="result-stat-lbl">最高连击 Max Combo</div>
+          </div>
+          <div class="result-stat-card">
+            <div class="result-stat-val" id="resPerfect">0</div>
+            <div class="result-stat-lbl">PERFECT 完美击键</div>
+          </div>
+        </div>
+
+        <div class="review-section-title">
+          <span>🎧 本曲词句复盘（点击任意条目听发音）</span>
+          <span id="reviewSummaryCount" style="color:var(--text-muted);font-weight:600;"></span>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+
+        <div class="result-actions">
+          <button class="btn-secondary" id="resMenuBtn" type="button">更换曲目</button>
+          <button class="btn-secondary" id="resReplayBtn" type="button">再奏一遍</button>
+          <button class="btn-primary" id="resNextBtn" type="button">下一首曲目 ▶</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. TRACKS, MELODIES & EDUCATIONAL CONTENT DATA
+     ========================================================= */
+  const LANE_META = [
+    { key: 'D', num: '1', color: '#38bdf8', glow: 'rgba(56, 189, 248, 0.55)', tint: 'rgba(56, 189, 248, 0.22)' },
+    { key: 'F', num: '2', color: '#a78bfa', glow: 'rgba(167, 139, 250, 0.55)', tint: 'rgba(167, 139, 250, 0.22)' },
+    { key: 'J', num: '3', color: '#f472b6', glow: 'rgba(244, 114, 182, 0.55)', tint: 'rgba(244, 114, 182, 0.22)' },
+    { key: 'K', num: '4', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.55)', tint: 'rgba(251, 191, 36, 0.22)' }
+  ];
+
+  // MIDI numbers -> note names helper
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+  function midiToLabel(midi) {
+    return NOTE_NAMES[midi % 12] + (Math.floor(midi / 12) - 1);
+  }
+
+  const TRACKS = [
+    {
+      id: 'twinkle',
+      num: 'Track 1',
+      name: '晨光小星星',
+      difficulty: 'Easy',
+      diffClass: 'diff-easy',
+      listenDesc: '日常高频词 · 清晨小星星钢琴曲',
+      phraseDesc: '日常高频短句 · 清晨小星星钢琴曲',
+      speed: 86,
+      rowSpacing: 278,
+      // Twinkle Twinkle Little Star (16-note complete arc + left-hand root)
+      melody: [
+        { m: 72, b: [48, 55] }, { m: 72, b: [48, 55] }, { m: 79, b: [48, 55] }, { m: 79, b: [48, 55] },
+        { m: 81, b: [53, 60] }, { m: 81, b: [53, 60] }, { m: 79, b: [48, 55] }, { m: 77, b: [53, 57] },
+        { m: 77, b: [53, 57] }, { m: 76, b: [48, 55] }, { m: 76, b: [48, 55] }, { m: 74, b: [55, 59] },
+        { m: 74, b: [55, 59] }, { m: 72, b: [48, 55] }, { m: 79, b: [55, 59] }, { m: 84, b: [48, 55, 60] }
+      ],
+      listenItems: [
+        { word: 'umbrella', zh: '雨伞', ipa: '/ʌmˈbrelə/', decoys: ['envelope', 'calendar', 'mountain'] },
+        { word: 'calendar', zh: '日历', ipa: '/ˈkælɪndər/', decoys: ['camera', 'captain', 'candle'] },
+        { word: 'breakfast', zh: '早餐', ipa: '/ˈbrekfəst/', decoys: ['blanket', 'bracelet', 'backpack'] },
+        { word: 'library', zh: '图书馆', ipa: '/ˈlaɪbreri/', decoys: ['laundry', 'liberty', 'bakery'] },
+        { word: 'weather', zh: '天气', ipa: '/ˈweðər/', decoys: ['feather', 'leather', 'sweater'] },
+        { word: 'airport', zh: '机场', ipa: '/ˈerpɔːrt/', decoys: ['passport', 'harbor', 'station'] },
+        { word: 'backpack', zh: '双肩包', ipa: '/ˈbækpæk/', decoys: ['postcard', 'notebook', 'suitcase'] },
+        { word: 'notebook', zh: '笔记本', ipa: '/ˈnoʊtbʊk/', decoys: ['cookbook', 'textbook', 'bookmark'] },
+        { word: 'kitchen', zh: '厨房', ipa: '/ˈkɪtʃɪn/', decoys: ['chicken', 'kitten', 'cushion'] },
+        { word: 'mirror', zh: '镜子', ipa: '/ˈmɪrər/', decoys: ['ribbon', 'pillow', 'window'] },
+        { word: 'concert', zh: '音乐会', ipa: '/ˈkɑːnsərt/', decoys: ['contest', 'context', 'corner'] },
+        { word: 'bicycle', zh: '自行车', ipa: '/ˈbaɪsɪkl/', decoys: ['circle', 'icicle', 'vehicle'] },
+        { word: 'ticket', zh: '门票', ipa: '/ˈtɪkɪt/', decoys: ['pocket', 'jacket', 'market'] },
+        { word: 'pillow', zh: '枕头', ipa: '/ˈpɪloʊ/', decoys: ['willow', 'yellow', 'window'] },
+        { word: 'garden', zh: '花园', ipa: '/ˈɡɑːrdn/', decoys: ['garlic', 'guitar', 'garment'] },
+        { word: 'lantern', zh: '灯笼', ipa: '/ˈlæntərn/', decoys: ['pattern', 'blanket', 'planet'] }
+      ],
+      phraseSentences: [
+        {
+          zh: '你能帮我拍张照吗？',
+          full: 'Could you take a photo for me?',
+          chunks: [
+            { text: 'Could you', decoys: ['Would he', 'Did they', 'Should I'] },
+            { text: 'take a', decoys: ['make a', 'bring a', 'find a'] },
+            { text: 'photo', decoys: ['phone', 'piano', 'pillow'] },
+            { text: 'for me?', decoys: ['with us?', 'at home?', 'to him?'] }
+          ]
+        },
+        {
+          zh: '今天天气真不错。',
+          full: 'The weather is really nice today.',
+          chunks: [
+            { text: 'The weather', decoys: ['The winter', 'The water', 'The window'] },
+            { text: 'is really', decoys: ['was never', 'is barely', 'are mostly'] },
+            { text: 'nice', decoys: ['late', 'cold', 'loud'] },
+            { text: 'today.', decoys: ['tonight.', 'before.', 'already.'] }
+          ]
+        },
+        {
+          zh: '我每天早上喝咖啡。',
+          full: 'I drink coffee every morning.',
+          chunks: [
+            { text: 'I drink', decoys: ['I drive', 'I draw', 'I dream'] },
+            { text: 'coffee', decoys: ['cookie', 'candy', 'curry'] },
+            { text: 'every', decoys: ['early', 'only', 'never'] },
+            { text: 'morning.', decoys: ['evening.', 'weekend.', 'summer.'] }
+          ]
+        },
+        {
+          zh: '请问洗手间在哪里？',
+          full: 'Excuse me, where is the restroom?',
+          chunks: [
+            { text: 'Excuse me,', decoys: ['Welcome,', 'Follow me,', 'Listen up,'] },
+            { text: 'where is', decoys: ['what is', 'who is', 'when is'] },
+            { text: 'the', decoys: ['this', 'my', 'your'] },
+            { text: 'restroom?', decoys: ['bedroom?', 'classroom?', 'ballroom?'] }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'ode',
+      num: 'Track 2',
+      name: '欢乐颂节拍',
+      difficulty: 'Normal',
+      diffClass: 'diff-normal',
+      listenDesc: '旅行与点餐短语 · 贝多芬欢乐颂',
+      phraseDesc: '旅行点餐对话 · 贝多芬欢乐颂',
+      speed: 112,
+      rowSpacing: 266,
+      // Ode to Joy (16 notes)
+      melody: [
+        { m: 76, b: [48, 55] }, { m: 76, b: [48, 55] }, { m: 77, b: [53, 60] }, { m: 79, b: [48, 55] },
+        { m: 79, b: [55, 59] }, { m: 77, b: [53, 57] }, { m: 76, b: [48, 55] }, { m: 74, b: [55, 59] },
+        { m: 72, b: [48, 55] }, { m: 72, b: [48, 55] }, { m: 74, b: [55, 59] }, { m: 76, b: [48, 55] },
+        { m: 76, b: [48, 55] }, { m: 74, b: [55, 59] }, { m: 74, b: [55, 59] }, { m: 72, b: [48, 55, 60] }
+      ],
+      listenItems: [
+        { word: 'boarding pass', zh: '登机牌', ipa: '/ˈbɔːrdɪŋ pæs/', decoys: ['parking pass', 'bus ticket', 'border map'] },
+        { word: 'window seat', zh: '靠窗座位', ipa: '/ˈwɪndoʊ siːt/', decoys: ['aisle seat', 'front row', 'window view'] },
+        { word: 'check in', zh: '办理入住/值机', ipa: '/tʃek ɪn/', decoys: ['check out', 'pick up', 'drop off'] },
+        { word: 'room key', zh: '房卡/钥匙', ipa: '/ruːm kiː/', decoys: ['car key', 'room bell', 'front desk'] },
+        { word: 'menu please', zh: '请给菜单', ipa: '/ˈmenjuː pliːz/', decoys: ['check please', 'water please', 'table for two'] },
+        { word: 'iced latte', zh: '冰拿铁', ipa: '/aɪst ˈlɑːteɪ/', decoys: ['hot mocha', 'black tea', 'iced lemon'] },
+        { word: 'medium rare', zh: '三分熟', ipa: '/ˈmiːdiəm rer/', decoys: ['well done', 'extra hot', 'light ice'] },
+        { word: 'sparkling water', zh: '气泡水', ipa: '/ˈspɑːrklɪŋ/', decoys: ['mineral water', 'orange juice', 'warm milk'] },
+        { word: 'take away', zh: '打包带走', ipa: '/teɪk əˈweɪ/', decoys: ['dine in', 'stay here', 'give back'] },
+        { word: 'pay by card', zh: '刷卡支付', ipa: '/peɪ baɪ kɑːrd/', decoys: ['pay in cash', 'split bill', 'free refill'] },
+        { word: 'duty free', zh: '免税店', ipa: '/ˈduːti friː/', decoys: ['sugar free', 'hands free', 'daily pass'] },
+        { word: 'luggage tag', zh: '行李牌', ipa: '/ˈlʌɡɪdʒ tæɡ/', decoys: ['price tag', 'shopping bag', 'carry-on'] },
+        { word: 'subway map', zh: '地铁图', ipa: '/ˈsʌbweɪ mæp/', decoys: ['city tour', 'train stop', 'exit sign'] },
+        { word: 'gate five', zh: '5号登机口', ipa: '/ɡeɪt faɪv/', decoys: ['floor five', 'line nine', 'gate four'] },
+        { word: 'extra sauce', zh: '多加酱料', ipa: '/ˈekstrə sɔːs/', decoys: ['no onions', 'less salt', 'side salad'] },
+        { word: 'receipt', zh: '收据', ipa: '/rɪˈsiːt/', decoys: ['recipe', 'repeat', 'refund'] }
+      ],
+      phraseSentences: [
+        {
+          zh: '我想点一杯冰美式。',
+          full: "I'd like an iced Americano, please.",
+          chunks: [
+            { text: "I'd like", decoys: ["I'll buy", "I had", "I need"] },
+            { text: 'an iced', decoys: ['a hot', 'a warm', 'one mild'] },
+            { text: 'Americano,', decoys: ['cappuccino,', 'espresso,', 'macchiato,'] },
+            { text: 'please.', decoys: ['thanks.', 'here.', 'now.'] }
+          ]
+        },
+        {
+          zh: '我们可以刷卡结账吗？',
+          full: 'Can we pay by credit card?',
+          chunks: [
+            { text: 'Can we', decoys: ['Did we', 'Will they', 'Do you'] },
+            { text: 'pay by', decoys: ['play by', 'stay at', 'wait for'] },
+            { text: 'credit', decoys: ['cash', 'member', 'gift'] },
+            { text: 'card?', decoys: ['coin?', 'bill?', 'check?'] }
+          ]
+        },
+        {
+          zh: '请问登机口在哪一边？',
+          full: 'Which way is the boarding gate?',
+          chunks: [
+            { text: 'Which way', decoys: ['What time', 'How far', 'Whose bag'] },
+            { text: 'is the', decoys: ['are those', 'was that', 'has a'] },
+            { text: 'boarding', decoys: ['parking', 'waiting', 'booking'] },
+            { text: 'gate?', decoys: ['seat?', 'hall?', 'desk?'] }
+          ]
+        },
+        {
+          zh: '请帮我把剩下的打包。',
+          full: 'Could you pack the rest to go?',
+          chunks: [
+            { text: 'Could you', decoys: ['Should we', 'Would she', 'Can I'] },
+            { text: 'pack the', decoys: ['pick the', 'pass the', 'check the'] },
+            { text: 'rest', decoys: ['best', 'next', 'menu'] },
+            { text: 'to go?', decoys: ['for here?', 'at once?', 'right now?'] }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'canon',
+      num: 'Track 3',
+      name: '卡农进阶曲',
+      difficulty: 'Fast',
+      diffClass: 'diff-fast',
+      listenDesc: '高危近音辨析 (ship/sheep, coffee/copy) · 卡农',
+      phraseDesc: '易混词实战句型 · D大调卡农',
+      speed: 136,
+      rowSpacing: 256,
+      // Pachelbel's Canon in D (16 iconic notes)
+      melody: [
+        { m: 78, b: [50, 57] }, { m: 76, b: [45, 52] }, { m: 74, b: [47, 54] }, { m: 73, b: [42, 49] },
+        { m: 71, b: [43, 50] }, { m: 69, b: [50, 57] }, { m: 71, b: [43, 50] }, { m: 73, b: [45, 52] },
+        { m: 74, b: [50, 57] }, { m: 78, b: [45, 52] }, { m: 81, b: [47, 54] }, { m: 79, b: [43, 50] },
+        { m: 78, b: [50, 57] }, { m: 74, b: [47, 54] }, { m: 76, b: [45, 52] }, { m: 74, b: [50, 57, 62] }
+      ],
+      listenItems: [
+        { word: 'ship', zh: '轮船（短音 /ɪ/）', ipa: '/ʃɪp/', decoys: ['sheep', 'shop', 'chip'] },
+        { word: 'sheep', zh: '绵羊（长音 /iː/）', ipa: '/ʃiːp/', decoys: ['ship', 'sheet', 'sleep'] },
+        { word: 'live', zh: '居住（短音 /ɪ/）', ipa: '/lɪv/', decoys: ['leave', 'life', 'lift'] },
+        { word: 'leave', zh: '离开（长音 /iː/）', ipa: '/liːv/', decoys: ['live', 'leaf', 'lean'] },
+        { word: 'work', zh: '工作（卷舌 /ɜːr/）', ipa: '/wɜːrk/', decoys: ['walk', 'word', 'world'] },
+        { word: 'walk', zh: '散步（圆唇 /ɔː/）', ipa: '/wɔːk/', decoys: ['work', 'wall', 'wake'] },
+        { word: 'coffee', zh: '咖啡', ipa: '/ˈkɔːfi/', decoys: ['copy', 'cough', 'cover'] },
+        { word: 'copy', zh: '复制/拷贝', ipa: '/ˈkɑːpi/', decoys: ['coffee', 'cozy', 'hobby'] },
+        { word: 'dessert', zh: '甜点（重音在后）', ipa: '/dɪˈzɜːrt/', decoys: ['desert', 'design', 'decide'] },
+        { word: 'desert', zh: '沙漠（重音在前）', ipa: '/ˈdezərt/', decoys: ['dessert', 'detail', 'dinner'] },
+        { word: 'quiet', zh: '安静的（双音节）', ipa: '/ˈkwaɪət/', decoys: ['quite', 'quick', 'quilt'] },
+        { word: 'quite', zh: '相当/非常', ipa: '/kwaɪt/', decoys: ['quiet', 'quit', 'kite'] },
+        { word: 'price', zh: '价格（清辅音 /s/）', ipa: '/praɪs/', decoys: ['prize', 'pride', 'prime'] },
+        { word: 'prize', zh: '奖品（浊辅音 /z/）', ipa: '/praɪz/', decoys: ['price', 'praise', 'print'] },
+        { word: 'snack', zh: '零食（短音 /æ/）', ipa: '/snæk/', decoys: ['snake', 'snap', 'stack'] },
+        { word: 'beach', zh: '海滩（长音 /iː/）', ipa: '/biːtʃ/', decoys: ['bench', 'peach', 'reach'] }
+      ],
+      phraseSentences: [
+        {
+          zh: '我下周要去海边散步。',
+          full: 'I will walk on the beach next week.',
+          chunks: [
+            { text: 'I will', decoys: ['I did', 'We are', 'He can'] },
+            { text: 'walk on', decoys: ['work on', 'wake on', 'wait on'] },
+            { text: 'the beach', decoys: ['the bench', 'the peach', 'the bridge'] },
+            { text: 'next week.', decoys: ['last week.', 'next work.', 'this year.'] }
+          ]
+        },
+        {
+          zh: '请把那杯咖啡递给我。',
+          full: 'Please pass that cup of coffee to me.',
+          chunks: [
+            { text: 'Please pass', decoys: ['Please push', 'Please pause', 'Please pack'] },
+            { text: 'that cup', decoys: ['that cap', 'that cab', 'that cub'] },
+            { text: 'of coffee', decoys: ['of copy', 'of cough', 'of cotton'] },
+            { text: 'to me.', decoys: ['for you.', 'by now.', 'at once.'] }
+          ]
+        },
+        {
+          zh: '这座小岛非常安静。',
+          full: 'This little island is quite quiet.',
+          chunks: [
+            { text: 'This little', decoys: ['This letter', 'That light', 'These tiny'] },
+            { text: 'island', decoys: ['inland', 'iceberg', 'iceland'] },
+            { text: 'is quite', decoys: ['is quiet', 'is quick', 'is quit'] },
+            { text: 'quiet.', decoys: ['quite.', 'quilt.', 'bright.'] }
+          ]
+        },
+        {
+          zh: '我们明天早上离开这里。',
+          full: 'We will leave here tomorrow morning.',
+          chunks: [
+            { text: 'We will', decoys: ['We were', 'They did', 'You have'] },
+            { text: 'leave here', decoys: ['live here', 'leaf here', 'lean here'] },
+            { text: 'tomorrow', decoys: ['together', 'tonight', 'today'] },
+            { text: 'morning.', decoys: ['evening.', 'moment.', 'minute.'] }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'turbo',
+      num: 'Track 4',
+      name: '极速大师曲',
+      difficulty: 'Turbo',
+      diffClass: 'diff-turbo',
+      listenDesc: '高阶词汇+近音连发 · 古典钢琴狂想',
+      phraseDesc: '职场与地道口语速射 · 古典钢琴狂想',
+      speed: 162,
+      rowSpacing: 248,
+      // Energetic Classical Piano Finale (20 notes — Fur Elise motif into soaring resolution)
+      melody: [
+        { m: 76, b: [45, 52] }, { m: 75, b: [45, 52] }, { m: 76, b: [45, 52] }, { m: 75, b: [45, 52] },
+        { m: 76, b: [45, 52] }, { m: 71, b: [40, 47] }, { m: 74, b: [40, 47] }, { m: 72, b: [45, 52] },
+        { m: 69, b: [45, 52] }, { m: 72, b: [48, 55] }, { m: 76, b: [48, 55] }, { m: 79, b: [48, 55] },
+        { m: 77, b: [53, 60] }, { m: 76, b: [48, 55] }, { m: 74, b: [55, 59] }, { m: 76, b: [45, 52] },
+        { m: 79, b: [48, 55] }, { m: 81, b: [53, 60] }, { m: 83, b: [55, 59] }, { m: 84, b: [48, 55, 60] }
+      ],
+      listenItems: [
+        { word: 'schedule', zh: '日程安排', ipa: '/ˈskedʒuːl/', decoys: ['school', 'scholar', 'sculpture'] },
+        { word: 'colleague', zh: '同事', ipa: '/ˈkɑːliːɡ/', decoys: ['college', 'collect', 'cottage'] },
+        { word: 'souvenir', zh: '纪念品', ipa: '/ˌsuːvəˈnɪr/', decoys: ['superior', 'seminar', 'signature'] },
+        { word: 'reservation', zh: '预订', ipa: '/ˌrezərˈveɪʃn/', decoys: ['resolution', 'reputation', 'renovation'] },
+        { word: 'deadline', zh: '截止日期', ipa: '/ˈdedlaɪn/', decoys: ['headline', 'guideline', 'airline'] },
+        { word: 'through', zh: '穿过/通过', ipa: '/θruː/', decoys: ['though', 'thought', 'thorough'] },
+        { word: 'though', zh: '尽管/虽然', ipa: '/ðoʊ/', decoys: ['through', 'thought', 'tough'] },
+        { word: 'thought', zh: '想法/思考', ipa: '/θɔːt/', decoys: ['though', 'through', 'taught'] },
+        { word: 'island', zh: '岛屿（s不发音）', ipa: '/ˈaɪlənd/', decoys: ['inland', 'eyelid', 'highland'] },
+        { word: 'salmon', zh: '三文鱼（l不发音）', ipa: '/ˈsæmən/', decoys: ['lemon', 'summon', 'almond'] },
+        { word: 'confirm', zh: '确认', ipa: '/kənˈfɜːrm/', decoys: ['conform', 'concern', 'confer'] },
+        { word: 'cancel', zh: '取消', ipa: '/ˈkænsl/', decoys: ['council', 'castle', 'candle'] },
+        { word: 'upgrade', zh: '升级', ipa: '/ˈʌpɡreɪd/', decoys: ['update', 'upload', 'upbeat'] },
+        { word: 'flight delay', zh: '航班延误', ipa: '/flaɪt dɪˈleɪ/', decoys: ['flight deck', 'light rain', 'fast lane'] },
+        { word: 'battery', zh: '电池', ipa: '/ˈbætəri/', decoys: ['bakery', 'balcony', 'gallery'] },
+        { word: 'password', zh: '密码', ipa: '/ˈpæswɜːrd/', decoys: ['passport', 'pathway', 'postcard'] },
+        { word: 'adapt', zh: '适应', ipa: '/əˈdæpt/', decoys: ['adopt', 'adept', 'adult'] },
+        { word: 'affect', zh: '影响（动词）', ipa: '/əˈfekt/', decoys: ['effect', 'effort', 'afford'] },
+        { word: 'wander', zh: '漫步/徘徊', ipa: '/ˈwɑːndər/', decoys: ['wonder', 'winter', 'winner'] },
+        { word: 'encore', zh: '安可/加演', ipa: '/ˈɑːŋkɔːr/', decoys: ['anchor', 'income', 'ending'] }
+      ],
+      phraseSentences: [
+        {
+          zh: '我们把会议改到周五早上吧。',
+          full: "Let's move the meeting to Friday morning.",
+          chunks: [
+            { text: "Let's move", decoys: ["Let's make", "Let's miss", "Let's meet"] },
+            { text: 'the meeting', decoys: ['the meaning', 'the morning', 'the message'] },
+            { text: 'to Friday', decoys: ['on Sunday', 'by Tuesday', 'at Monday'] },
+            { text: 'morning.', decoys: ['evening.', 'holiday.', 'midnight.'] }
+          ]
+        },
+        {
+          zh: '我稍后会发你确认邮件。',
+          full: "I'll send you a confirmation email.",
+          chunks: [
+            { text: "I'll send", decoys: ["I'll save", "I'll sign", "I'll show"] },
+            { text: 'you a', decoys: ['him my', 'them one', 'us the'] },
+            { text: 'confirmation', decoys: ['conversation', 'celebration', 'combination'] },
+            { text: 'email.', decoys: ['detail.', 'receipt.', 'ticket.'] }
+          ]
+        },
+        {
+          zh: '非常感谢你抽出时间帮忙。',
+          full: 'Thank you so much for your time.',
+          chunks: [
+            { text: 'Thank you', decoys: ['See you', 'Excuse me', 'Tell me'] },
+            { text: 'so much', decoys: ['too many', 'as well', 'right now'] },
+            { text: 'for your', decoys: ['with my', 'from our', 'about this'] },
+            { text: 'time.', decoys: ['team.', 'trip.', 'turn.'] }
+          ]
+        },
+        {
+          zh: '今晚这首旋律听起来太棒了。',
+          full: 'This melody sounds so amazing tonight.',
+          chunks: [
+            { text: 'This melody', decoys: ['This memory', 'That movie', 'This story'] },
+            { text: 'sounds so', decoys: ['seems to', 'looks like', 'feels too'] },
+            { text: 'amazing', decoys: ['amusing', 'alarming', 'annoying'] },
+            { text: 'tonight.', decoys: ['tomorrow.', 'together.', 'today.'] }
+          ]
+        },
+        {
+          zh: '坚持每天练习英语吧！',
+          full: 'Keep practicing English every single day!',
+          chunks: [
+            { text: 'Keep practicing', decoys: ['Stop checking', 'Start packing', 'Keep watching'] },
+            { text: 'English', decoys: ['music', 'reading', 'grammar'] },
+            { text: 'every', decoys: ['almost', 'nearly', 'always'] },
+            { text: 'single day!', decoys: ['weekend!', 'evening!', 'minute!'] }
+          ]
+        }
+      ]
+    }
+  ];
+
+  /* =========================================================
+     2. WEB AUDIO CONCERT GRAND PIANO SYNTHESIZER
+     ========================================================= */
+  class GrandPianoEngine {
+    constructor() {
+      this.ctx = null;
+      this.master = null;
+      this.reverbNode = null;
+      this.enabled = true;
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.master = this.ctx.createGain();
+        this.master.gain.value = 0.72;
+
+        // Warm subtle concert hall reverb via synthetic impulse response
+        this.reverbNode = this.ctx.createConvolver();
+        this.reverbNode.buffer = this._createReverbImpulse(1.5, 2.8);
+        const reverbGain = this.ctx.createGain();
+        reverbGain.gain.value = 0.24;
+
+        // Compressor for velvety clean mix
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -12;
+        comp.knee.value = 18;
+        comp.ratio.value = 4;
+
+        this.master.connect(comp);
+        this.master.connect(this.reverbNode);
+        this.reverbNode.connect(reverbGain);
+        reverbGain.connect(comp);
+        comp.connect(this.ctx.destination);
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    _createReverbImpulse(duration, decay) {
+      const rate = this.ctx.sampleRate;
+      const length = Math.floor(rate * duration);
+      const impulse = this.ctx.createBuffer(2, length, rate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = impulse.getChannelData(ch);
+        for (let i = 0; i < length; i++) {
+          const env = Math.pow(1 - i / length, decay);
+          data[i] = (Math.random() * 2 - 1) * env * 0.45;
+        }
+      }
+      return impulse;
+    }
+
+    playPianoNote(midi, velocity = 0.85, duration = 1.45, offset = 0) {
+      if (!this.enabled) return;
+      this.unlock();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime + offset;
+      const freq = midiToFreq(midi);
+
+      const noteGain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.min(9500, freq * 7.5), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(520, freq * 1.9), now + duration * 0.75);
+
+      // Rich acoustic grand piano harmonics
+      const partials = [
+        { mult: 1, type: 'triangle', amp: 0.62, detune: 0 },
+        { mult: 1, type: 'sine', amp: 0.28, detune: 2.2 },
+        { mult: 2, type: 'sine', amp: 0.26, detune: -1.5 },
+        { mult: 3, type: 'sine', amp: 0.12, detune: 1.0 },
+        { mult: 4, type: 'sine', amp: 0.055, detune: 0 }
+      ];
+
+      partials.forEach(p => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(freq * p.mult, now);
+        osc.detune.setValueAtTime(p.detune, now);
+        g.gain.value = p.amp * velocity * 0.42;
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        osc.stop(now + duration + 0.06);
+      });
+
+      // Soft felt hammer transient
+      const hammerOsc = this.ctx.createOscillator();
+      const hammerGain = this.ctx.createGain();
+      hammerOsc.type = 'sine';
+      hammerOsc.frequency.setValueAtTime(freq * 4.5, now);
+      hammerOsc.frequency.exponentialRampToValueAtTime(freq * 1.5, now + 0.025);
+      hammerGain.gain.setValueAtTime(0.14 * velocity, now);
+      hammerGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+      hammerOsc.connect(hammerGain);
+      hammerGain.connect(filter);
+      hammerOsc.start(now);
+      hammerOsc.stop(now + 0.04);
+
+      // Natural piano ADSR envelope
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.linearRampToValueAtTime(velocity, now + 0.009);
+      noteGain.gain.exponentialRampToValueAtTime(velocity * 0.42, now + 0.22);
+      noteGain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+
+      filter.connect(noteGain);
+      noteGain.connect(this.master);
+    }
+
+    playMelodyStep(step, isFever = false) {
+      if (!step) return;
+      this.playPianoNote(step.m, isFever ? 0.96 : 0.88, 1.55, 0);
+      if (step.b && step.b.length) {
+        step.b.forEach((bassMidi, i) => {
+          this.playPianoNote(bassMidi, 0.34, 1.4, i * 0.018);
+        });
+      }
+      if (isFever) {
+        // Sparkling octave shimmer in Encore Fever
+        this.playPianoNote(step.m + 12, 0.22, 0.75, 0.03);
+      }
+    }
+
+    playWrongThud() {
+      if (!this.enabled) return;
+      this.unlock();
+      if (!this.ctx) return;
+
+      const now = this.ctx.currentTime;
+      // Muted dissonant minor-second low piano thud
+      [40, 41, 46].forEach(midi => {
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const g = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(midiToFreq(midi), now);
+        osc.frequency.exponentialRampToValueAtTime(midiToFreq(midi) * 0.92, now + 0.24);
+        filter.type = 'lowpass';
+        filter.frequency.value = 340;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(0.28, now + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+        osc.connect(filter);
+        filter.connect(g);
+        g.connect(this.master);
+        osc.start(now);
+        osc.stop(now + 0.3);
+      });
+    }
+
+    playFeverChime() {
+      if (!this.enabled) return;
+      [72, 76, 79, 84, 88].forEach((m, idx) => {
+        this.playPianoNote(m, 0.42, 0.9, idx * 0.045);
+      });
+    }
+
+    playVictoryFanfare() {
+      if (!this.enabled) return;
+      [60, 64, 67, 72, 76, 79, 84].forEach((m, idx) => {
+        this.playPianoNote(m, 0.45, 1.5, idx * 0.07);
+      });
+    }
+
+    playReviewChime() {
+      if (!this.enabled) return;
+      this.playPianoNote(79, 0.3, 0.55, 0);
+    }
+  }
+
+  /* =========================================================
+     3. ENGLISH TTS SPEAKER
+     ========================================================= */
+  class SpeechEngine {
+    constructor() {
+      this.voice = null;
+      this.speaking = false;
+      this.onStateChange = null;
+      this._initVoices();
+    }
+
+    _initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+        const preferred = [
+          v => /Samantha|Ava|Allison|Alex|Karen|Daniel/i.test(v.name) && /^en/i.test(v.lang),
+          v => /Google US English|Microsoft Aria|Microsoft Jenny/i.test(v.name),
+          v => /^en-US/i.test(v.lang),
+          v => /^en-GB/i.test(v.lang),
+          v => /^en/i.test(v.lang)
+        ];
+        for (const fn of preferred) {
+          const found = voices.find(fn);
+          if (found) {
+            this.voice = found;
+            return;
+          }
+        }
+      };
+      pick();
+      window.speechSynthesis.onvoiceschanged = pick;
+    }
+
+    speak(text, rate = 0.96) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = this.voice ? this.voice.lang : 'en-US';
+        if (this.voice) utter.voice = this.voice;
+        utter.rate = rate;
+        utter.pitch = 1.02;
+        utter.volume = 1.0;
+        utter.onstart = () => {
+          this.speaking = true;
+          if (this.onStateChange) this.onStateChange(true);
+        };
+        utter.onend = () => {
+          this.speaking = false;
+          if (this.onStateChange) this.onStateChange(false);
+        };
+        utter.onerror = () => {
+          this.speaking = false;
+          if (this.onStateChange) this.onStateChange(false);
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    stop() {
+      if (!('speechSynthesis' in window)) return;
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+      this.speaking = false;
+      if (this.onStateChange) this.onStateChange(false);
+    }
+  }
+
+  /* =========================================================
+     4. UTILITIES & PERSISTENCE
+     ========================================================= */
+  const STORAGE_KEY = 'rhythm_listen_best_v1';
+  function loadBestRecords() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    } catch (_) {
+      return {};
+    }
+  }
+  function saveBestRecord(key, score, rank) {
+    try {
+      const data = loadBestRecords();
+      const prev = data[key];
+      const order = { S: 4, A: 3, B: 2, C: 1 };
+      if (!prev || score > prev.score || (order[rank] || 0) > (order[prev.rank] || 0)) {
+        data[key] = {
+          score: Math.max(score, prev ? prev.score : 0),
+          rank: (order[rank] || 0) >= (order[prev ? prev.rank : ''] || 0) ? rank : prev.rank
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      }
+    } catch (_) {}
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  /* =========================================================
+     5. GAME STATE & DOM ELEMENTS
+     ========================================================= */
+  const piano = new GrandPianoEngine();
+  const speaker = new SpeechEngine();
+
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const stageWrap = document.getElementById('stageWrap');
+
+  const els = {
+    hudTrackBadge: document.getElementById('hudTrackBadge'),
+    hudHearts: document.getElementById('hudHearts'),
+    hudProgressFill: document.getElementById('hudProgressFill'),
+    hudProgressText: document.getElementById('hudProgressText'),
+    hudComboChip: document.getElementById('hudComboChip'),
+    hudComboVal: document.getElementById('hudComboVal'),
+    hudScoreVal: document.getElementById('hudScoreVal'),
+    hudReplayBtn: document.getElementById('hudReplayBtn'),
+    hudAssistBtn: document.getElementById('hudAssistBtn'),
+    hudSoundBtn: document.getElementById('hudSoundBtn'),
+    hudPauseBtn: document.getElementById('hudPauseBtn'),
+    promptCard: document.getElementById('promptCard'),
+    promptAudioBtn: document.getElementById('promptAudioBtn'),
+    promptEyebrowText: document.getElementById('promptEyebrowText'),
+    promptFeverPill: document.getElementById('promptFeverPill'),
+    promptMainText: document.getElementById('promptMainText'),
+    promptSubText: document.getElementById('promptSubText'),
+    promptMetaBadge: document.getElementById('promptMetaBadge'),
+    startOverlay: document.getElementById('startOverlay'),
+    pauseOverlay: document.getElementById('pauseOverlay'),
+    resultOverlay: document.getElementById('resultOverlay'),
+    tracksGrid: document.getElementById('tracksGrid'),
+    startAssistToggle: document.getElementById('startAssistToggle'),
+    startPlayBtn: document.getElementById('startPlayBtn'),
+    resumeBtn: document.getElementById('resumeBtn'),
+    pauseRestartBtn: document.getElementById('pauseRestartBtn'),
+    pauseMenuBtn: document.getElementById('pauseMenuBtn'),
+    resultRankBadge: document.getElementById('resultRankBadge'),
+    resultTitle: document.getElementById('resultTitle'),
+    resultSub: document.getElementById('resultSub'),
+    resScore: document.getElementById('resScore'),
+    resAcc: document.getElementById('resAcc'),
+    resMaxCombo: document.getElementById('resMaxCombo'),
+    resPerfect: document.getElementById('resPerfect'),
+    reviewSummaryCount: document.getElementById('reviewSummaryCount'),
+    reviewList: document.getElementById('reviewList'),
+    resMenuBtn: document.getElementById('resMenuBtn'),
+    resReplayBtn: document.getElementById('resReplayBtn'),
+    resNextBtn: document.getElementById('resNextBtn')
+  };
+
+  speaker.onStateChange = (isSpeaking) => {
+    els.promptAudioBtn.classList.toggle('speaking', isSpeaking);
+  };
+
+  const state = {
+    screen: 'start', // 'start' | 'playing' | 'paused' | 'result'
+    mode: 'listen',  // 'listen' | 'phrase'
+    trackIdx: 0,
+    assistOn: true,
+    soundOn: true,
+
+    // Runtime metrics
+    hearts: 5,
+    maxHearts: 5,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    fever: false,
+    hits: 0,
+    misses: 0,
+    perfectCount: 0,
+    greatCount: 0,
+    goodCount: 0,
+
+    // Rows & timing
+    rows: [],
+    activeIndex: 0,
+    resolvedCount: 0,
+    totalRows: 16,
+    lastSpokenRow: -1,
+    lastSpokenSentence: -1,
+    speechTimer: null,
+    endTimer: null,
+
+    // Visual effects
+    laneFlash: [0, 0, 0, 0],
+    laneNoteLabel: ['', '', '', ''],
+    laneWrongFlash: [0, 0, 0, 0],
+    particles: [],
+    popups: [],
+    ambientNotes: [],
+    stageTime: 0,
+    feverGlow: 0,
+    screenShake: 0,
+
+    // Canvas geometry
+    w: 1280,
+    h: 640,
+    dpr: 1,
+    boardX: 280,
+    boardW: 720,
+    laneW: 180,
+    tileH: 92,
+    hitLineY: 480,
+    keyBarY: 540,
+    keyBarH: 88
+  };
+
+  /* =========================================================
+     6. CANVAS SIZING & LAYOUT GEOMETRY
+     ========================================================= */
+  function resizeCanvas() {
+    const rect = stageWrap.getBoundingClientRect();
+    const w = Math.max(320, Math.floor(rect.width));
+    const h = Math.max(320, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    state.w = w;
+    state.h = h;
+    state.dpr = dpr;
+
+    const maxBoardW = w < 640 ? w - 12 : Math.min(740, w - 48);
+    state.boardW = Math.floor(maxBoardW);
+    state.boardX = Math.floor((w - state.boardW) / 2);
+    state.laneW = state.boardW / 4;
+    state.keyBarH = Math.max(66, Math.min(86, Math.floor(h * 0.145)));
+    state.keyBarY = h - state.keyBarH - 8;
+    state.hitLineY = state.keyBarY - 22;
+    state.tileH = Math.max(76, Math.min(98, Math.floor(h * 0.165)));
+  }
+
+  /* =========================================================
+     7. BUILD ROWS FOR CURRENT TRACK & MODE
+     ========================================================= */
+  function buildTrackRows(track, mode) {
+    const rows = [];
+    let prevTargetLane = -1;
+
+    function pickTargetLane() {
+      const choices = [0, 1, 2, 3].filter(l => l !== prevTargetLane);
+      const lane = choices[Math.floor(Math.random() * choices.length)];
+      prevTargetLane = lane;
+      return lane;
+    }
+
+    if (mode === 'listen') {
+      const items = track.listenItems;
+      items.forEach((item, idx) => {
+        const targetLane = pickTargetLane();
+        const decoys = shuffle(item.decoys).slice(0, 3);
+        const tiles = new Array(4);
+        let dPtr = 0;
+        for (let l = 0; l < 4; l++) {
+          tiles[l] = l === targetLane ? item.word : decoys[dPtr++];
+        }
+        rows.push({
+          index: idx,
+          targetLane,
+          tiles,
+          targetText: item.word,
+          zh: item.zh,
+          ipa: item.ipa || '',
+          audioText: item.word,
+          melodyStep: track.melody[idx % track.melody.length],
+          status: 'active', // 'active' | 'hit' | 'failed' | 'missed'
+          wrongLane: -1,
+          y: 0,
+          hitAnim: 0,
+          failAnim: 0
+        });
+      });
+    } else {
+      let globalIdx = 0;
+      track.phraseSentences.forEach((sent, sIdx) => {
+        sent.chunks.forEach((chunk, cIdx) => {
+          const targetLane = pickTargetLane();
+          const decoys = shuffle(chunk.decoys).slice(0, 3);
+          const tiles = new Array(4);
+          let dPtr = 0;
+          for (let l = 0; l < 4; l++) {
+            tiles[l] = l === targetLane ? chunk.text : decoys[dPtr++];
+          }
+          rows.push({
+            index: globalIdx,
+            sentenceIndex: sIdx,
+            chunkIndex: cIdx,
+            sentenceTotal: track.phraseSentences.length,
+            sentenceZh: sent.zh,
+            sentenceFull: sent.full,
+            sentenceChunks: sent.chunks.map(c => c.text),
+            targetLane,
+            tiles,
+            targetText: chunk.text,
+            zh: sent.zh,
+            ipa: '',
+            audioText: chunk.text,
+            melodyStep: track.melody[globalIdx % track.melody.length],
+            status: 'active',
+            wrongLane: -1,
+            y: 0,
+            hitAnim: 0,
+            failAnim: 0
+          });
+          globalIdx++;
+        });
+      });
+    }
+
+    // Initial Y positions: first row starts nicely inside top of stage so player can see & play immediately!
+    const spacing = Math.max(state.tileH + 145, Math.min(track.rowSpacing, state.h * 0.48));
+    rows.forEach((row, i) => {
+      row.y = 48 - i * spacing;
+    });
+    return rows;
+  }
+
+  /* =========================================================
+     8. START / PAUSE / RESET / END FLOW
+     ========================================================= */
+  function startTrack(trackIdx = state.trackIdx) {
+    piano.unlock();
+    if (state.speechTimer) clearTimeout(state.speechTimer);
+    if (state.endTimer) clearTimeout(state.endTimer);
+    speaker.stop();
+
+    state.trackIdx = trackIdx;
+    const track = TRACKS[trackIdx];
+
+    state.hearts = state.maxHearts;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.fever = false;
+    state.hits = 0;
+    state.misses = 0;
+    state.perfectCount = 0;
+    state.greatCount = 0;
+    state.goodCount = 0;
+    state.activeIndex = 0;
+    state.resolvedCount = 0;
+    state.lastSpokenRow = -1;
+    state.lastSpokenSentence = -1;
+    state.particles = [];
+    state.popups = [];
+    state.laneFlash = [0, 0, 0, 0];
+    state.laneWrongFlash = [0, 0, 0, 0];
+    state.laneNoteLabel = ['', '', '', ''];
+    state.feverGlow = 0;
+    state.screenShake = 0;
+
+    state.rows = buildTrackRows(track, state.mode);
+    state.totalRows = state.rows.length;
+    state.screen = 'playing';
+
+    els.startOverlay.classList.add('hidden');
+    els.pauseOverlay.classList.add('hidden');
+    els.resultOverlay.classList.add('hidden');
+
+    updateHUD();
+    updatePromptBanner(true);
+  }
+
+  function togglePause() {
+    if (state.screen === 'playing') {
+      state.screen = 'paused';
+      speaker.stop();
+      els.pauseOverlay.classList.remove('hidden');
+      els.hudPauseBtn.textContent = '▶';
+    } else if (state.screen === 'paused') {
+      state.screen = 'playing';
+      els.pauseOverlay.classList.add('hidden');
+      els.hudPauseBtn.textContent = '⏸';
+      replayCurrentAudio();
+    }
+  }
+
+  function showStartMenu() {
+    if (state.speechTimer) clearTimeout(state.speechTimer);
+    if (state.endTimer) clearTimeout(state.endTimer);
+    speaker.stop();
+    state.screen = 'start';
+    els.pauseOverlay.classList.add('hidden');
+    els.resultOverlay.classList.add('hidden');
+    els.startOverlay.classList.remove('hidden');
+    els.hudPauseBtn.textContent = '⏸';
+    renderTrackCards();
+  }
+
+  function finishGame(cleared) {
+    if (state.screen === 'result') return;
+    state.screen = 'result';
+    speaker.stop();
+    els.hudPauseBtn.textContent = '⏸';
+
+    const track = TRACKS[state.trackIdx];
+    const attempted = Math.max(1, state.hits + state.misses);
+    const accuracy = Math.round((state.hits / attempted) * 100);
+
+    let rank = 'C';
+    if (cleared && accuracy >= 92) rank = 'S';
+    else if (cleared && accuracy >= 78) rank = 'A';
+    else if (cleared || accuracy >= 60) rank = 'B';
+
+    saveBestRecord(`${track.id}_${state.mode}`, state.score, rank);
+
+    if (cleared) {
+      piano.playVictoryFanfare();
+    }
+
+    els.resultRankBadge.textContent = rank;
+    els.resultRankBadge.className = `rank-badge rank-${rank}`;
+    els.resultTitle.textContent = cleared
+      ? (rank === 'S' ? '✨ 完美音乐会 · 满堂喝彩！' : '🎹 曲目演奏完成！')
+      : '🎵 琴弦微歇 · 下次一定更稳！';
+    els.resultSub.textContent = `${track.num} · ${track.name} · ${state.mode === 'listen' ? '🎧 听音辨词模式' : '🎵 语流连句模式'}`;
+
+    els.resScore.textContent = state.score.toLocaleString();
+    els.resAcc.textContent = `${accuracy}%`;
+    els.resMaxCombo.textContent = `${state.maxCombo}`;
+    els.resPerfect.textContent = `${state.perfectCount}`;
+
+    // Build clickable TTS review list
+    renderReviewList(track);
+
+    const hasNext = state.trackIdx < TRACKS.length - 1;
+    els.resNextBtn.style.display = hasNext ? 'inline-flex' : 'none';
+    els.resultOverlay.classList.remove('hidden');
+  }
+
+  function renderReviewList(track) {
+    els.reviewList.innerHTML = '';
+    let items = [];
+
+    if (state.mode === 'listen') {
+      items = state.rows
+        .filter(r => r.status !== 'active')
+        .map(r => ({
+          en: r.targetText,
+          zh: r.ipa ? `${r.zh}  ${r.ipa}` : r.zh,
+          speak: r.targetText,
+          missed: r.status !== 'hit'
+        }));
+    } else {
+      // Group by sentence in Phrase Flow mode
+      const bySentence = new Map();
+      state.rows.forEach(r => {
+        if (r.status === 'active') return;
+        const entry = bySentence.get(r.sentenceIndex) || {
+          en: r.sentenceFull,
+          zh: r.sentenceZh,
+          speak: r.sentenceFull,
+          missed: false
+        };
+        if (r.status !== 'hit') entry.missed = true;
+        bySentence.set(r.sentenceIndex, entry);
+      });
+      items = Array.from(bySentence.values());
+    }
+
+    // Put missed items first so learners review weak spots immediately
+    items.sort((a, b) => Number(b.missed) - Number(a.missed));
+    const missedCount = items.filter(i => i.missed).length;
+    els.reviewSummaryCount.textContent = missedCount > 0
+      ? `共 ${items.length} 条 · ${missedCount} 条建议复听`
+      : `全部 ${items.length} 条已掌握 ✓`;
+
+    items.forEach(item => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `review-item${item.missed ? ' missed' : ''}`;
+      btn.innerHTML = `
+        <div style="min-width:0;">
+          <div class="review-en">🔊 ${escapeHtml(item.en)}</div>
+          <div class="review-zh">${escapeHtml(item.zh)}</div>
+        </div>
+        <span class="review-tag ${item.missed ? 'miss' : 'ok'}">${item.missed ? '需加强' : '已掌握'}</span>
+      `;
+      btn.addEventListener('click', () => {
+        piano.playReviewChime();
+        speaker.speak(item.speak, 0.92);
+      });
+      els.reviewList.appendChild(btn);
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================
+     9. HUD & PROMPT BANNER SYNC
+     ========================================================= */
+  function updateHUD() {
+    const track = TRACKS[state.trackIdx];
+    els.hudTrackBadge.textContent = `🎹 ${track.num} · ${track.name}`;
+
+    const heartEls = els.hudHearts.querySelectorAll('.heart-icon');
+    heartEls.forEach((h, i) => {
+      h.classList.toggle('lost', i >= state.hearts);
+    });
+
+    const pct = state.totalRows > 0 ? Math.min(100, Math.round((state.resolvedCount / state.totalRows) * 100)) : 0;
+    els.hudProgressFill.style.width = `${pct}%`;
+    els.hudProgressText.textContent = `${state.resolvedCount}/${state.totalRows}`;
+
+    els.hudComboVal.textContent = state.fever ? `${state.combo} ×2` : `${state.combo}`;
+    els.hudComboChip.classList.toggle('fever', state.fever);
+    els.hudScoreVal.textContent = state.score.toLocaleString();
+
+    els.promptCard.classList.toggle('fever', state.fever);
+    els.promptFeverPill.classList.toggle('show', state.fever);
+
+    els.hudAssistBtn.classList.toggle('active', state.assistOn);
+    els.hudAssistBtn.textContent = state.assistOn ? '中 字幕开' : '盲 听模式';
+    els.startAssistToggle.classList.toggle('on', state.assistOn);
+
+    els.hudSoundBtn.classList.toggle('active', state.soundOn);
+    els.hudSoundBtn.textContent = state.soundOn ? '🎹' : '🔇';
+  }
+
+  function updatePromptBanner(triggerAudio = false) {
+    const row = state.rows[state.activeIndex];
+    if (!row) {
+      els.promptEyebrowText.textContent = '✨ 曲终余韵';
+      els.promptMainText.textContent = '演奏完成！正在呈现乐谱复盘…';
+      els.promptSubText.textContent = '';
+      return;
+    }
+
+    if (state.mode === 'listen') {
+      els.promptEyebrowText.textContent = state.assistOn
+        ? `🎧 听音辨词 · 第 ${row.index + 1} / ${state.totalRows} 音符`
+        : `🎧 纯听盲测 · 第 ${row.index + 1} / ${state.totalRows} 音符`;
+
+      if (state.assistOn) {
+        els.promptMainText.textContent = row.zh;
+        els.promptSubText.textContent = row.ipa
+          ? `听发音选出对应英文琴键 · ${row.ipa}`
+          : '听发音并点击下方对应英文琴键';
+      } else {
+        els.promptMainText.textContent = '🎧 聆听英语发音，点击对应琴键';
+        els.promptSubText.textContent = '纯听挑战已开启 · 可按 Space 重听或开启右上角中文辅助';
+      }
+      els.promptMetaBadge.textContent = 'Space 重听';
+
+      if (triggerAudio && state.lastSpokenRow !== row.index) {
+        state.lastSpokenRow = row.index;
+        speakRowWithDelay(row.audioText, 40, state.trackIdx >= 3 ? 1.02 : 0.94);
+      }
+    } else {
+      els.promptEyebrowText.textContent = `🎵 语流连句 · 句子 ${row.sentenceIndex + 1} / ${row.sentenceTotal}`;
+      els.promptMainText.textContent = state.assistOn
+        ? row.sentenceZh
+        : `🎧 听完整英语句，逐块连奏 (${row.chunkIndex + 1}/4)`;
+
+      // Render sentence chunk slots
+      els.promptSubText.innerHTML = row.sentenceChunks.map((ch, idx) => {
+        if (idx < row.chunkIndex) {
+          return `<span class="chunk-slot done">${escapeHtml(ch)}</span>`;
+        }
+        if (idx === row.chunkIndex) {
+          return `<span class="chunk-slot current">♪ 下一块 ?</span>`;
+        }
+        return `<span class="chunk-slot">···</span>`;
+      }).join('');
+
+      els.promptMetaBadge.textContent = `块 ${row.chunkIndex + 1}/4 · Space 重听`;
+
+      if (triggerAudio && state.lastSpokenSentence !== row.sentenceIndex) {
+        state.lastSpokenSentence = row.sentenceIndex;
+        speakRowWithDelay(row.sentenceFull, 60, 0.96);
+      }
+    }
+  }
+
+  function speakRowWithDelay(text, delayMs = 40, rate = 0.95) {
+    if (state.speechTimer) clearTimeout(state.speechTimer);
+    state.speechTimer = setTimeout(() => {
+      if (state.screen === 'playing') {
+        speaker.speak(text, rate);
+      }
+    }, delayMs);
+  }
+
+  function replayCurrentAudio() {
+    if (state.screen !== 'playing') return;
+    const row = state.rows[state.activeIndex];
+    if (!row) return;
+    if (state.mode === 'listen') {
+      speaker.speak(row.audioText, 0.92);
+    } else {
+      speaker.speak(row.sentenceFull, 0.94);
+    }
+  }
+
+  /* =========================================================
+     10. INPUT HANDLING & GENEROUS HIT JUDGMENT
+     ========================================================= */
+  function handleLaneTap(laneIdx) {
+    if (state.screen !== 'playing') return;
+    if (laneIdx < 0 || laneIdx > 3) return;
+    piano.unlock();
+
+    const row = state.rows[state.activeIndex];
+    if (!row || row.status !== 'active') return;
+
+    // Allow tapping the active front row anywhere once it is visible on screen
+    if (row.y + state.tileH < -18) {
+      // Pull it smoothly into view if player is blazingly fast
+      pullUpcomingRowsIntoView(row);
+    }
+
+    const tileCenterY = row.y + state.tileH / 2;
+    const laneCenterX = state.boardX + (laneIdx + 0.5) * state.laneW;
+
+    if (laneIdx === row.targetLane) {
+      // CORRECT HIT!
+      row.status = 'hit';
+      row.hitAnim = 1;
+      state.hits++;
+      state.resolvedCount++;
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const wasFever = state.fever;
+      if (state.combo >= 6) {
+        state.fever = true;
+        if (!wasFever) {
+          piano.playFeverChime();
+          spawnPopup(state.w / 2, state.hitLineY - 96, '✨ ENCORE FEVER! ×2', '#fde047', 26);
+        }
+      }
+
+      // Generous judgment windows relative to hitLineY
+      const dist = Math.abs(tileCenterY - state.hitLineY);
+      let label = 'GOOD!';
+      let basePts = 100;
+      let color = '#34d399';
+      if (dist <= 118) {
+        label = 'PERFECT!';
+        basePts = 150;
+        color = '#fde047';
+        state.perfectCount++;
+      } else if (dist <= 230) {
+        label = 'GREAT!';
+        basePts = 120;
+        color = '#38bdf8';
+        state.greatCount++;
+      } else {
+        state.goodCount++;
+      }
+
+      const mult = state.fever ? 2 : 1;
+      const comboBonus = Math.min(60, state.combo * 5);
+      const earned = (basePts + comboBonus) * mult;
+      state.score += earned;
+
+      // Play real melody note on our grand piano!
+      piano.playMelodyStep(row.melodyStep, state.fever);
+
+      // Visual juice
+      state.laneFlash[laneIdx] = 1.0;
+      state.laneNoteLabel[laneIdx] = midiToLabel(row.melodyStep.m);
+      spawnHitParticles(laneCenterX, Math.min(state.hitLineY, Math.max(80, tileCenterY)), LANE_META[laneIdx].color, state.fever);
+      spawnPopup(laneCenterX, Math.max(76, tileCenterY - 12), label, color, label === 'PERFECT!' ? 25 : 21);
+      spawnPopup(laneCenterX, Math.max(104, tileCenterY + 18), `+${earned}`, state.fever ? '#fef08a' : '#e0f2fe', 15);
+
+      // In Phrase Flow mode, celebrate full sentence completion
+      if (state.mode === 'phrase' && row.chunkIndex === row.sentenceChunks.length - 1) {
+        spawnPopup(state.w / 2, Math.max(130, state.hitLineY - 145), `✨ ${row.sentenceFull}`, '#a7f3d0', 18);
+      }
+
+      advanceActiveRow(true);
+    } else {
+      // WRONG LANE!
+      row.status = 'failed';
+      row.wrongLane = laneIdx;
+      row.failAnim = 1;
+      state.misses++;
+      state.resolvedCount++;
+      state.combo = 0;
+      state.fever = false;
+      state.hearts = Math.max(0, state.hearts - 1);
+      state.screenShake = 1.0;
+
+      piano.playWrongThud();
+      state.laneWrongFlash[laneIdx] = 1.0;
+
+      const correctX = state.boardX + (row.targetLane + 0.5) * state.laneW;
+      spawnPopup(laneCenterX, Math.max(85, tileCenterY - 8), 'OOPS!', '#fb7185', 22);
+      spawnPopup(correctX, Math.max(115, tileCenterY + 18), `✓ ${row.targetText}`, '#6ee7b7', 16);
+
+      advanceActiveRow(false);
+    }
+  }
+
+  function handleRowMissed(row) {
+    row.status = 'missed';
+    row.failAnim = 1;
+    state.misses++;
+    state.resolvedCount++;
+    state.combo = 0;
+    state.fever = false;
+    state.hearts = Math.max(0, state.hearts - 1);
+    state.screenShake = 0.85;
+
+    piano.playWrongThud();
+    const correctX = state.boardX + (row.targetLane + 0.5) * state.laneW;
+    state.laneWrongFlash[row.targetLane] = 0.8;
+    spawnPopup(correctX, state.hitLineY - 26, `MISS · ${row.targetText}`, '#fda4af', 19);
+
+    advanceActiveRow(false);
+  }
+
+  function pullUpcomingRowsIntoView(nextRow) {
+    if (!nextRow) return;
+    const minTopY = 26;
+    if (nextRow.y < minTopY) {
+      const shift = minTopY - nextRow.y;
+      for (let i = state.activeIndex; i < state.rows.length; i++) {
+        state.rows[i].y += shift;
+      }
+    }
+  }
+
+  function advanceActiveRow(wasHit) {
+    state.activeIndex++;
+    updateHUD();
+
+    if (state.hearts <= 0) {
+      state.endTimer = setTimeout(() => finishGame(false), 620);
+      return;
+    }
+
+    if (state.activeIndex >= state.rows.length) {
+      updatePromptBanner(false);
+      state.endTimer = setTimeout(() => finishGame(true), 780);
+      return;
+    }
+
+    const nextRow = state.rows[state.activeIndex];
+    // If player tapped super early and next row is still above canvas, slide upcoming rows smoothly so rhythm stays lively!
+    if (nextRow.y < -state.tileH * 0.45) {
+      const pull = (-state.tileH * 0.35) - nextRow.y;
+      for (let i = state.activeIndex; i < state.rows.length; i++) {
+        state.rows[i].y += pull;
+      }
+    }
+
+    updatePromptBanner(false);
+
+    // Trigger next TTS with a clean musical breath
+    const delay = wasHit ? 120 : 320;
+    if (state.mode === 'listen') {
+      state.lastSpokenRow = nextRow.index;
+      speakRowWithDelay(nextRow.audioText, delay, state.trackIdx >= 3 ? 1.02 : 0.94);
+    } else if (state.lastSpokenSentence !== nextRow.sentenceIndex) {
+      state.lastSpokenSentence = nextRow.sentenceIndex;
+      speakRowWithDelay(nextRow.sentenceFull, Math.max(delay, 260), 0.96);
+    }
+  }
+
+  /* =========================================================
+     11. PARTICLES & POPUPS
+     ========================================================= */
+  const MUSIC_GLYPHS = ['♪', '♫', '♬', '✦', '★'];
+
+  function spawnHitParticles(x, y, color, isFever) {
+    const count = isFever ? 18 : 12;
+    for (let i = 0; i < count; i++) {
+      const angle = -Math.PI * 0.1 - Math.random() * Math.PI * 0.8;
+      const spd = 70 + Math.random() * 190;
+      const isGlyph = i < (isFever ? 5 : 3);
+      state.particles.push({
+        x: x + (Math.random() - 0.5) * (state.laneW * 0.55),
+        y: y + (Math.random() - 0.5) * 20,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 40,
+        life: 1.0,
+        decay: 0.95 + Math.random() * 0.75,
+        size: isGlyph ? (17 + Math.random() * 9) : (3 + Math.random() * 4.5),
+        color: isFever && Math.random() < 0.5 ? '#fde047' : color,
+        glyph: isGlyph ? MUSIC_GLYPHS[Math.floor(Math.random() * MUSIC_GLYPHS.length)] : null
+      });
+    }
+    // Shockwave ring
+    state.particles.push({
+      ring: true,
+      x,
+      y,
+      radius: 16,
+      maxRadius: isFever ? 120 : 88,
+      life: 1.0,
+      decay: 2.3,
+      color: isFever ? '#fde047' : color
+    });
+  }
+
+  function spawnPopup(x, y, text, color, size = 22) {
+    state.popups.push({
+      x,
+      y,
+      text,
+      color,
+      size,
+      life: 1.0,
+      vy: -52
+    });
+  }
+
+  /* =========================================================
+     12. RENDER LOOP (HIGH-DPI CANVAS)
+     ========================================================= */
+  let lastFrameTime = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+
+    update(dt);
+    render();
+    requestAnimationFrame(tick);
+  }
+
+  function update(dt) {
+    state.stageTime += dt;
+
+    // Fever ambient glow interpolation
+    const targetFever = state.fever && state.screen === 'playing' ? 1 : 0;
+    state.feverGlow += (targetFever - state.feverGlow) * Math.min(1, dt * 5);
+
+    // Decay screen shake & lane flashes
+    state.screenShake = Math.max(0, state.screenShake - dt * 4.5);
+    for (let i = 0; i < 4; i++) {
+      state.laneFlash[i] = Math.max(0, state.laneFlash[i] - dt * 3.1);
+      state.laneWrongFlash[i] = Math.max(0, state.laneWrongFlash[i] - dt * 2.6);
+    }
+
+    // Spawn rising ambient fever notes
+    if (state.feverGlow > 0.2 && Math.random() < dt * 7) {
+      state.ambientNotes.push({
+        x: state.boardX + Math.random() * state.boardW,
+        y: state.keyBarY,
+        vy: -(55 + Math.random() * 65),
+        vx: (Math.random() - 0.5) * 24,
+        life: 1.0,
+        glyph: MUSIC_GLYPHS[Math.floor(Math.random() * 3)],
+        size: 14 + Math.random() * 10,
+        hue: (state.stageTime * 90 + Math.random() * 90) % 360
+      });
+    }
+
+    for (let i = state.ambientNotes.length - 1; i >= 0; i--) {
+      const n = state.ambientNotes[i];
+      n.x += n.vx * dt;
+      n.y += n.vy * dt;
+      n.life -= dt * 0.55;
+      if (n.life <= 0) state.ambientNotes.splice(i, 1);
+    }
+
+    // Update particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= p.decay * dt;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      if (p.ring) {
+        p.radius += (p.maxRadius - p.radius) * Math.min(1, dt * 9);
+      } else {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 170 * dt;
+      }
+    }
+
+    // Update popups
+    for (let i = state.popups.length - 1; i >= 0; i--) {
+      const pop = state.popups[i];
+      pop.y += pop.vy * dt;
+      pop.vy *= 0.94;
+      pop.life -= dt * 1.18;
+      if (pop.life <= 0) state.popups.splice(i, 1);
+    }
+
+    if (state.screen !== 'playing') return;
+
+    const track = TRACKS[state.trackIdx];
+    const scrollSpeed = track.speed * (state.h / 620);
+
+    for (let i = 0; i < state.rows.length; i++) {
+      const row = state.rows[i];
+      row.y += scrollSpeed * dt;
+      if (row.hitAnim > 0) row.hitAnim = Math.max(0, row.hitAnim - dt * 2.4);
+      if (row.failAnim > 0) row.failAnim = Math.max(0, row.failAnim - dt * 1.35);
+    }
+
+    // Check if active front row passed the bottom miss line
+    const activeRow = state.rows[state.activeIndex];
+    if (activeRow && activeRow.status === 'active') {
+      if (activeRow.y > state.keyBarY + 14) {
+        handleRowMissed(activeRow);
+      }
+    }
+  }
+
+  function render() {
+    const { w, h, boardX, boardW, laneW, hitLineY, keyBarY, keyBarH, tileH } = state;
+
+    ctx.save();
+    if (state.screenShake > 0.01) {
+      const mag = state.screenShake * 6;
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag * 0.5);
+    }
+
+    // 1. Concert Stage Midnight Background
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#070b1a');
+    bgGrad.addColorStop(0.55, '#0c1129');
+    bgGrad.addColorStop(1, '#121533');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Ambient stage spotlights
+    drawStageSpotlights(w, h);
+
+    // 2. Piano Highway Glass Backdrop
+    const boardGrad = ctx.createLinearGradient(boardX, 0, boardX, h);
+    boardGrad.addColorStop(0, 'rgba(11, 17, 42, 0.74)');
+    boardGrad.addColorStop(1, 'rgba(17, 23, 54, 0.88)');
+    ctx.fillStyle = boardGrad;
+    ctx.fillRect(boardX, 0, boardW, h);
+
+    // Subtle vertical lane glow beams when keys are hit
+    for (let l = 0; l < 4; l++) {
+      const lx = boardX + l * laneW;
+      const flash = state.laneFlash[l];
+      const wFlash = state.laneWrongFlash[l];
+
+      // Subtle resting column glass tint
+      ctx.fillStyle = l % 2 === 0 ? 'rgba(255, 255, 255, 0.015)' : 'rgba(148, 163, 255, 0.028)';
+      ctx.fillRect(lx, 0, laneW, keyBarY);
+
+      if (flash > 0.01) {
+        const beamGrad = ctx.createLinearGradient(lx, keyBarY, lx, 0);
+        beamGrad.addColorStop(0, state.feverGlow > 0.3
+          ? `rgba(253, 224, 71, ${0.42 * flash})`
+          : hexToRgba(LANE_META[l].color, 0.36 * flash));
+        beamGrad.addColorStop(0.65, hexToRgba(LANE_META[l].color, 0.1 * flash));
+        beamGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = beamGrad;
+        ctx.fillRect(lx, 0, laneW, keyBarY);
+      }
+
+      if (wFlash > 0.01) {
+        const errGrad = ctx.createLinearGradient(lx, keyBarY, lx, 0);
+        errGrad.addColorStop(0, `rgba(251, 113, 133, ${0.38 * wFlash})`);
+        errGrad.addColorStop(0.6, `rgba(251, 113, 133, ${0.1 * wFlash})`);
+        errGrad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = errGrad;
+        ctx.fillRect(lx, 0, laneW, keyBarY);
+      }
+    }
+
+    // 3. Pastel-Neon Lane Dividers (Rainbow gold glow in Encore Fever!)
+    for (let i = 0; i <= 4; i++) {
+      const x = Math.round(boardX + i * laneW) + 0.5;
+      const lineGrad = ctx.createLinearGradient(x, 0, x, h);
+      if (state.feverGlow > 0.15) {
+        const hue = (state.stageTime * 110 + i * 55) % 360;
+        lineGrad.addColorStop(0, `hsla(${hue}, 95%, 72%, 0.18)`);
+        lineGrad.addColorStop(0.7, `hsla(${(hue + 50) % 360}, 95%, 70%, ${0.45 + state.feverGlow * 0.35})`);
+        lineGrad.addColorStop(1, `hsla(${(hue + 90) % 360}, 95%, 72%, 0.25)`);
+      } else {
+        const c = i === 0 || i === 4 ? '186, 230, 253' : '165, 180, 252';
+        lineGrad.addColorStop(0, `rgba(${c}, 0.08)`);
+        lineGrad.addColorStop(0.75, `rgba(${c}, ${i === 0 || i === 4 ? 0.36 : 0.2})`);
+        lineGrad.addColorStop(1, `rgba(${c}, 0.12)`);
+      }
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = (i === 0 || i === 4) ? 1.8 : 1.1;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+    }
+
+    // 4. Glowing Hit-Zone Target Strip
+    drawHitZone(boardX, boardW, hitLineY);
+
+    // 5. Ambient Fever Musical Notes
+    state.ambientNotes.forEach(n => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, n.life * 0.7);
+      ctx.fillStyle = `hsl(${n.hue}, 95%, 76%)`;
+      ctx.font = `700 ${n.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.fillText(n.glyph, n.x, n.y);
+      ctx.restore();
+    });
+
+    // 6. Falling English Piano Tile Rows
+    drawTileRows(boardX, laneW, tileH);
+
+    // 7. Bottom Tactile Piano Keyboard Bar
+    drawKeyboardBar(boardX, laneW, keyBarY, keyBarH);
+
+    // 8. Hit Particles & Musical Notes
+    drawParticles();
+
+    // 9. Judgment Popups
+    drawPopups();
+
+    ctx.restore();
+  }
+
+  function drawStageSpotlights(w, h) {
+    const t = state.stageTime;
+    const spots = [
+      { x: w * 0.22 + Math.sin(t * 0.5) * 40, y: 0, r: Math.max(w, h) * 0.52, c: state.feverGlow > 0.3 ? 'rgba(251, 191, 36, 0.15)' : 'rgba(56, 189, 248, 0.11)' },
+      { x: w * 0.78 + Math.cos(t * 0.45) * 40, y: 0, r: Math.max(w, h) * 0.52, c: state.feverGlow > 0.3 ? 'rgba(244, 114, 182, 0.15)' : 'rgba(167, 139, 250, 0.11)' },
+      { x: w * 0.5, y: h * 0.92, r: Math.max(w, h) * 0.45, c: state.feverGlow > 0.3 ? 'rgba(253, 224, 71, 0.14)' : 'rgba(244, 114, 182, 0.08)' }
+    ];
+    spots.forEach(s => {
+      const g = ctx.createRadialGradient(s.x, s.y, 10, s.x, s.y, s.r);
+      g.addColorStop(0, s.c);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+    });
+  }
+
+  function drawHitZone(boardX, boardW, hitLineY) {
+    const pulse = 0.5 + 0.5 * Math.sin(state.stageTime * 4.5);
+
+    // Soft glowing zone band around hitLineY
+    const bandH = 68;
+    const bandGrad = ctx.createLinearGradient(0, hitLineY - bandH / 2, 0, hitLineY + bandH / 2);
+    if (state.feverGlow > 0.25) {
+      bandGrad.addColorStop(0, 'rgba(251, 191, 36, 0)');
+      bandGrad.addColorStop(0.5, `rgba(253, 224, 71, ${0.14 + pulse * 0.07})`);
+      bandGrad.addColorStop(1, 'rgba(251, 191, 36, 0)');
+    } else {
+      bandGrad.addColorStop(0, 'rgba(56, 189, 248, 0)');
+      bandGrad.addColorStop(0.5, `rgba(56, 189, 248, ${0.09 + pulse * 0.04})`);
+      bandGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    }
+    ctx.fillStyle = bandGrad;
+    ctx.fillRect(boardX, hitLineY - bandH / 2, boardW, bandH);
+
+    // Crisp laser line
+    const lineGrad = ctx.createLinearGradient(boardX, hitLineY, boardX + boardW, hitLineY);
+    if (state.feverGlow > 0.25) {
+      lineGrad.addColorStop(0, '#fde047');
+      lineGrad.addColorStop(0.35, '#f472b6');
+      lineGrad.addColorStop(0.68, '#38bdf8');
+      lineGrad.addColorStop(1, '#fde047');
+    } else {
+      lineGrad.addColorStop(0, '#38bdf8');
+      lineGrad.addColorStop(0.35, '#a78bfa');
+      lineGrad.addColorStop(0.68, '#f472b6');
+      lineGrad.addColorStop(1, '#fbbf24');
+    }
+
+    ctx.save();
+    ctx.shadowColor = state.feverGlow > 0.25 ? 'rgba(253, 224, 71, 0.85)' : 'rgba(56, 189, 248, 0.75)';
+    ctx.shadowBlur = 14;
+    ctx.strokeStyle = lineGrad;
+    ctx.lineWidth = state.feverGlow > 0.25 ? 3.2 : 2.4;
+    ctx.beginPath();
+    ctx.moveTo(boardX + 2, hitLineY);
+    ctx.lineTo(boardX + boardW - 2, hitLineY);
+    ctx.stroke();
+    ctx.restore();
+
+    // Subtle "PERFECT ZONE" label on left/right inside hit line
+    ctx.save();
+    ctx.font = '700 10px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = state.feverGlow > 0.25 ? 'rgba(254, 240, 138, 0.72)' : 'rgba(186, 230, 253, 0.5)';
+    ctx.textAlign = 'right';
+    ctx.fillText('PERFECT LINE', boardX + boardW - 10, hitLineY - 6);
+    ctx.restore();
+  }
+
+  function drawTileRows(boardX, laneW, tileH) {
+    const padX = Math.max(5, Math.min(9, laneW * 0.055));
+
+    for (let i = 0; i < state.rows.length; i++) {
+      const row = state.rows[i];
+      if (row.y > state.h + 40 || row.y + tileH < -60) continue;
+      if (row.status === 'hit' && row.hitAnim <= 0.02) continue;
+      if ((row.status === 'failed' || row.status === 'missed') && row.failAnim <= 0.02) continue;
+
+      const isActiveFront = (i === state.activeIndex && row.status === 'active');
+      const isUpcoming = (i > state.activeIndex && row.status === 'active');
+
+      // Subtle active-row horizontal guide rail behind all 4 tiles so player immediately spots the active front row
+      if (isActiveFront) {
+        ctx.save();
+        ctx.fillStyle = state.feverGlow > 0.25
+          ? 'rgba(253, 224, 71, 0.065)'
+          : 'rgba(186, 230, 253, 0.055)';
+        roundRectPath(ctx, boardX + 3, row.y - 4, state.boardW - 6, tileH + 8, 16);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      for (let l = 0; l < 4; l++) {
+        const meta = LANE_META[l];
+        const x = boardX + l * laneW + padX;
+        const tw = laneW - padX * 2;
+        const y = row.y;
+        const word = row.tiles[l];
+
+        let alpha = isUpcoming ? 0.58 : 1.0;
+        let scale = 1.0;
+        let fillTop = 'rgba(24, 33, 72, 0.88)';
+        let fillBot = 'rgba(14, 20, 48, 0.94)';
+        let borderCol = hexToRgba(meta.color, isActiveFront ? 0.82 : 0.34);
+        let accentCol = meta.color;
+        let textCol = isActiveFront ? '#ffffff' : 'rgba(226, 236, 255, 0.78)';
+        let glowBlur = isActiveFront ? 14 : 0;
+        let glowCol = meta.glow;
+
+        if (isActiveFront && state.feverGlow > 0.25) {
+          borderCol = 'rgba(253, 224, 71, 0.88)';
+          glowCol = 'rgba(251, 191, 36, 0.55)';
+          glowBlur = 16;
+        }
+
+        if (row.status === 'hit') {
+          if (l === row.targetLane) {
+            alpha = row.hitAnim;
+            scale = 1 + (1 - row.hitAnim) * 0.1;
+            fillTop = 'rgba(255, 255, 255, 0.95)';
+            fillBot = hexToRgba(state.feverGlow > 0.2 ? '#fde047' : meta.color, 0.9);
+            borderCol = '#ffffff';
+            textCol = '#090d20';
+            glowBlur = 24;
+            glowCol = '#ffffff';
+          } else {
+            alpha = row.hitAnim * 0.28;
+          }
+        } else if (row.status === 'failed' || row.status === 'missed') {
+          alpha = Math.min(1, row.failAnim * 1.15);
+          if (l === row.wrongLane) {
+            fillTop = 'rgba(225, 29, 72, 0.85)';
+            fillBot = 'rgba(136, 19, 55, 0.92)';
+            borderCol = '#fda4af';
+            accentCol = '#fb7185';
+            textCol = '#fff1f2';
+          } else if (l === row.targetLane) {
+            // Clearly highlight the right English word after a mistake
+            fillTop = 'rgba(16, 185, 129, 0.86)';
+            fillBot = 'rgba(6, 95, 70, 0.94)';
+            borderCol = '#a7f3d0';
+            accentCol = '#34d399';
+            textCol = '#ffffff';
+            glowBlur = 18;
+            glowCol = 'rgba(52, 211, 153, 0.8)';
+          } else {
+            alpha *= 0.28;
+          }
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        const cx = x + tw / 2;
+        const cy = y + tileH / 2;
+        if (scale !== 1) {
+          ctx.translate(cx, cy);
+          ctx.scale(scale, scale);
+          ctx.translate(-cx, -cy);
+        }
+
+        // Tile body
+        if (glowBlur > 0) {
+          ctx.shadowColor = glowCol;
+          ctx.shadowBlur = glowBlur;
+        }
+        const grad = ctx.createLinearGradient(x, y, x, y + tileH);
+        grad.addColorStop(0, fillTop);
+        grad.addColorStop(1, fillBot);
+        roundRectPath(ctx, x, y, tw, tileH, 14);
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp neon border
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = isActiveFront ? 2 : 1.2;
+        ctx.stroke();
+
+        // Top glass specular shine
+        roundRectPath(ctx, x + 2, y + 2, tw - 4, tileH * 0.34, 11);
+        const shine = ctx.createLinearGradient(x, y, x, y + tileH * 0.34);
+        shine.addColorStop(0, 'rgba(255, 255, 255, 0.16)');
+        shine.addColorStop(1, 'rgba(255, 255, 255, 0.0)');
+        ctx.fillStyle = shine;
+        ctx.fill();
+
+        // Bottom neon piano accent bar
+        roundRectPath(ctx, x + 12, y + tileH - 8, tw - 24, 4, 3);
+        ctx.fillStyle = accentCol;
+        ctx.fill();
+
+        // Subtle lane key tag in top-left corner for active row
+        if (isActiveFront) {
+          ctx.font = '700 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+          ctx.fillStyle = hexToRgba(meta.color, 0.88);
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(meta.key, x + 10, y + 8);
+        }
+
+        // Bold crisp English word typography (auto-fitted to tile width!)
+        drawFittedTileWord(word, cx, cy - 1, tw - 18, textCol, isActiveFront);
+
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawFittedTileWord(text, cx, cy, maxW, color, isActive) {
+    const family = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif';
+    let fontSize = Math.min(22, Math.max(14, Math.floor(state.laneW * 0.145)));
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+
+    // Fit single line first
+    ctx.font = `800 ${fontSize}px ${family}`;
+    if (ctx.measureText(text).width <= maxW) {
+      ctx.fillText(text, cx, cy);
+      return;
+    }
+
+    // Try slightly smaller single line
+    while (fontSize > 13.5 && ctx.measureText(text).width > maxW) {
+      fontSize -= 1;
+      ctx.font = `800 ${fontSize}px ${family}`;
+    }
+    if (ctx.measureText(text).width <= maxW) {
+      ctx.fillText(text, cx, cy);
+      return;
+    }
+
+    // Wrap cleanly into 2 balanced lines if it's a 2-word phrase on narrow mobile lanes
+    const parts = text.split(' ');
+    if (parts.length >= 2) {
+      const mid = Math.ceil(parts.length / 2);
+      const line1 = parts.slice(0, mid).join(' ');
+      const line2 = parts.slice(mid).join(' ');
+      let twoLineSize = Math.min(17, Math.max(12.5, Math.floor(state.laneW * 0.125)));
+      ctx.font = `800 ${twoLineSize}px ${family}`;
+      while (twoLineSize > 11 && Math.max(ctx.measureText(line1).width, ctx.measureText(line2).width) > maxW) {
+        twoLineSize -= 0.8;
+        ctx.font = `800 ${twoLineSize}px ${family}`;
+      }
+      const lineH = twoLineSize * 1.18;
+      ctx.fillText(line1, cx, cy - lineH * 0.5);
+      ctx.fillText(line2, cx, cy + lineH * 0.5);
+    } else {
+      ctx.fillText(text, cx, cy, maxW);
+    }
+  }
+
+  function drawKeyboardBar(boardX, laneW, keyBarY, keyBarH) {
+    const padX = Math.max(4, Math.min(8, laneW * 0.045));
+
+    // Glass console housing behind keys
+    roundRectPath(ctx, boardX - 2, keyBarY - 6, state.boardW + 4, keyBarH + 10, 18);
+    ctx.fillStyle = 'rgba(7, 10, 26, 0.86)';
+    ctx.fill();
+    ctx.strokeStyle = state.feverGlow > 0.25 ? 'rgba(253, 224, 71, 0.55)' : 'rgba(180, 210, 255, 0.18)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    for (let l = 0; l < 4; l++) {
+      const meta = LANE_META[l];
+      const flash = state.laneFlash[l];
+      const wFlash = state.laneWrongFlash[l];
+      const x = boardX + l * laneW + padX;
+      const kw = laneW - padX * 2;
+      const pressOffset = flash * 4;
+      const y = keyBarY + pressOffset;
+      const kh = keyBarH - 4 - pressOffset * 0.4;
+
+      ctx.save();
+      const grad = ctx.createLinearGradient(x, y, x, y + kh);
+      if (wFlash > 0.1) {
+        grad.addColorStop(0, `rgba(251, 113, 133, ${0.55 * wFlash + 0.15})`);
+        grad.addColorStop(1, 'rgba(76, 16, 36, 0.92)');
+      } else if (flash > 0.08) {
+        const hitCol = state.feverGlow > 0.25 ? '#fde047' : meta.color;
+        grad.addColorStop(0, hexToRgba(hitCol, 0.78 * flash + 0.2));
+        grad.addColorStop(1, hexToRgba(hitCol, 0.22));
+      } else {
+        grad.addColorStop(0, 'rgba(34, 45, 92, 0.85)');
+        grad.addColorStop(1, 'rgba(15, 21, 48, 0.95)');
+      }
+
+      if (flash > 0.1) {
+        ctx.shadowColor = state.feverGlow > 0.25 ? 'rgba(253, 224, 71, 0.8)' : meta.glow;
+        ctx.shadowBlur = 18;
+      }
+
+      roundRectPath(ctx, x, y, kw, kh, 12);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = flash > 0.1
+        ? '#ffffff'
+        : hexToRgba(meta.color, 0.42);
+      ctx.lineWidth = flash > 0.1 ? 2 : 1.2;
+      ctx.stroke();
+
+      // Top colored piano key lip
+      roundRectPath(ctx, x + 10, y + 5, kw - 20, 4, 2);
+      ctx.fillStyle = flash > 0.1 ? '#ffffff' : meta.color;
+      ctx.fill();
+
+      // Key letter + number
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 18px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = flash > 0.15 ? '#ffffff' : '#dbeafe';
+      ctx.fillText(meta.key, x + kw / 2, y + kh * 0.48);
+
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillStyle = flash > 0.15 ? '#fef08a' : 'rgba(169, 184, 220, 0.72)';
+      const subLabel = flash > 0.15 && state.laneNoteLabel[l]
+        ? `♪ ${state.laneNoteLabel[l]}`
+        : `键 ${meta.num}`;
+      ctx.fillText(subLabel, x + kw / 2, y + kh * 0.77);
+
+      ctx.restore();
+    }
+  }
+
+  function drawParticles() {
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life);
+      if (p.ring) {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.6 * p.life;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.glyph) {
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.font = `800 ${p.size}px -apple-system, BlinkMacSystemFont, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.glyph, p.x, p.y);
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawPopups() {
+    for (const pop of state.popups) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, pop.life * 1.25));
+      const scale = 0.85 + Math.sin(Math.min(1, (1 - pop.life) * 4) * Math.PI * 0.5) * 0.2;
+      ctx.translate(pop.x, pop.y);
+      ctx.scale(scale, scale);
+      ctx.font = `900 ${pop.size}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(6, 8, 22, 0.85)';
+      ctx.strokeText(pop.text, 0, 0);
+      ctx.fillStyle = pop.color;
+      ctx.fillText(pop.text, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  function hexToRgba(hex, alpha) {
+    const clean = hex.replace('#', '');
+    const r = parseInt(clean.substring(0, 2), 16);
+    const g = parseInt(clean.substring(2, 4), 16);
+    const b = parseInt(clean.substring(4, 6), 16);
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  }
+
+  /* =========================================================
+     13. START OVERLAY TRACK CARDS
+     ========================================================= */
+  function renderTrackCards() {
+    const records = loadBestRecords();
+    els.tracksGrid.innerHTML = '';
+
+    TRACKS.forEach((track, idx) => {
+      const rec = records[`${track.id}_${state.mode}`];
+      const count = state.mode === 'listen'
+        ? track.listenItems.length
+        : track.phraseSentences.length * 4;
+      const desc = state.mode === 'listen' ? track.listenDesc : track.phraseDesc;
+
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `track-card${idx === state.trackIdx ? ' selected' : ''}`;
+      card.innerHTML = `
+        <div class="track-card-top">
+          <span class="track-num ${track.diffClass}">${track.num} · ${track.difficulty}</span>
+          <span class="track-best">${rec ? `最佳 ${rec.rank} · ${rec.score}` : '未演奏'}</span>
+        </div>
+        <div class="track-name">${track.name}</div>
+        <div class="track-desc">${desc}</div>
+        <div class="track-meta-row">
+          <span>♪ ${count} 音符</span>
+          <span>⚡ 节拍 ${track.speed}</span>
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        state.trackIdx = idx;
+        piano.unlock();
+        piano.playPianoNote(track.melody[0].m, 0.5, 0.65, 0);
+        renderTrackCards();
+        updateHUD();
+      });
+      els.tracksGrid.appendChild(card);
+    });
+  }
+
+  /* =========================================================
+     14. EVENT LISTENERS (POINTER, KEYBOARD, BUTTONS)
+     ========================================================= */
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.screen !== 'playing') return;
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const lane = Math.floor((px - state.boardX) / state.laneW);
+    if (lane >= 0 && lane <= 3) {
+      handleLaneTap(lane);
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.repeat) return;
+    const key = e.key.toLowerCase();
+
+    if (state.screen === 'playing') {
+      if (key === 'd' || key === '1') { e.preventDefault(); handleLaneTap(0); }
+      else if (key === 'f' || key === '2') { e.preventDefault(); handleLaneTap(1); }
+      else if (key === 'j' || key === '3') { e.preventDefault(); handleLaneTap(2); }
+      else if (key === 'k' || key === '4') { e.preventDefault(); handleLaneTap(3); }
+      else if (key === ' ' || key === 'r') { e.preventDefault(); replayCurrentAudio(); }
+      else if (key === 'p' || key === 'escape') { e.preventDefault(); togglePause(); }
+    } else if (state.screen === 'paused') {
+      if (key === 'p' || key === 'escape' || key === ' ') { e.preventDefault(); togglePause(); }
+    } else if (state.screen === 'start') {
+      if (key === 'enter') { e.preventDefault(); startTrack(state.trackIdx); }
+    }
+  });
+
+  // Mode switcher tabs
+  document.querySelectorAll('.mode-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      state.mode = tab.dataset.mode;
+      renderTrackCards();
+    });
+  });
+
+  // Chinese Assist toggles (both start screen & HUD stay in sync)
+  function toggleAssist() {
+    state.assistOn = !state.assistOn;
+    updateHUD();
+    if (state.screen === 'playing') updatePromptBanner(false);
+  }
+  els.hudAssistBtn.addEventListener('click', toggleAssist);
+  els.startAssistToggle.addEventListener('click', toggleAssist);
+
+  // Sound toggle
+  els.hudSoundBtn.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    piano.enabled = state.soundOn;
+    updateHUD();
+  });
+
+  // Replay audio
+  els.hudReplayBtn.addEventListener('click', replayCurrentAudio);
+  els.promptAudioBtn.addEventListener('click', replayCurrentAudio);
+
+  // Pause & Start controls
+  els.hudPauseBtn.addEventListener('click', togglePause);
+  els.startPlayBtn.addEventListener('click', () => startTrack(state.trackIdx));
+  els.resumeBtn.addEventListener('click', togglePause);
+  els.pauseRestartBtn.addEventListener('click', () => startTrack(state.trackIdx));
+  els.pauseMenuBtn.addEventListener('click', showStartMenu);
+
+  // Result controls
+  els.resMenuBtn.addEventListener('click', showStartMenu);
+  els.resReplayBtn.addEventListener('click', () => startTrack(state.trackIdx));
+  els.resNextBtn.addEventListener('click', () => {
+    const nextIdx = Math.min(TRACKS.length - 1, state.trackIdx + 1);
+    startTrack(nextIdx);
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+     15. BOOTSTRAP
+     ========================================================= */
+  resizeCanvas();
+  renderTrackCards();
+  updateHUD();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
