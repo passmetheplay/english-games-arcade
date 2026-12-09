@@ -1,0 +1,2958 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>成语麻将消消乐 · Idiom Mahjong</title>
+<style>
+  :root {
+    --jade-deep: #0b2d26;
+    --jade-mid: #12463b;
+    --jade-light: #1a5e4f;
+    --jade-glow: #38c99d;
+    --rosewood-dark: #22100a;
+    --rosewood-mid: #3e1d12;
+    --rosewood-hi: #5e2f1e;
+    --brass-light: #f6dc93;
+    --brass-mid: #d4a64a;
+    --brass-dark: #8c6320;
+    --porcelain-top: #fdfcf7;
+    --porcelain-mid: #f3efe4;
+    --porcelain-edge: #d8d0bc;
+    --porcelain-jade-base: #1f6b58;
+    --porcelain-jade-deep: #114337;
+    --cobalt: #1b4b8a;
+    --cobalt-deep: #123363;
+    --cobalt-soft: #3a6db0;
+    --cinnabar: #b93829;
+    --cinnabar-bright: #d94c3a;
+    --gold: #f4c652;
+    --gold-bright: #ffe699;
+    --ink: #1a2433;
+    --ink-soft: #4c5a6b;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #091d19;
+    color: #f6f1e4;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(ellipse at 50% 0%, #193f36 0%, #0a201b 55%, #061411 100%);
+  }
+
+  /* Subtle woven silk backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.08;
+    background-image:
+      repeating-linear-gradient(45deg, rgba(246, 220, 147, 0.25) 0 1px, transparent 1px 14px),
+      repeating-linear-gradient(-45deg, rgba(246, 220, 147, 0.2) 0 1px, transparent 1px 14px);
+    z-index: 0;
+  }
+
+  #fxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* ================= TOP HUD ================= */
+  .hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    min-height: 54px;
+    background: linear-gradient(180deg, rgba(35, 16, 10, 0.96) 0%, rgba(22, 10, 6, 0.94) 100%);
+    border-bottom: 1.5px solid rgba(212, 166, 74, 0.45);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brass-light);
+    background: rgba(212, 166, 74, 0.12);
+    border: 1px solid rgba(212, 166, 74, 0.38);
+    transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .back-btn:hover {
+    background: rgba(212, 166, 74, 0.24);
+    border-color: var(--brass-light);
+  }
+
+  .back-btn:active {
+    transform: translateY(1px);
+  }
+
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #fdf6e2;
+    white-space: nowrap;
+  }
+
+  .brand-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--cinnabar);
+    border: 1px solid rgba(255, 224, 150, 0.6);
+    color: #fff6e6;
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .mode-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 2px 0;
+  }
+
+  .mode-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 166, 74, 0.28);
+    background: rgba(255, 250, 238, 0.06);
+    color: #dfd5be;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .mode-pill:hover {
+    background: rgba(212, 166, 74, 0.16);
+    color: #fff8e8;
+    border-color: rgba(246, 220, 147, 0.55);
+  }
+
+  .mode-pill.active {
+    background: linear-gradient(135deg, #1b4b8a 0%, #245ea6 100%);
+    border-color: var(--brass-light);
+    color: #ffffff;
+    box-shadow: 0 0 12px rgba(244, 198, 82, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(11, 45, 38, 0.72);
+    border: 1px solid rgba(212, 166, 74, 0.3);
+    font-size: 12px;
+    color: #d6ccba;
+    white-space: nowrap;
+  }
+
+  .stat-chip .val {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff6df;
+    font-size: 13px;
+  }
+
+  .stat-chip.combo-chip {
+    border-color: rgba(244, 198, 82, 0.45);
+    transition: transform 0.16s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .stat-chip.combo-chip.hot {
+    background: linear-gradient(135deg, rgba(185, 56, 41, 0.85), rgba(212, 142, 34, 0.85));
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 14px rgba(244, 198, 82, 0.45);
+  }
+
+  .stat-chip.combo-chip.bump {
+    transform: scale(1.12);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    border: 1px solid rgba(212, 166, 74, 0.38);
+    background: rgba(212, 166, 74, 0.12);
+    color: var(--brass-light);
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .icon-btn:hover {
+    background: rgba(212, 166, 74, 0.24);
+    border-color: var(--brass-light);
+  }
+
+  .icon-btn.muted {
+    opacity: 0.55;
+    filter: grayscale(0.5);
+  }
+
+  /* ================= MAIN STAGE (MAHJONG TABLE) ================= */
+  .stage-wrap {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 18px 10px;
+    gap: 10px;
+    max-width: 1240px;
+    width: 100%;
+    margin: 0 auto;
+  }
+
+  .table-frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    padding: 10px;
+    background:
+      linear-gradient(135deg, #4f2718 0%, #2b130b 35%, #4a2315 70%, #241009 100%);
+    box-shadow:
+      0 18px 44px rgba(0, 0, 0, 0.65),
+      inset 0 1px 1px rgba(255, 224, 160, 0.25),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(212, 166, 74, 0.45);
+  }
+
+  /* Ornate brass corner accents */
+  .brass-corner {
+    position: absolute;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .brass-corner.tl { top: 4px; left: 4px; }
+  .brass-corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
+  .brass-corner.bl { bottom: 4px; left: 4px; transform: scaleY(-1); }
+  .brass-corner.br { bottom: 4px; right: 4px; transform: scale(-1, -1); }
+
+  .table-felt {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    padding: 12px 16px 14px;
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 42%, #1d6b59 0%, #124d40 52%, #0b332b 100%);
+    box-shadow:
+      inset 0 0 0 2px rgba(212, 166, 74, 0.35),
+      inset 0 0 0 5px rgba(8, 28, 23, 0.5),
+      inset 0 12px 34px rgba(0, 0, 0, 0.42);
+  }
+
+  /* Subtle celadon porcelain cloud watermark in center of table */
+  .table-felt::before {
+    content: "";
+    position: absolute;
+    inset: 14px;
+    border-radius: 10px;
+    border: 1px dashed rgba(246, 220, 147, 0.16);
+    pointer-events: none;
+  }
+
+  .table-felt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.14;
+    background-image: radial-gradient(rgba(255, 245, 215, 0.35) 0.75px, transparent 0.75px);
+    background-size: 16px 16px;
+  }
+
+  /* Table top ribbon: stage info, builder tray, power buttons */
+  .table-bar {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    min-height: 38px;
+  }
+
+  .stage-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(7, 29, 24, 0.62);
+    border: 1px solid rgba(212, 166, 74, 0.42);
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--brass-light);
+    letter-spacing: 0.05em;
+  }
+
+  .progress-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: #c9dfd6;
+  }
+
+  .progress-track {
+    width: 112px;
+    height: 7px;
+    border-radius: 999px;
+    background: rgba(5, 22, 18, 0.72);
+    border: 1px solid rgba(212, 166, 74, 0.28);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #d4a64a 0%, #ffe699 100%);
+    transition: width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* 4-Char Idiom Builder Slot Bar */
+  .builder-tray {
+    display: none;
+    align-items: center;
+    gap: 7px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    background: rgba(7, 29, 24, 0.72);
+    border: 1px solid rgba(244, 198, 82, 0.42);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  .builder-tray.visible {
+    display: flex;
+  }
+
+  .builder-label {
+    font-size: 12px;
+    color: #c8dcd5;
+    margin-right: 2px;
+    white-space: nowrap;
+  }
+
+  .builder-slot {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1.5px dashed rgba(246, 220, 147, 0.45);
+    background: rgba(255, 250, 238, 0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    color: rgba(246, 220, 147, 0.35);
+    transition: all 0.16s ease;
+  }
+
+  .builder-slot.filled {
+    border-style: solid;
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, #fdfcf7 0%, #eee6d5 100%);
+    color: var(--cobalt-deep);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35), 0 0 10px rgba(244, 198, 82, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .builder-clear-btn {
+    border: 1px solid rgba(246, 220, 147, 0.35);
+    background: rgba(185, 56, 41, 0.25);
+    color: #ffd8cf;
+    border-radius: 6px;
+    font-size: 11.5px;
+    padding: 4px 8px;
+    cursor: pointer;
+    transition: background 0.14s ease;
+  }
+
+  .builder-clear-btn:hover {
+    background: rgba(185, 56, 41, 0.48);
+  }
+
+  .power-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .power-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(246, 220, 147, 0.45);
+    background: linear-gradient(180deg, rgba(44, 24, 16, 0.9) 0%, rgba(28, 14, 9, 0.94) 100%);
+    color: #fff2ce;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 232, 175, 0.2);
+    transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .power-btn:hover:not(:disabled) {
+    border-color: var(--gold-bright);
+    background: linear-gradient(180deg, rgba(64, 34, 22, 0.95) 0%, rgba(40, 20, 13, 0.98) 100%);
+    transform: translateY(-1px);
+  }
+
+  .power-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .power-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .power-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: rgba(244, 198, 82, 0.22);
+    border: 1px solid rgba(244, 198, 82, 0.45);
+    color: var(--gold-bright);
+    font-size: 11px;
+    font-weight: 700;
+  }
+
+  /* ================= TILE GRID ================= */
+  .board-container {
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tile-grid {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    height: 100%;
+    max-width: 1060px;
+    max-height: 100%;
+    align-content: center;
+    justify-content: center;
+    padding: 4px 6px;
+  }
+
+  .tile-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tile-grid.cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .tile-grid.builder-mode {
+    max-width: 780px;
+    gap: 14px;
+  }
+
+  .tile-grid.builder-mode.cols-5 {
+    max-width: 900px;
+  }
+
+  /* ================= 3D PORCELAIN MAHJONG TILE ================= */
+  .tile-slot {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .mj-tile {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: 82px;
+    max-height: 114px;
+    border: none;
+    border-radius: 13px;
+    padding: 12px 10px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    background:
+      linear-gradient(175deg, #ffffff 0%, var(--porcelain-top) 36%, var(--porcelain-mid) 100%);
+    color: var(--cobalt-deep);
+    box-shadow:
+      0 2px 0 #e6dec9,
+      0 5px 0 #cfc5ab,
+      0 8px 0 var(--porcelain-jade-base),
+      0 11px 0 var(--porcelain-jade-deep),
+      0 15px 20px rgba(0, 0, 0, 0.44),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+      inset 0 0 0 1.5px rgba(27, 75, 138, 0.24);
+    transition:
+      transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.16s ease,
+      opacity 0.28s ease,
+      filter 0.2s ease;
+    overflow: hidden;
+  }
+
+  /* Blue-and-white porcelain inner double frame */
+  .mj-tile::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 9px;
+    border: 1px solid rgba(27, 75, 138, 0.26);
+    pointer-events: none;
+  }
+
+  /* Subtle Song-dynasty cloud-pattern top porcelain trim */
+  .mj-tile .cloud-trim {
+    position: absolute;
+    top: 4px;
+    left: 10px;
+    right: 10px;
+    height: 10px;
+    pointer-events: none;
+    opacity: 0.75;
+    background-repeat: repeat-x;
+    background-position: center top;
+    background-size: 48px 10px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' viewBox='0 0 48 10'%3E%3Cpath d='M1 7.5 C5 7.5, 6 2.5, 11 2.5 C15 2.5, 16 6.5, 20 6.5 C22 6.5, 23 4.5, 24 4.5 C25 4.5, 26 6.5, 28 6.5 C32 6.5, 33 2.5, 37 2.5 C42 2.5, 43 7.5, 47 7.5' fill='none' stroke='%231b4b8a' stroke-width='1.2' stroke-linecap='round' opacity='0.65'/%3E%3Ccircle cx='24' cy='2.2' r='1.1' fill='%231b4b8a' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .mj-tile.side-b .cloud-trim {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='10' viewBox='0 0 48 10'%3E%3Cpath d='M1 7.5 C5 7.5, 6 2.5, 11 2.5 C15 2.5, 16 6.5, 20 6.5 C22 6.5, 23 4.5, 24 4.5 C25 4.5, 26 6.5, 28 6.5 C32 6.5, 33 2.5, 37 2.5 C42 2.5, 43 7.5, 47 7.5' fill='none' stroke='%23b93829' stroke-width='1.2' stroke-linecap='round' opacity='0.6'/%3E%3Ccircle cx='24' cy='2.2' r='1.1' fill='%23b93829' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  /* Porcelain glaze sheen */
+  .mj-tile::after {
+    content: "";
+    position: absolute;
+    top: -40%;
+    left: -25%;
+    width: 75%;
+    height: 110%;
+    background: linear-gradient(120deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 65%);
+    transform: rotate(12deg);
+    pointer-events: none;
+  }
+
+  .mj-tile:hover:not(.matched):not(:disabled) {
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 0 #ebe3d0,
+      0 6px 0 #cfc5ab,
+      0 10px 0 #247c66,
+      0 14px 0 var(--porcelain-jade-deep),
+      0 20px 26px rgba(0, 0, 0, 0.5),
+      0 0 14px rgba(244, 198, 82, 0.25),
+      inset 0 1.5px 0 #ffffff,
+      inset 0 0 0 1.5px rgba(27, 75, 138, 0.42);
+  }
+
+  .mj-tile:active:not(.matched):not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .mj-tile.selected {
+    transform: translateY(-6px) scale(1.02);
+    background: linear-gradient(175deg, #fffdf4 0%, #fff7db 100%);
+    box-shadow:
+      0 2px 0 #f4dc95,
+      0 5px 0 #d4a64a,
+      0 9px 0 #9f701f,
+      0 12px 0 #694810,
+      0 0 0 3px var(--gold-bright),
+      0 0 24px rgba(244, 198, 82, 0.72),
+      0 18px 26px rgba(0, 0, 0, 0.48);
+  }
+
+  .mj-tile.selected::before {
+    border-color: rgba(212, 166, 74, 0.75);
+  }
+
+  .mj-tile.hinted {
+    animation: hintPulse 0.9s ease-in-out infinite;
+    box-shadow:
+      0 2px 0 #f4dc95,
+      0 5px 0 #d4a64a,
+      0 8px 0 var(--porcelain-jade-base),
+      0 11px 0 var(--porcelain-jade-deep),
+      0 0 0 3px var(--gold-bright),
+      0 0 26px rgba(255, 230, 153, 0.85);
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { transform: translateY(-3px) scale(1); }
+    50% { transform: translateY(-7px) scale(1.03); }
+  }
+
+  .mj-tile.wrong {
+    animation: tileShake 0.4s ease;
+    background: linear-gradient(175deg, #fff5f3 0%, #ffe1dc 100%);
+    box-shadow:
+      0 2px 0 #f2b7ae,
+      0 5px 0 #cf7468,
+      0 8px 0 #8a2c20,
+      0 11px 0 #5b1b13,
+      0 0 0 2.5px #ff6e5a,
+      0 0 18px rgba(217, 76, 58, 0.6);
+  }
+
+  @keyframes tileShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px) rotate(-1.5deg); }
+    45% { transform: translateX(7px) rotate(1.5deg); }
+    70% { transform: translateX(-4px) rotate(-0.8deg); }
+  }
+
+  .mj-tile.matched {
+    opacity: 0;
+    transform: scale(0.72) translateY(-10px);
+    pointer-events: none;
+    filter: brightness(1.4);
+  }
+
+  .mj-tile.shuffle-in {
+    animation: shufflePop 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes shufflePop {
+    0% { opacity: 0; transform: scale(0.84) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* Tile typography */
+  .tile-text {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-serif);
+    font-weight: 700;
+    color: var(--cobalt-deep);
+    letter-spacing: 0.08em;
+    line-height: 1.25;
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+    word-break: keep-all;
+  }
+
+  .tile-text.len-4 {
+    font-size: clamp(20px, 2.25vw, 28px);
+  }
+
+  .tile-text.len-med {
+    font-size: clamp(16px, 1.7vw, 21px);
+    letter-spacing: 0.04em;
+  }
+
+  .tile-text.len-long {
+    font-size: clamp(14px, 1.4vw, 18px);
+    letter-spacing: 0.02em;
+  }
+
+  /* Builder single-character mahjong tile */
+  .tile-grid.builder-mode .mj-tile {
+    min-height: 88px;
+    max-height: 118px;
+    padding: 14px 8px 10px;
+  }
+
+  .tile-text.len-1 {
+    font-size: clamp(32px, 3.6vw, 46px);
+    letter-spacing: 0;
+    color: var(--cobalt-deep);
+  }
+
+  /* Tiny Song porcelain role seal (for Xiehouyu) */
+  .tile-seal {
+    position: absolute;
+    bottom: 6px;
+    right: 7px;
+    z-index: 2;
+    font-family: var(--font-serif);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 2px 4px;
+    border-radius: 3px;
+    opacity: 0.82;
+  }
+
+  .tile-seal.seal-a {
+    color: var(--cobalt);
+    border: 1px solid rgba(27, 75, 138, 0.45);
+    background: rgba(27, 75, 138, 0.07);
+  }
+
+  .tile-seal.seal-b {
+    color: var(--cinnabar);
+    border: 1px solid rgba(185, 56, 41, 0.45);
+    background: rgba(185, 56, 41, 0.08);
+  }
+
+  /* Order badge for 4-char builder selection or hint */
+  .order-badge {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    z-index: 4;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #d94c3a, #b93829);
+    color: #fff8e8;
+    border: 1.5px solid var(--gold-bright);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    animation: badgePop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .order-badge.hint-order {
+    background: linear-gradient(135deg, #d4a64a, #9e701e);
+    color: #1f1207;
+  }
+
+  @keyframes badgePop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ================= BOTTOM LORE / EXPLANATION RIBBON ================= */
+  .lore-bar {
+    position: relative;
+    z-index: 15;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 54px;
+    padding: 8px 16px;
+    border-radius: 14px;
+    background: linear-gradient(90deg, rgba(28, 14, 9, 0.94) 0%, rgba(16, 48, 40, 0.92) 55%, rgba(28, 14, 9, 0.94) 100%);
+    border: 1px solid rgba(212, 166, 74, 0.42);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.38);
+  }
+
+  .lore-content {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .lore-tag {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: rgba(185, 56, 41, 0.85);
+    border: 1px solid rgba(255, 224, 150, 0.55);
+    color: #fff6e6;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .lore-phrase {
+    flex-shrink: 0;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .lore-desc {
+    font-size: 13.5px;
+    color: #e6efe9;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lore-speak-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(246, 220, 147, 0.4);
+    background: rgba(244, 198, 82, 0.14);
+    color: var(--brass-light);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .lore-speak-btn:hover {
+    background: rgba(244, 198, 82, 0.28);
+    border-color: var(--gold-bright);
+  }
+
+  /* Floating Combo Callout */
+  .float-callout {
+    position: fixed;
+    z-index: 65;
+    pointer-events: none;
+    font-family: var(--font-serif);
+    font-weight: 800;
+    text-align: center;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75), 0 0 18px rgba(244, 198, 82, 0.75);
+    animation: floatUp 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    white-space: nowrap;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.8); }
+    20% { opacity: 1; transform: translate(-50%, -10px) scale(1.08); }
+    100% { opacity: 0; transform: translate(-50%, -52px) scale(0.96); }
+  }
+
+  /* ================= OVERLAYS (START / BOARD CLEAR / VICTORY) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(5, 19, 16, 0.78);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    border-radius: 22px;
+    padding: 24px 28px 24px;
+    background:
+      radial-gradient(ellipse at 50% 0%, #194f42 0%, #0e332a 60%, #09221c 100%);
+    border: 2px solid rgba(212, 166, 74, 0.65);
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.7),
+      inset 0 0 0 4px rgba(34, 16, 10, 0.55),
+      inset 0 1px 0 rgba(255, 236, 182, 0.35);
+    text-align: center;
+  }
+
+  .modal-card.victory-card {
+    max-width: 760px;
+  }
+
+  .emblem-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 8px;
+  }
+
+  .start-title {
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.4vw, 34px);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    color: #fff7e2;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    margin-bottom: 4px;
+  }
+
+  .start-sub {
+    font-size: 13.5px;
+    color: #bdd7cd;
+    letter-spacing: 0.08em;
+    margin-bottom: 18px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .mode-card {
+    position: relative;
+    padding: 13px 14px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(212, 166, 74, 0.32);
+    background: rgba(253, 250, 240, 0.06);
+    color: #f4efe3;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .mode-card:hover {
+    background: rgba(253, 250, 240, 0.12);
+    border-color: rgba(246, 220, 147, 0.62);
+    transform: translateY(-2px);
+  }
+
+  .mode-card.selected {
+    background: linear-gradient(145deg, rgba(27, 75, 138, 0.65) 0%, rgba(18, 51, 99, 0.85) 100%);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 0 1px var(--gold-bright), 0 8px 20px rgba(0, 0, 0, 0.35), 0 0 18px rgba(244, 198, 82, 0.25);
+  }
+
+  .mode-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .mode-card-title {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff8e6;
+    letter-spacing: 0.04em;
+  }
+
+  .mode-card-tag {
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(244, 198, 82, 0.16);
+    border: 1px solid rgba(244, 198, 82, 0.38);
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+
+  .mode-card-desc {
+    font-size: 12.5px;
+    color: #cde0d8;
+    line-height: 1.4;
+  }
+
+  .mode-card-example {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    color: var(--brass-light);
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 38px;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold-bright);
+    background: linear-gradient(180deg, #d84b39 0%, #a92b1e 100%);
+    color: #fff9eb;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    cursor: pointer;
+    box-shadow:
+      0 6px 20px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(255, 232, 180, 0.45);
+    transition: background 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+  }
+
+  .primary-btn:hover {
+    background: linear-gradient(180deg, #e55846 0%, #bd3324 100%);
+    box-shadow:
+      0 8px 24px rgba(0, 0, 0, 0.5),
+      0 0 18px rgba(244, 198, 82, 0.42),
+      inset 0 1px 0 rgba(255, 240, 200, 0.6);
+  }
+
+  .primary-btn:active {
+    transform: translateY(1px);
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 24px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(246, 220, 147, 0.5);
+    background: rgba(255, 250, 238, 0.08);
+    color: #fff4d8;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+
+  .secondary-btn:hover {
+    background: rgba(244, 198, 82, 0.2);
+    border-color: var(--gold-bright);
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Board Clear & Victory Stats */
+  .stars-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin: 6px 0 8px;
+    font-size: 36px;
+    line-height: 1;
+  }
+
+  .star-icon {
+    color: rgba(255, 255, 255, 0.16);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .star-icon.lit {
+    color: var(--gold-bright);
+    text-shadow: 0 0 18px rgba(244, 198, 82, 0.85), 0 2px 8px rgba(0, 0, 0, 0.5);
+  }
+
+  .rank-pill {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(185, 56, 41, 0.82);
+    border: 1px solid var(--gold-bright);
+    color: #fff7e2;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .summary-box {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(7, 29, 24, 0.72);
+    border: 1px solid rgba(212, 166, 74, 0.32);
+  }
+
+  .summary-box .k {
+    font-size: 11.5px;
+    color: #b7d2c8;
+    margin-bottom: 3px;
+  }
+
+  .summary-box .v {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .review-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    color: #c8dfd7;
+  }
+
+  .review-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    max-height: 270px;
+    overflow-y: auto;
+    padding: 4px 4px 4px 0;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+
+  .review-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .review-list::-webkit-scrollbar-thumb {
+    background: rgba(212, 166, 74, 0.45);
+    border-radius: 999px;
+  }
+
+  .review-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 11px;
+    border-radius: 11px;
+    border: 1px solid rgba(212, 166, 74, 0.28);
+    background: rgba(253, 250, 240, 0.07);
+    color: #f5efe0;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+
+  .review-item:hover {
+    background: rgba(244, 198, 82, 0.16);
+    border-color: var(--gold-bright);
+  }
+
+  .review-item.speaking {
+    background: rgba(27, 75, 138, 0.55);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(244, 198, 82, 0.35);
+  }
+
+  .review-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .review-phrase {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 0.03em;
+  }
+
+  .review-speaker {
+    font-size: 13px;
+    opacity: 0.8;
+    flex-shrink: 0;
+  }
+
+  .review-meaning {
+    font-size: 12px;
+    color: #d6e6e0;
+    line-height: 1.4;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1020px) {
+    .brand-mini { display: none; }
+    .hud { padding: 7px 10px; gap: 6px; }
+    .mode-pill { padding: 5px 9px; font-size: 12px; }
+    .stat-chip { padding: 4px 8px; font-size: 11.5px; }
+  }
+
+  @media (max-width: 760px) {
+    .hud {
+      flex-wrap: wrap;
+      padding: 6px 10px;
+      gap: 6px;
+    }
+    .hud-left { order: 1; }
+    .hud-stats { order: 2; gap: 5px; }
+    .mode-tabs {
+      order: 3;
+      width: 100%;
+      padding-top: 2px;
+    }
+    .stage-wrap { padding: 8px 8px 8px; gap: 7px; }
+    .table-frame { padding: 6px; border-radius: 16px; }
+    .table-felt { padding: 8px 8px 10px; border-radius: 10px; }
+    .table-bar { flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .progress-track { width: 64px; }
+    .tile-grid { gap: 8px; }
+    .tile-grid.cols-4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .tile-grid.cols-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tile-grid.builder-mode.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tile-grid.builder-mode.cols-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mj-tile { min-height: 62px; max-height: 86px; padding: 10px 5px 6px; border-radius: 10px; }
+    .tile-grid.builder-mode .mj-tile { min-height: 62px; max-height: 82px; }
+    .tile-text.len-4 { font-size: 16px; letter-spacing: 0.03em; }
+    .tile-text.len-med { font-size: 13px; }
+    .tile-text.len-long { font-size: 11.5px; }
+    .tile-text.len-1 { font-size: 26px; }
+    .lore-bar { padding: 7px 10px; min-height: 48px; }
+    .lore-phrase { font-size: 13.5px; }
+    .lore-desc { font-size: 12px; }
+    .lore-tag { display: none; }
+    .mode-grid, .review-list { grid-template-columns: 1fr; }
+    .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .modal-card { padding: 18px 16px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="fxCanvas"></canvas>
+
+<!-- ================= TOP HUD ================= -->
+<header class="hud">
+  <div class="hud-left">
+    <a class="back-btn" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+    <div class="brand-mini">
+      <span class="brand-seal">韵</span>
+      <span>成语麻将消消乐</span>
+    </div>
+  </div>
+
+  <nav class="mode-tabs" id="hudModeTabs" aria-label="切换游戏模式">
+    <button class="mode-pill active" data-mode="synonym">🤝 近义配对</button>
+    <button class="mode-pill" data-mode="antonym">☯️ 反义对决</button>
+    <button class="mode-pill" data-mode="xiehouyu">🎭 歇后语</button>
+    <button class="mode-pill" data-mode="builder">🧩 四字凑成语</button>
+  </nav>
+
+  <div class="hud-stats">
+    <div class="stat-chip">局数 <span class="val" id="hudBoard">1/3</span></div>
+    <div class="stat-chip">用时 <span class="val" id="hudTimer">00:00</span></div>
+    <div class="stat-chip combo-chip" id="hudComboChip">连消 <span class="val" id="hudCombo">×0</span></div>
+    <div class="stat-chip">积分 <span class="val" id="hudScore">0</span></div>
+    <button class="icon-btn" id="soundToggle" title="开关音效与语音朗读" aria-label="音效开关">🔊</button>
+  </div>
+</header>
+
+<!-- ================= MAIN TABLE STAGE ================= -->
+<main class="stage-wrap">
+  <section class="table-frame">
+    <!-- Four ornate brass corners -->
+    <svg class="brass-corner tl" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M2 26 L2 5 Q2 2 5 2 L26 2 L26 6 L9 6 Q6 6 6 9 L6 26 Z" fill="url(#brassGrad)" stroke="#6c4911" stroke-width="0.8"/>
+      <circle cx="9.5" cy="9.5" r="1.7" fill="#fff1bf"/>
+      <defs>
+        <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fae4a2"/>
+          <stop offset="50%" stop-color="#cfa044"/>
+          <stop offset="100%" stop-color="#8a601c"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <svg class="brass-corner tr" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M2 26 L2 5 Q2 2 5 2 L26 2 L26 6 L9 6 Q6 6 6 9 L6 26 Z" fill="url(#brassGrad)" stroke="#6c4911" stroke-width="0.8"/>
+      <circle cx="9.5" cy="9.5" r="1.7" fill="#fff1bf"/>
+    </svg>
+    <svg class="brass-corner bl" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M2 26 L2 5 Q2 2 5 2 L26 2 L26 6 L9 6 Q6 6 6 9 L6 26 Z" fill="url(#brassGrad)" stroke="#6c4911" stroke-width="0.8"/>
+      <circle cx="9.5" cy="9.5" r="1.7" fill="#fff1bf"/>
+    </svg>
+    <svg class="brass-corner br" viewBox="0 0 28 28" aria-hidden="true">
+      <path d="M2 26 L2 5 Q2 2 5 2 L26 2 L26 6 L9 6 Q6 6 6 9 L6 26 Z" fill="url(#brassGrad)" stroke="#6c4911" stroke-width="0.8"/>
+      <circle cx="9.5" cy="9.5" r="1.7" fill="#fff1bf"/>
+    </svg>
+
+    <div class="table-felt">
+      <div class="table-bar">
+        <div class="stage-meta">
+          <div class="stage-badge" id="stageBadge">第一局 · 初试锋芒</div>
+          <div class="progress-wrap">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <span id="progressText">0 / 6</span>
+          </div>
+        </div>
+
+        <!-- 4-Char Idiom Builder Tray -->
+        <div class="builder-tray" id="builderTray">
+          <span class="builder-label">按序凑词</span>
+          <div class="builder-slot" data-slot="0">一</div>
+          <div class="builder-slot" data-slot="1">二</div>
+          <div class="builder-slot" data-slot="2">三</div>
+          <div class="builder-slot" data-slot="3">四</div>
+          <button class="builder-clear-btn" id="builderClearBtn" title="清空当前已选单字">清空</button>
+        </div>
+
+        <div class="power-bar">
+          <button class="power-btn" id="hintBtn" title="高亮一组可消麻将牌">
+            <span>💡 提示</span>
+            <span class="power-count" id="hintCount">3</span>
+          </button>
+          <button class="power-btn" id="shuffleBtn" title="重新洗牌排列当前牌面">
+            <span>🔀 洗牌</span>
+            <span class="power-count" id="shuffleCount">2</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="board-container">
+        <div class="tile-grid cols-4" id="tileGrid" role="grid" aria-label="成语麻将牌面"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom 1-line 典故 / 释义条 -->
+  <footer class="lore-bar" id="loreBar">
+    <div class="lore-content">
+      <span class="lore-tag" id="loreTag">玩法锦囊</span>
+      <span class="lore-phrase" id="lorePhrase">宋韵青花 · 听音消牌</span>
+      <span class="lore-desc" id="loreDesc">点击两张意思相近的青花麻将牌即可金丝连消，每次消牌自动朗读并揭晓典故释义。</span>
+    </div>
+    <button class="lore-speak-btn" id="loreSpeakBtn" title="朗读当前成语与典故">🔊 朗读</button>
+  </footer>
+</main>
+
+<!-- ================= START OVERLAY ================= -->
+<div class="overlay" id="startOverlay">
+  <div class="modal-card">
+    <div class="emblem-wrap" aria-hidden="true">
+      <svg width="112" height="72" viewBox="0 0 112 72">
+        <defs>
+          <linearGradient id="tileIvory" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="100%" stop-color="#ece5d3"/>
+          </linearGradient>
+        </defs>
+        <!-- Left fanned porcelain tile -->
+        <g transform="translate(22, 10) rotate(-10 20 26)">
+          <rect x="0" y="6" width="40" height="50" rx="7" fill="#185b4a"/>
+          <rect x="0" y="0" width="40" height="49" rx="7" fill="url(#tileIvory)" stroke="#1b4b8a" stroke-width="1.4"/>
+          <rect x="4" y="4" width="32" height="41" rx="4" fill="none" stroke="#1b4b8a" stroke-opacity="0.35" stroke-width="1"/>
+          <path d="M8 9 Q14 5 20 9 Q26 5 32 9" fill="none" stroke="#1b4b8a" stroke-width="1.2"/>
+          <text x="20" y="33" text-anchor="middle" fill="#123363" font-size="22" font-weight="700" font-family="Songti SC, STSong, serif">成</text>
+        </g>
+        <!-- Right fanned porcelain tile -->
+        <g transform="translate(50, 8) rotate(10 20 26)">
+          <rect x="0" y="6" width="40" height="50" rx="7" fill="#185b4a"/>
+          <rect x="0" y="0" width="40" height="49" rx="7" fill="url(#tileIvory)" stroke="#1b4b8a" stroke-width="1.4"/>
+          <rect x="4" y="4" width="32" height="41" rx="4" fill="none" stroke="#1b4b8a" stroke-opacity="0.35" stroke-width="1"/>
+          <path d="M8 9 Q14 5 20 9 Q26 5 32 9" fill="none" stroke="#b93829" stroke-width="1.2"/>
+          <text x="20" y="33" text-anchor="middle" fill="#b93829" font-size="22" font-weight="700" font-family="Songti SC, STSong, serif">语</text>
+        </g>
+        <!-- Golden silk spark -->
+        <circle cx="56" cy="11" r="3" fill="#ffe699"/>
+      </svg>
+    </div>
+
+    <h1 class="start-title">成语麻将消消乐</h1>
+    <p class="start-sub">宋韵青花瓷 × 翡翠麻将桌 · 古筝清音 · 听典消牌</p>
+
+    <div class="mode-grid" id="startModeGrid">
+      <button class="mode-card selected" data-mode="synonym">
+        <div class="mode-card-top">
+          <span class="mode-card-title">🤝 近义成语配对</span>
+          <span class="mode-card-tag">12组 · 3局进阶</span>
+        </div>
+        <div class="mode-card-desc">寻觅意思相近的两张青花成语牌，金丝连线畅快消牌。</div>
+        <div class="mode-card-example">例：画蛇添足 ↔ 多此一举</div>
+      </button>
+
+      <button class="mode-card" data-mode="antonym">
+        <div class="mode-card-top">
+          <span class="mode-card-title">☯️ 反义成语对决</span>
+          <span class="mode-card-tag">12组 · 3局进阶</span>
+        </div>
+        <div class="mode-card-desc">识破针锋相对的反义成语组合，正反碰撞秒清牌面。</div>
+        <div class="mode-card-example">例：雪中送炭 ↔ 落井下石</div>
+      </button>
+
+      <button class="mode-card" data-mode="xiehouyu">
+        <div class="mode-card-top">
+          <span class="mode-card-title">🎭 歇后语连连看</span>
+          <span class="mode-card-tag">12组 · 3局进阶</span>
+        </div>
+        <div class="mode-card-desc">将妙趣横生的民间歇后语谜面与谜底精准配对消除。</div>
+        <div class="mode-card-example">例：泥菩萨过江 ↔ 自身难保</div>
+      </button>
+
+      <button class="mode-card" data-mode="builder">
+        <div class="mode-card-top">
+          <span class="mode-card-title">🧩 四字凑成语</span>
+          <span class="mode-card-tag">12则典故 · 四连消</span>
+        </div>
+        <div class="mode-card-desc">按正确顺序依次点亮四张单字牌，串起金色四连成语链！</div>
+        <div class="mode-card-example">例：画 → 蛇 → 添 → 足</div>
+      </button>
+    </div>
+
+    <button class="primary-btn" id="startGameBtn">开局消牌 ▶</button>
+  </div>
+</div>
+
+<!-- ================= BOARD CLEAR OVERLAY ================= -->
+<div class="overlay hidden" id="boardClearOverlay">
+  <div class="modal-card" style="max-width: 480px;">
+    <div class="rank-pill" id="bcStagePill">第一局 · 圆满清台</div>
+    <h2 class="start-title" id="bcTitle" style="font-size: 28px;">妙手清台！</h2>
+    <p class="start-sub" id="bcSub" style="margin-bottom: 14px;">牌面已空，准备迎战更高阶牌局</p>
+    <div class="summary-grid" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+      <div class="summary-box"><div class="k">本局耗时</div><div class="v" id="bcTime">00:24</div></div>
+      <div class="summary-box"><div class="k">最高连消</div><div class="v" id="bcCombo">×4</div></div>
+      <div class="summary-box"><div class="k">过关加分</div><div class="v" id="bcBonus">+240</div></div>
+    </div>
+    <div class="btn-row">
+      <button class="primary-btn" id="nextBoardBtn">进入下一局 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VICTORY OVERLAY ================= -->
+<div class="overlay hidden" id="victoryOverlay">
+  <div class="modal-card victory-card">
+    <h2 class="start-title" id="vicTitle" style="font-size: 28px;">三局清台 · 大获全胜</h2>
+    <div class="stars-row" id="vicStars" aria-label="星级评价">
+      <span class="star-icon">★</span>
+      <span class="star-icon">★</span>
+      <span class="star-icon">★</span>
+    </div>
+    <div class="rank-pill" id="vicRank">状元及第</div>
+
+    <div class="summary-grid">
+      <div class="summary-box"><div class="k">总积分</div><div class="v" id="vicScore">0</div></div>
+      <div class="summary-box"><div class="k">总用时</div><div class="v" id="vicTime">00:00</div></div>
+      <div class="summary-box"><div class="k">最高连消</div><div class="v" id="vicCombo">×0</div></div>
+      <div class="summary-box"><div class="k">准确率</div><div class="v" id="vicAcc">100%</div></div>
+    </div>
+
+    <div class="review-header">
+      <span>📜 本场已消词典与典故（共 <strong id="vicClearedCount">12</strong> 条）</span>
+      <span>点击任意卡片即可 🔊 朗读</span>
+    </div>
+    <div class="review-list" id="vicReviewList"></div>
+
+    <div class="btn-row">
+      <button class="primary-btn" id="replayModeBtn">再战本模式 ▶</button>
+      <button class="secondary-btn" id="switchModeBtn">切换其他模式</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== DATASET ==================== */
+  const SYNONYM_PAIRS = [
+    { id: 'syn-1', a: '画蛇添足', b: '多此一举', origin: '楚人赛画蛇先成却多添蛇足反失美酒，比喻做了多余的事反而坏事。' },
+    { id: 'syn-2', a: '迫不及待', b: '刻不容缓', origin: '形势紧迫或心情急切得一刻也不能等待、片刻不可拖延。' },
+    { id: 'syn-3', a: '专心致志', b: '聚精会神', origin: '出自《孟子》弈秋教棋，形容心思高度集中、全神贯注。' },
+    { id: 'syn-4', a: '胸有成竹', b: '稳操胜券', origin: '北宋文同画竹前心中早有竹形，比喻办事之前已有充分把握。' },
+    { id: 'syn-5', a: '雪中送炭', b: '急公好义', origin: '大雪天送去炭火，比喻在别人最困难时热心伸出援手。' },
+    { id: 'syn-6', a: '半途而废', b: '功亏一篑', origin: '织布中途剪断、筑山只差一筐土，比喻未能坚持到底而前功尽弃。' },
+    { id: 'syn-7', a: '一模一样', b: '如出一辙', origin: '像同一个模子印出、同一条车辙轧出，形容两者完全相同。' },
+    { id: 'syn-8', a: '千方百计', b: '想方设法', origin: '想尽各种主意，用尽一切办法去克服困难、达成目标。' },
+    { id: 'syn-9', a: '兴高采烈', b: '喜气洋洋', origin: '兴致高昂、神采飞扬，形容内心充满欢喜与喜悦。' },
+    { id: 'syn-10', a: '井底之蛙', b: '坐井观天', origin: '出自《庄子·秋水》，比喻目光短浅、见识狭小之人。' },
+    { id: 'syn-11', a: '自相矛盾', b: '前后不一', origin: '楚人既夸矛无不穿又夸盾无能刺，比喻言行前后互相抵触。' },
+    { id: 'syn-12', a: '不计其数', b: '数不胜数', origin: '多得无法计算、数也数不过来，形容数量极其庞大。' }
+  ];
+
+  const ANTONYM_PAIRS = [
+    { id: 'ant-1', a: '雪中送炭', b: '落井下石', origin: '前者在危难中伸手相助，后者趁人跌井再丢石头，善恶截然相反。' },
+    { id: 'ant-2', a: '精益求精', b: '粗制滥造', origin: '前者好上加好、力求完美，后者草率敷衍、毫不顾及品质。' },
+    { id: 'ant-3', a: '门庭若市', b: '门可罗雀', origin: '前者访客盈门热闹如集市，后者冷清到门前可张网捕雀。' },
+    { id: 'ant-4', a: '锦上添花', b: '雪上加霜', origin: '前者在美好上更添光彩，后者灾祸接连不断、雪上再加严霜。' },
+    { id: 'ant-5', a: '半途而废', b: '持之以恒', origin: '前者走到一半便放弃，后者长久坚持不懈直至成功。' },
+    { id: 'ant-6', a: '异口同声', b: '众说纷纭', origin: '前者大家观点完全一致，后者议论纷纷、各有各的说法。' },
+    { id: 'ant-7', a: '居安思危', b: '高枕无忧', origin: '前者安稳时不忘防患未然，后者垫高枕头毫无忧患意识。' },
+    { id: 'ant-8', a: '名副其实', b: '名不副实', origin: '前者名声与实际完全相符，后者空有虚名而实际不符。' },
+    { id: 'ant-9', a: '谦虚谨慎', b: '骄傲自满', origin: '前者谦逊小心、不自傲，后者居功自满、目中无人。' },
+    { id: 'ant-10', a: '井然有序', b: '杂乱无章', origin: '前者整齐分明、条理清晰，后者凌乱不堪、毫无章法。' },
+    { id: 'ant-11', a: '同舟共济', b: '分道扬镳', origin: '前者共乘一舟齐心渡险，后者志向不同各走各的路。' },
+    { id: 'ant-12', a: '一丝不苟', b: '马马虎虎', origin: '前者连细微之处也严谨认真，后者办事草率大意、不讲究。' }
+  ];
+
+  const XIEHOUYU_PAIRS = [
+    { id: 'xhy-1', a: '泥菩萨过江', b: '自身难保', origin: '泥塑菩萨入水便会化掉，比喻连自己都保不住，无暇顾及他人。' },
+    { id: 'xhy-2', a: '竹篮打水', b: '一场空', origin: '竹篮有缝隙根本盛不住水，比喻白费一番力气却毫无收获。' },
+    { id: 'xhy-3', a: '哑巴吃黄连', b: '有苦说不出', origin: '黄连极苦而哑巴不能开口，比喻心里受了委屈却无处诉说。' },
+    { id: 'xhy-4', a: '孔夫子搬家', b: '净是输(书)', origin: '谐音双关：孔子满屋藏书，“书”谐音“输”，幽默调侃老是输。' },
+    { id: 'xhy-5', a: '芝麻开花', b: '节节高', origin: '芝麻从下往上逐节绽放花朵，比喻生活、学业或事业步步高升。' },
+    { id: 'xhy-6', a: '姜太公钓鱼', b: '愿者上钩', origin: '姜子牙在渭水用无饵直钩垂钓，比喻心甘情愿主动加入或入局。' },
+    { id: 'xhy-7', a: '肉包子打狗', b: '有去无回', origin: '拿肉包子去打狗只会被一口吃掉，比喻借出或投入后收不回来。' },
+    { id: 'xhy-8', a: '黄鼠狼给鸡拜年', b: '没安好心', origin: '天敌假装上门拜年必怀企图，比喻表面热情实则居心不良。' },
+    { id: 'xhy-9', a: '擀面杖吹火', b: '一窍不通', origin: '擀面杖是实心木棍怎么也吹不通，比喻对某件事完全不懂。' },
+    { id: 'xhy-10', a: '千里送鹅毛', b: '礼轻情意重', origin: '唐代缅伯高千里献天鹅仅剩一根鹅毛，比喻礼物虽微但情意深厚。' },
+    { id: 'xhy-11', a: '周瑜打黄盖', b: '一个愿打一个愿挨', origin: '出自《三国演义》赤壁苦肉计，比喻双方心照不宣、两厢情愿。' },
+    { id: 'xhy-12', a: '外甥打灯笼', b: '照旧(舅)', origin: '谐音双关：外甥提灯照着舅舅，“照舅”谐音“照旧”，指一切如故。' }
+  ];
+
+  // 12 classic 4-character idioms grouped into 3 escalating boards (3 + 4 + 5 = 12)
+  // Every board has 100% unique characters for crisp, unambiguous gameplay.
+  const BUILDER_BOARDS = [
+    [
+      { id: 'bld-1', idiom: '画蛇添足', origin: '战国楚人赛画蛇，先成者多添蛇足反失美酒，比喻多此一举。' },
+      { id: 'bld-2', idiom: '守株待兔', origin: '宋国农夫见野兔撞树桩，从此弃耕守株，比喻妄想不劳而获。' },
+      { id: 'bld-3', idiom: '刻舟求剑', origin: '楚人渡江坠剑，在船舷刻记号寻剑，比喻拘泥成法不知变通。' }
+    ],
+    [
+      { id: 'bld-4', idiom: '掩耳盗铃', origin: '偷钟者怕声响惊动旁人便捂住自己耳朵，比喻自欺欺人。' },
+      { id: 'bld-5', idiom: '亡羊补牢', origin: '丢了羊后及时修补羊圈还不算晚，比喻出错后及时补救可止损。' },
+      { id: 'bld-6', idiom: '对牛弹琴', origin: '公明仪对牛弹奏高雅乐曲而牛不解，比喻对不懂道理的人讲深理。' },
+      { id: 'bld-7', idiom: '叶公好龙', origin: '叶公爱画龙却被真龙吓得失魂落魄，比喻表面喜爱实则畏惧。' }
+    ],
+    [
+      { id: 'bld-8', idiom: '望梅止渴', origin: '曹操行军称前有大梅林，士卒闻之生津解渴，比喻以空想宽慰自己。' },
+      { id: 'bld-9', idiom: '卧薪尝胆', origin: '越王勾践睡柴草尝苦胆励志复国，比喻刻苦自励、发愤图强。' },
+      { id: 'bld-10', idiom: '破釜沉舟', origin: '项羽渡河后砸锅沉船决死一战大破秦军，比喻下定决心不留退路。' },
+      { id: 'bld-11', idiom: '狐假虎威', origin: '狐狸借老虎威风吓退百兽，比喻倚仗他人权势欺压别人。' },
+      { id: 'bld-12', idiom: '井底之蛙', origin: '井底青蛙未见沧海而自鸣得意，比喻眼界狭小、见识浅薄。' }
+    ]
+  ];
+
+  const MODE_META = {
+    synonym: {
+      name: '近义成语配对',
+      icon: '🤝',
+      tag: '近义配对',
+      guide: '点击两张意思相近的青花成语牌即可金丝连消，每次消牌自动朗读并揭晓释义。',
+      pool: SYNONYM_PAIRS,
+      boardSizes: [6, 8, 10] // 12 -> 16 -> 20 tiles
+    },
+    antonym: {
+      name: '反义成语对决',
+      icon: '☯️',
+      tag: '反义对决',
+      guide: '找出意思截然相反的两张成语麻将牌，正反碰撞秒清牌面！',
+      pool: ANTONYM_PAIRS,
+      boardSizes: [6, 8, 10]
+    },
+    xiehouyu: {
+      name: '歇后语连连看',
+      icon: '🎭',
+      tag: '歇后语',
+      guide: '点击「引」字青花谜面与对应的「解」字朱砂谜底，连成完整歇后语！',
+      pool: XIEHOUYU_PAIRS,
+      boardSizes: [6, 8, 10]
+    },
+    builder: {
+      name: '四字凑成语',
+      icon: '🧩',
+      tag: '四字凑成语',
+      guide: '按正确语序依次点亮 4 张单字青花牌（如 画→蛇→添→足），串起金丝四连消！',
+      boards: BUILDER_BOARDS
+    }
+  };
+
+  const STAGE_NAMES = [
+    '第一局 · 初试锋芒',
+    '第二局 · 渐入佳境',
+    '第三局 · 炉火纯青'
+  ];
+
+  const COMBO_PRAISES = [
+    '', '', '双喜临门', '妙手生花', '行云流水', '气贯长虹', '炉火纯青', '国手无双', '登峰造极'
+  ];
+
+  /* ==================== WEB AUDIO + ZH-CN TTS ==================== */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.zhVoice = null;
+      this.loadVoices();
+      if (typeof window !== 'undefined' && window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = () => this.loadVoices();
+      }
+    }
+
+    loadVoices() {
+      try {
+        if (!window.speechSynthesis) return;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices || !voices.length) return;
+        this.zhVoice =
+          voices.find(v => /zh[-_]CN/i.test(v.lang) && /Ting|Meijia|Sinji|Xiaoxiao|Yunjian|Google|Apple/i.test(v.name)) ||
+          voices.find(v => /zh[-_]CN/i.test(v.lang)) ||
+          voices.find(v => /^zh/i.test(v.lang)) ||
+          null;
+      } catch (_) {}
+    }
+
+    ensureCtx() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    // Crisp carved-jade mahjong tile clack
+    playClack(pitchBoost = 0) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Short wooden-jade percussive impulse
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      const baseFreq = 780 + pitchBoost * 85;
+      osc.frequency.setValueAtTime(baseFreq * 1.45, now);
+      osc.frequency.exponentialRampToValueAtTime(baseFreq * 0.55, now + 0.045);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.08);
+
+      // Porcelain harmonic click
+      const ping = ctx.createOscillator();
+      const pingGain = ctx.createGain();
+      ping.type = 'sine';
+      ping.frequency.setValueAtTime(2200 + pitchBoost * 180, now);
+      pingGain.gain.setValueAtTime(0.001, now);
+      pingGain.gain.linearRampToValueAtTime(0.08, now + 0.002);
+      pingGain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+      ping.connect(pingGain);
+      pingGain.connect(ctx.destination);
+      ping.start(now);
+      ping.stop(now + 0.06);
+    }
+
+    // Pentatonic guzheng plucked string note
+    pluckGuzheng(freq, delay = 0, volume = 0.16, duration = 0.65) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const t = ctx.currentTime + delay;
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filter = ctx.createBiquadFilter();
+      const gain = ctx.createGain();
+
+      osc1.type = 'triangle';
+      osc2.type = 'sawtooth';
+      osc1.frequency.setValueAtTime(freq, t);
+      osc2.frequency.setValueAtTime(freq * 2, t);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(freq * 6, t);
+      filter.frequency.exponentialRampToValueAtTime(freq * 1.6, t + duration * 0.8);
+
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(volume, t + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0008, t + duration);
+
+      const g2 = ctx.createGain();
+      g2.gain.value = 0.28;
+
+      osc1.connect(filter);
+      osc2.connect(g2);
+      g2.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+
+      osc1.start(t);
+      osc2.start(t);
+      osc1.stop(t + duration + 0.04);
+      osc2.stop(t + duration + 0.04);
+    }
+
+    playMatch(combo = 1) {
+      // Pentatonic C major scale across 2 octaves: C5, D5, E5, G5, A5, C6, D6, E6
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51];
+      const idx = Math.min(scale.length - 3, Math.max(0, combo - 1));
+      this.pluckGuzheng(scale[idx], 0, 0.16, 0.55);
+      this.pluckGuzheng(scale[idx + 1], 0.055, 0.14, 0.6);
+      this.pluckGuzheng(scale[idx + 2], 0.11, 0.17, 0.78);
+    }
+
+    playMismatch() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(125, now + 0.18);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 520;
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.14, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    playHint() {
+      this.pluckGuzheng(880, 0, 0.13, 0.45);
+      this.pluckGuzheng(1174.66, 0.08, 0.14, 0.55);
+    }
+
+    playShuffle() {
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => this.playClack((i % 3) - 1), i * 38);
+      }
+    }
+
+    playFanfare(grand = false) {
+      const notes = grand
+        ? [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1318.51, 1567.98]
+        : [523.25, 659.25, 783.99, 1046.5, 1318.51];
+      notes.forEach((n, i) => {
+        this.pluckGuzheng(n, i * 0.075, 0.16, 0.9);
+      });
+    }
+
+    speak(text, onEnd) {
+      if (!this.enabled || !text) {
+        if (onEnd) onEnd();
+        return;
+      }
+      try {
+        if (!window.speechSynthesis) {
+          if (onEnd) onEnd();
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.96;
+        utter.pitch = 1.03;
+        if (this.zhVoice) utter.voice = this.zhVoice;
+        if (onEnd) {
+          utter.onend = onEnd;
+          utter.onerror = onEnd;
+        }
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        if (onEnd) onEnd();
+      }
+    }
+
+    stopSpeech() {
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+  }
+
+  /* ==================== CANVAS FX (SILK ARCS + PETALS) ==================== */
+  class FxCanvas {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.arcs = [];
+      this.particles = [];
+      this.rings = [];
+      this.running = false;
+      this.lastTime = 0;
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+    }
+
+    resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = window.innerWidth;
+      this.h = window.innerHeight;
+      this.canvas.width = Math.round(this.w * dpr);
+      this.canvas.height = Math.round(this.h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    startLoop() {
+      if (this.running) return;
+      this.running = true;
+      this.lastTime = performance.now();
+      const step = (now) => {
+        const dt = Math.min(0.05, (now - this.lastTime) / 1000);
+        this.lastTime = now;
+        this.update(dt);
+        this.draw();
+        if (this.arcs.length || this.particles.length || this.rings.length) {
+          requestAnimationFrame(step);
+        } else {
+          this.ctx.clearRect(0, 0, this.w, this.h);
+          this.running = false;
+        }
+      };
+      requestAnimationFrame(step);
+    }
+
+    spawnSilkArc(p1, p2, delay = 0) {
+      const dx = p2.x - p1.x;
+      const dy = p2.y - p1.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const bend = (Math.random() > 0.5 ? 1 : -1) * Math.min(64, Math.max(24, dist * 0.18));
+      const cx = (p1.x + p2.x) * 0.5 + nx * bend;
+      const cy = (p1.y + p2.y) * 0.5 + ny * bend;
+
+      this.arcs.push({
+        p1, p2, cx, cy,
+        age: -delay,
+        life: 0.62,
+        seed: Math.random() * 100
+      });
+      this.startLoop();
+    }
+
+    spawnBurst(x, y, count = 18) {
+      this.rings.push({ x, y, age: 0, life: 0.52, maxR: 62 });
+      const palette = ['#ffe699', '#f4c652', '#ffffff', '#69d9b7', '#5d9cec', '#f5a99e'];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 75 + Math.random() * 195;
+        const isPetal = Math.random() < 0.45;
+        this.particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 45,
+          size: isPetal ? 5 + Math.random() * 4 : 2.5 + Math.random() * 3,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 9,
+          age: 0,
+          life: 0.58 + Math.random() * 0.48,
+          isPetal
+        });
+      }
+      this.startLoop();
+    }
+
+    spawnCelebration(count = 75) {
+      const palette = ['#ffe699', '#f4c652', '#38c99d', '#7eb6ff', '#f79b8e', '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const fromLeft = i % 2 === 0;
+        const x = fromLeft ? this.w * 0.16 : this.w * 0.84;
+        const y = this.h * 0.42;
+        const angle = (fromLeft ? -0.35 : -Math.PI + 0.35) + (Math.random() - 0.5) * 1.1;
+        const speed = 180 + Math.random() * 320;
+        this.particles.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 120,
+          size: 5 + Math.random() * 4.5,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 10,
+          age: Math.random() * 0.12,
+          life: 1.15 + Math.random() * 0.65,
+          isPetal: true
+        });
+      }
+      this.startLoop();
+    }
+
+    update(dt) {
+      for (let i = this.arcs.length - 1; i >= 0; i--) {
+        this.arcs[i].age += dt;
+        if (this.arcs[i].age >= this.arcs[i].life) this.arcs.splice(i, 1);
+      }
+      for (let i = this.rings.length - 1; i >= 0; i--) {
+        this.rings[i].age += dt;
+        if (this.rings[i].age >= this.rings[i].life) this.rings.splice(i, 1);
+      }
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        p.vx *= 0.97;
+        p.vy += 320 * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vrot * dt;
+      }
+    }
+
+    draw() {
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.w, this.h);
+
+      // Expanding jade-gold rings
+      for (const r of this.rings) {
+        const t = r.age / r.life;
+        const radius = 14 + r.maxR * (1 - Math.pow(1 - t, 3));
+        ctx.save();
+        ctx.globalAlpha = (1 - t) * 0.72;
+        ctx.strokeStyle = '#ffe699';
+        ctx.lineWidth = 2.5 * (1 - t) + 0.6;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Golden silk-lightning connection arcs
+      for (const a of this.arcs) {
+        if (a.age < 0) continue;
+        const t = a.age / a.life;
+        const alpha = t < 0.25 ? t / 0.25 : 1 - (t - 0.25) / 0.75;
+        const progress = Math.min(1, t * 2.8);
+        const steps = 22;
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        // Outer golden silk glow
+        this._traceLightning(ctx, a, progress, steps, 7);
+        ctx.globalAlpha = alpha * 0.45;
+        ctx.strokeStyle = '#f4c652';
+        ctx.lineWidth = 10;
+        ctx.shadowColor = '#ffe082';
+        ctx.shadowBlur = 18;
+        ctx.stroke();
+
+        // Mid amber ribbon
+        ctx.globalAlpha = alpha * 0.88;
+        ctx.strokeStyle = '#ffd966';
+        ctx.lineWidth = 4;
+        ctx.shadowBlur = 10;
+        ctx.stroke();
+
+        // Inner bright silk core
+        this._traceLightning(ctx, a, progress, steps, 3.5);
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#fffef2';
+        ctx.lineWidth = 1.8;
+        ctx.shadowBlur = 4;
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // Petal & porcelain confetti sparks
+      for (const p of this.particles) {
+        const t = p.age / p.life;
+        const alpha = t < 0.7 ? 1 : 1 - (t - 0.7) / 0.3;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.isPetal) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size * 0.5, -p.size * 0.5, p.size, p.size);
+        }
+        ctx.restore();
+      }
+    }
+
+    _traceLightning(ctx, arc, progress, steps, jitterAmp) {
+      const maxI = Math.max(2, Math.floor(steps * progress));
+      ctx.beginPath();
+      for (let i = 0; i <= maxI; i++) {
+        const u = i / steps;
+        const inv = 1 - u;
+        let x = inv * inv * arc.p1.x + 2 * inv * u * arc.cx + u * u * arc.p2.x;
+        let y = inv * inv * arc.p1.y + 2 * inv * u * arc.cy + u * u * arc.p2.y;
+        if (i > 0 && i < maxI) {
+          const env = Math.sin(u * Math.PI);
+          const wave = Math.sin(u * 26 + arc.seed + arc.age * 24) * jitterAmp * env;
+          x += wave;
+          y += Math.cos(u * 20 + arc.seed) * jitterAmp * 0.65 * env;
+        }
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+    }
+  }
+
+  /* ==================== HELPERS ==================== */
+  function shuffle(arr) {
+    const out = arr.slice();
+    for (let i = out.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [out[i], out[j]] = [out[j], out[i]];
+    }
+    return out;
+  }
+
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  }
+
+  function getTileCenter(el) {
+    const r = el.getBoundingClientRect();
+    return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+  }
+
+  function showFloatingCallout(x, y, text, subtext) {
+    const el = document.createElement('div');
+    el.className = 'float-callout';
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.innerHTML = `<div style="font-size:20px;">${text}</div>` +
+      (subtext ? `<div style="font-size:13px;color:#fff6de;margin-top:1px;">${subtext}</div>` : '');
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 980);
+  }
+
+  /* ==================== GAME CONTROLLER ==================== */
+  const sound = new SoundEngine();
+  const fx = new FxCanvas(document.getElementById('fxCanvas'));
+
+  const dom = {
+    hudModeTabs: document.getElementById('hudModeTabs'),
+    hudBoard: document.getElementById('hudBoard'),
+    hudTimer: document.getElementById('hudTimer'),
+    hudComboChip: document.getElementById('hudComboChip'),
+    hudCombo: document.getElementById('hudCombo'),
+    hudScore: document.getElementById('hudScore'),
+    soundToggle: document.getElementById('soundToggle'),
+    stageBadge: document.getElementById('stageBadge'),
+    progressFill: document.getElementById('progressFill'),
+    progressText: document.getElementById('progressText'),
+    builderTray: document.getElementById('builderTray'),
+    builderSlots: Array.from(document.querySelectorAll('.builder-slot')),
+    builderClearBtn: document.getElementById('builderClearBtn'),
+    hintBtn: document.getElementById('hintBtn'),
+    hintCount: document.getElementById('hintCount'),
+    shuffleBtn: document.getElementById('shuffleBtn'),
+    shuffleCount: document.getElementById('shuffleCount'),
+    tileGrid: document.getElementById('tileGrid'),
+    loreTag: document.getElementById('loreTag'),
+    lorePhrase: document.getElementById('lorePhrase'),
+    loreDesc: document.getElementById('loreDesc'),
+    loreSpeakBtn: document.getElementById('loreSpeakBtn'),
+    startOverlay: document.getElementById('startOverlay'),
+    startModeGrid: document.getElementById('startModeGrid'),
+    startGameBtn: document.getElementById('startGameBtn'),
+    boardClearOverlay: document.getElementById('boardClearOverlay'),
+    bcStagePill: document.getElementById('bcStagePill'),
+    bcTitle: document.getElementById('bcTitle'),
+    bcSub: document.getElementById('bcSub'),
+    bcTime: document.getElementById('bcTime'),
+    bcCombo: document.getElementById('bcCombo'),
+    bcBonus: document.getElementById('bcBonus'),
+    nextBoardBtn: document.getElementById('nextBoardBtn'),
+    victoryOverlay: document.getElementById('victoryOverlay'),
+    vicTitle: document.getElementById('vicTitle'),
+    vicStars: document.getElementById('vicStars'),
+    vicRank: document.getElementById('vicRank'),
+    vicScore: document.getElementById('vicScore'),
+    vicTime: document.getElementById('vicTime'),
+    vicCombo: document.getElementById('vicCombo'),
+    vicAcc: document.getElementById('vicAcc'),
+    vicClearedCount: document.getElementById('vicClearedCount'),
+    vicReviewList: document.getElementById('vicReviewList'),
+    replayModeBtn: document.getElementById('replayModeBtn'),
+    switchModeBtn: document.getElementById('switchModeBtn')
+  };
+
+  const state = {
+    mode: 'synonym',
+    started: false,
+    boardIndex: 0, // 0, 1, 2
+    tiles: [], // { uid, groupId, text, side, charIdx, matched, el }
+    activeBuilderIdioms: [], // idioms on current builder board
+    selectedIds: [], // tile uids
+    locked: false,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    boardMaxCombo: 0,
+    attempts: 0,
+    corrects: 0,
+    mistakes: 0,
+    hintsUsedTotal: 0,
+    hintsLeft: 3,
+    shufflesLeft: 2,
+    totalSeconds: 0,
+    boardSeconds: 0,
+    timerId: null,
+    clearedMap: new Map(), // unique cleared records for victory review
+    lastSpeechText: '',
+    hintTimeout: null,
+    hintUids: []
+  };
+
+  /* ---- HUD & UI Sync ---- */
+  function syncModeSelectors() {
+    dom.hudModeTabs.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    });
+    dom.startModeGrid.querySelectorAll('.mode-card').forEach(card => {
+      card.classList.toggle('selected', card.dataset.mode === state.mode);
+    });
+  }
+
+  function updateHud() {
+    dom.hudBoard.textContent = `${state.boardIndex + 1}/3`;
+    dom.hudTimer.textContent = formatTime(state.totalSeconds);
+    dom.hudCombo.textContent = `×${state.combo}`;
+    dom.hudComboChip.classList.toggle('hot', state.combo >= 2);
+    dom.hudScore.textContent = String(state.score);
+    dom.hintCount.textContent = String(state.hintsLeft);
+    dom.shuffleCount.textContent = String(state.shufflesLeft);
+    dom.hintBtn.disabled = state.hintsLeft <= 0 || state.locked || !state.started;
+    dom.shuffleBtn.disabled = state.shufflesLeft <= 0 || state.locked || !state.started;
+  }
+
+  function bumpComboHud() {
+    dom.hudComboChip.classList.remove('bump');
+    void dom.hudComboChip.offsetWidth;
+    dom.hudComboChip.classList.add('bump');
+    setTimeout(() => dom.hudComboChip.classList.remove('bump'), 220);
+  }
+
+  function setLore(tag, phrase, desc, speechText) {
+    dom.loreTag.textContent = tag;
+    dom.lorePhrase.textContent = phrase;
+    dom.loreDesc.textContent = desc;
+    state.lastSpeechText = speechText || phrase;
+  }
+
+  function updateProgress() {
+    const totalGroups = state.mode === 'builder'
+      ? state.activeBuilderIdioms.length
+      : state.tiles.length / 2;
+    const clearedGroups = state.mode === 'builder'
+      ? state.tiles.filter(t => t.matched).length / 4
+      : state.tiles.filter(t => t.matched).length / 2;
+    const pct = totalGroups ? Math.round((clearedGroups / totalGroups) * 100) : 0;
+    dom.progressFill.style.width = `${pct}%`;
+    dom.progressText.textContent = `${clearedGroups} / ${totalGroups}`;
+  }
+
+  function updateBuilderTray() {
+    const isBuilder = state.mode === 'builder';
+    dom.builderTray.classList.toggle('visible', isBuilder);
+    if (!isBuilder) return;
+    const placeholders = ['一', '二', '三', '四'];
+    dom.builderSlots.forEach((slotEl, idx) => {
+      const uid = state.selectedIds[idx];
+      const tile = uid ? state.tiles.find(t => t.uid === uid) : null;
+      if (tile) {
+        slotEl.textContent = tile.text;
+        slotEl.classList.add('filled');
+      } else {
+        slotEl.textContent = placeholders[idx];
+        slotEl.classList.remove('filled');
+      }
+    });
+  }
+
+  function startTimer() {
+    stopTimer();
+    state.timerId = setInterval(() => {
+      state.totalSeconds += 1;
+      state.boardSeconds += 1;
+      dom.hudTimer.textContent = formatTime(state.totalSeconds);
+    }, 1000);
+  }
+
+  function stopTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+  }
+
+  /* ---- Board Generation ---- */
+  function buildPairBoardItems(pool, boardIdx) {
+    // Guarantee all 12 canonical items are encountered across Boards 1 & 2,
+    // and Board 3 is a 10-pair (20-tile) grand challenge!
+    if (boardIdx === 0) {
+      return shuffle(pool.slice(0, 6));
+    } else if (boardIdx === 1) {
+      const secondHalf = pool.slice(6, 12);
+      const reviewTwo = shuffle(pool.slice(0, 6)).slice(0, 2);
+      return shuffle([...secondHalf, ...reviewTwo]);
+    } else {
+      return shuffle(pool).slice(0, 10);
+    }
+  }
+
+  function clearHintVisuals() {
+    if (state.hintTimeout) {
+      clearTimeout(state.hintTimeout);
+      state.hintTimeout = null;
+    }
+    state.hintUids.forEach(uid => {
+      const t = state.tiles.find(x => x.uid === uid);
+      if (t && t.el) {
+        t.el.classList.remove('hinted');
+        const oldHintBadge = t.el.querySelector('.order-badge.hint-order');
+        if (oldHintBadge) oldHintBadge.remove();
+      }
+    });
+    state.hintUids = [];
+  }
+
+  function setupBoard(boardIdx) {
+    clearHintVisuals();
+    state.boardIndex = boardIdx;
+    state.selectedIds = [];
+    state.locked = false;
+    state.boardSeconds = 0;
+    state.boardMaxCombo = 0;
+    state.hintsLeft = 3;
+    state.shufflesLeft = 2;
+
+    const meta = MODE_META[state.mode];
+    dom.stageBadge.textContent = `${meta.icon} ${STAGE_NAMES[boardIdx]}`;
+
+    const rawTiles = [];
+    if (state.mode === 'builder') {
+      const idioms = meta.boards[boardIdx];
+      state.activeBuilderIdioms = idioms.slice();
+      idioms.forEach(item => {
+        const chars = Array.from(item.idiom);
+        chars.forEach((ch, idx) => {
+          rawTiles.push({
+            uid: `${item.id}-${idx}-${Math.random().toString(36).slice(2, 6)}`,
+            groupId: item.id,
+            text: ch,
+            side: 'char',
+            charIdx: idx,
+            meta: item,
+            matched: false,
+            el: null
+          });
+        });
+      });
+    } else {
+      const pairs = buildPairBoardItems(meta.pool, boardIdx);
+      state.activeBuilderIdioms = [];
+      pairs.forEach(item => {
+        rawTiles.push({
+          uid: `${item.id}-a-${Math.random().toString(36).slice(2, 6)}`,
+          groupId: item.id,
+          text: item.a,
+          side: 'a',
+          charIdx: 0,
+          meta: item,
+          matched: false,
+          el: null
+        });
+        rawTiles.push({
+          uid: `${item.id}-b-${Math.random().toString(36).slice(2, 6)}`,
+          groupId: item.id,
+          text: item.b,
+          side: 'b',
+          charIdx: 1,
+          meta: item,
+          matched: false,
+          el: null
+        });
+      });
+    }
+
+    state.tiles = shuffle(rawTiles);
+    renderBoard(true);
+    updateBuilderTray();
+    updateProgress();
+    updateHud();
+
+    if (boardIdx === 0 && state.clearedMap.size === 0) {
+      setLore(meta.tag, `${meta.name} · 开局`, meta.guide, `${meta.name}`);
+    }
+  }
+
+  function getTextSizeClass(text) {
+    const len = Array.from(text).length;
+    if (len === 1) return 'len-1';
+    if (len <= 4) return 'len-4';
+    if (len <= 6) return 'len-med';
+    return 'len-long';
+  }
+
+  function renderBoard(animateIn = false) {
+    const isBuilder = state.mode === 'builder';
+    const tileCount = state.tiles.length;
+    const cols = tileCount >= 20 ? 5 : 4;
+
+    dom.tileGrid.className = `tile-grid cols-${cols}${isBuilder ? ' builder-mode' : ''}`;
+    dom.tileGrid.innerHTML = '';
+
+    state.tiles.forEach((tile, idx) => {
+      const slot = document.createElement('div');
+      slot.className = 'tile-slot';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mj-tile';
+      if (state.mode === 'xiehouyu' && tile.side === 'b') {
+        btn.classList.add('side-b');
+      }
+      if (tile.matched) {
+        btn.classList.add('matched');
+        btn.disabled = true;
+      }
+      if (animateIn && !tile.matched) {
+        btn.classList.add('shuffle-in');
+        btn.style.animationDelay = `${idx * 18}ms`;
+      }
+
+      const cloud = document.createElement('span');
+      cloud.className = 'cloud-trim';
+      btn.appendChild(cloud);
+
+      const span = document.createElement('span');
+      span.className = `tile-text ${getTextSizeClass(tile.text)}`;
+      span.textContent = tile.text;
+      btn.appendChild(span);
+
+      if (state.mode === 'xiehouyu') {
+        const seal = document.createElement('span');
+        seal.className = `tile-seal ${tile.side === 'a' ? 'seal-a' : 'seal-b'}`;
+        seal.textContent = tile.side === 'a' ? '引' : '解';
+        btn.appendChild(seal);
+      }
+
+      btn.addEventListener('click', () => onTileClick(tile));
+      tile.el = btn;
+      slot.appendChild(btn);
+      dom.tileGrid.appendChild(slot);
+    });
+  }
+
+  function syncSelectionVisuals() {
+    const orderNums = ['①', '②', '③', '④'];
+    state.tiles.forEach(tile => {
+      if (!tile.el) return;
+      const selIdx = state.selectedIds.indexOf(tile.uid);
+      tile.el.classList.toggle('selected', selIdx !== -1);
+
+      // Remove existing selection order badge (keep hint badge only if not selected)
+      const oldBadge = tile.el.querySelector('.order-badge.sel-order');
+      if (oldBadge) oldBadge.remove();
+
+      if (selIdx !== -1 && state.mode === 'builder') {
+        const badge = document.createElement('span');
+        badge.className = 'order-badge sel-order';
+        badge.textContent = orderNums[selIdx] || String(selIdx + 1);
+        tile.el.appendChild(badge);
+      }
+    });
+    updateBuilderTray();
+  }
+
+  /* ---- Interaction Logic ---- */
+  function onTileClick(tile) {
+    if (!state.started || state.locked || tile.matched) return;
+
+    const existingIdx = state.selectedIds.indexOf(tile.uid);
+    if (existingIdx !== -1) {
+      // Deselect clicked tile (in builder mode, trim from that point so order stays clean)
+      sound.playClack(-1);
+      if (state.mode === 'builder') {
+        state.selectedIds = state.selectedIds.slice(0, existingIdx);
+      } else {
+        state.selectedIds.splice(existingIdx, 1);
+      }
+      syncSelectionVisuals();
+      return;
+    }
+
+    clearHintVisuals();
+
+    if (state.mode === 'builder') {
+      handleBuilderSelect(tile);
+    } else {
+      handlePairSelect(tile);
+    }
+  }
+
+  function handlePairSelect(tile) {
+    sound.playClack(state.selectedIds.length);
+    state.selectedIds.push(tile.uid);
+    syncSelectionVisuals();
+
+    if (state.selectedIds.length < 2) return;
+
+    const [uidA, uidB] = state.selectedIds;
+    const tA = state.tiles.find(t => t.uid === uidA);
+    const tB = state.tiles.find(t => t.uid === uidB);
+    state.selectedIds = [];
+    state.attempts += 1;
+
+    if (tA && tB && tA.groupId === tB.groupId && tA.side !== tB.side) {
+      handlePairSuccess(tA, tB);
+    } else {
+      handleMismatch([tA, tB]);
+    }
+  }
+
+  function handlePairSuccess(tA, tB) {
+    tA.matched = true;
+    tB.matched = true;
+    tA.el.classList.remove('selected');
+    tB.el.classList.remove('selected');
+    tA.el.classList.add('matched');
+    tB.el.classList.add('matched');
+    tA.el.disabled = true;
+    tB.el.disabled = true;
+
+    state.corrects += 1;
+    state.combo += 1;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    state.boardMaxCombo = Math.max(state.boardMaxCombo, state.combo);
+
+    const mult = 1 + (state.combo - 1) * 0.5;
+    const gained = Math.round(100 * mult);
+    state.score += gained;
+
+    const pA = getTileCenter(tA.el);
+    const pB = getTileCenter(tB.el);
+    fx.spawnSilkArc(pA, pB, 0);
+    fx.spawnBurst(pA.x, pA.y, 18);
+    fx.spawnBurst(pB.x, pB.y, 18);
+
+    const midX = (pA.x + pB.x) * 0.5;
+    const midY = (pA.y + pB.y) * 0.5;
+    const praise = state.combo >= 2
+      ? `连消 ×${state.combo} · ${COMBO_PRAISES[Math.min(state.combo, COMBO_PRAISES.length - 1)]}`
+      : '';
+    showFloatingCallout(midX, midY, `+${gained}`, praise);
+
+    sound.playMatch(state.combo);
+    bumpComboHud();
+
+    const item = tA.meta;
+    const connector = state.mode === 'xiehouyu' ? ' —— ' : ' ↔ ';
+    const phrase = `${item.a}${connector}${item.b}`;
+    const speakText = state.mode === 'xiehouyu'
+      ? `${item.a}，${item.b.replace(/\(.*?\)/g, '')}`
+      : `${item.a}，${item.b}`;
+
+    state.clearedMap.set(item.id, {
+      phrase,
+      origin: item.origin,
+      speakText
+    });
+
+    setLore(MODE_META[state.mode].tag, phrase, item.origin, speakText);
+    sound.speak(speakText);
+
+    updateProgress();
+    updateHud();
+    checkBoardComplete();
+  }
+
+  function handleBuilderSelect(tile) {
+    sound.playClack(state.selectedIds.length);
+    state.selectedIds.push(tile.uid);
+    syncSelectionVisuals();
+
+    if (state.selectedIds.length < 4) return;
+
+    const chosen = state.selectedIds.map(uid => state.tiles.find(t => t.uid === uid));
+    const formed = chosen.map(t => t.text).join('');
+    state.attempts += 1;
+
+    const matchedIdiom = state.activeBuilderIdioms.find(item => item.idiom === formed);
+    if (matchedIdiom) {
+      state.selectedIds = [];
+      handleBuilderSuccess(chosen, matchedIdiom);
+    } else {
+      state.selectedIds = [];
+      handleMismatch(chosen);
+    }
+  }
+
+  function handleBuilderSuccess(tiles, idiomObj) {
+    const centers = tiles.map(t => getTileCenter(t.el));
+
+    tiles.forEach(t => {
+      t.matched = true;
+      t.el.classList.remove('selected');
+      const b = t.el.querySelector('.order-badge.sel-order');
+      if (b) b.remove();
+      t.el.classList.add('matched');
+      t.el.disabled = true;
+    });
+
+    // Golden 4-tile silk chain A -> B -> C -> D
+    for (let i = 0; i < centers.length - 1; i++) {
+      fx.spawnSilkArc(centers[i], centers[i + 1], i * 0.055);
+    }
+    centers.forEach(c => fx.spawnBurst(c.x, c.y, 16));
+
+    state.corrects += 1;
+    state.combo += 1;
+    state.maxCombo = Math.max(state.maxCombo, state.combo);
+    state.boardMaxCombo = Math.max(state.boardMaxCombo, state.combo);
+
+    const mult = 1 + (state.combo - 1) * 0.5;
+    const gained = Math.round(160 * mult);
+    state.score += gained;
+
+    const avgX = centers.reduce((s, c) => s + c.x, 0) / centers.length;
+    const avgY = centers.reduce((s, c) => s + c.y, 0) / centers.length;
+    const praise = state.combo >= 2
+      ? `四连消 ×${state.combo} · ${COMBO_PRAISES[Math.min(state.combo, COMBO_PRAISES.length - 1)]}`
+      : `成语「${idiomObj.idiom}」`;
+    showFloatingCallout(avgX, avgY, `+${gained}`, praise);
+
+    sound.playMatch(state.combo + 1);
+    bumpComboHud();
+
+    state.clearedMap.set(idiomObj.id, {
+      phrase: idiomObj.idiom,
+      origin: idiomObj.origin,
+      speakText: idiomObj.idiom
+    });
+
+    setLore('四字成典', idiomObj.idiom, idiomObj.origin, idiomObj.idiom);
+    sound.speak(idiomObj.idiom);
+
+    updateBuilderTray();
+    updateProgress();
+    updateHud();
+    checkBoardComplete();
+  }
+
+  function handleMismatch(tiles) {
+    state.locked = true;
+    state.mistakes += 1;
+    state.combo = 0;
+    sound.playMismatch();
+    updateHud();
+
+    tiles.forEach(t => {
+      if (t && t.el) {
+        t.el.classList.remove('selected');
+        t.el.classList.add('wrong');
+      }
+    });
+
+    setTimeout(() => {
+      tiles.forEach(t => {
+        if (t && t.el) {
+          t.el.classList.remove('wrong');
+          const b = t.el.querySelector('.order-badge.sel-order');
+          if (b) b.remove();
+        }
+      });
+      state.locked = false;
+      updateBuilderTray();
+      updateHud();
+    }, 410);
+  }
+
+  function checkBoardComplete() {
+    const remaining = state.tiles.some(t => !t.matched);
+    if (remaining) return;
+
+    stopTimer();
+    state.locked = true;
+    updateHud();
+
+    const speedBonus = Math.max(60, 260 - state.boardSeconds * 3);
+    state.score += speedBonus;
+    dom.hudScore.textContent = String(state.score);
+
+    const isFinalBoard = state.boardIndex >= 2;
+    setTimeout(() => {
+      if (isFinalBoard) {
+        showVictory();
+      } else {
+        showBoardClear(speedBonus);
+      }
+    }, 520);
+  }
+
+  /* ---- Hint & Shuffle Power Buttons ---- */
+  function triggerHint() {
+    if (!state.started || state.locked || state.hintsLeft <= 0) return;
+    const unmatched = state.tiles.filter(t => !t.matched);
+    if (!unmatched.length) return;
+
+    clearHintVisuals();
+    state.selectedIds = [];
+    syncSelectionVisuals();
+
+    state.hintsLeft -= 1;
+    state.hintsUsedTotal += 1;
+    sound.playHint();
+    updateHud();
+
+    if (state.mode === 'builder') {
+      // Pick one unsolved idiom and show golden numbered order 1->2->3->4
+      const targetGroup = unmatched[0].groupId;
+      const groupTiles = unmatched
+        .filter(t => t.groupId === targetGroup)
+        .sort((a, b) => a.charIdx - b.charIdx);
+      const orderNums = ['①', '②', '③', '④'];
+      groupTiles.forEach((t, idx) => {
+        t.el.classList.add('hinted');
+        const badge = document.createElement('span');
+        badge.className = 'order-badge hint-order';
+        badge.textContent = orderNums[idx];
+        t.el.appendChild(badge);
+        state.hintUids.push(t.uid);
+      });
+    } else {
+      const targetGroup = unmatched[0].groupId;
+      const pairTiles = unmatched.filter(t => t.groupId === targetGroup);
+      pairTiles.forEach(t => {
+        t.el.classList.add('hinted');
+        state.hintUids.push(t.uid);
+      });
+    }
+
+    state.hintTimeout = setTimeout(() => {
+      clearHintVisuals();
+    }, 3600);
+  }
+
+  function triggerShuffle() {
+    if (!state.started || state.locked || state.shufflesLeft <= 0) return;
+    const unmatchedIndices = [];
+    const unmatchedTiles = [];
+    state.tiles.forEach((t, idx) => {
+      if (!t.matched) {
+        unmatchedIndices.push(idx);
+        unmatchedTiles.push(t);
+      }
+    });
+    if (unmatchedTiles.length <= 1) return;
+
+    clearHintVisuals();
+    state.selectedIds = [];
+    state.shufflesLeft -= 1;
+    sound.playShuffle();
+
+    const shuffled = shuffle(unmatchedTiles);
+    unmatchedIndices.forEach((slotIdx, i) => {
+      state.tiles[slotIdx] = shuffled[i];
+    });
+
+    renderBoard(true);
+    updateBuilderTray();
+    updateHud();
+  }
+
+  /* ---- Overlays: Start / Board Clear / Victory ---- */
+  function startNewRun(mode = state.mode) {
+    state.mode = mode;
+    state.started = true;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.attempts = 0;
+    state.corrects = 0;
+    state.mistakes = 0;
+    state.hintsUsedTotal = 0;
+    state.totalSeconds = 0;
+    state.clearedMap.clear();
+
+    syncModeSelectors();
+    dom.startOverlay.classList.add('hidden');
+    dom.boardClearOverlay.classList.add('hidden');
+    dom.victoryOverlay.classList.add('hidden');
+
+    sound.playClack(2);
+    setupBoard(0);
+    startTimer();
+  }
+
+  function showBoardClear(bonus) {
+    sound.playFanfare(false);
+    fx.spawnCelebration(48);
+
+    dom.bcStagePill.textContent = `${STAGE_NAMES[state.boardIndex]} · 圆满清台`;
+    dom.bcTitle.textContent = state.boardIndex === 0 ? '初战告捷，妙手清台！' : '渐入佳境，所向披靡！';
+    dom.bcSub.textContent = state.boardIndex === 0
+      ? '下一局将升至 16 张青花牌，静候阁下再展锋芒。'
+      : '终局压轴 20 张青花牌即将开局，一鼓作气夺三星！';
+    dom.bcTime.textContent = formatTime(state.boardSeconds);
+    dom.bcCombo.textContent = `×${state.boardMaxCombo}`;
+    dom.bcBonus.textContent = `+${bonus}`;
+
+    dom.boardClearOverlay.classList.remove('hidden');
+  }
+
+  function computeStars() {
+    const acc = state.attempts ? Math.round((state.corrects / state.attempts) * 100) : 100;
+    let stars = 1;
+    let rank = '探花雅士';
+    if (acc >= 82 && state.hintsUsedTotal <= 3) {
+      stars = 3;
+      rank = '状元及第';
+    } else if (acc >= 64) {
+      stars = 2;
+      rank = '榜眼风流';
+    }
+    return { stars, rank, acc };
+  }
+
+  function showVictory() {
+    sound.playFanfare(true);
+    fx.spawnCelebration(95);
+
+    const { stars, rank, acc } = computeStars();
+    const meta = MODE_META[state.mode];
+
+    dom.vicTitle.textContent = `${meta.icon} ${meta.name} · 三局清台`;
+    dom.vicRank.textContent = `${rank} · ${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}`;
+    dom.vicStars.querySelectorAll('.star-icon').forEach((el, idx) => {
+      el.classList.toggle('lit', idx < stars);
+    });
+
+    dom.vicScore.textContent = String(state.score);
+    dom.vicTime.textContent = formatTime(state.totalSeconds);
+    dom.vicCombo.textContent = `×${state.maxCombo}`;
+    dom.vicAcc.textContent = `${acc}%`;
+
+    const clearedItems = Array.from(state.clearedMap.values());
+    dom.vicClearedCount.textContent = String(clearedItems.length);
+    dom.vicReviewList.innerHTML = '';
+
+    clearedItems.forEach(item => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'review-item';
+      card.innerHTML = `
+        <div class="review-item-top">
+          <span class="review-phrase">${item.phrase}</span>
+          <span class="review-speaker">🔊</span>
+        </div>
+        <div class="review-meaning">${item.origin}</div>
+      `;
+      card.addEventListener('click', () => {
+        dom.vicReviewList.querySelectorAll('.review-item.speaking').forEach(x => x.classList.remove('speaking'));
+        card.classList.add('speaking');
+        sound.playClack(1);
+        sound.speak(item.speakText, () => card.classList.remove('speaking'));
+      });
+      dom.vicReviewList.appendChild(card);
+    });
+
+    dom.victoryOverlay.classList.remove('hidden');
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  dom.startModeGrid.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      state.mode = card.dataset.mode;
+      syncModeSelectors();
+      sound.playClack(0);
+    });
+  });
+
+  dom.startGameBtn.addEventListener('click', () => {
+    startNewRun(state.mode);
+  });
+
+  dom.hudModeTabs.querySelectorAll('.mode-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const nextMode = btn.dataset.mode;
+      state.mode = nextMode;
+      syncModeSelectors();
+      if (state.started) {
+        startNewRun(nextMode);
+      } else {
+        sound.playClack(0);
+      }
+    });
+  });
+
+  dom.soundToggle.addEventListener('click', () => {
+    sound.enabled = !sound.enabled;
+    dom.soundToggle.textContent = sound.enabled ? '🔊' : '🔇';
+    dom.soundToggle.classList.toggle('muted', !sound.enabled);
+    if (!sound.enabled) {
+      sound.stopSpeech();
+    } else {
+      sound.playClack(1);
+    }
+  });
+
+  dom.hintBtn.addEventListener('click', triggerHint);
+  dom.shuffleBtn.addEventListener('click', triggerShuffle);
+
+  dom.builderClearBtn.addEventListener('click', () => {
+    if (!state.selectedIds.length || state.locked) return;
+    sound.playClack(-1);
+    state.selectedIds = [];
+    syncSelectionVisuals();
+  });
+
+  dom.loreSpeakBtn.addEventListener('click', () => {
+    sound.playClack(0);
+    const text = state.lastSpeechText || dom.lorePhrase.textContent;
+    sound.speak(text);
+  });
+
+  dom.nextBoardBtn.addEventListener('click', () => {
+    dom.boardClearOverlay.classList.add('hidden');
+    sound.playClack(2);
+    setupBoard(state.boardIndex + 1);
+    startTimer();
+  });
+
+  dom.replayModeBtn.addEventListener('click', () => {
+    startNewRun(state.mode);
+  });
+
+  dom.switchModeBtn.addEventListener('click', () => {
+    sound.playClack(0);
+    dom.victoryOverlay.classList.add('hidden');
+    dom.startOverlay.classList.remove('hidden');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (!dom.boardClearOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        dom.nextBoardBtn.click();
+      } else if (!dom.startOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        dom.startGameBtn.click();
+      }
+    }
+  });
+
+  // Render an initial scenic preview board behind the Start Overlay
+  syncModeSelectors();
+  setupBoard(0);
+})();
+</script>
+</body>
+</html>

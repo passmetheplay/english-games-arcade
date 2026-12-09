@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>English Arcade · 英语互动游戏大厅 (20 合 1)</title>
+<title>Learning Arcade · 双学科互动游戏大厅 (英语 20 · 语文 7)</title>
 <style>
   :root {
     --bg: #0f131f;
@@ -205,6 +205,100 @@
     box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
   }
 
+  .subject-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 28px;
+    padding: 8px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--card-border);
+  }
+  .subject-tab {
+    flex: 1 1 180px;
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 180ms ease;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .subject-tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .subject-tab.active[data-subject="all"] {
+    background: linear-gradient(135deg, #f5b951, #f59e0b);
+    color: #161822;
+    box-shadow: 0 8px 22px rgba(245, 185, 81, 0.28);
+  }
+  .subject-tab.active[data-subject="chinese"] {
+    background: linear-gradient(135deg, #e11d48, #b91c1c);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(225, 29, 72, 0.34);
+  }
+  .subject-tab.active[data-subject="english"] {
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
+  }
+
+  .subject-section {
+    margin-bottom: 44px;
+  }
+  .subject-section[hidden] { display: none; }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 18px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    border: 1px solid var(--card-border);
+  }
+  .section-head.chinese {
+    background: linear-gradient(110deg, rgba(185, 28, 28, 0.24), rgba(15, 19, 31, 0.72));
+    border-color: rgba(244, 63, 94, 0.32);
+  }
+  .section-head.english {
+    background: linear-gradient(110deg, rgba(2, 132, 199, 0.24), rgba(15, 19, 31, 0.72));
+    border-color: rgba(56, 189, 248, 0.32);
+  }
+  .section-title {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .count-pill {
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fef08a;
+  }
+
   .body {
     padding: 17px 20px 19px;
     display: flex;
@@ -296,29 +390,242 @@
 <div class="wrap">
   <header class="hero">
     <div>
-      <div class="hero-badge">🎮 ENGLISH LEARNING ARCADE · 20 PLAYABLE WORLDS</div>
-      <h1>英语互动游戏大厅</h1>
-      <p>整整 <strong>20 款独立玩法</strong>：涵盖海关审护照、纽约咖啡馆、合成大西瓜、四词归类王、声控魔法师、冲门跑酷、连读手术室，以及切水果/连连看/2048/打地鼠/寻物/钢琴块等全系列，点开即玩！</p>
+      <div class="hero-badge">🎮 DUAL-SUBJECT LEARNING ARCADE · 27 PLAYABLE WORLDS</div>
+      <h1>英语 & 语文互动游戏大厅</h1>
+      <p>按学科清晰分组：<strong>🏮 语文国风馆（7 款）</strong>覆盖拼音、构字、错别字、成语、古诗、文言文与病句；<strong>🇬🇧 英语互动馆（20 款）</strong>覆盖听、说、词、句与真实生活场景。零外部依赖，点开即玩！</p>
     </div>
     <div class="hero-stats">
-      <div class="stat-pill"><strong>20</strong><span>独立玩法</span></div>
-      <div class="stat-pill"><strong>🔥 7</strong><span>重磅上新</span></div>
-      <div class="stat-pill"><strong>🔊</strong><span>语音+声控</span></div>
+      <div class="stat-pill"><strong>27</strong><span>独立玩法</span></div>
+      <div class="stat-pill"><strong>🏮 7</strong><span>语文新馆</span></div>
+      <div class="stat-pill"><strong>🇬🇧 20</strong><span>英语全集</span></div>
     </div>
   </header>
 
-  <nav class="filters" aria-label="按玩法与技能筛选">
-    <button class="filter-btn active" data-filter="all" type="button">全部 20 款</button>
-    <button class="filter-btn" data-filter="fresh" type="button">🔥 本次上新 (7)</button>
-    <button class="filter-btn" data-filter="instant" type="button">⚡ 1秒上手 (10)</button>
-    <button class="filter-btn" data-filter="listening" type="button">🎧 听力与连读</button>
-    <button class="filter-btn" data-filter="speaking" type="button">🗣️ 口语与生活</button>
-    <button class="filter-btn" data-filter="vocab" type="button">🃏 词汇与归类</button>
-    <button class="filter-btn" data-filter="grammar" type="button">⚙️ 语法与语序</button>
-    <button class="filter-btn" data-filter="kids" type="button">🌈 少儿友好</button>
+  <nav class="subject-tabs" aria-label="学科分组切换">
+    <button class="subject-tab active" data-subject="all" type="button">✨ 全部学科 (27)</button>
+    <button class="subject-tab" data-subject="chinese" type="button">🏮 语文国风馆 (7)</button>
+    <button class="subject-tab" data-subject="english" type="button">🇬🇧 英语互动馆 (20)</button>
   </nav>
 
-  <main class="grid" id="gameGrid">
+  <!-- ==================== 语文国风馆 (7) ==================== -->
+  <section id="sec-chinese" class="subject-section">
+    <div class="section-head chinese">
+      <div>
+        <h2 class="section-title">🏮 语文国风馆 <span class="count-pill">7 款新游</span></h2>
+        <p class="section-sub">拼音声调 → 汉字会意 → 错别字校对 → 成语歇后语 → 水墨飞花令 → 文言古今异义 → 病句手术台</p>
+      </div>
+      <nav class="filters" data-scope="sec-chinese" style="margin:0;">
+        <button class="filter-btn active" data-filter="all" type="button">全部语文</button>
+        <button class="filter-btn" data-filter="cn-char" type="button">🔤 拼音识字</button>
+        <button class="filter-btn" data-filter="cn-idiom" type="button">🀄 错别字与成语</button>
+        <button class="filter-btn" data-filter="cn-classic" type="button">🎋 古诗与文言</button>
+        <button class="filter-btn" data-filter="cn-grammar" type="button">✂️ 病句提分</button>
+      </nav>
+    </div>
+
+    <div class="grid">
+      <!-- CN 1: Typo Clinic -->
+      <a class="card" data-tags="cn-idiom cn-char" href="games/cn-typo-clinic/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#f7ead2"/>
+            <rect x="28" y="36" width="344" height="128" rx="10" fill="#fffaf0" stroke="#7c2d12" stroke-width="3"/>
+            <text x="112" y="114" text-anchor="middle" fill="#292524" font-size="40" font-weight="900">迫</text>
+            <text x="172" y="114" text-anchor="middle" fill="#292524" font-size="40" font-weight="900">不</text>
+            <circle cx="232" cy="100" r="30" fill="none" stroke="#dc2626" stroke-width="5"/>
+            <text x="232" y="114" text-anchor="middle" fill="#dc2626" font-size="40" font-weight="900">急</text>
+            <text x="292" y="114" text-anchor="middle" fill="#292524" font-size="40" font-weight="900">待</text>
+            <g transform="translate(328,58) rotate(12)">
+              <rect x="-34" y="-15" width="68" height="30" rx="4" fill="#dc2626"/>
+              <text x="0" y="6" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">改→及</text>
+            </g>
+          </svg>
+          <span class="genre-tag">🔍 红笔找茬 × 错别字</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>错别字急诊室</h2><span class="en-sub">Typo Clinic</span></div>
+          <p class="desc">在街头招牌、菜单、作业本与碑刻里 1 秒圈出「迫不急待 / 川流不熄 / 破斧沉舟」等 16 组国民错别字并盖红章！</p>
+          <div class="chips"><span class="chip">16 组高频错字</span><span class="chip">记忆口诀</span><span class="chip">朱红校对印</span></div>
+          <div class="cta-row"><span>4 大实景 · 错字手账</span><span class="play-pill">拿起红笔 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- CN 2: Poetry Duel -->
+      <a class="card" data-tags="cn-classic" href="games/cn-poetry-duel/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#efe6d5"/>
+            <circle cx="312" cy="54" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <path d="M0 156 Q95 92 185 138 T400 112 L400 200 L0 200 Z" fill="#475569" opacity="0.45"/>
+            <path d="M0 176 Q140 120 265 162 T400 144 L400 200 L0 200 Z" fill="#1e293b" opacity="0.78"/>
+            <rect x="34" y="42" width="44" height="114" rx="4" fill="#b91c1c"/>
+            <text x="56" y="84" text-anchor="middle" fill="#fffbeb" font-size="24" font-weight="900">月</text>
+            <text x="56" y="128" text-anchor="middle" fill="#fde68a" font-size="20" font-weight="800">令</text>
+            <text x="198" y="96" text-anchor="middle" fill="#1e293b" font-size="22" font-weight="900">举头望明月</text>
+            <text x="198" y="128" text-anchor="middle" fill="#991b1b" font-size="16" font-weight="700">水墨对诗 · 飞花擂台</text>
+          </svg>
+          <span class="genre-tag">🎋 水墨对诗 × 飞花令</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>水墨飞花令</h2><span class="en-sub">Poetry Duel</span></div>
+          <p class="desc">围绕「月 / 花 / 春 / 风 / 山水」与李白苏轼过招！融合上下句对诗与水墨看画猜诗，闯关晋升童生至诗仙段位。</p>
+          <div class="chips"><span class="chip">古诗词提取</span><span class="chip">水墨意象画</span><span class="chip">古筝音效</span></div>
+          <div class="cta-row"><span>5 大诗仙擂台 · 诗词图鉴</span><span class="play-pill">执笔登台 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- CN 3: Ancient Border -->
+      <a class="card" data-tags="cn-classic" href="games/cn-ancient-border/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#2c1d13"/>
+            <rect x="28" y="34" width="152" height="132" rx="8" fill="#5c3a21" stroke="#f5b951" stroke-width="2.5"/>
+            <text x="104" y="84" text-anchor="middle" fill="#fef3c7" font-size="17" font-weight="900">吾「走」于市</text>
+            <text x="104" y="112" text-anchor="middle" fill="#fca5a5" font-size="14" font-weight="700">见「妻子」皆「涕」</text>
+            <text x="104" y="142" text-anchor="middle" fill="#f5b951" font-size="12">竹简原话</text>
+            <rect x="198" y="34" width="174" height="132" rx="8" fill="#f7ead2" stroke="#78350f" stroke-width="2.5"/>
+            <text x="285" y="72" text-anchor="middle" fill="#292524" font-size="14" font-weight="800">“散步见太太流鼻涕”</text>
+            <g transform="translate(285,120) rotate(-9)">
+              <rect x="-64" y="-20" width="128" height="40" rx="5" fill="none" stroke="#dc2626" stroke-width="4"/>
+              <text x="0" y="7" text-anchor="middle" fill="#dc2626" font-size="17" font-weight="900">古义有误·驳回</text>
+            </g>
+          </svg>
+          <span class="genre-tag">🛂 古今海关 × 文言异义</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>古人穿越海关</h2><span class="en-sub">Ancient Border</span></div>
+          <p class="desc">10 位古人穿越报到！识破「走=跑、妻子=妻儿、涕=眼泪、汤=热水、卑鄙=低微」等爆笑古今异义假证，盖章校正。</p>
+          <div class="chips"><span class="chip">文言古今异义</span><span class="chip">爆笑审证</span><span class="chip">中高考必考</span></div>
+          <div class="cta-row"><span>10 位古人 · 古今辞典</span><span class="play-pill">开窗审证 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- CN 4: Hanzi Suika -->
+      <a class="card" data-tags="cn-char" href="games/cn-hanzi-suika/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#f4efe4"/>
+            <rect x="44" y="22" width="312" height="158" rx="14" fill="#fffdf7" stroke="#9a6b3e" stroke-width="4"/>
+            <circle cx="110" cy="134" r="30" fill="#6ee7b7" stroke="#065f46" stroke-width="2.5"/>
+            <text x="110" y="143" text-anchor="middle" fill="#064e3b" font-size="26" font-weight="900">木</text>
+            <circle cx="194" cy="126" r="40" fill="#38bdf8" stroke="#075985" stroke-width="2.5"/>
+            <text x="194" y="136" text-anchor="middle" fill="#082f49" font-size="30" font-weight="900">林</text>
+            <circle cx="288" cy="116" r="50" fill="#d97706" stroke="#fef08a" stroke-width="3"/>
+            <text x="288" y="128" text-anchor="middle" fill="#fffbeb" font-size="36" font-weight="900">森</text>
+            <circle cx="194" cy="48" r="18" fill="#fb7185" stroke="#881337" stroke-width="2"/>
+            <text x="194" y="55" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">人</text>
+          </svg>
+          <span class="genre-tag">🍉 宋韵青瓷 × 汉字合成</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>汉字会意大西瓜</h2><span class="en-sub">Hanzi Suika</span></div>
+          <p class="desc">真实物理碰撞合成！内置「汉字会意（木→林→森→晶）」「华夏朝代（夏→商→周→秦→汉→唐→宋→明）」「山河水韵」3 主题。</p>
+          <div class="chips"><span class="chip">会意构字</span><span class="chip">朝代顺序</span><span class="chip">物理解压</span></div>
+          <div class="cta-row"><span>3 套国风演化环 · 古筝音</span><span class="play-pill">开始合成 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- CN 5: Sentence Surgery -->
+      <a class="card" data-tags="cn-grammar" href="games/cn-sentence-surgery/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#e6f4ef"/>
+            <rect x="26" y="54" width="348" height="92" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+            <rect x="44" y="76" width="96" height="46" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="92" y="106" text-anchor="middle" fill="#134e4a" font-size="17" font-weight="800">通过活动</text>
+            <rect x="150" y="70" width="54" height="52" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="3"/>
+            <text x="177" y="104" text-anchor="middle" fill="#b91c1c" font-size="22" font-weight="900">使</text>
+            <text x="177" y="56" text-anchor="middle" fill="#dc2626" font-size="20">✂️</text>
+            <rect x="214" y="76" width="142" height="46" rx="8" fill="#ccfbf1" stroke="#0f766e" stroke-width="2"/>
+            <text x="285" y="106" text-anchor="middle" fill="#134e4a" font-size="17" font-weight="800">我明白了道理</text>
+          </svg>
+          <span class="genre-tag">✂️ 杏林文诊 × 病句夹除</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>病句手术台</h2><span class="en-sub">Sentence Surgery</span></div>
+          <p class="desc">专治中高考 6 大病句！拿手术镊子直接夹掉「通过…使…」「防止不再…」「大约…左右」里的多余词块或精准替换。</p>
+          <div class="chips"><span class="chip">成分残缺</span><span class="chip">否定与重复</span><span class="chip">搭配语序</span></div>
+          <div class="cta-row"><span>12 例高频病句 · 病历卡</span><span class="play-pill">进入手术室 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- CN 6: Idiom Mahjong -->
+      <a class="card" data-tags="cn-idiom" href="games/cn-idiom-mahjong/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#114b46"/>
+            <rect x="42" y="54" width="122" height="84" rx="12" fill="#fffdf7" stroke="#2563eb" stroke-width="3"/>
+            <rect x="42" y="54" width="122" height="12" rx="6" fill="#2563eb"/>
+            <text x="103" y="108" text-anchor="middle" fill="#1e293b" font-size="22" font-weight="900">画蛇添足</text>
+            <rect x="236" y="54" width="122" height="84" rx="12" fill="#fffdf7" stroke="#2563eb" stroke-width="3"/>
+            <rect x="236" y="54" width="122" height="12" rx="6" fill="#0d9488"/>
+            <text x="297" y="108" text-anchor="middle" fill="#1e293b" font-size="22" font-weight="900">多此一举</text>
+            <path d="M166 96 Q200 62 234 96" fill="none" stroke="#fde047" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="200" cy="78" r="9" fill="#fde047"/>
+          </svg>
+          <span class="genre-tag">🀄 青花麻将 × 成语连消</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>成语麻将消消乐</h2><span class="en-sub">Idiom Mahjong</span></div>
+          <p class="desc">宋韵青花玉石麻将桌！支持「近义成语」「反义成语」「歇后语连连看」「四字凑成语」4 种解压模式，配典故讲解。</p>
+          <div class="chips"><span class="chip">近反义成语</span><span class="chip">歇后语</span><span class="chip">四字凑成语</span></div>
+          <div class="cta-row"><span>4 种模式 · 典故朗读</span><span class="play-pill">开局消牌 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- CN 7: Tone Coaster -->
+      <a class="card" data-tags="cn-char" href="games/cn-tone-coaster/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <defs><linearGradient id="gcn7" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#e0f2fe"/></linearGradient></defs>
+            <rect width="400" height="200" fill="url(#gcn7)"/>
+            <path d="M24 68 L108 68" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M118 118 L194 58" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+            <path d="M206 94 Q244 152 288 78" fill="none" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+            <path d="M300 58 L376 126" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+            <text x="66" y="156" text-anchor="middle" fill="#92400e" font-size="22" font-weight="900">ā 妈</text>
+            <text x="156" y="156" text-anchor="middle" fill="#065f46" font-size="22" font-weight="900">á 麻</text>
+            <text x="246" y="156" text-anchor="middle" fill="#075985" font-size="22" font-weight="900">ǎ 马</text>
+            <text x="338" y="156" text-anchor="middle" fill="#9f1239" font-size="22" font-weight="900">à 骂</text>
+          </svg>
+          <span class="genre-tag">🎢 四声轨道 × 拼音音游</span>
+          <span class="hot-tag">语文 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>声调过山车</h2><span class="en-sub">Tone Coaster</span></div>
+          <p class="desc">熊猫过山车冲上四声山坡！支持「四声辨调」「平翘舌 z/c/s vs zh/ch/sh」「前后鼻音 in/ing」3 大普通话专练。</p>
+          <div class="chips"><span class="chip">四声声调</span><span class="chip">平翘舌</span><span class="chip">前后鼻音</span></div>
+          <div class="cta-row"><span>真实音高滑音 · 盲测模式</span><span class="play-pill">发车出发 ▶</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== 英语互动馆 (20) ==================== -->
+  <section id="sec-english" class="subject-section">
+    <div class="section-head english">
+      <div>
+        <h2 class="section-title">🇬🇧 英语互动馆 <span class="count-pill">20 款全集</span></h2>
+        <p class="section-sub">覆盖自然拼读、词根词缀、近义词升级、时态语序、无字幕听力、连读拆解、真人声控与出国实景对话</p>
+      </div>
+      <nav class="filters" data-scope="sec-english" style="margin:0;">
+        <button class="filter-btn active" data-filter="all" type="button">全部英语</button>
+        <button class="filter-btn" data-filter="instant" type="button">⚡ 1秒上手</button>
+        <button class="filter-btn" data-filter="listening" type="button">🎧 听力连读</button>
+        <button class="filter-btn" data-filter="speaking" type="button">🗣️ 口语生活</button>
+        <button class="filter-btn" data-filter="vocab" type="button">🃏 词汇归类</button>
+        <button class="filter-btn" data-filter="grammar" type="button">⚙️ 语法语序</button>
+        <button class="filter-btn" data-filter="kids" type="button">🌈 少儿友好</button>
+      </nav>
+    </div>
+
+    <div class="grid" id="gameGrid">
     <!-- FRESH 1: Border English -->
     <a class="card" data-tags="fresh listening speaking vocab" href="games/border-english/index.html">
       <div class="cover">
@@ -833,23 +1140,49 @@
         <div class="cta-row"><span>4 关闯关 · 词根手册</span><span class="play-pill">继续营业 ▶</span></div>
       </div>
     </a>
-  </main>
+    </div>
+  </section>
 
   <footer>
-    20 款英语互动游戏全部零外部依赖 · 内置 Web Audio 合成音效、英语朗读与浏览器声控 · 左上角随时返回大厅
+    27 款双学科互动游戏（英语 20 · 语文 7）全部零外部依赖 · 内置音效与中英语音朗读 · 左上角随时返回大厅
   </footer>
 </div>
 
 <script>
-  const btns = document.querySelectorAll('.filter-btn');
-  const cards = document.querySelectorAll('.card');
-  btns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      btns.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      const f = btn.dataset.filter;
-      cards.forEach((c) => {
-        c.hidden = f !== 'all' && !(c.dataset.tags || '').split(' ').includes(f);
+  // Top-level Subject Grouping: All / Chinese / English (persisted in sessionStorage)
+  const subjectTabs = document.querySelectorAll('.subject-tab');
+  const secChinese = document.getElementById('sec-chinese');
+  const secEnglish = document.getElementById('sec-english');
+
+  function applySubject(subj) {
+    subjectTabs.forEach((t) => t.classList.toggle('active', t.dataset.subject === subj));
+    secChinese.hidden = subj === 'english';
+    secEnglish.hidden = subj === 'chinese';
+    try { sessionStorage.setItem('arcade_subject', subj); } catch {}
+  }
+
+  subjectTabs.forEach((tab) => {
+    tab.addEventListener('click', () => applySubject(tab.dataset.subject));
+  });
+
+  const urlSubj = new URLSearchParams(location.search).get('subject');
+  const savedSubj = (() => { try { return sessionStorage.getItem('arcade_subject'); } catch { return null; } })();
+  if (urlSubj && ['all', 'chinese', 'english'].includes(urlSubj)) applySubject(urlSubj);
+  else if (savedSubj && ['all', 'chinese', 'english'].includes(savedSubj)) applySubject(savedSubj);
+
+  // Scoped secondary filters inside each subject section
+  document.querySelectorAll('.filters[data-scope]').forEach((nav) => {
+    const scope = document.getElementById(nav.dataset.scope);
+    const btns = nav.querySelectorAll('.filter-btn');
+    const cards = scope.querySelectorAll('.card');
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        btns.forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const f = btn.dataset.filter;
+        cards.forEach((c) => {
+          c.hidden = f !== 'all' && !(c.dataset.tags || '').split(' ').includes(f);
+        });
       });
     });
   });

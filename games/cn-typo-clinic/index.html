@@ -1,0 +1,2969 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>错别字急诊室 · Typo Clinic</title>
+<style>
+  :root {
+    --paper-bg: #f5eedf;
+    --paper-card: #fbf7ee;
+    --paper-edge: #e2d4ba;
+    --desk-bg: #e9dec8;
+    --ink: #241e1a;
+    --ink-soft: #5f5347;
+    --ink-muted: #8c7d6b;
+    --crimson: #c52f27;
+    --crimson-dark: #9c1f19;
+    --crimson-soft: rgba(197, 47, 39, 0.12);
+    --gold: #c69236;
+    --gold-bright: #e9b957;
+    --jade: #2b7a5b;
+    --jade-soft: rgba(43, 122, 91, 0.13);
+    --wood-dark: #3b2317;
+    --wood-mid: #573422;
+    --shadow-soft: 0 10px 28px rgba(45, 29, 15, 0.12);
+    --shadow-card: 0 14px 36px rgba(38, 25, 13, 0.16);
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", "Kaiti SC", Georgia, serif;
+    --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "BiauKai", "Songti SC", serif;
+    --font-ui: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background-color: var(--paper-bg);
+    background-image:
+      radial-gradient(rgba(120, 92, 58, 0.07) 1px, transparent 0),
+      radial-gradient(rgba(165, 132, 90, 0.05) 1px, transparent 0),
+      linear-gradient(180deg, #f3ead7 0%, #ebe0ca 100%);
+    background-size: 24px 24px, 37px 37px, 100% 100%;
+    background-position: 0 0, 11px 13px, 0 0;
+    overflow-x: hidden;
+  }
+
+  /* Subtle editorial desk vignette */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle at 50% 30%, transparent 55%, rgba(86, 58, 30, 0.12) 100%);
+    z-index: 0;
+  }
+
+  #fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 18px 18px;
+  }
+
+  /* Top HUD */
+  .hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(251, 247, 238, 0.92);
+    border: 1.5px solid var(--paper-edge);
+    border-radius: 14px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 16px rgba(56, 37, 19, 0.08);
+    backdrop-filter: blur(6px);
+    flex-wrap: wrap;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid #d9c8ac;
+    background: #f5ecdc;
+    transition: background 0.15s, border-color 0.15s, transform 0.12s;
+  }
+
+  .back-btn:hover {
+    background: #efe2c9;
+    border-color: var(--crimson);
+    color: var(--crimson-dark);
+  }
+
+  .brand-mini {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .brand-seal-mini {
+    width: 26px;
+    height: 26px;
+    border-radius: 5px;
+    background: var(--crimson);
+    color: #fff8f0;
+    font-family: var(--font-serif);
+    font-weight: 800;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 245, 230, 0.45);
+    letter-spacing: 0;
+  }
+
+  .brand-name {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: var(--ink);
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #f4ebda;
+    border: 1px solid #dfd0b6;
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+
+  .stat-pill .lbl {
+    font-weight: 500;
+    color: var(--ink-muted);
+    font-size: 12px;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 14px;
+  }
+
+  .heart {
+    display: inline-block;
+    transition: transform 0.25s, opacity 0.25s, filter 0.25s;
+  }
+
+  .heart.lost {
+    opacity: 0.24;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+
+  .heart.pop {
+    animation: heartBreak 0.4s ease;
+  }
+
+  @keyframes heartBreak {
+    0% { transform: scale(1.3); }
+    40% { transform: scale(0.7) rotate(-14deg); }
+    100% { transform: scale(0.84); }
+  }
+
+  .combo-pill {
+    background: #fdf1e6;
+    border-color: #e9c5a2;
+    color: var(--crimson-dark);
+    transition: transform 0.18s;
+  }
+
+  .combo-pill.active {
+    background: var(--crimson);
+    border-color: var(--crimson-dark);
+    color: #fff8f0;
+  }
+
+  .combo-pill.bump {
+    transform: scale(1.12);
+  }
+
+  .score-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--crimson-dark);
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1px solid #d9c8ac;
+    background: #f5ecdc;
+    color: var(--ink);
+    border-radius: 9px;
+    padding: 6px 10px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .icon-btn:hover {
+    background: #ede0c6;
+    border-color: #bda682;
+  }
+
+  .icon-btn.muted {
+    opacity: 0.62;
+  }
+
+  /* Scene Tabs */
+  .scene-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .scene-tab {
+    appearance: none;
+    border: 1.5px solid #ddd0b7;
+    background: rgba(251, 247, 238, 0.78);
+    border-radius: 11px;
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-family: var(--font-ui);
+    color: var(--ink-soft);
+    transition: all 0.16s ease;
+  }
+
+  .scene-tab:hover {
+    background: #fbf7ee;
+    border-color: #c7b18c;
+  }
+
+  .scene-tab.active {
+    background: #fffcf6;
+    border-color: var(--crimson);
+    color: var(--crimson-dark);
+    box-shadow: 0 4px 14px rgba(197, 47, 39, 0.12);
+  }
+
+  .scene-tab-main {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    min-width: 0;
+  }
+
+  .scene-tab-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eee3ce;
+    color: var(--ink-soft);
+    flex-shrink: 0;
+  }
+
+  .scene-tab.active .scene-tab-count {
+    background: var(--crimson-soft);
+    color: var(--crimson-dark);
+  }
+
+  .scene-tab.completed .scene-tab-count {
+    background: var(--jade-soft);
+    color: var(--jade);
+  }
+
+  /* Main Desk Workspace */
+  .desk-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    gap: 12px;
+  }
+
+  .case-board {
+    width: 100%;
+    max-width: 860px;
+    background: var(--paper-card);
+    border: 1.5px solid #d9c9ad;
+    border-radius: 20px;
+    padding: 16px 20px 18px;
+    box-shadow: var(--shadow-card);
+    position: relative;
+  }
+
+  /* Top subtle red editorial double line */
+  .case-board::before {
+    content: "";
+    position: absolute;
+    top: 7px;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    border-top: 1px solid rgba(197, 47, 39, 0.35);
+    border-bottom: 1px solid rgba(197, 47, 39, 0.16);
+    pointer-events: none;
+  }
+
+  .case-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+
+  .step-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--crimson-dark);
+    background: #fcebe8;
+    border: 1px solid #efc2ba;
+    border-radius: 999px;
+    padding: 5px 14px;
+  }
+
+  .step-banner.step2 {
+    background: #fef5e2;
+    border-color: #e8c98a;
+    color: #8b5a11;
+  }
+
+  .step-banner.solved {
+    background: #e6f4ee;
+    border-color: #a9d9c3;
+    color: var(--jade);
+  }
+
+  .step-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  .case-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .speed-meter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .speed-track {
+    width: 88px;
+    height: 7px;
+    border-radius: 999px;
+    background: #e8dcc5;
+    overflow: hidden;
+  }
+
+  .speed-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold), var(--crimson));
+    transition: width 0.25s linear;
+  }
+
+  .hint-btn {
+    appearance: none;
+    border: 1.5px solid #d8b56f;
+    background: linear-gradient(180deg, #fff9ea 0%, #f7e6bf 100%);
+    color: #6b4608;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-shadow: 0 2px 6px rgba(138, 92, 16, 0.12);
+    transition: transform 0.12s, filter 0.15s, opacity 0.15s;
+  }
+
+  .hint-btn:hover:not(:disabled) {
+    filter: brightness(1.03);
+    transform: translateY(-1px);
+  }
+
+  .hint-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .hint-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* Context Visual Stage (4 Distinct Authentic Themes) */
+  .context-frame {
+    position: relative;
+    border-radius: 16px;
+    padding: 20px 22px 26px;
+    min-height: 204px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+
+  .context-badge {
+    position: relative;
+    z-index: 2;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+
+  /* Theme 1: Shop Signboard (街头招牌) */
+  .context-frame.theme-sign {
+    background:
+      radial-gradient(circle at 12% 16%, rgba(255, 198, 94, 0.24), transparent 36%),
+      radial-gradient(circle at 88% 16%, rgba(255, 198, 94, 0.22), transparent 36%),
+      repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 3px, transparent 3px 16px),
+      linear-gradient(180deg, #4b2819 0%, #341a10 100%);
+    border: 4px solid #c69236;
+    box-shadow:
+      inset 0 0 0 3px #28130a,
+      inset 0 0 28px rgba(0, 0, 0, 0.45),
+      0 10px 24px rgba(48, 22, 10, 0.24);
+  }
+
+  .context-frame.theme-sign::before,
+  .context-frame.theme-sign::after {
+    content: "🏮";
+    position: absolute;
+    top: 10px;
+    font-size: 20px;
+    opacity: 0.88;
+    filter: drop-shadow(0 0 8px rgba(255, 175, 65, 0.65));
+  }
+  .context-frame.theme-sign::before { left: 16px; }
+  .context-frame.theme-sign::after { right: 16px; }
+
+  .theme-sign .context-badge {
+    background: rgba(233, 185, 87, 0.16);
+    color: #f6d58e;
+    border: 1px solid rgba(233, 185, 87, 0.42);
+  }
+
+  /* Theme 2: Cafe Menu / Ad Poster (菜单与广告) */
+  .context-frame.theme-menu {
+    background:
+      linear-gradient(180deg, #fffaf0 0%, #f7ebd4 100%);
+    border: 2px solid #b94833;
+    box-shadow:
+      inset 0 0 0 5px #fffaf0,
+      inset 0 0 0 6.5px rgba(185, 72, 51, 0.4),
+      0 8px 20px rgba(85, 45, 20, 0.12);
+  }
+
+  .context-frame.theme-menu::before {
+    content: "招牌特荐";
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    font-weight: 800;
+    color: #b94833;
+    border: 1.5px solid rgba(185, 72, 51, 0.5);
+    padding: 2px 6px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+  }
+
+  .context-frame.theme-menu::after {
+    content: "¥ 招牌必点";
+    position: absolute;
+    top: 13px;
+    right: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9f6a27;
+    opacity: 0.85;
+  }
+
+  .theme-menu .context-badge {
+    background: #b94833;
+    color: #fff9f0;
+    border: 1px solid #963422;
+  }
+
+  /* Theme 3: Red-lined Composition Notebook (作业与作文) */
+  .context-frame.theme-homework {
+    background:
+      linear-gradient(180deg, rgba(197, 74, 62, 0.14) 0 1px, transparent 1px),
+      linear-gradient(90deg, rgba(197, 74, 62, 0.08) 0 1px, transparent 1px),
+      #fffdf8;
+    background-size: 100% 34px, 34px 100%, 100% 100%;
+    border: 2px solid #d47b70;
+    box-shadow:
+      inset 0 10px 0 rgba(197, 74, 62, 0.08),
+      0 8px 20px rgba(72, 42, 34, 0.1);
+  }
+
+  .context-frame.theme-homework::before {
+    content: "作文本 · 红笔批改";
+    position: absolute;
+    top: 10px;
+    left: 16px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #b75248;
+  }
+
+  .context-frame.theme-homework::after {
+    content: "日期：_____";
+    position: absolute;
+    top: 10px;
+    right: 16px;
+    font-size: 11px;
+    color: #b75248;
+    opacity: 0.8;
+  }
+
+  .theme-homework .context-badge {
+    background: #fff3f1;
+    color: #b74238;
+    border: 1px solid #e2a29b;
+  }
+
+  /* Theme 4: Classical Stone Tablet / Rubbing (诗文与名言) */
+  .context-frame.theme-classic {
+    background:
+      radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 0),
+      radial-gradient(circle at 50% 0%, rgba(214, 200, 175, 0.12), transparent 60%),
+      linear-gradient(180deg, #323538 0%, #222528 100%);
+    background-size: 16px 16px, 100% 100%, 100% 100%;
+    border: 3px solid #7f7b72;
+    box-shadow:
+      inset 0 0 0 4px #1d1f21,
+      inset 0 0 0 5.5px rgba(216, 208, 190, 0.25),
+      0 10px 24px rgba(20, 22, 24, 0.28);
+  }
+
+  .context-frame.theme-classic::before {
+    content: "碑拓";
+    position: absolute;
+    top: 12px;
+    left: 16px;
+    font-family: var(--font-serif);
+    font-size: 11px;
+    color: #c7bfb0;
+    border: 1px solid rgba(199, 191, 176, 0.35);
+    padding: 2px 5px;
+    border-radius: 3px;
+  }
+
+  .theme-classic .context-badge {
+    background: rgba(230, 221, 203, 0.13);
+    color: #e6ddcb;
+    border: 1px solid rgba(230, 221, 203, 0.32);
+  }
+
+  /* Sentence Character Tiles */
+  .sentence-tiles {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px 6px;
+    max-width: 740px;
+    padding: 4px 6px;
+  }
+
+  .punct-tile {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 700;
+    padding: 0 2px;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .theme-sign .punct-tile { color: #e7c278; }
+  .theme-menu .punct-tile { color: #6e3528; }
+  .theme-homework .punct-tile { color: #54453d; }
+  .theme-classic .punct-tile { color: #cfc7b8; }
+
+  .char-tile {
+    position: relative;
+    appearance: none;
+    width: 48px;
+    height: 54px;
+    border-radius: 10px;
+    font-family: var(--font-kai);
+    font-size: 28px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    padding: 0;
+  }
+
+  .char-tile:disabled {
+    cursor: default;
+  }
+
+  /* Theme-specific char tile styling */
+  .theme-sign .char-tile {
+    background: rgba(255, 232, 180, 0.08);
+    border: 1.5px solid rgba(233, 185, 87, 0.32);
+    color: #fce4aa;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  }
+  .theme-sign .char-tile:hover:not(:disabled) {
+    background: rgba(233, 185, 87, 0.22);
+    border-color: #f6cf77;
+    transform: translateY(-2px);
+  }
+
+  .theme-menu .char-tile {
+    background: #fffdf7;
+    border: 1.5px solid #e2cbb0;
+    color: #3a2319;
+    box-shadow: 0 2px 5px rgba(85, 45, 20, 0.08);
+  }
+  .theme-menu .char-tile:hover:not(:disabled) {
+    border-color: var(--crimson);
+    background: #fff6f0;
+    transform: translateY(-2px);
+  }
+
+  .theme-homework .char-tile {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid #e4a69e;
+    color: #262220;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(228, 166, 158, 0.2);
+  }
+  .theme-homework .char-tile:hover:not(:disabled) {
+    border-color: var(--crimson);
+    background: #fff3f1;
+    transform: translateY(-2px);
+  }
+
+  .theme-classic .char-tile {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1.5px solid rgba(226, 218, 202, 0.26);
+    color: #f3ede0;
+    font-family: var(--font-serif);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  }
+  .theme-classic .char-tile:hover:not(:disabled) {
+    background: rgba(243, 237, 224, 0.14);
+    border-color: #efe5d0;
+    transform: translateY(-2px);
+  }
+
+  /* Wrong click gentle wobble */
+  .char-tile.wobble {
+    animation: tileWobble 0.42s ease;
+    border-color: #d97a6c !important;
+  }
+
+  @keyframes tileWobble {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px) rotate(-3deg); }
+    45% { transform: translateX(5px) rotate(3deg); }
+    70% { transform: translateX(-3px) rotate(-1.5deg); }
+  }
+
+  /* Magnifier Hint Highlight */
+  .char-tile.hinted {
+    box-shadow: 0 0 0 3px #f0b429, 0 0 18px rgba(240, 180, 41, 0.65) !important;
+    border-color: #f0b429 !important;
+    animation: hintPulse 1.1s ease-in-out infinite;
+  }
+
+  @keyframes hintPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.07); }
+  }
+
+  /* Step 1 Found: Proofreading Red Ink Circle SVG */
+  .char-tile.circled {
+    z-index: 4;
+    transform: scale(1.06);
+  }
+
+  .ink-circle-svg {
+    position: absolute;
+    inset: -10px;
+    width: calc(100% + 20px);
+    height: calc(100% + 20px);
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .ink-circle-path {
+    fill: none;
+    stroke: #e33229;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    animation: drawRedCircle 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    filter: drop-shadow(0 2px 3px rgba(197, 47, 39, 0.4));
+  }
+
+  @keyframes drawRedCircle {
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Corrected Character State */
+  .char-tile.corrected {
+    background: #c52f27 !important;
+    border-color: #ffdfd9 !important;
+    color: #fffaf2 !important;
+    box-shadow: 0 6px 18px rgba(197, 47, 39, 0.42) !important;
+    text-shadow: none !important;
+    animation: charPopIn 0.38s cubic-bezier(0.22, 1.32, 0.36, 1);
+  }
+
+  .char-tile.corrected .old-char-tag {
+    position: absolute;
+    top: -13px;
+    right: -8px;
+    background: #241e1a;
+    color: #f6e7d4;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 5px;
+    text-decoration: line-through;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  @keyframes charPopIn {
+    0% { transform: scale(0.6) rotate(-10deg); }
+    65% { transform: scale(1.16) rotate(3deg); }
+    100% { transform: scale(1.04) rotate(0); }
+  }
+
+  /* Crimson Seal Stamp Slam */
+  .seal-stamp {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    z-index: 10;
+    width: 82px;
+    height: 82px;
+    border: 3.5px solid #cf2922;
+    border-radius: 10px;
+    background: rgba(255, 248, 240, 0.9);
+    color: #cf2922;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    place-items: center;
+    padding: 4px;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 22px;
+    line-height: 1;
+    box-shadow:
+      inset 0 0 0 2px rgba(207, 41, 34, 0.35),
+      0 6px 18px rgba(156, 31, 25, 0.28);
+    transform: rotate(-11deg) scale(2.1);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .seal-stamp.stamped {
+    animation: sealSlam 0.36s cubic-bezier(0.18, 0.92, 0.32, 1.18) forwards;
+  }
+
+  @keyframes sealSlam {
+    0% { opacity: 0; transform: rotate(-22deg) scale(2.35); }
+    60% { opacity: 1; transform: rotate(-9deg) scale(0.92); }
+    82% { opacity: 1; transform: rotate(-12deg) scale(1.04); }
+    100% { opacity: 0.94; transform: rotate(-11deg) scale(1); }
+  }
+
+  /* Floating Toast / Score Feedback */
+  .float-toast {
+    position: absolute;
+    left: 50%;
+    top: 10px;
+    transform: translateX(-50%);
+    z-index: 15;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    white-space: nowrap;
+  }
+
+  .float-toast.show-warn {
+    background: rgba(36, 30, 26, 0.88);
+    color: #fde8d6;
+    animation: toastFade 1.15s ease forwards;
+  }
+
+  .float-toast.show-good {
+    background: var(--crimson);
+    color: #fffaf0;
+    box-shadow: 0 4px 14px rgba(197, 47, 39, 0.35);
+    animation: toastFade 1.3s ease forwards;
+  }
+
+  @keyframes toastFade {
+    0% { opacity: 0; transform: translate(-50%, 6px) scale(0.95); }
+    16% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+    80% { opacity: 1; transform: translate(-50%, -4px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -12px) scale(0.98); }
+  }
+
+  /* Lower Interactive Tray */
+  .action-tray {
+    margin-top: 14px;
+    min-height: 142px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .step1-guide {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+
+  .step1-guide-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #f5ecdc;
+    border: 1px dashed #cdb894;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .step1-sub {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+  }
+
+  /* Step 2 Candidate Tiles */
+  .candidates-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    animation: fadeUpIn 0.24s ease;
+  }
+
+  @keyframes fadeUpIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .candidates-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .candidates-label strong {
+    color: var(--crimson);
+    font-family: var(--font-kai);
+    font-size: 16px;
+  }
+
+  .candidates-grid {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .candidate-tile {
+    position: relative;
+    appearance: none;
+    width: 96px;
+    height: 94px;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #fffdf8 0%, #f5ead6 100%);
+    border: 2px solid #cbb58e;
+    box-shadow: 0 5px 0 #cbb58e, 0 8px 18px rgba(56, 37, 19, 0.12);
+    font-family: var(--font-kai);
+    font-size: 46px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+
+  .candidate-tile:hover:not(:disabled) {
+    border-color: var(--crimson);
+    background: linear-gradient(180deg, #fffaf5 0%, #faeae3 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #c52f27, 0 12px 22px rgba(197, 47, 39, 0.16);
+  }
+
+  .candidate-tile:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #c52f27;
+  }
+
+  .candidate-tile .key-hint {
+    position: absolute;
+    top: 5px;
+    left: 7px;
+    font-family: var(--font-ui);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .candidate-tile.wrong-pick {
+    opacity: 0.42;
+    border-color: #cfa9a4;
+    box-shadow: 0 2px 0 #cfa9a4;
+    transform: translateY(2px);
+    text-decoration: line-through;
+    cursor: not-allowed;
+    animation: tileWobble 0.36s ease;
+  }
+
+  .candidate-tile.eliminated {
+    opacity: 0.3;
+    border-style: dashed;
+    box-shadow: none;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  /* Solved Feedback Card */
+  .solved-card {
+    width: 100%;
+    background: linear-gradient(180deg, #fffdf8 0%, #f6eedf 100%);
+    border: 1.5px solid #dec9a6;
+    border-radius: 14px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    animation: fadeUpIn 0.25s ease;
+  }
+
+  .solved-info {
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .solved-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+
+  .solved-idiom {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .solved-idiom .fixed-hl {
+    color: var(--crimson);
+    background: var(--crimson-soft);
+    padding: 0 4px;
+    border-radius: 5px;
+  }
+
+  .solved-pinyin {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+
+  .solved-contrast {
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f2e4cc;
+    color: var(--crimson-dark);
+  }
+
+  .solved-trick {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    margin: 0;
+  }
+
+  .solved-trick strong {
+    color: var(--ink);
+  }
+
+  .solved-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .speak-btn {
+    appearance: none;
+    border: 1.5px solid #d5be97;
+    background: #fffaf0;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 13px;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .speak-btn:hover {
+    background: #f4e8d1;
+    border-color: var(--gold);
+  }
+
+  .next-btn {
+    appearance: none;
+    border: none;
+    background: linear-gradient(180deg, #cf352d 0%, #ad221b 100%);
+    color: #fff9f2;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 14.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(173, 34, 27, 0.28);
+    transition: filter 0.14s, transform 0.12s;
+  }
+
+  .next-btn:hover {
+    filter: brightness(1.06);
+  }
+
+  .next-btn:active {
+    transform: translateY(1px);
+  }
+
+  /* Bottom Desk Strip */
+  .desk-footer {
+    width: 100%;
+    max-width: 860px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--ink-muted);
+    padding: 0 4px;
+    flex-wrap: wrap;
+  }
+
+  .notebook-open-btn {
+    appearance: none;
+    border: 1px solid #d5c19e;
+    background: rgba(251, 247, 238, 0.9);
+    color: var(--ink-soft);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .notebook-open-btn:hover {
+    background: #fffcf5;
+    border-color: var(--crimson);
+    color: var(--crimson-dark);
+  }
+
+  /* Overlays (Start & End Recap) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(34, 24, 15, 0.58);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 1;
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--paper-card);
+    border: 2px solid #d5c29e;
+    border-radius: 22px;
+    padding: 26px 26px 24px;
+    box-shadow: 0 24px 60px rgba(24, 15, 8, 0.35);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-card::before {
+    content: "";
+    position: absolute;
+    inset: 8px;
+    border: 1px solid rgba(197, 47, 39, 0.22);
+    border-radius: 15px;
+    pointer-events: none;
+  }
+
+  .crest-wrap {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+
+  .editorial-crest {
+    width: 82px;
+    height: 82px;
+    border-radius: 14px;
+    background: linear-gradient(145deg, #d1352d 0%, #a51e18 100%);
+    color: #fff6ea;
+    border: 3px solid #f7d9a7;
+    box-shadow: 0 8px 22px rgba(165, 30, 24, 0.3), inset 0 0 0 2px rgba(255, 244, 226, 0.3);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    transform: rotate(-4deg);
+  }
+
+  .editorial-crest .seal-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 5px;
+    font-size: 24px;
+    font-weight: 900;
+    line-height: 1.05;
+  }
+
+  .modal-title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 1px;
+  }
+
+  .modal-sub {
+    margin: 4px 0 14px;
+    font-size: 13.5px;
+    color: var(--ink-muted);
+    letter-spacing: 0.6px;
+  }
+
+  .how-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin: 14px 0 16px;
+    text-align: center;
+  }
+
+  .how-item {
+    background: #f4ebda;
+    border: 1px solid #e1d2b6;
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+
+  .how-num {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--crimson);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 5px;
+  }
+
+  .how-text {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.35;
+  }
+
+  .scene-preview-chips {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+
+  .scene-chip {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    background: #f7f0e2;
+    border: 1px solid #dfd0b4;
+    border-radius: 999px;
+    padding: 4px 10px;
+  }
+
+  /* Static, non-bouncing start button */
+  .start-btn {
+    appearance: none;
+    border: none;
+    background: linear-gradient(180deg, #cf352d 0%, #a82019 100%);
+    color: #fff9f2;
+    font-family: var(--font-ui);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 13px 34px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(168, 32, 25, 0.3);
+    transition: filter 0.15s ease;
+  }
+
+  .start-btn:hover {
+    filter: brightness(1.07);
+  }
+
+  /* Recap / Typo Notebook Modal */
+  .recap-modal {
+    max-width: 820px;
+    max-height: 88vh;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    padding: 22px 24px 20px;
+  }
+
+  .recap-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid #e2d4ba;
+  }
+
+  .recap-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .rank-seal {
+    width: 58px;
+    height: 58px;
+    border: 3px solid var(--crimson);
+    border-radius: 10px;
+    color: var(--crimson);
+    background: #fff7f3;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 17px;
+    line-height: 1.08;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    transform: rotate(-6deg);
+    flex-shrink: 0;
+  }
+
+  .recap-heading {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 23px;
+    font-weight: 900;
+  }
+
+  .recap-subtitle {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+
+  .recap-metrics {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .metric-box {
+    background: #f4ebda;
+    border: 1px solid #dfd0b5;
+    border-radius: 10px;
+    padding: 6px 12px;
+    text-align: center;
+    min-width: 76px;
+  }
+
+  .metric-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--crimson-dark);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .metric-lbl {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .notebook-list {
+    flex: 1;
+    overflow-y: auto;
+    margin: 14px 0;
+    padding-right: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .nb-scene-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    margin: 4px 0 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .nb-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .nb-item {
+    background: #fffdf8;
+    border: 1px solid #e3d6be;
+    border-radius: 11px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .nb-item.is-solved {
+    border-left: 3.5px solid var(--jade);
+  }
+
+  .nb-item.is-unsolved {
+    border-left: 3.5px solid #d5c3a3;
+    opacity: 0.88;
+  }
+
+  .nb-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .nb-idiom {
+    font-family: var(--font-serif);
+    font-size: 16.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .nb-contrast {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--crimson);
+    background: #fcebe8;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+
+  .nb-contrast del {
+    color: var(--ink-muted);
+    margin-right: 2px;
+  }
+
+  .nb-mini-speak {
+    appearance: none;
+    border: 1px solid #ded0b5;
+    background: #f7efe0;
+    border-radius: 7px;
+    padding: 2px 7px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .nb-mini-speak:hover {
+    border-color: var(--crimson);
+  }
+
+  .nb-pinyin {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .nb-trick {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  .recap-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1.5px solid #e2d4ba;
+    flex-wrap: wrap;
+  }
+
+  .recap-btn-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .secondary-btn {
+    appearance: none;
+    border: 1.5px solid #d2be9a;
+    background: #f5ecdc;
+    color: var(--ink);
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .secondary-btn:hover {
+    background: #ece0c7;
+  }
+
+  /* Responsive */
+  @media (max-width: 760px) {
+    .app-shell {
+      padding: 8px 10px 14px;
+    }
+    .brand-name {
+      display: none;
+    }
+    .scene-tabs {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .scene-tab {
+      padding: 7px 8px;
+    }
+    .scene-tab-main {
+      font-size: 12.5px;
+    }
+    .case-board {
+      padding: 12px 12px 14px;
+      border-radius: 16px;
+    }
+    .context-frame {
+      padding: 28px 12px 22px;
+      min-height: 180px;
+    }
+    .char-tile {
+      width: 40px;
+      height: 46px;
+      font-size: 23px;
+    }
+    .punct-tile {
+      font-size: 21px;
+    }
+    .candidate-tile {
+      width: 82px;
+      height: 80px;
+      font-size: 38px;
+    }
+    .seal-stamp {
+      width: 64px;
+      height: 64px;
+      font-size: 17px;
+      right: 10px;
+      bottom: 8px;
+    }
+    .nb-grid {
+      grid-template-columns: 1fr;
+    }
+    .how-steps {
+      grid-template-columns: 1fr;
+    }
+    .speed-meter {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<canvas id="fx-canvas"></canvas>
+
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="hud-bar">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+      <div class="brand-mini">
+        <div class="brand-seal-mini">校</div>
+        <span class="brand-name">错别字急诊室</span>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill" title="已校对进度">
+        <span class="lbl">进度</span>
+        <span id="hud-progress">1/16</span>
+      </div>
+      <div class="stat-pill" title="剩余红心">
+        <span class="hearts-wrap" id="hud-hearts" aria-label="生命值"></span>
+      </div>
+      <div class="stat-pill combo-pill" id="hud-combo-pill" title="连击倍率">
+        <span id="hud-combo">连击 ×0</span>
+      </div>
+      <div class="stat-pill" title="当前得分">
+        <span class="lbl">得分</span>
+        <span class="score-val" id="hud-score">0</span>
+      </div>
+      <button class="icon-btn" id="btn-sound" type="button" aria-label="开关声音">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- 4 Themed Scene Tabs -->
+  <nav class="scene-tabs" id="scene-tabs" aria-label="场景切换"></nav>
+
+  <!-- Main Desk Workspace -->
+  <main class="desk-stage">
+    <section class="case-board" aria-live="polite">
+      <div class="case-meta-row">
+        <div class="step-banner" id="step-banner">
+          <span class="step-dot"></span>
+          <span id="step-text">第 1 步 · 用红笔点出句中的错别字</span>
+        </div>
+
+        <div class="case-tools">
+          <div class="speed-meter" title="快速校对奖励分">
+            <span>速校</span>
+            <div class="speed-track"><div class="speed-fill" id="speed-fill"></div></div>
+          </div>
+          <button class="hint-btn" id="btn-hint" type="button">
+            🔍 放大镜 (<span id="hint-count">3</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- Themed Signboard / Menu / Notebook / Stone Tablet -->
+      <div class="context-frame theme-sign" id="context-frame">
+        <div class="float-toast" id="float-toast"></div>
+        <div class="context-badge" id="context-badge">老字号包子铺 · 门头横幅</div>
+        <div class="sentence-tiles" id="sentence-tiles"></div>
+        <div class="seal-stamp" id="seal-stamp" aria-hidden="true">
+          <span>校</span><span>对</span><span>无</span><span>误</span>
+        </div>
+      </div>
+
+      <!-- Interactive Lower Tray -->
+      <div class="action-tray" id="action-tray"></div>
+    </section>
+
+    <div class="desk-footer">
+      <span>快捷键：数字 1–3 选正字 · H 放大镜 · Enter 下一题 · R 朗读</span>
+      <button class="notebook-open-btn" id="btn-open-notebook" type="button">📖 查看错字手账 (<span id="nb-count">0</span>/16)</button>
+    </div>
+  </main>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay" id="start-overlay">
+  <div class="modal-card">
+    <div class="crest-wrap">
+      <div class="editorial-crest" aria-hidden="true">
+        <div class="seal-grid">
+          <span>已</span><span>校</span><span>急</span><span>诊</span>
+        </div>
+      </div>
+    </div>
+    <h1 class="modal-title">错别字急诊室</h1>
+    <p class="modal-sub">TYPO CLINIC · 红笔总编的 16 份高频错字病历</p>
+
+    <div class="how-steps">
+      <div class="how-item">
+        <div class="how-num">1</div>
+        <div class="how-text">红笔圈错<br />点出句中唯一错别字</div>
+      </div>
+      <div class="how-item">
+        <div class="how-num">2</div>
+        <div class="how-text">活字替换<br />从 3 个候选字中选正字</div>
+      </div>
+      <div class="how-item">
+        <div class="how-num">3</div>
+        <div class="how-text">盖章入账<br />听标准朗读记口诀</div>
+      </div>
+    </div>
+
+    <div class="scene-preview-chips">
+      <span class="scene-chip">🏮 街头招牌</span>
+      <span class="scene-chip">🍜 菜单广告</span>
+      <span class="scene-chip">📝 作业本</span>
+      <span class="scene-chip">📜 诗文碑刻</span>
+    </div>
+
+    <button class="start-btn" id="btn-start" type="button">拿起红笔 ▶</button>
+  </div>
+</div>
+
+<!-- End / Typo Notebook Recap Overlay -->
+<div class="overlay hidden" id="recap-overlay">
+  <div class="modal-card recap-modal">
+    <div class="recap-top">
+      <div class="recap-title-group">
+        <div class="rank-seal" id="recap-seal">金牌<br />总编</div>
+        <div>
+          <h2 class="recap-heading" id="recap-heading">错字手账 · 校对报告</h2>
+          <p class="recap-subtitle" id="recap-subtitle">16 个高频错别字全收录，随时点击喇叭复听标准读音</p>
+        </div>
+      </div>
+      <div class="recap-metrics">
+        <div class="metric-box">
+          <div class="metric-val" id="recap-score">0</div>
+          <div class="metric-lbl">总得分</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="recap-solved">0/16</div>
+          <div class="metric-lbl">已校对</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-val" id="recap-combo">×0</div>
+          <div class="metric-lbl">最高连击</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notebook-list" id="notebook-list"></div>
+
+    <div class="recap-footer">
+      <a class="secondary-btn" href="../../index.html">← 返回大厅</a>
+      <div class="recap-btn-group">
+        <button class="secondary-btn" id="btn-resume-from-nb" type="button">继续校对</button>
+        <button class="next-btn" id="btn-restart" type="button">再诊一轮 ↻</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. DATA: 4 Themed Scenes × 4 Iconic Chinese Typo Cases = 16 Cases
+   *    The single wrong character is marked with [X] in `template` so indices
+   *    are parsed automatically and guaranteed 100% accurate.
+   * ========================================================================= */
+  const SCENES = [
+    { id: 'sign',     icon: '🏮', name: '街头招牌', themeClass: 'theme-sign' },
+    { id: 'menu',     icon: '🍜', name: '菜单广告', themeClass: 'theme-menu' },
+    { id: 'homework', icon: '📝', name: '作业本',   themeClass: 'theme-homework' },
+    { id: 'classic',  icon: '📜', name: '诗文碑刻', themeClass: 'theme-classic' }
+  ];
+
+  const RAW_CASES = [
+    // Scene 1: 街头招牌 (Shop Signs)
+    {
+      id: 1, scene: 'sign',
+      badge: '老字号包子铺 · 门头横幅',
+      template: '新店开业，食客迫不[急]待排长队',
+      correctChar: '及',
+      candidates: ['及', '急', '极'],
+      idiom: '迫不及待',
+      pinyin: 'pò bù jí dài',
+      trick: '「及」是来得及的意思，急得等不及啦，不是着急的「急」！'
+    },
+    {
+      id: 2, scene: 'sign',
+      badge: '古镇步行街 · 木质牌坊',
+      template: '百年老街，每日游人川流不[熄]',
+      correctChar: '息',
+      candidates: ['息', '熄', '惜'],
+      idiom: '川流不息',
+      pinyin: 'chuān liú bù xī',
+      trick: '「息」是停止的意思；像河水一样不停流淌，和熄火的「熄」无关！'
+    },
+    {
+      id: 3, scene: 'sign',
+      badge: '山间茶舍 · 实木匾额',
+      template: '推门即见竹林，宛如世外桃[园]',
+      correctChar: '源',
+      candidates: ['源', '园', '原'],
+      idiom: '世外桃源',
+      pinyin: 'shì wài táo yuán',
+      trick: '出自陶渊明《桃花源记》，指桃花溪水的「源」头，不是果园！'
+    },
+    {
+      id: 4, scene: 'sign',
+      badge: '胡同小酒馆 · 雕花木牌',
+      template: '围炉煮茶，三五好友谈笑风[声]',
+      correctChar: '生',
+      candidates: ['生', '声', '升'],
+      idiom: '谈笑风生',
+      pinyin: 'tán xiào fēng shēng',
+      trick: '形容谈笑时兴致勃勃、风趣「生」动，不是刮风的「声」音！'
+    },
+
+    // Scene 2: 菜单与广告 (Menus & Ads)
+    {
+      id: 5, scene: 'menu',
+      badge: '私房菜馆 · 推荐菜单',
+      template: '秘制红烧肉，令同行甘[败]下风',
+      correctChar: '拜',
+      candidates: ['拜', '败', '摆'],
+      idiom: '甘拜下风',
+      pinyin: 'gān bài xià fēng',
+      trick: '「拜」是行礼拜服，心服口服地认输，不是打「败」！'
+    },
+    {
+      id: 6, scene: 'menu',
+      badge: '深夜面馆 · 门外立牌',
+      template: '饿到走[头]无路？快来吃碗牛肉面',
+      correctChar: '投',
+      candidates: ['投', '头', '透'],
+      idiom: '走投无路',
+      pinyin: 'zǒu tóu wú lù',
+      trick: '「投」是投奔的意思，形容无处可投奔，不是撞破「头」！'
+    },
+    {
+      id: 7, scene: 'menu',
+      badge: '街角咖啡馆 · 新品海报',
+      template: '拒绝[默]守成规，今夏新品冰美式',
+      correctChar: '墨',
+      candidates: ['墨', '默', '没'],
+      idiom: '墨守成规',
+      pinyin: 'mò shǒu chéng guī',
+      trick: '源自战国「墨」子守城的故事，和沉默的「默」没有关系！'
+    },
+    {
+      id: 8, scene: 'menu',
+      badge: '百货橱窗 · 节日展板',
+      template: '送礼一[愁]莫展？精选礼盒帮你选',
+      correctChar: '筹',
+      candidates: ['筹', '愁', '酬'],
+      idiom: '一筹莫展',
+      pinyin: 'yī chóu mò zhǎn',
+      trick: '「筹」是计策筹码，一点办法也施展不出，不是发「愁」！'
+    },
+
+    // Scene 3: 作业与作文 (Homework)
+    {
+      id: 9, scene: 'homework',
+      badge: '周记本 · 老师评语栏',
+      template: '这次考了满分，今后要再接再[励]',
+      correctChar: '厉',
+      candidates: ['厉', '励', '力'],
+      idiom: '再接再厉',
+      pinyin: 'zài jiē zài lì',
+      trick: '原指斗鸡交锋前先磨「厉」尖嘴（厉通砺），不是鼓「励」！'
+    },
+    {
+      id: 10, scene: 'homework',
+      badge: '作文草稿 · 第 12 页',
+      template: '她呕心[历]血三年，终于写完小说',
+      correctChar: '沥',
+      candidates: ['沥', '历', '力'],
+      idiom: '呕心沥血',
+      pinyin: 'ǒu xīn lì xuè',
+      trick: '「沥」带三点水，意为滴尽心血，不是经「历」！'
+    },
+    {
+      id: 11, scene: 'homework',
+      badge: '学生作文 · 《难忘的春游》',
+      template: '春游那天，同学们兴高[彩]烈出发',
+      correctChar: '采',
+      candidates: ['采', '彩', '才'],
+      idiom: '兴高采烈',
+      pinyin: 'xìng gāo cǎi liè',
+      trick: '「采」指精神神采（神采飞扬），不是五颜六色的「彩」！'
+    },
+    {
+      id: 12, scene: 'homework',
+      badge: '历史笔记 · 巨鹿之战',
+      template: '项羽破[斧]沉舟，最终大败秦军',
+      correctChar: '釜',
+      candidates: ['釜', '斧', '府'],
+      idiom: '破釜沉舟',
+      pinyin: 'pò fǔ chén zhōu',
+      trick: '「釜」是古代铁锅，砸破做饭的锅决一死战，不是「斧」头！'
+    },
+
+    // Scene 4: 诗文与名言 (Classics)
+    {
+      id: 13, scene: 'classic',
+      badge: '唐传奇摘录 · 枕中记',
+      template: '荣华富贵转眼空，不过黄[梁]一梦',
+      correctChar: '粱',
+      candidates: ['粱', '梁', '良'],
+      idiom: '黄粱一梦',
+      pinyin: 'huáng liáng yī mèng',
+      trick: '「粱」字底是「米」，指一锅黄小米饭还没煮熟就梦醒了！'
+    },
+    {
+      id: 14, scene: 'classic',
+      badge: '劝学碑刻 · 东汉孙敬',
+      template: '古人苦读，常以悬[粱]刺股自勉',
+      correctChar: '梁',
+      candidates: ['梁', '粱', '凉'],
+      idiom: '悬梁刺股',
+      pinyin: 'xuán liáng cì gǔ',
+      trick: '对比上题！房梁是木头做的，所以「梁」下是「木」字底！'
+    },
+    {
+      id: 15, scene: 'classic',
+      badge: '文赋拓片 · 西晋陆机',
+      template: '治学须按[步]就班，切忌急于求成',
+      correctChar: '部',
+      candidates: ['部', '步', '布'],
+      idiom: '按部就班',
+      pinyin: 'àn bù jiù bān',
+      trick: '「部」指门类部属，按条理次序办事，不是迈「步」！'
+    },
+    {
+      id: 16, scene: 'classic',
+      badge: '先秦寓言 · 韩非子',
+      template: '南郭先生不会吹奏，却滥[芋]充数',
+      correctChar: '竽',
+      candidates: ['竽', '芋', '宇'],
+      idiom: '滥竽充数',
+      pinyin: 'làn yú chōng shù',
+      trick: '「竽」是竹字头，古代竹制乐器；「芋」是草字头芋头！'
+    }
+  ];
+
+  // Parse templates cleanly into char arrays + exact typoIndex
+  const CASES = RAW_CASES.map((item) => {
+    const match = item.template.match(/\[([^\]]+)\]/);
+    if (!match || match[1].length !== 1) {
+      throw new Error('Invalid typo template for case ' + item.id);
+    }
+    const wrongChar = match[1];
+    const openIdx = item.template.indexOf('[');
+    const sentenceWrong = item.template.replace('[', '').replace(']', '');
+    const sentenceRight =
+      sentenceWrong.slice(0, openIdx) + item.correctChar + sentenceWrong.slice(openIdx + 1);
+    return {
+      ...item,
+      wrongChar,
+      typoIndex: openIdx,
+      chars: Array.from(sentenceWrong),
+      sentenceWrong,
+      sentenceRight
+    };
+  });
+
+  const PUNCT_RE = /[，。！？、；：“”‘’《》·…\s]/;
+
+  /* =========================================================================
+   * 2. AUDIO ENGINE (Web Audio API SFX + zh-CN SpeechSynthesis TTS)
+   * ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.zhVoice = null;
+      this._initVoices();
+    }
+
+    _initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        const zh = voices.filter((v) => /zh[-_]?CN|cmn|Chinese/i.test(v.lang));
+        this.zhVoice =
+          zh.find((v) => /Tingting|Meijia|Sinji|Xiaoxiao|Google 普通话/i.test(v.name)) ||
+          zh[0] ||
+          voices.find((v) => /^zh/i.test(v.lang)) ||
+          null;
+      };
+      pick();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = pick;
+      }
+    }
+
+    ensureCtx() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    setEnabled(val) {
+      this.enabled = val;
+      if (!val && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    // Crisp brush circle stroke when finding the typo
+    playBrushCircle() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Filtered noise swish
+      const dur = 0.22;
+      const buf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * dur), ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        const env = Math.sin((i / data.length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.25;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1200, now);
+      filter.frequency.exponentialRampToValueAtTime(2600, now + dur);
+      filter.Q.value = 1.4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.01, now);
+      gain.gain.linearRampToValueAtTime(0.32, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+
+      // Gentle woody confirmation pluck
+      const osc = ctx.createOscillator();
+      const og = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(587.33, now + 0.05); // D5
+      osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.16); // G5
+      og.gain.setValueAtTime(0.001, now + 0.05);
+      og.gain.linearRampToValueAtTime(0.14, now + 0.07);
+      og.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(og);
+      og.connect(ctx.destination);
+      osc.start(now + 0.05);
+      osc.stop(now + 0.24);
+    }
+
+    // Gentle wooden dull tap on wrong click
+    playWobble() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.17);
+    }
+
+    // Stamp slam thud + rising pentatonic guzheng chime!
+    playStampAndChime(combo) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 1) Wooden stamp thud
+      const thud = ctx.createOscillator();
+      const thudG = ctx.createGain();
+      thud.type = 'triangle';
+      thud.frequency.setValueAtTime(145, now);
+      thud.frequency.exponentialRampToValueAtTime(42, now + 0.12);
+      thudG.gain.setValueAtTime(0.42, now);
+      thudG.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      thud.connect(thudG);
+      thudG.connect(ctx.destination);
+      thud.start(now);
+      thud.stop(now + 0.15);
+
+      // Paper slap transient
+      const pBuf = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.045), ctx.sampleRate);
+      const pData = pBuf.getChannelData(0);
+      for (let i = 0; i < pData.length; i++) {
+        pData[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / pData.length, 2) * 0.4;
+      }
+      const slap = ctx.createBufferSource();
+      slap.buffer = pBuf;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 1800;
+      slap.connect(lp);
+      lp.connect(ctx.destination);
+      slap.start(now);
+
+      // 2) Pentatonic Guzheng arpeggio (D major pentatonic: D5 E5 F#5 A5 B5 D6)
+      const scale = [587.33, 659.25, 739.99, 880.0, 987.77, 1174.66];
+      const baseShift = Math.min(Math.max(combo - 1, 0), 3);
+      const notes = [scale[baseShift], scale[Math.min(baseShift + 1, 5)], scale[Math.min(baseShift + 2, 5)]];
+
+      notes.forEach((freq, idx) => {
+        const t = now + 0.07 + idx * 0.065;
+        const osc = ctx.createOscillator();
+        const over = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = 'triangle';
+        over.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        over.frequency.setValueAtTime(freq * 2, t);
+
+        const overG = ctx.createGain();
+        overG.gain.value = 0.25;
+
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+
+        osc.connect(gain);
+        over.connect(overG);
+        overG.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(t);
+        over.start(t);
+        osc.stop(t + 0.58);
+        over.stop(t + 0.58);
+      });
+    }
+
+    playHint() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [880, 1174.66].forEach((f, i) => {
+        const t = now + i * 0.07;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.12, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+
+    playCompleteFanfare() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [587.33, 739.99, 880, 1174.66, 1479.98];
+      notes.forEach((f, i) => {
+        const t = now + i * 0.085;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.15, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.68);
+      });
+    }
+
+    speak(text) {
+      if (!this.enabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN';
+        u.rate = 0.94;
+        u.pitch = 1.0;
+        if (this.zhVoice) u.voice = this.zhVoice;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 3. PARTICLE CANVAS (Crimson Ink Splatter + Gold Sparkles)
+   * ========================================================================= */
+  const fxCanvas = document.getElementById('fx-canvas');
+  const fxCtx = fxCanvas.getContext('2d');
+  let particles = [];
+  let fxRaf = null;
+
+  function resizeFx() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    fxCanvas.width = Math.floor(window.innerWidth * dpr);
+    fxCanvas.height = Math.floor(window.innerHeight * dpr);
+    fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeFx);
+  resizeFx();
+
+  function spawnStampParticles(x, y, count = 26) {
+    const colors = ['#c52f27', '#e03e35', '#a11e18', '#e2ad47', '#f6d68c'];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const speed = 2.4 + Math.random() * 5.6;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.5,
+        size: 3 + Math.random() * 5,
+        color: colors[i % colors.length],
+        alpha: 1,
+        decay: 0.02 + Math.random() * 0.018,
+        gravity: 0.16,
+        shape: Math.random() > 0.35 ? 'circle' : 'rect',
+        rot: Math.random() * Math.PI,
+        vrot: (Math.random() - 0.5) * 0.25
+      });
+    }
+    if (!fxRaf) tickFx();
+  }
+
+  function tickFx() {
+    fxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += p.gravity;
+      p.vx *= 0.97;
+      p.rot += p.vrot;
+      p.alpha -= p.decay;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      fxCtx.save();
+      fxCtx.globalAlpha = Math.max(0, p.alpha);
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.fillStyle = p.color;
+      if (p.shape === 'circle') {
+        fxCtx.beginPath();
+        fxCtx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+        fxCtx.fill();
+      } else {
+        fxCtx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+      }
+      fxCtx.restore();
+    }
+    if (particles.length > 0) {
+      fxRaf = requestAnimationFrame(tickFx);
+    } else {
+      fxRaf = null;
+    }
+  }
+
+  /* =========================================================================
+   * 4. GAME STATE & CORE CONTROLLER
+   * ========================================================================= */
+  const MAX_HEARTS = 4;
+  const MAX_HINTS = 3;
+  const sound = new SoundEngine();
+
+  const state = {
+    started: false,
+    currentIndex: 0,
+    phase: 'find', // 'find' | 'choose' | 'solved'
+    hearts: MAX_HEARTS,
+    hintsLeft: MAX_HINTS,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    solvedIds: new Set(),
+    caseMisses: 0,
+    hintUsedInStep: false,
+    eliminatedCandidate: null,
+    wrongPickedCandidates: new Set(),
+    shuffledCandidates: [],
+    speedBonus: 50,
+    speedTimer: null,
+    gameEnded: false
+  };
+
+  // DOM References
+  const elProgress = document.getElementById('hud-progress');
+  const elHearts = document.getElementById('hud-hearts');
+  const elComboPill = document.getElementById('hud-combo-pill');
+  const elCombo = document.getElementById('hud-combo');
+  const elScore = document.getElementById('hud-score');
+  const elSoundBtn = document.getElementById('btn-sound');
+  const elSceneTabs = document.getElementById('scene-tabs');
+  const elStepBanner = document.getElementById('step-banner');
+  const elStepText = document.getElementById('step-text');
+  const elSpeedFill = document.getElementById('speed-fill');
+  const elHintBtn = document.getElementById('btn-hint');
+  const elHintCount = document.getElementById('hint-count');
+  const elContextFrame = document.getElementById('context-frame');
+  const elContextBadge = document.getElementById('context-badge');
+  const elSentenceTiles = document.getElementById('sentence-tiles');
+  const elSealStamp = document.getElementById('seal-stamp');
+  const elFloatToast = document.getElementById('float-toast');
+  const elActionTray = document.getElementById('action-tray');
+  const elNbCount = document.getElementById('nb-count');
+  const elStartOverlay = document.getElementById('start-overlay');
+  const elRecapOverlay = document.getElementById('recap-overlay');
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function showToast(msg, type = 'warn') {
+    elFloatToast.className = 'float-toast';
+    void elFloatToast.offsetWidth;
+    elFloatToast.textContent = msg;
+    elFloatToast.classList.add(type === 'good' ? 'show-good' : 'show-warn');
+  }
+
+  function stopSpeedTimer() {
+    if (state.speedTimer) {
+      clearInterval(state.speedTimer);
+      state.speedTimer = null;
+    }
+  }
+
+  function startSpeedTimer() {
+    stopSpeedTimer();
+    state.speedBonus = 50;
+    updateSpeedBar();
+    state.speedTimer = setInterval(() => {
+      if (state.phase === 'solved' || !state.started || state.gameEnded) return;
+      state.speedBonus = Math.max(0, state.speedBonus - 2);
+      updateSpeedBar();
+    }, 600);
+  }
+
+  function updateSpeedBar() {
+    const pct = Math.max(0, Math.min(100, (state.speedBonus / 50) * 100));
+    elSpeedFill.style.width = pct + '%';
+  }
+
+  function renderHud(heartLostAnim = false) {
+    elProgress.textContent = `${state.currentIndex + 1}/${CASES.length}`;
+    elScore.textContent = state.score.toLocaleString('zh-CN');
+    elNbCount.textContent = String(state.solvedIds.size);
+    elHintCount.textContent = String(state.hintsLeft);
+
+    // Hearts
+    elHearts.innerHTML = '';
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      const span = document.createElement('span');
+      const isLost = i >= state.hearts;
+      span.className = 'heart' + (isLost ? ' lost' : '');
+      if (heartLostAnim && i === state.hearts) {
+        span.classList.add('pop');
+      }
+      span.textContent = '❤️';
+      elHearts.appendChild(span);
+    }
+
+    // Combo
+    elCombo.textContent = `连击 ×${state.combo}`;
+    elComboPill.classList.toggle('active', state.combo >= 2);
+
+    // Hint button state
+    const canHint =
+      state.started &&
+      !state.gameEnded &&
+      state.hintsLeft > 0 &&
+      state.phase !== 'solved' &&
+      !state.hintUsedInStep;
+    elHintBtn.disabled = !canHint;
+
+    renderSceneTabs();
+  }
+
+  function renderSceneTabs() {
+    const curCase = CASES[state.currentIndex];
+    elSceneTabs.innerHTML = '';
+    SCENES.forEach((sc) => {
+      const sceneCases = CASES.filter((c) => c.scene === sc.id);
+      const doneCount = sceneCases.filter((c) => state.solvedIds.has(c.id)).length;
+      const isComplete = doneCount === sceneCases.length;
+      const isActive = curCase.scene === sc.id;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'scene-tab' + (isActive ? ' active' : '') + (isComplete ? ' completed' : '');
+      btn.innerHTML = `
+        <span class="scene-tab-main"><span>${sc.icon}</span><span>${sc.name}</span></span>
+        <span class="scene-tab-count">${isComplete ? '✓' : doneCount + '/' + sceneCases.length}</span>
+      `;
+      btn.addEventListener('click', () => {
+        if (!state.started) return;
+        const firstUnsolved = CASES.findIndex((c) => c.scene === sc.id && !state.solvedIds.has(c.id));
+        const firstInScene = CASES.findIndex((c) => c.scene === sc.id);
+        const target = firstUnsolved !== -1 ? firstUnsolved : firstInScene;
+        if (target !== -1) {
+          loadCase(target);
+        }
+      });
+      elSceneTabs.appendChild(btn);
+    });
+  }
+
+  function loadCase(index) {
+    sound.stopSpeech();
+    state.currentIndex = index;
+    const item = CASES[index];
+    const alreadySolved = state.solvedIds.has(item.id);
+
+    state.phase = alreadySolved ? 'solved' : 'find';
+    state.caseMisses = 0;
+    state.hintUsedInStep = false;
+    state.eliminatedCandidate = null;
+    state.wrongPickedCandidates = new Set();
+    state.shuffledCandidates = shuffleArray(item.candidates);
+
+    const sc = SCENES.find((s) => s.id === item.scene);
+    elContextFrame.className = 'context-frame ' + sc.themeClass;
+    elContextBadge.textContent = item.badge;
+
+    elSealStamp.classList.remove('stamped');
+    if (alreadySolved) {
+      elSealStamp.classList.add('stamped');
+      stopSpeedTimer();
+    } else {
+      startSpeedTimer();
+    }
+
+    renderCaseView();
+    renderHud();
+  }
+
+  function renderCaseView() {
+    const item = CASES[state.currentIndex];
+
+    // Step Banner
+    elStepBanner.className = 'step-banner';
+    if (state.phase === 'find') {
+      elStepText.textContent = '第 1 步 · 用红笔点出句中唯一的错别字';
+    } else if (state.phase === 'choose') {
+      elStepBanner.classList.add('step2');
+      elStepText.textContent = `第 2 步 · 选出正确的汉字替换「${item.wrongChar}」`;
+    } else {
+      elStepBanner.classList.add('solved');
+      elStepText.textContent = '校对完成 · 已盖红章入账';
+    }
+
+    // Sentence Tiles
+    elSentenceTiles.innerHTML = '';
+    item.chars.forEach((ch, idx) => {
+      if (PUNCT_RE.test(ch)) {
+        const span = document.createElement('span');
+        span.className = 'punct-tile';
+        span.textContent = ch;
+        elSentenceTiles.appendChild(span);
+        return;
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'char-tile';
+      btn.dataset.idx = String(idx);
+
+      if (state.phase === 'solved' && idx === item.typoIndex) {
+        btn.classList.add('corrected');
+        btn.textContent = item.correctChar;
+        const oldTag = document.createElement('span');
+        oldTag.className = 'old-char-tag';
+        oldTag.textContent = item.wrongChar;
+        btn.appendChild(oldTag);
+        btn.disabled = true;
+      } else {
+        btn.textContent = ch;
+        if (state.phase !== 'find') {
+          btn.disabled = true;
+        }
+        if (state.phase === 'choose' && idx === item.typoIndex) {
+          btn.classList.add('circled');
+          btn.appendChild(createInkCircleSvg());
+        }
+        if (state.phase === 'find' && state.hintUsedInStep && idx === item.typoIndex) {
+          btn.classList.add('hinted');
+        }
+      }
+
+      if (state.phase === 'find') {
+        btn.addEventListener('click', () => handleCharClick(idx, btn));
+      }
+      elSentenceTiles.appendChild(btn);
+    });
+
+    // Lower Action Tray
+    renderActionTray();
+  }
+
+  function createInkCircleSvg() {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 70 76');
+    svg.setAttribute('class', 'ink-circle-svg');
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute(
+      'd',
+      'M 38 6 C 58 6, 66 20, 65 39 C 64 59, 51 71, 33 70 C 14 69, 5 55, 6 36 C 7 17, 21 7, 41 9'
+    );
+    path.setAttribute('class', 'ink-circle-path');
+    svg.appendChild(path);
+    return svg;
+  }
+
+  function renderActionTray() {
+    const item = CASES[state.currentIndex];
+    elActionTray.innerHTML = '';
+
+    if (state.phase === 'find') {
+      const guide = document.createElement('div');
+      guide.className = 'step1-guide';
+      guide.innerHTML = `
+        <div class="step1-guide-pill">🖋️ 轻点上方句子里写错的那个字，用红笔圈出来！</div>
+        <div class="step1-sub">拿不准时可以点击右上角「🔍 放大镜」定位错字</div>
+      `;
+      elActionTray.appendChild(guide);
+      return;
+    }
+
+    if (state.phase === 'choose') {
+      const wrap = document.createElement('div');
+      wrap.className = 'candidates-wrap';
+
+      const lbl = document.createElement('div');
+      lbl.className = 'candidates-label';
+      lbl.innerHTML = `已圈出错字 <strong>「${item.wrongChar}」</strong>，请选出正确的字替换：`;
+      wrap.appendChild(lbl);
+
+      const grid = document.createElement('div');
+      grid.className = 'candidates-grid';
+
+      state.shuffledCandidates.forEach((cand, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'candidate-tile';
+        btn.innerHTML = `<span class="key-hint">${idx + 1}</span><span>${cand}</span>`;
+
+        if (state.wrongPickedCandidates.has(cand)) {
+          btn.classList.add('wrong-pick');
+          btn.disabled = true;
+        } else if (state.eliminatedCandidate === cand) {
+          btn.classList.add('eliminated');
+          btn.disabled = true;
+        } else {
+          btn.addEventListener('click', () => handleCandidatePick(cand, btn));
+        }
+
+        grid.appendChild(btn);
+      });
+
+      wrap.appendChild(grid);
+      elActionTray.appendChild(wrap);
+      return;
+    }
+
+    // Solved state
+    const card = document.createElement('div');
+    card.className = 'solved-card';
+
+    const idiomHtml = Array.from(item.idiom)
+      .map((c) => (c === item.correctChar ? `<span class="fixed-hl">${c}</span>` : c))
+      .join('');
+
+    const allDone = state.solvedIds.size >= CASES.length;
+    const nextLabel = allDone ? '查看错字手账 ▶' : '下一份病历 ▶';
+
+    card.innerHTML = `
+      <div class="solved-info">
+        <div class="solved-header">
+          <span class="solved-idiom">${idiomHtml}</span>
+          <span class="solved-pinyin">${item.pinyin}</span>
+          <span class="solved-contrast">${item.wrongChar} → ${item.correctChar}</span>
+        </div>
+        <p class="solved-trick"><strong>记忆口诀：</strong>${item.trick}</p>
+      </div>
+      <div class="solved-actions">
+        <button class="speak-btn" id="btn-speak" type="button">🔊 朗读</button>
+        <button class="next-btn" id="btn-next" type="button">${nextLabel}</button>
+      </div>
+    `;
+
+    elActionTray.appendChild(card);
+
+    document.getElementById('btn-speak').addEventListener('click', () => {
+      sound.speak(`${item.idiom}。${item.sentenceRight}`);
+    });
+    document.getElementById('btn-next').addEventListener('click', advanceToNext);
+  }
+
+  /* =========================================================================
+   * 5. INTERACTION HANDLERS
+   * ========================================================================= */
+  function handleCharClick(idx, tileEl) {
+    if (state.phase !== 'find' || state.gameEnded) return;
+    const item = CASES[state.currentIndex];
+
+    if (idx === item.typoIndex) {
+      sound.playBrushCircle();
+      state.phase = 'choose';
+      state.hintUsedInStep = false;
+      showToast(`火眼金睛！已圈出「${item.wrongChar}」`, 'good');
+      renderCaseView();
+      renderHud();
+      return;
+    }
+
+    // Clicked a correct character
+    sound.playWobble();
+    tileEl.classList.remove('wobble');
+    void tileEl.offsetWidth;
+    tileEl.classList.add('wobble');
+
+    state.caseMisses += 1;
+    state.speedBonus = Math.max(0, state.speedBonus - 12);
+    updateSpeedBar();
+
+    const hadCombo = state.combo > 0;
+    state.combo = 0;
+
+    let lostHeart = false;
+    if (state.caseMisses >= 3) {
+      state.caseMisses = 0;
+      loseHeart('连续点错 3 次，扣 1 颗红心');
+      lostHeart = true;
+    } else {
+      showToast(
+        hadCombo ? '这个字没错 · 连击清零' : '这个字没错，再仔细找找！',
+        'warn'
+      );
+    }
+
+    if (!lostHeart) renderHud();
+  }
+
+  function handleCandidatePick(cand, btnEl) {
+    if (state.phase !== 'choose' || state.gameEnded) return;
+    const item = CASES[state.currentIndex];
+
+    if (cand === item.correctChar) {
+      // Correct fix!
+      stopSpeedTimer();
+      state.phase = 'solved';
+      state.solvedIds.add(item.id);
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const baseGain = 150 * state.combo;
+      const bonus = state.speedBonus;
+      const totalGain = baseGain + bonus;
+      state.score += totalGain;
+
+      renderCaseView();
+      renderHud();
+
+      // Bump combo badge
+      elComboPill.classList.remove('bump');
+      void elComboPill.offsetWidth;
+      elComboPill.classList.add('bump');
+
+      // Slam crimson seal stamp & ink particles
+      elSealStamp.classList.remove('stamped');
+      void elSealStamp.offsetWidth;
+      elSealStamp.classList.add('stamped');
+
+      const stampRect = elSealStamp.getBoundingClientRect();
+      spawnStampParticles(
+        stampRect.left + stampRect.width / 2,
+        stampRect.top + stampRect.height / 2,
+        28
+      );
+
+      sound.playStampAndChime(state.combo);
+      showToast(`校对无误！+${totalGain} 分 (150×${state.combo}${bonus > 0 ? ' +速校' + bonus : ''})`, 'good');
+
+      // Read corrected idiom + sentence in zh-CN after stamp settles
+      setTimeout(() => {
+        if (CASES[state.currentIndex].id === item.id && state.phase === 'solved') {
+          sound.speak(`${item.idiom}。${item.sentenceRight}`);
+        }
+      }, 360);
+      return;
+    }
+
+    // Wrong candidate pick
+    sound.playWobble();
+    state.wrongPickedCandidates.add(cand);
+    state.combo = 0;
+    btnEl.classList.add('wrong-pick');
+    btnEl.disabled = true;
+    loseHeart(`「${cand}」不对哦，再想想！(-1 ❤️)`);
+  }
+
+  function loseHeart(message) {
+    state.hearts = Math.max(0, state.hearts - 1);
+    renderHud(true);
+    showToast(message, 'warn');
+
+    if (state.hearts <= 0) {
+      state.gameEnded = true;
+      stopSpeedTimer();
+      setTimeout(() => {
+        openRecapModal('gameover');
+      }, 650);
+    }
+  }
+
+  function useMagnifierHint() {
+    if (
+      !state.started ||
+      state.gameEnded ||
+      state.hintsLeft <= 0 ||
+      state.phase === 'solved' ||
+      state.hintUsedInStep
+    ) {
+      return;
+    }
+    const item = CASES[state.currentIndex];
+    state.hintsLeft -= 1;
+    state.hintUsedInStep = true;
+    sound.playHint();
+
+    if (state.phase === 'find') {
+      showToast('🔍 放大镜已锁定错别字！', 'good');
+      renderCaseView();
+    } else if (state.phase === 'choose') {
+      const distractors = state.shuffledCandidates.filter(
+        (c) => c !== item.correctChar && !state.wrongPickedCandidates.has(c)
+      );
+      if (distractors.length > 0) {
+        state.eliminatedCandidate = distractors[0];
+        showToast(`🔍 已排除干扰字「${state.eliminatedCandidate}」！`, 'good');
+      }
+      renderActionTray();
+    }
+    renderHud();
+  }
+
+  function advanceToNext() {
+    sound.stopSpeech();
+    if (state.solvedIds.size >= CASES.length) {
+      state.gameEnded = true;
+      sound.playCompleteFanfare();
+      spawnStampParticles(window.innerWidth * 0.3, window.innerHeight * 0.35, 24);
+      spawnStampParticles(window.innerWidth * 0.7, window.innerHeight * 0.35, 24);
+      openRecapModal('victory');
+      return;
+    }
+
+    // Move to next unsolved case in order (wrapping if user jumped tabs)
+    for (let offset = 1; offset <= CASES.length; offset++) {
+      const nextIdx = (state.currentIndex + offset) % CASES.length;
+      if (!state.solvedIds.has(CASES[nextIdx].id)) {
+        loadCase(nextIdx);
+        return;
+      }
+    }
+    loadCase((state.currentIndex + 1) % CASES.length);
+  }
+
+  /* =========================================================================
+   * 6. RECAP / 错字手账 MODAL
+   * ========================================================================= */
+  function openRecapModal(mode = 'browse') {
+    const solvedCount = state.solvedIds.size;
+    const elSeal = document.getElementById('recap-seal');
+    const elHeading = document.getElementById('recap-heading');
+    const elSub = document.getElementById('recap-subtitle');
+    const elResume = document.getElementById('btn-resume-from-nb');
+
+    if (mode === 'victory') {
+      const rank = state.hearts === MAX_HEARTS ? '金牌<br />总编' : state.hearts >= 2 ? '资深<br />校对' : '红笔<br />神医';
+      elSeal.innerHTML = rank;
+      elHeading.textContent = '全部 16 份病历校对通关！';
+      elSub.textContent = '完整《错字手账》已整理归档，随时点击 🔊 复听标准读音';
+      elResume.style.display = 'none';
+    } else if (mode === 'gameover') {
+      elSeal.innerHTML = '暂歇<br />复诊';
+      elHeading.textContent = '红心耗尽 · 错字手账复盘';
+      elSub.textContent = '先看看这 16 个高频陷阱的记忆口诀，再来一轮稳稳通关！';
+      elResume.style.display = 'none';
+    } else {
+      elSeal.innerHTML = '错字<br />手账';
+      elHeading.textContent = '错字手账 · 随堂词卡';
+      elSub.textContent = `已校对 ${solvedCount}/16 份病历，已完成条目可直接复听记忆口诀`;
+      elResume.style.display = 'inline-flex';
+    }
+
+    document.getElementById('recap-score').textContent = state.score.toLocaleString('zh-CN');
+    document.getElementById('recap-solved').textContent = `${solvedCount}/${CASES.length}`;
+    document.getElementById('recap-combo').textContent = `×${state.maxCombo}`;
+
+    const listEl = document.getElementById('notebook-list');
+    listEl.innerHTML = '';
+
+    SCENES.forEach((sc) => {
+      const group = document.createElement('div');
+      const title = document.createElement('div');
+      title.className = 'nb-scene-title';
+      title.textContent = `${sc.icon} ${sc.name}`;
+      group.appendChild(title);
+
+      const grid = document.createElement('div');
+      grid.className = 'nb-grid';
+
+      CASES.filter((c) => c.scene === sc.id).forEach((item) => {
+        const solved = state.solvedIds.has(item.id);
+        const revealFull = mode !== 'browse' || solved;
+
+        const card = document.createElement('div');
+        card.className = 'nb-item ' + (solved ? 'is-solved' : 'is-unsolved');
+
+        if (revealFull) {
+          card.innerHTML = `
+            <div class="nb-row1">
+              <span class="nb-idiom">${item.idiom}</span>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="nb-contrast"><del>${item.wrongChar}</del>→ ${item.correctChar}</span>
+                <button class="nb-mini-speak" type="button" title="朗读">🔊</button>
+              </div>
+            </div>
+            <div class="nb-pinyin">${item.pinyin} ${solved ? '· ✓ 已校对' : '· 待攻克'}</div>
+            <div class="nb-trick">${item.trick}</div>
+          `;
+          card.querySelector('.nb-mini-speak').addEventListener('click', () => {
+            sound.speak(`${item.idiom}。${item.sentenceRight}`);
+          });
+        } else {
+          card.innerHTML = `
+            <div class="nb-row1">
+              <span class="nb-idiom" style="color:var(--ink-muted);">病历 #${item.id} · 未解锁</span>
+              <span class="nb-contrast" style="background:#eee3ce;color:var(--ink-muted);">待校对</span>
+            </div>
+            <div class="nb-trick" style="color:var(--ink-muted);">完成「${sc.name}」对应题目后揭晓口诀</div>
+          `;
+        }
+        grid.appendChild(card);
+      });
+
+      group.appendChild(grid);
+      listEl.appendChild(group);
+    });
+
+    elRecapOverlay.classList.remove('hidden');
+  }
+
+  function resetGame() {
+    sound.stopSpeech();
+    stopSpeedTimer();
+    state.started = true;
+    state.currentIndex = 0;
+    state.hearts = MAX_HEARTS;
+    state.hintsLeft = MAX_HINTS;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.solvedIds = new Set();
+    state.gameEnded = false;
+    elRecapOverlay.classList.add('hidden');
+    elStartOverlay.classList.add('hidden');
+    loadCase(0);
+  }
+
+  /* =========================================================================
+   * 7. EVENT BINDINGS & KEYBOARD SHORTCUTS
+   * ========================================================================= */
+  document.getElementById('btn-start').addEventListener('click', () => {
+    sound.ensureCtx();
+    sound.playBrushCircle();
+    resetGame();
+  });
+
+  elHintBtn.addEventListener('click', useMagnifierHint);
+
+  elSoundBtn.addEventListener('click', () => {
+    sound.setEnabled(!sound.enabled);
+    elSoundBtn.textContent = sound.enabled ? '🔊 音效' : '🔇 静音';
+    elSoundBtn.classList.toggle('muted', !sound.enabled);
+  });
+
+  document.getElementById('btn-open-notebook').addEventListener('click', () => {
+    if (!state.started) return;
+    openRecapModal(state.gameEnded ? (state.solvedIds.size >= CASES.length ? 'victory' : 'gameover') : 'browse');
+  });
+
+  document.getElementById('btn-resume-from-nb').addEventListener('click', () => {
+    elRecapOverlay.classList.add('hidden');
+  });
+
+  document.getElementById('btn-restart').addEventListener('click', () => {
+    sound.playBrushCircle();
+    resetGame();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!state.started || !elRecapOverlay.classList.contains('hidden')) return;
+    if (e.key === 'h' || e.key === 'H') {
+      useMagnifierHint();
+    } else if (state.phase === 'choose' && ['1', '2', '3'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      const btns = elActionTray.querySelectorAll('.candidate-tile');
+      if (btns[idx] && !btns[idx].disabled) {
+        btns[idx].click();
+      }
+    } else if (state.phase === 'solved' && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      advanceToNext();
+    } else if (state.phase === 'solved' && (e.key === 'r' || e.key === 'R')) {
+      const item = CASES[state.currentIndex];
+      sound.speak(`${item.idiom}。${item.sentenceRight}`);
+    }
+  });
+
+  // Initial background preview render behind Start Overlay
+  loadCase(0);
+  stopSpeedTimer();
+})();
+</script>
+</body>
+</html>

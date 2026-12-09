@@ -1,0 +1,3183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>古人穿越海关 · Ancient Border</title>
+<style>
+  :root {
+    --mahogany-deep: #150b07;
+    --mahogany-dark: #21120c;
+    --mahogany-mid: #321b12;
+    --mahogany-light: #4a291b;
+    --desk-wood: #28150e;
+    --desk-mat: #1a0f0a;
+
+    --bronze-light: #f6dc9c;
+    --bronze: #d19f4c;
+    --bronze-dark: #865c20;
+
+    --bamboo-bg: #ecd9ab;
+    --bamboo-edge: #caa968;
+    --bamboo-ink: #26180d;
+    --bamboo-muted: #6c5132;
+
+    --paper: #fbf5e6;
+    --paper-warm: #f3e8d0;
+    --paper-ink: #241914;
+    --paper-muted: #6c5b4f;
+    --paper-line: #d7c7a9;
+
+    --jade: #15803d;
+    --jade-bright: #10b981;
+    --jade-deep: #0b5328;
+    --cinnabar: #b91c1c;
+    --cinnabar-bright: #dc2626;
+    --cinnabar-deep: #7f1313;
+    --gold: #d97706;
+    --gold-bright: #f59e0b;
+
+    --text-main: #f7efe0;
+    --text-dim: #bca68e;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+    --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", Georgia, serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    background-color: var(--mahogany-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(ellipse 65% 45% at 50% 14%, rgba(255, 174, 72, 0.16) 0%, rgba(255, 145, 45, 0.04) 48%, transparent 74%),
+      radial-gradient(circle at 14% 28%, rgba(220, 62, 38, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 86% 28%, rgba(220, 62, 38, 0.14) 0%, transparent 45%),
+      repeating-linear-gradient(90deg, rgba(255, 220, 170, 0.015) 0px, rgba(255, 220, 170, 0.015) 2px, transparent 2px, transparent 18px),
+      linear-gradient(180deg, #1b0e09 0%, #140a07 60%, #1c0f0a 100%);
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: linear-gradient(180deg, #2d1810 0%, #1c0f0a 100%);
+    border-bottom: 2px solid rgba(209, 159, 76, 0.42);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.55);
+    z-index: 30;
+    gap: 8px;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    color: var(--bronze-light);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 7px;
+    background: rgba(209, 159, 76, 0.12);
+    border: 1px solid rgba(209, 159, 76, 0.36);
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .back-btn:hover {
+    background: rgba(209, 159, 76, 0.24);
+    border-color: var(--bronze-light);
+  }
+
+  .brand-badge {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+    padding-left: 4px;
+  }
+  .brand-title {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--bronze-light);
+    letter-spacing: 1px;
+  }
+  .brand-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.8px;
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(16, 9, 6, 0.65);
+    border: 1px solid rgba(209, 159, 76, 0.28);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+  .hud-chip .label {
+    color: var(--text-dim);
+    font-weight: 600;
+    font-size: 11px;
+  }
+  .hud-chip .val {
+    color: var(--bronze-light);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shift-chip {
+    background: linear-gradient(180deg, rgba(185, 28, 28, 0.28), rgba(127, 19, 19, 0.22));
+    border-color: rgba(239, 120, 90, 0.42);
+    color: #ffd8b5;
+  }
+
+  .stars-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(16, 9, 6, 0.65);
+    border: 1px solid rgba(209, 159, 76, 0.28);
+  }
+  .star-icon {
+    font-size: 15px;
+    line-height: 1;
+    color: #fbbf24;
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.55);
+    transition: transform 0.25s, opacity 0.25s, filter 0.25s;
+  }
+  .star-icon.lost {
+    color: #4f3a2e;
+    text-shadow: none;
+    opacity: 0.45;
+    transform: scale(0.84);
+  }
+  .star-icon.shake {
+    animation: starCrack 0.45s ease;
+  }
+  @keyframes starCrack {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.35) rotate(-14deg); }
+    55% { transform: scale(0.7) rotate(12deg); }
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: rgba(209, 159, 76, 0.12);
+    border: 1px solid rgba(209, 159, 76, 0.34);
+    color: var(--bronze-light);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    white-space: nowrap;
+  }
+  .icon-btn:hover {
+    background: rgba(209, 159, 76, 0.24);
+    border-color: var(--bronze-light);
+  }
+  .icon-btn.muted {
+    opacity: 0.55;
+    color: var(--text-dim);
+  }
+
+  /* ==================== MAIN BOOTH STAGE ==================== */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 10px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    position: relative;
+  }
+  .stage.desk-shake {
+    animation: deskShake 0.26s cubic-bezier(.36,.07,.19,.97);
+  }
+  @keyframes deskShake {
+    0%, 100% { transform: translate(0, 0); }
+    20% { transform: translate(-3px, 2px); }
+    45% { transform: translate(3px, -2px); }
+    70% { transform: translate(-2px, 1px); }
+  }
+
+  /* ==================== CUSTOMS WINDOW (UPPER BOOTH) ==================== */
+  .booth-window {
+    position: relative;
+    flex-shrink: 0;
+    min-height: 176px;
+    border-radius: 14px;
+    background:
+      radial-gradient(ellipse 58% 85% at 24% 55%, rgba(255, 198, 112, 0.16) 0%, transparent 72%),
+      linear-gradient(180deg, #1a1110 0%, #241612 60%, #1b0f0b 100%);
+    border: 3px solid #6e4526;
+    box-shadow:
+      inset 0 0 0 2px rgba(209, 159, 76, 0.28),
+      inset 0 12px 30px rgba(0, 0, 0, 0.6),
+      0 8px 24px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 230px 1fr;
+    align-items: stretch;
+  }
+
+  /* Wooden lattice grille accent */
+  .lattice-bar-top {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 28px;
+    background: linear-gradient(180deg, #3c2115 0%, #29150d 100%);
+    border-bottom: 1.5px solid rgba(209, 159, 76, 0.36);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    z-index: 6;
+  }
+
+  .window-plaque {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-serif);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: var(--bronze-light);
+  }
+  .plaque-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.85);
+  }
+  .plaque-dot.warn {
+    background: #f59e0b;
+    box-shadow: 0 0 8px rgba(245, 158, 11, 0.9);
+  }
+
+  .window-meta {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 0.6px;
+  }
+
+  /* Glowing hanging lantern */
+  .lantern-wrap {
+    position: absolute;
+    top: 24px;
+    right: 16px;
+    z-index: 5;
+    transform-origin: top center;
+    animation: lanternSway 4.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes lanternSway {
+    0%, 100% { transform: rotate(-2.5deg); }
+    50% { transform: rotate(2.8deg); }
+  }
+  .lantern-glow {
+    position: absolute;
+    top: 16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 138, 48, 0.42) 0%, rgba(255, 92, 32, 0.14) 45%, transparent 72%);
+    animation: lanternPulse 3.2s ease-in-out infinite;
+  }
+  @keyframes lanternPulse {
+    0%, 100% { opacity: 0.8; transform: translateX(-50%) scale(1); }
+    50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+  }
+
+  /* Portrait compartment */
+  .portrait-bay {
+    position: relative;
+    padding-top: 28px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    border-right: 2px solid rgba(134, 92, 32, 0.35);
+    background:
+      linear-gradient(90deg, rgba(110, 69, 38, 0.15) 1px, transparent 1px),
+      linear-gradient(180deg, rgba(110, 69, 38, 0.15) 1px, transparent 1px),
+      radial-gradient(circle at 50% 62%, rgba(255, 206, 128, 0.14) 0%, rgba(26, 15, 11, 0.72) 72%);
+    background-size: 36px 36px, 36px 36px, 100% 100%;
+    overflow: hidden;
+  }
+
+  /* Subtle carved wooden bars at top corners of portrait */
+  .portrait-bay::before {
+    content: "";
+    position: absolute;
+    inset: 28px 0 0 0;
+    background:
+      linear-gradient(90deg, rgba(40, 20, 12, 0.7) 0%, transparent 10%, transparent 90%, rgba(40, 20, 12, 0.7) 100%);
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .traveler-figure {
+    width: 162px;
+    height: 146px;
+    position: relative;
+    z-index: 2;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+  }
+  .traveler-figure.entering {
+    transform: translateX(-44px);
+    opacity: 0;
+  }
+  .traveler-figure.exiting-pass {
+    transform: translateX(64px);
+    opacity: 0;
+  }
+  .traveler-figure.exiting-deny {
+    transform: translateX(-64px) rotate(-5deg);
+    opacity: 0;
+  }
+  .traveler-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    animation: charBreath 3.2s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+  @keyframes charBreath {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-2.5px) scaleY(1.012); }
+  }
+  .traveler-figure.react-happy .traveler-svg {
+    animation: charBounceHappy 0.45s ease 2;
+  }
+  @keyframes charBounceHappy {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px) scale(1.03); }
+  }
+  .traveler-figure.react-shock .traveler-svg {
+    animation: charShock 0.35s ease 2;
+  }
+  @keyframes charShock {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px) rotate(-2deg); }
+    75% { transform: translateX(5px) rotate(2deg); }
+  }
+
+  /* Window counter sill */
+  .window-sill {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 8px;
+    background: linear-gradient(180deg, #5d351e 0%, #371e11 100%);
+    border-top: 1px solid rgba(246, 220, 156, 0.35);
+    z-index: 4;
+  }
+
+  /* Traveler dialogue panel */
+  .dialogue-bay {
+    padding: 36px 76px 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .traveler-header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .traveler-name {
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--bronze-light);
+    letter-spacing: 1px;
+  }
+  .era-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(209, 159, 76, 0.16);
+    border: 1px solid rgba(209, 159, 76, 0.45);
+    color: #f4d694;
+  }
+  .purpose-tag {
+    font-size: 11px;
+    color: var(--text-dim);
+    background: rgba(255, 255, 255, 0.05);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: rgba(251, 245, 230, 0.09);
+    border: 1px solid rgba(246, 220, 156, 0.26);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #fff6e6;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: border-color 0.25s, background 0.25s;
+  }
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    left: -8px;
+    top: 18px;
+    width: 14px;
+    height: 14px;
+    background: #2f1f19;
+    border-left: 1px solid rgba(246, 220, 156, 0.26);
+    border-bottom: 1px solid rgba(246, 220, 156, 0.26);
+    transform: rotate(45deg);
+  }
+  .speech-bubble.state-good {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .speech-bubble.state-bad {
+    background: rgba(220, 38, 38, 0.14);
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+
+  .dialogue-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .mini-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(209, 159, 76, 0.38);
+    background: rgba(209, 159, 76, 0.12);
+    color: var(--bronze-light);
+    cursor: pointer;
+    transition: background 0.15s, transform 0.12s;
+  }
+  .mini-pill-btn:hover {
+    background: rgba(209, 159, 76, 0.25);
+  }
+  .mini-pill-btn:active {
+    transform: scale(0.96);
+  }
+  .mini-pill-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ==================== DESK AREA: BAMBOO SLIP + PASSPORT ==================== */
+  .desk-surface {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background:
+      radial-gradient(ellipse 80% 70% at 50% 20%, rgba(209, 159, 76, 0.07) 0%, transparent 70%),
+      linear-gradient(180deg, #27150e 0%, #1d0f0a 100%);
+    border-radius: 16px;
+    border: 2px solid rgba(134, 92, 32, 0.45);
+    box-shadow: inset 0 2px 18px rgba(0, 0, 0, 0.55), 0 8px 24px rgba(0, 0, 0, 0.4);
+    padding: 12px 14px;
+    position: relative;
+  }
+
+  .documents-grid {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  /* Left: Bamboo Slip */
+  .bamboo-slip {
+    position: relative;
+    border-radius: 12px;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(128, 86, 36, 0.11) 0px,
+        rgba(128, 86, 36, 0.11) 2px,
+        rgba(255, 248, 224, 0.16) 2px,
+        rgba(255, 248, 224, 0.16) 36px,
+        rgba(128, 86, 36, 0.18) 36px,
+        rgba(128, 86, 36, 0.18) 38px
+      ),
+      linear-gradient(180deg, #f2e1b7 0%, #e5cb92 55%, #dbb978 100%);
+    color: var(--bamboo-ink);
+    border: 2px solid #9d7539;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 252, 236, 0.7),
+      inset 0 -3px 10px rgba(105, 68, 24, 0.25),
+      0 6px 18px rgba(0, 0, 0, 0.35);
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s;
+  }
+  .bamboo-slip.slide-in {
+    animation: docSlideLeft 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes docSlideLeft {
+    from { opacity: 0; transform: translateY(14px) rotate(-1deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+
+  /* Silk cords across bamboo slip */
+  .bamboo-cord {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(
+      90deg,
+      #7c391f 0px,
+      #a14f2c 14px,
+      #592512 18px,
+      #7c391f 22px
+    );
+    opacity: 0.72;
+    pointer-events: none;
+  }
+  .bamboo-cord.top { top: 8px; }
+  .bamboo-cord.bottom { bottom: 8px; }
+
+  .doc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 6px;
+    padding-bottom: 8px;
+    border-bottom: 1.5px dashed rgba(108, 81, 50, 0.42);
+  }
+  .doc-title {
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bamboo-slip .doc-title { color: #5b3714; }
+  .doc-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    background: rgba(91, 55, 20, 0.14);
+    color: #5b3714;
+    border: 1px solid rgba(91, 55, 20, 0.26);
+  }
+
+  .classical-quote-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 4px;
+  }
+  .classical-quote {
+    font-family: var(--font-kai);
+    font-size: clamp(22px, 2.35vw, 29px);
+    font-weight: 700;
+    line-height: 1.55;
+    color: #1f1208;
+    text-align: center;
+    letter-spacing: 1.5px;
+    text-shadow: 0 1px 0 rgba(255, 250, 232, 0.6);
+  }
+
+  .doc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--bamboo-muted);
+    padding-top: 8px;
+    padding-bottom: 4px;
+    border-top: 1px dashed rgba(108, 81, 50, 0.35);
+  }
+
+  /* Right: Modern Official Translation Pass */
+  .passport-card {
+    position: relative;
+    border-radius: 12px;
+    background:
+      radial-gradient(circle at 88% 20%, rgba(185, 28, 28, 0.05) 0%, transparent 40%),
+      linear-gradient(180deg, #fdf8ec 0%, #f5ebd5 100%);
+    color: var(--paper-ink);
+    border: 2px solid #c7b089;
+    box-shadow:
+      inset 0 0 0 4px rgba(185, 28, 28, 0.12),
+      0 6px 18px rgba(0, 0, 0, 0.35);
+    padding: 14px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+  .passport-card.slide-in {
+    animation: docSlideRight 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes docSlideRight {
+    from { opacity: 0; transform: translateY(16px) rotate(1deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+
+  /* Faint official watermark */
+  .passport-watermark {
+    position: absolute;
+    right: 14px;
+    bottom: 10px;
+    width: 96px;
+    height: 96px;
+    border: 3px solid rgba(185, 28, 28, 0.09);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 800;
+    color: rgba(185, 28, 28, 0.11);
+    text-align: center;
+    line-height: 1.2;
+    transform: rotate(-16deg);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .passport-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #b91c1c;
+    gap: 8px;
+  }
+  .passport-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 800;
+    color: #991b1b;
+    letter-spacing: 1px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .passport-no {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #7c5c46;
+    background: rgba(185, 28, 28, 0.08);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  .passport-meta-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--paper-muted);
+    padding: 7px 0 6px;
+    border-bottom: 1px solid var(--paper-line);
+  }
+  .passport-meta-row strong {
+    color: var(--paper-ink);
+  }
+
+  .translation-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 10px 4px;
+    position: relative;
+    z-index: 2;
+  }
+  .translation-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #9a6b3b;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+  .translation-text {
+    font-size: clamp(18px, 1.85vw, 22px);
+    font-weight: 700;
+    line-height: 1.55;
+    color: #1f1611;
+  }
+
+  .passport-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    color: var(--paper-muted);
+    padding-top: 8px;
+    border-top: 1px dashed var(--paper-line);
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Keyword highlight (Hint Magnifier & Reveal) */
+  .kw-highlight {
+    display: inline-block;
+    padding: 0 4px;
+    margin: 0 1px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #fde047 0%, #facc15 100%);
+    color: #451a03;
+    box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.72), 0 0 14px rgba(245, 158, 11, 0.55);
+    animation: kwPulse 1.1s ease-in-out infinite;
+  }
+  .kw-highlight-trap {
+    display: inline-block;
+    padding: 0 4px;
+    margin: 0 1px;
+    border-radius: 5px;
+    background: rgba(254, 215, 170, 0.92);
+    color: #9a3412;
+    box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.65);
+    animation: kwPulse 1.1s ease-in-out infinite;
+  }
+  .kw-revealed-good {
+    background: rgba(16, 185, 129, 0.22);
+    color: #065f46;
+    box-shadow: 0 0 0 1.5px rgba(16, 185, 129, 0.65);
+    padding: 0 4px;
+    border-radius: 4px;
+  }
+  .kw-revealed-bad {
+    background: rgba(239, 68, 68, 0.2);
+    color: #991b1b;
+    box-shadow: 0 0 0 1.5px rgba(220, 38, 38, 0.65);
+    padding: 0 4px;
+    border-radius: 4px;
+    text-decoration: wavy underline #dc2626;
+  }
+  @keyframes kwPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
+  }
+
+  /* ==================== INK STAMPS ON PASSPORT ==================== */
+  .stamp-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .ink-stamp {
+    position: absolute;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    letter-spacing: 2px;
+    border-radius: 8px;
+    padding: 7px 14px;
+    line-height: 1.1;
+    text-align: center;
+    opacity: 0;
+    user-select: none;
+    backdrop-filter: blur(0.4px);
+  }
+  .ink-stamp.stamp-approve {
+    right: 18px;
+    top: 46px;
+    color: rgba(15, 118, 56, 0.92);
+    border: 4px double rgba(15, 118, 56, 0.88);
+    background: rgba(240, 253, 244, 0.65);
+    box-shadow: inset 0 0 0 2px rgba(15, 118, 56, 0.25);
+    font-size: 21px;
+    transform: rotate(-11deg) scale(2.2);
+  }
+  .ink-stamp.stamp-deny {
+    right: 16px;
+    top: 44px;
+    color: rgba(185, 28, 28, 0.94);
+    border: 4px double rgba(185, 28, 28, 0.9);
+    background: rgba(254, 242, 242, 0.68);
+    box-shadow: inset 0 0 0 2px rgba(185, 28, 28, 0.25);
+    font-size: 19px;
+    transform: rotate(9deg) scale(2.2);
+  }
+  .ink-stamp.stamp-gold {
+    right: 26px;
+    bottom: 24px;
+    color: rgba(180, 83, 9, 0.96);
+    border: 4px double rgba(217, 119, 6, 0.94);
+    background: rgba(255, 251, 235, 0.85);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.45), inset 0 0 0 2px rgba(217, 119, 6, 0.3);
+    font-size: 18px;
+    transform: rotate(-8deg) scale(2.3);
+  }
+  .ink-stamp .stamp-sub {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    margin-top: 2px;
+    opacity: 0.85;
+  }
+
+  .ink-stamp.slammed {
+    animation: stampSlam 0.26s cubic-bezier(0.16, 0.9, 0.3, 1.05) forwards;
+  }
+  @keyframes stampSlam {
+    0% {
+      opacity: 0;
+      transform: var(--stamp-rot, rotate(-10deg)) scale(2.4);
+      filter: blur(2px);
+    }
+    70% {
+      opacity: 0.98;
+      transform: var(--stamp-rot, rotate(-10deg)) scale(0.94);
+      filter: blur(0);
+    }
+    100% {
+      opacity: 0.94;
+      transform: var(--stamp-rot, rotate(-10deg)) scale(1);
+    }
+  }
+
+  /* ==================== ACTION DOCK & SLIDE-OUT PANELS ==================== */
+  .dock-area {
+    flex-shrink: 0;
+    min-height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgba(18, 10, 7, 0.78);
+    border: 1.5px solid rgba(209, 159, 76, 0.3);
+  }
+
+  .hint-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 16px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #473019 0%, #2f1e0e 100%);
+    border: 2px solid #b8893d;
+    color: #fde8b4;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #1f1308, 0 6px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+    white-space: nowrap;
+  }
+  .hint-btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+  .hint-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #1f1308;
+  }
+  .hint-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: grayscale(0.4);
+  }
+  .hint-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.25);
+    border: 1px solid #f59e0b;
+    color: #fde68a;
+    font-size: 12px;
+    font-family: var(--font-mono);
+  }
+
+  .stamp-buttons {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+  }
+
+  .stamp-btn {
+    flex: 1;
+    max-width: 280px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 18px;
+    border-radius: 12px;
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s, box-shadow 0.1s, filter 0.15s;
+    user-select: none;
+  }
+  .stamp-btn .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.28);
+    opacity: 0.85;
+  }
+
+  .stamp-btn.approve {
+    background: linear-gradient(180deg, #1b9651 0%, #116938 100%);
+    color: #ecfdf5;
+    border: 2px solid #6ee7b7;
+    box-shadow: 0 5px 0 #083d1f, 0 8px 18px rgba(16, 185, 129, 0.26);
+  }
+  .stamp-btn.approve:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .stamp-btn.approve:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #083d1f;
+  }
+
+  .stamp-btn.deny {
+    background: linear-gradient(180deg, #d62d2d 0%, #991818 100%);
+    color: #fef2f2;
+    border: 2px solid #fca5a5;
+    box-shadow: 0 5px 0 #5b0c0c, 0 8px 18px rgba(220, 38, 38, 0.28);
+  }
+  .stamp-btn.deny:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+  .stamp-btn.deny:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #5b0c0c;
+  }
+  .stamp-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  /* ==================== 2-STEP CORRECTION SLIP ==================== */
+  .correction-slip {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #3c2211 0%, #261409 100%);
+    border: 2px solid #f59e0b;
+    box-shadow: 0 0 24px rgba(245, 158, 11, 0.24), inset 0 1px 0 rgba(254, 243, 199, 0.25);
+    animation: slipSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .correction-slip.visible {
+    display: flex;
+  }
+  @keyframes slipSlideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .correction-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .correction-prompt {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fef3c7;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .correction-kw {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 6px;
+    background: #f59e0b;
+    color: #2b1302;
+    font-family: var(--font-kai);
+    font-size: 17px;
+    font-weight: 900;
+  }
+  .double-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.22);
+    border: 1px solid #fbbf24;
+    color: #fde68a;
+  }
+
+  .correction-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .corr-opt-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 12px;
+    border-radius: 10px;
+    background: rgba(251, 245, 230, 0.94);
+    color: #26180d;
+    border: 2px solid #d19f4c;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #7c521c;
+    transition: transform 0.1s, background 0.15s, border-color 0.15s;
+  }
+  .corr-opt-btn:hover {
+    background: #fffbeb;
+    border-color: #f59e0b;
+    transform: translateY(-1px);
+  }
+  .corr-opt-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #7c521c;
+  }
+  .corr-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #92400e;
+    color: #fef3c7;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    flex-shrink: 0;
+  }
+
+  /* ==================== FEEDBACK PANEL ==================== */
+  .feedback-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    background: rgba(24, 14, 10, 0.92);
+    border: 2px solid rgba(209, 159, 76, 0.45);
+    animation: slipSlideUp 0.24s ease;
+  }
+  .feedback-bar.visible {
+    display: flex;
+  }
+  .feedback-bar.good {
+    border-color: rgba(16, 185, 129, 0.72);
+    background: linear-gradient(90deg, rgba(6, 78, 59, 0.48), rgba(22, 13, 9, 0.92));
+  }
+  .feedback-bar.gold {
+    border-color: rgba(245, 158, 11, 0.85);
+    background: linear-gradient(90deg, rgba(146, 64, 14, 0.55), rgba(24, 14, 9, 0.94));
+  }
+  .feedback-bar.bad {
+    border-color: rgba(239, 68, 68, 0.78);
+    background: linear-gradient(90deg, rgba(127, 29, 29, 0.52), rgba(24, 14, 9, 0.94));
+  }
+
+  .feedback-text-col {
+    flex: 1;
+    min-width: 0;
+  }
+  .feedback-headline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .feedback-points {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.2);
+    color: #fde68a;
+    border: 1px solid rgba(251, 191, 36, 0.45);
+  }
+  .feedback-source {
+    font-size: 11px;
+    color: var(--bronze-light);
+    opacity: 0.85;
+  }
+  .feedback-explain {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #efe2cf;
+  }
+
+  .next-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 11px 20px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #e2b259 0%, #b57f28 100%);
+    color: #211106;
+    border: 2px solid #fae3ac;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #664411;
+    transition: transform 0.1s, filter 0.15s;
+    white-space: nowrap;
+  }
+  .next-btn:hover {
+    filter: brightness(1.08);
+  }
+  .next-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #664411;
+  }
+
+  /* ==================== OVERLAYS (START / SHIFT / SUMMARY) ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(12, 6, 4, 0.84);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 600px;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(209, 159, 76, 0.18) 0%, transparent 68%),
+      linear-gradient(180deg, #2d1810 0%, #1b0e09 100%);
+    border: 3px solid #b58438;
+    border-radius: 18px;
+    box-shadow:
+      inset 0 0 0 2px rgba(246, 220, 156, 0.2),
+      0 24px 60px rgba(0, 0, 0, 0.72);
+    padding: 26px 28px 24px;
+    text-align: center;
+    position: relative;
+  }
+  .modal-card.wide {
+    max-width: 860px;
+    max-height: 92vh;
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+  }
+
+  .bronze-seal-wrap {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 12px;
+  }
+
+  .start-org {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--bronze);
+    margin-bottom: 4px;
+  }
+  .start-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--bronze-light);
+    letter-spacing: 3px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+    margin-bottom: 6px;
+  }
+  .start-sub {
+    font-size: 14px;
+    color: #e4d1b8;
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+
+  .rules-list {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 22px;
+    text-align: left;
+  }
+  .rule-item {
+    background: rgba(16, 8, 5, 0.56);
+    border: 1px solid rgba(209, 159, 76, 0.28);
+    border-radius: 10px;
+    padding: 11px 11px;
+  }
+  .rule-icon {
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .rule-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--bronze-light);
+    margin-bottom: 3px;
+  }
+  .rule-desc {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-dim);
+  }
+
+  /* Static (non-bouncing) CTA */
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 34px;
+    border-radius: 11px;
+    background: linear-gradient(180deg, #e5b75f 0%, #b57f27 100%);
+    color: #211005;
+    border: 2px solid #fce7b2;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #664410, 0 10px 24px rgba(0, 0, 0, 0.45);
+    transition: filter 0.15s, transform 0.1s;
+  }
+  .cta-btn:hover {
+    filter: brightness(1.08);
+  }
+  .cta-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 #664410;
+  }
+  .cta-btn.secondary {
+    background: rgba(209, 159, 76, 0.14);
+    color: var(--bronze-light);
+    border-color: rgba(209, 159, 76, 0.45);
+    box-shadow: none;
+    text-decoration: none;
+    font-size: 15px;
+    padding: 12px 22px;
+  }
+  .cta-btn.secondary:hover {
+    background: rgba(209, 159, 76, 0.24);
+  }
+
+  /* Shift transition */
+  .shift-stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0 20px;
+  }
+  .stat-box {
+    background: rgba(15, 8, 5, 0.6);
+    border: 1px solid rgba(209, 159, 76, 0.3);
+    border-radius: 10px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-box .num {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--bronze-light);
+  }
+  .stat-box .lbl {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  /* Summary & Glossary */
+  .summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid rgba(209, 159, 76, 0.32);
+  }
+  .summary-rank-badge {
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 3px double #f59e0b;
+    background: rgba(180, 83, 9, 0.25);
+    color: #fde68a;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    transform: rotate(-3deg);
+  }
+
+  .summary-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .glossary-heading {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--bronze-light);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .glossary-scroll {
+    flex: 1;
+    min-height: 180px;
+    max-height: 330px;
+    overflow-y: auto;
+    padding-right: 4px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .glossary-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .glossary-scroll::-webkit-scrollbar-thumb {
+    background: rgba(209, 159, 76, 0.4);
+    border-radius: 3px;
+  }
+
+  .glossary-item {
+    background: rgba(251, 245, 230, 0.06);
+    border: 1px solid rgba(209, 159, 76, 0.25);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .glossary-item-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .glossary-word {
+    font-family: var(--font-kai);
+    font-size: 16px;
+    font-weight: 900;
+    color: #fde68a;
+  }
+  .glossary-status {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+  }
+  .glossary-status.ok {
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+  }
+  .glossary-status.miss {
+    background: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+  }
+  .glossary-status.unseen {
+    background: rgba(188, 166, 142, 0.16);
+    color: #d6c5b0;
+  }
+  .glossary-quote {
+    font-family: var(--font-serif);
+    color: #f3e4cd;
+    margin-bottom: 3px;
+  }
+  .glossary-meanings {
+    color: var(--text-dim);
+  }
+  .glossary-meanings .ancient {
+    color: #86efac;
+    font-weight: 700;
+  }
+  .glossary-meanings .modern {
+    color: #fca5a5;
+  }
+
+  .summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  /* Floating score toast */
+  .float-toast {
+    position: fixed;
+    left: 50%;
+    top: 46%;
+    transform: translate(-50%, -50%);
+    font-family: var(--font-serif);
+    font-size: 24px;
+    font-weight: 900;
+    color: #fde68a;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.85);
+    pointer-events: none;
+    z-index: 80;
+    animation: toastFloat 0.9s ease-out forwards;
+  }
+  @keyframes toastFloat {
+    0% { opacity: 0; transform: translate(-50%, -20%) scale(0.8); }
+    20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+    100% { opacity: 0; transform: translate(-50%, -130%) scale(1); }
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 960px) {
+    .brand-badge { display: none; }
+    .booth-window {
+      grid-template-columns: 170px 1fr;
+      min-height: 164px;
+    }
+    .traveler-figure {
+      width: 138px;
+      height: 126px;
+    }
+    .dialogue-bay {
+      padding: 34px 56px 12px 14px;
+    }
+    .glossary-scroll {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hud {
+      height: auto;
+      padding: 8px 10px;
+      flex-wrap: wrap;
+    }
+    .hud-center {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .stage {
+      padding: 8px 10px 14px;
+    }
+    .booth-window {
+      grid-template-columns: 126px 1fr;
+      min-height: 146px;
+    }
+    .lantern-wrap {
+      right: 6px;
+      transform: scale(0.75);
+    }
+    .traveler-figure {
+      width: 112px;
+      height: 110px;
+    }
+    .dialogue-bay {
+      padding: 34px 12px 12px 10px;
+    }
+    .traveler-name {
+      font-size: 16px;
+    }
+    .speech-bubble {
+      font-size: 13px;
+      padding: 8px 10px;
+    }
+    .documents-grid {
+      grid-template-columns: 1fr;
+    }
+    .classical-quote {
+      font-size: 21px;
+    }
+    .translation-text {
+      font-size: 17px;
+    }
+    .dock-area {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .stamp-buttons {
+      width: 100%;
+    }
+    .stamp-btn {
+      max-width: none;
+      font-size: 15px;
+      padding: 12px 10px;
+    }
+    .stamp-btn .kbd {
+      display: none;
+    }
+    .correction-options {
+      grid-template-columns: 1fr;
+    }
+    .feedback-bar {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .rules-list {
+      grid-template-columns: 1fr;
+    }
+    .summary-metrics {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+      <div class="brand-badge">
+        <span class="brand-title">大华古今时空管理局</span>
+        <span class="brand-sub">ANCIENT BORDER · 3号入境窗</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-chip shift-chip" id="hudShift">第一班次</div>
+      <div class="hud-chip"><span class="label">访客</span><span class="val" id="hudProgress">1 / 10</span></div>
+      <div class="stars-wrap" id="hudStars" title="海关星级（判错扣除1星）">
+        <span class="star-icon">★</span>
+        <span class="star-icon">★</span>
+        <span class="star-icon">★</span>
+        <span class="star-icon">★</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-chip"><span class="label">连对</span><span class="val" id="hudCombo">×0</span></div>
+      <div class="hud-chip"><span class="label">积分</span><span class="val" id="hudScore">0</span></div>
+      <button class="icon-btn" id="btnVoiceAuto" title="切换新访客自动朗读文言">🗣️ 朗读:关</button>
+      <button class="icon-btn" id="btnSound" title="切换音效">🔊</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN BOOTH STAGE ==================== -->
+  <main class="stage" id="stage">
+    <!-- Upper Customs Lattice Window -->
+    <section class="booth-window" aria-label="海关入境窗口">
+      <div class="lattice-bar-top">
+        <div class="window-plaque">
+          <span class="plaque-dot" id="windowDot"></span>
+          <span id="windowStatusText">3号入境窗 · 正在核验古今异义通行证</span>
+        </div>
+        <span class="window-meta" id="windowCaseCode">CASE #01 · SHIFT I</span>
+      </div>
+
+      <!-- Hanging Glowing Paper Lantern -->
+      <div class="lantern-wrap" aria-hidden="true">
+        <div class="lantern-glow"></div>
+        <svg width="46" height="84" viewBox="0 0 46 84">
+          <line x1="23" y1="0" x2="23" y2="12" stroke="#d19f4c" stroke-width="2" />
+          <rect x="14" y="10" width="18" height="5" rx="2" fill="#865c20" stroke="#f6dc9c" stroke-width="1" />
+          <ellipse cx="23" cy="36" rx="18" ry="22" fill="url(#lanternGrad)" stroke="#f59e0b" stroke-width="1.5" />
+          <path d="M13 17 Q17 36 13 55 M23 14 L23 58 M33 17 Q29 36 33 55" stroke="rgba(120,20,10,0.45)" stroke-width="1.2" fill="none" />
+          <text x="23" y="41" text-anchor="middle" fill="#fde68a" font-size="14" font-weight="900" font-family="Songti SC, serif">关</text>
+          <rect x="14" y="56" width="18" height="5" rx="2" fill="#865c20" stroke="#f6dc9c" stroke-width="1" />
+          <line x1="23" y1="61" x2="23" y2="79" stroke="#dc2626" stroke-width="2.6" />
+          <line x1="20" y1="64" x2="18" y2="77" stroke="#f59e0b" stroke-width="1.2" />
+          <line x1="26" y1="64" x2="28" y2="77" stroke="#f59e0b" stroke-width="1.2" />
+          <defs>
+            <radialGradient id="lanternGrad" cx="45%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#ff9945" />
+              <stop offset="55%" stop-color="#dc2626" />
+              <stop offset="100%" stop-color="#7f1d1d" />
+            </radialGradient>
+          </defs>
+        </svg>
+      </div>
+
+      <!-- Portrait Compartment -->
+      <div class="portrait-bay">
+        <div class="traveler-figure" id="travelerFigure"></div>
+      </div>
+
+      <!-- Speech Compartment -->
+      <div class="dialogue-bay">
+        <div class="traveler-header">
+          <h2 class="traveler-name" id="travelerName">书生阿明</h2>
+          <span class="era-tag" id="travelerEra">宋代</span>
+          <span class="purpose-tag" id="travelerPurpose">入境事由：进城寻友</span>
+        </div>
+        <div class="speech-bubble" id="travelerSpeech">
+          「官爷！小生跑得草鞋都飞了，求放行进城买新鞋！」
+        </div>
+        <div class="dialogue-actions">
+          <button class="mini-pill-btn" id="btnSpeakQuote">🔊 朗读竹简原话</button>
+        </div>
+      </div>
+
+      <div class="window-sill"></div>
+    </section>
+
+    <!-- Inspection Desk Surface -->
+    <section class="desk-surface">
+      <div class="documents-grid">
+        <!-- Left: Bamboo Slip Classical Quote -->
+        <article class="bamboo-slip" id="bambooSlip">
+          <div class="bamboo-cord top"></div>
+          <div class="doc-header">
+            <div class="doc-title">📜 古人口供 · 竹简原文</div>
+            <span class="doc-badge" id="bambooTag">原声转录</span>
+          </div>
+          <div class="classical-quote-wrap">
+            <p class="classical-quote" id="classicalQuote"></p>
+          </div>
+          <div class="doc-footer">
+            <span>※ 请辨析古汉语词义</span>
+            <span id="bambooEraSeal">古语真迹</span>
+          </div>
+          <div class="bamboo-cord bottom"></div>
+        </article>
+
+        <!-- Right: Modern Official Translation Passport -->
+        <article class="passport-card" id="passportCard">
+          <div class="passport-watermark">大华时空<br />通关核验</div>
+          <div>
+            <div class="passport-header">
+              <div class="passport-title">🛂 白话翻译通行证</div>
+              <span class="passport-no" id="passportNo">DH-01</span>
+            </div>
+            <div class="passport-meta-row">
+              <span>持证人：<strong id="passHolder">—</strong></span>
+              <span>来源朝代：<strong id="passEra">—</strong></span>
+              <span>译文版本：<strong>AI时空初译 v1.0</strong></span>
+            </div>
+          </div>
+
+          <div class="translation-box">
+            <div class="translation-label">通行证译文（请核验是否误用今义）</div>
+            <p class="translation-text" id="modernTranslation"></p>
+          </div>
+
+          <div class="passport-footer">
+            <span>审验官签章处</span>
+            <span>⚠️ 严防古今异义穿帮</span>
+          </div>
+
+          <!-- Animated Stamp Overlay Layer -->
+          <div class="stamp-layer" id="stampLayer">
+            <div class="ink-stamp stamp-approve" id="stampApprove" style="--stamp-rot: rotate(-11deg);">
+              准予入境
+              <span class="stamp-sub">APPROVED · PASS</span>
+            </div>
+            <div class="ink-stamp stamp-deny" id="stampDeny" style="--stamp-rot: rotate(9deg);">
+              翻译有误·驳回
+              <span class="stamp-sub">DENIED · ERROR</span>
+            </div>
+            <div class="ink-stamp stamp-gold" id="stampGold" style="--stamp-rot: rotate(-7deg);">
+              古义校正！
+              <span class="stamp-sub">DOUBLE POINTS ×2</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- 2-Step Correction Slip (for Denied cases) -->
+      <div class="correction-slip" id="correctionSlip" role="region" aria-label="更正古义">
+        <div class="correction-top">
+          <div class="correction-prompt">
+            <span>🎯 驳回精准！请为</span>
+            <span class="correction-kw" id="correctionKw">走</span>
+            <span>选择正确的古义：</span>
+          </div>
+          <span class="double-tag">✨ 答对加盖金章 · 双倍积分</span>
+        </div>
+        <div class="correction-options" id="correctionOptions"></div>
+      </div>
+
+      <!-- Feedback Banner -->
+      <div class="feedback-bar" id="feedbackBar" role="status">
+        <div class="feedback-text-col">
+          <div class="feedback-headline">
+            <span id="feedbackTitle">✅ 判别精准！</span>
+            <span class="feedback-points" id="feedbackPoints">+100</span>
+            <span class="feedback-source" id="feedbackSource"></span>
+          </div>
+          <p class="feedback-explain" id="feedbackExplain"></p>
+        </div>
+        <button class="next-btn" id="btnNext">下一位访客 →</button>
+      </div>
+
+      <!-- Primary Action Dock -->
+      <div class="dock-area" id="actionDock">
+        <button class="hint-btn" id="btnHint" title="高亮本案关键古今异义词（快捷键 H）">
+          <span>🔍 辞典放大镜</span>
+          <span class="hint-count" id="hintCount">3</span>
+        </button>
+
+        <div class="stamp-buttons">
+          <button class="stamp-btn approve" id="btnApprove">
+            <span>✅ 准予入境</span>
+            <span class="kbd">A</span>
+          </button>
+          <button class="stamp-btn deny" id="btnDeny">
+            <span>❌ 翻译有误·驳回</span>
+            <span class="kbd">D</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== START OVERLAY ==================== -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal-card">
+      <div class="bronze-seal-wrap" aria-hidden="true">
+        <svg viewBox="0 0 110 110" width="96" height="96">
+          <defs>
+            <radialGradient id="sealBronze" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#f8e1a6" />
+              <stop offset="55%" stop-color="#c9933c" />
+              <stop offset="100%" stop-color="#714915" />
+            </radialGradient>
+          </defs>
+          <circle cx="55" cy="55" r="50" fill="url(#sealBronze)" stroke="#fae2a8" stroke-width="2.5" />
+          <circle cx="55" cy="55" r="42" fill="#2a160c" stroke="#d19f4c" stroke-width="2" stroke-dasharray="4 3" />
+          <rect x="33" y="33" width="44" height="44" rx="5" fill="#991b1b" stroke="#f6dc9c" stroke-width="2" />
+          <text x="55" y="51" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="900" font-family="Songti SC, serif">古今</text>
+          <text x="55" y="69" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="900" font-family="Songti SC, serif">海关</text>
+        </svg>
+      </div>
+
+      <div class="start-org">大华古今时空管理局 · 3号入境窗</div>
+      <h1 class="start-title">古人穿越海关</h1>
+      <p class="start-sub">
+        大批古人穿越来到现代！可惜时空翻译机频频把<strong>古今异义词</strong>译成爆笑乌龙。<br />
+        请你坐镇 3 号窗口，把好文言文入境大关！
+      </p>
+
+      <div class="rules-list">
+        <div class="rule-item">
+          <div class="rule-icon">📜</div>
+          <div class="rule-title">左简右证核验</div>
+          <div class="rule-desc">对比左侧<strong>竹简原话</strong>与右侧<strong>白话通行证</strong>，揪出望文生义的离谱翻译。</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">🎯</div>
+          <div class="rule-title">驳回加盖金章</div>
+          <div class="rule-desc">正确驳回后弹出<strong>更正古义条</strong>，选出真正古义即可加盖金章拿<strong>双倍积分</strong>！</div>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon">🔍</div>
+          <div class="rule-title">辞典放大镜</div>
+          <div class="rule-desc">共 <strong>2 班次 10 位访客</strong>、4 颗海关星与 3 次放大镜线索，收官解锁完整词典。</div>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="btnStartGame">开窗审证 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== SHIFT INTERMISSION OVERLAY ==================== -->
+  <div class="overlay hidden" id="shiftOverlay">
+    <div class="modal-card">
+      <div class="start-org">第一班次交接简报</div>
+      <h2 class="start-title" style="font-size:26px;">晨间入境核验完毕！</h2>
+      <p class="start-sub">
+        干得漂亮，审验官！午后时空隧道迎来高峰，诸位名士与大侠正在窗外排队。<br />
+        接下来进入<strong>第二班次（访客 6–10）</strong>，警惕双音词拆分与方向陷阱！
+      </p>
+
+      <div class="shift-stats-row">
+        <div class="stat-box">
+          <div class="num" id="shift1Acc">0/5</div>
+          <div class="lbl">第一班次准确率</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="shift1Score">0</div>
+          <div class="lbl">当前累计积分</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="shift1Stars">★★★★</div>
+          <div class="lbl">剩余海关星</div>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="btnStartShift2">开启第二班次 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== END SUMMARY & GLOSSARY OVERLAY ==================== -->
+  <div class="overlay hidden" id="summaryOverlay">
+    <div class="modal-card wide">
+      <div class="summary-header">
+        <div>
+          <div class="start-org" id="summarySub">大华古今时空管理局 · 班次结案报告</div>
+          <h2 class="start-title" id="summaryTitle" style="font-size:26px; margin-bottom:2px;">今日审验圆满收官！</h2>
+        </div>
+        <div class="summary-rank-badge" id="summaryRank">御赐·时空太史令</div>
+      </div>
+
+      <div class="summary-metrics">
+        <div class="stat-box">
+          <div class="num" id="sumScore">0</div>
+          <div class="lbl">最终积分</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="sumAccuracy">0/10</div>
+          <div class="lbl">审验准确</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="sumGolden">0/5</div>
+          <div class="lbl">古义校正金章</div>
+        </div>
+        <div class="stat-box">
+          <div class="num" id="sumMaxCombo">0</div>
+          <div class="lbl">最高连对</div>
+        </div>
+      </div>
+
+      <div class="glossary-heading">
+        <span>📖 《古今异义词典》全案复盘（共10词）</span>
+        <span style="font-size:12px; color:var(--text-dim); font-family:var(--font-sans);">绿字为古义 · 红字为现代常见误读</span>
+      </div>
+
+      <div class="glossary-scroll" id="glossaryGrid"></div>
+
+      <div class="summary-actions">
+        <button class="cta-btn" id="btnReplay">再审一轮 ↻</button>
+        <a class="cta-btn secondary" href="../../index.html">← 返回大厅</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== 10 TIME-TRAVELER CASES ====================
+  const CASES = [
+    {
+      id: 1,
+      shift: 1,
+      code: 'DH-01',
+      name: '书生阿明',
+      era: '宋代',
+      purpose: '进城追赶同窗',
+      quote: '吾走于市，追友不及。',
+      keyword: '走',
+      translation: '我在集市里慢慢散步，没追上朋友。',
+      transTarget: '慢慢散步',
+      isValid: false,
+      ancientMeaning: '跑 / 奔跑',
+      modernTrap: '慢慢散步、行走',
+      options: ['跑 / 奔跑', '散步 / 慢行', '离开 / 逃亡'],
+      source: '经典古今异义（如「走马观花」「奔走相告」）',
+      explain: '古汉语中「走」指「跑、快跑」，慢慢走才叫「行」或「步」。书生在集市里狂奔追朋友，被翻译成「慢慢散步」实在太冤了！',
+      speechArrival: '「官爷行行好！小生方才狂奔追同窗，草鞋都快跑飞了，快放我进城吧！」',
+      speechRight: '「正是正是！小生百米冲刺都追不上他，哪来的闲情在集市散步呀！」',
+      speechWrong: '「呃……官爷也觉得我在逛街？算了，能盖章进城买鞋就行……」',
+      avatar: 'scholar'
+    },
+    {
+      id: 2,
+      shift: 1,
+      code: 'DH-02',
+      name: '渔人武陵',
+      era: '东晋',
+      purpose: '携家眷办理暂住证',
+      quote: '率妻子邑人来此绝境。',
+      keyword: '妻子',
+      extraKeywords: ['妻子', '绝境'],
+      translation: '带着老婆和儿女及乡邻来到与世隔绝之地。',
+      transTarget: '老婆和儿女',
+      extraTransTargets: ['老婆和儿女', '与世隔绝之地'],
+      isValid: true,
+      ancientMeaning: '妻子和儿女；与世隔绝的地方',
+      modernTrap: '仅指配偶；绝望的境地',
+      source: '陶渊明《桃花源记》',
+      explain: '古义「妻子」是双音词拆分：「妻（老婆）+ 子（儿女）」；「绝境」指「与人世隔绝的地方」。通行证两处古义全都译对了！',
+      speechArrival: '「俺划船穿过山洞，带着一家老小和乡亲们来现代逛逛，文书请过目！」',
+      speechRight: '「多谢官爷明察秋毫！咱老婆孩子和乡邻这就能进城吃顿好的啦！」',
+      speechWrong: '「冤枉啊官爷！古文里『妻子』真是老婆和娃，『绝境』也不是没活路啊！」',
+      avatar: 'fisherman'
+    },
+    {
+      id: 3,
+      shift: 1,
+      code: 'DH-03',
+      name: '边关信使',
+      era: '西汉',
+      purpose: '八百里加急报喜',
+      quote: '闻捷报，老母喜极而涕。',
+      keyword: '涕',
+      translation: '听到胜仗消息，老母亲高兴得流鼻涕。',
+      transTarget: '流鼻涕',
+      isValid: false,
+      ancientMeaning: '眼泪 / 流泪',
+      modernTrap: '鼻涕',
+      options: ['眼泪 / 流泪', '鼻涕 / 感冒', '大笑 / 欢呼'],
+      source: '经典古今异义（如「痛哭流涕」「临表涕零」）',
+      explain: '古汉语中「涕」专指「眼泪」，鼻涕在古代叫「泗」（如「涕泗横流」= 眼泪鼻涕一起流）。把喜极而泣翻成「高兴得流鼻涕」，信使当场社死！',
+      speechArrival: '「八百里加急捷报！老母亲听说打了胜仗感动坏了，求官爷速速放行！」',
+      speechRight: '「哎哟谢天谢地！差点让我娘在史书里留下『高兴得流鼻涕』的黑历史！」',
+      speechWrong: '「啥？真按『流鼻涕』录入现代户籍了？！回家俺娘非拿扫帚追我不可！」',
+      avatar: 'messenger'
+    },
+    {
+      id: 4,
+      shift: 1,
+      code: 'DH-04',
+      name: '御膳厨师',
+      era: '唐代',
+      purpose: '寒冬进京献艺',
+      quote: '寒冬入京，特奉热汤一碗。',
+      keyword: '汤',
+      translation: '寒冬进京，特意献上一碗滚烫的热水。',
+      transTarget: '滚烫的热水',
+      isValid: true,
+      ancientMeaning: '热水 / 开水',
+      modernTrap: '菜汤、肉汤（古代叫「羹」）',
+      source: '经典古今异义（如「赴汤蹈火」「固若金汤」）',
+      explain: '古汉语中「汤」本义就是「热水、开水」（如「赴汤蹈火」指跳滚水、踏烈火），菜汤肉汤古称「羹」。通行证译作「滚烫的热水」非常准确！',
+      speechArrival: '「外头下大雪啦！小人特意端来一碗刚烧开的『汤』，给海关大人暖暖胃！」',
+      speechRight: '「大人果然博学！没嫌弃咱这碗纯开水没放排骨和葱花，哈哈！」',
+      speechWrong: '「大人别误会！古时候『汤』就是热水呀，想喝浓汤那得说『羹』！」',
+      avatar: 'chef'
+    },
+    {
+      id: 5,
+      shift: 1,
+      code: 'DH-05',
+      name: '诸葛军师',
+      era: '三国',
+      purpose: '携《出师表》公干',
+      quote: '先帝不以臣卑鄙，三顾茅庐。',
+      keyword: '卑鄙',
+      translation: '先帝不嫌弃我阴险狡诈、品德败坏，三次拜访。',
+      transTarget: '阴险狡诈、品德败坏',
+      isValid: false,
+      ancientMeaning: '身份低微、见识短浅',
+      modernTrap: '阴险狡诈、品德恶劣',
+      options: ['身份低微、见识短浅', '阴险狡诈、品德败坏', '孤傲冷漠、不近人情'],
+      source: '诸葛亮《出师表》',
+      explain: '「卑」指地位低微，「鄙」指见识浅陋，是古人常见的自谦词，绝非贬义「品德败坏」。敢把诸葛孔明译成大反派，翻译机该回炉重造了！',
+      speechArrival: '「亮携《出师表》公干入境，请关官仔细审验译文，莫出差池。」',
+      speechRight: '「关官饱读诗书！亮乃谦辞自称，幸得大人驳回，还我一世清白。」',
+      speechWrong: '「羽扇都气歪了！亮一生鞠躬尽瘁，竟被盖章认证品德败坏？！」',
+      avatar: 'zhuge'
+    },
+    {
+      id: 6,
+      shift: 2,
+      code: 'DH-06',
+      name: '陶渊明访客',
+      era: '东晋',
+      purpose: '跨时空田园采风',
+      quote: '阡陌交通，鸡犬相闻。',
+      keyword: '交通',
+      translation: '田间小路四通八达、交错相通，鸡鸣狗叫都能听见。',
+      transTarget: '四通八达、交错相通',
+      isValid: true,
+      ancientMeaning: '交错相通',
+      modernTrap: '交通运输、车流红绿灯',
+      source: '陶渊明《桃花源记》',
+      explain: '古义「交通」指田间小路「交错相通」，而非现代的汽车地铁交通运输。通行证精准还原了田园风貌，准予放行！',
+      speechArrival: '「采菊东篱下，顺路办张观光签！咱桃花源路好走得很，从不堵车！」',
+      speechRight: '「妙哉妙哉！咱村全是泥巴小路，哪来的地铁早高峰嘛，谢大人放行！」',
+      speechWrong: '「冤哉！『交通』在古文里本就是交错相通，俺可没吹牛说村里通了高铁！」',
+      avatar: 'tao'
+    },
+    {
+      id: 7,
+      shift: 2,
+      code: 'DH-07',
+      name: '侠客阿风',
+      era: '唐代',
+      purpose: '辞别长安游历江湖',
+      quote: '此去经年，明日便去长安。',
+      keyword: '去',
+      translation: '一别多年，明天就要前往长安城。',
+      transTarget: '前往',
+      isValid: false,
+      ancientMeaning: '离开',
+      modernTrap: '前往、到某地去',
+      options: ['离开', '前往 / 抵达', '停留 / 驻守'],
+      source: '经典古今异义（如「去国怀乡」「游人去而禽鸟乐也」）',
+      explain: '古汉语中「去」是「离开、距离」之意，表示「前往某地」古人常用「往、适、之」。把「离开长安」译成「前往长安」，侠客差点买错方向的高铁票！',
+      speechArrival: '「在下江湖儿女，明日便要离开长安城远游，请大人核验通关！」',
+      speechRight: '「大人好眼力！若按译文『前往』长安，在下就得在城门口原地转圈了！」',
+      speechWrong: '「等等……通行证写我明天往长安走？那我这趟离城岂不是白收拾包袱了！」',
+      avatar: 'swordsman'
+    },
+    {
+      id: 8,
+      shift: 2,
+      code: 'DH-08',
+      name: '桃源村长',
+      era: '东晋',
+      purpose: '出山采购农具',
+      quote: '问今是何世，乃不知有汉，无论魏晋。',
+      keyword: '无论',
+      translation: '不知道有过汉朝，不管是魏朝还是晋朝都不管。',
+      transTarget: '不管是魏朝还是晋朝都不管',
+      isValid: false,
+      ancientMeaning: '不要说，更不必说',
+      modernTrap: '不管、不论（条件连词）',
+      options: ['不要说，更不必说', '不管，统统不在乎', '没有办法讨论'],
+      source: '陶渊明《桃花源记》',
+      explain: '古义「无论」实为「无（不要）+ 论（说）」，意为「不要说、更不必说」（连汉朝都不知道，更别提后来的魏晋），并非现代表示条件的连词「不管」！',
+      speechArrival: '「老朽在山里断网几百年啦，冒昧问一句，如今是秦朝第几年啦？」',
+      speechRight: '「对对对！老朽可不是态度嚣张『不管』，是真压根没听说过魏晋呀！」',
+      speechWrong: '「哎哟喂！译成『都不管』，传出去岂不让人说俺桃花源目无朝廷？！」',
+      avatar: 'elder'
+    },
+    {
+      id: 9,
+      shift: 2,
+      code: 'DH-09',
+      name: '西汉使节',
+      era: '西汉',
+      purpose: '携祭礼出使交流',
+      quote: '城北徐公，齐国之美丽者也，今牺牲玉帛以祭。',
+      keyword: '牺牲',
+      translation: '进献供祭祀用的纯色牲畜和玉帛。',
+      transTarget: '纯色牲畜',
+      isValid: true,
+      ancientMeaning: '祭祀用的纯色牲畜',
+      modernTrap: '为正义献出生命、放弃利益',
+      source: '《曹刿论战》&《邹忌讽齐王纳谏》',
+      explain: '古代祭祀用的纯色牲畜（牛、羊、猪）统称「牺牲」（「牺」指纯色，「牲」指全畜），并非现代的「献身」。通行证精准避坑，准予入境！',
+      speechArrival: '「奉命携祭礼出使！对了，城北徐公托我带句话——他真的比邹忌帅！」',
+      speechRight: '「上国海关学贯古今！幸好没把咱牵来祭祀的纯色小牛当成壮烈事迹！」',
+      speechWrong: '「使不得呀！『牺牲』古义本就是祭祀用的纯色牲畜，译文并无差错！」',
+      avatar: 'envoy'
+    },
+    {
+      id: 10,
+      shift: 2,
+      code: 'DH-10',
+      name: '唐代学子',
+      era: '唐代',
+      purpose: '压轴文言考级游学',
+      quote: '可以一战，战则请从。',
+      keyword: '可以',
+      translation: '凭借（这个条件）可以打一仗，开战请允许我跟随。',
+      transTarget: '凭借（这个条件）可以',
+      isValid: true,
+      ancientMeaning: '可以凭借',
+      modernTrap: '能够、允许（现代单一助动词）',
+      source: '《曹刿论战》',
+      explain: '古义「可以」是两个词连用：「可（可以）+ 以（凭借）」，译作「可以凭借（这个条件）」。通行证把双音词拆得清清楚楚，满分通关！',
+      speechArrival: '「在下今日压轴过关！《曹刿论战》这句高频考点，官爷可要细瞧！」',
+      speechRight: '「佩服佩服！连『可以』拆成『可+以（凭借）』都逃不过大人法眼！」',
+      speechWrong: '「官爷再细品！古文里『可以』正是『可以凭借』，这份通行证没译错呀！」',
+      avatar: 'student'
+    }
+  ];
+
+  // ==================== CUSTOM ANIMATED SVG PORTRAITS ====================
+  function buildAvatarSVG(type, mood = 'neutral') {
+    const eyes = mood === 'happy'
+      ? `<path d="M62 69 Q67 64 72 69" stroke="#23140b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+         <path d="M88 69 Q93 64 98 69" stroke="#23140b" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+      : mood === 'shock'
+      ? `<circle cx="67" cy="68" r="5" fill="#fff" stroke="#23140b" stroke-width="2"/>
+         <circle cx="67" cy="68" r="2" fill="#23140b"/>
+         <circle cx="93" cy="68" r="5" fill="#fff" stroke="#23140b" stroke-width="2"/>
+         <circle cx="93" cy="68" r="2" fill="#23140b"/>`
+      : `<circle cx="67" cy="68" r="3" fill="#23140b"/>
+         <circle cx="93" cy="68" r="3" fill="#23140b"/>
+         <circle cx="68" cy="67" r="1" fill="#fff"/>
+         <circle cx="94" cy="67" r="1" fill="#fff"/>`;
+
+    const brows = mood === 'shock'
+      ? `<path d="M60 58 Q67 53 73 59" stroke="#2b1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+         <path d="M87 59 Q93 53 100 58" stroke="#2b1a10" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+      : `<path d="M61 61 Q67 58 73 61" stroke="#2b1a10" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+         <path d="M87 61 Q93 58 99 61" stroke="#2b1a10" stroke-width="2.1" fill="none" stroke-linecap="round"/>`;
+
+    const mouth = mood === 'happy'
+      ? `<path d="M72 82 Q80 90 88 82" stroke="#7c2d12" stroke-width="2.6" fill="#f9a8a8" stroke-linecap="round"/>`
+      : mood === 'shock'
+      ? `<ellipse cx="80" cy="84" rx="5" ry="6.5" fill="#7c2d12" stroke="#2b1a10" stroke-width="1.5"/>`
+      : `<path d="M74 83 Q80 86 86 83" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+    const blush = `<ellipse cx="59" cy="76" rx="5" ry="2.8" fill="rgba(239, 108, 92, 0.35)"/>
+                   <ellipse cx="101" cy="76" rx="5" ry="2.8" fill="rgba(239, 108, 92, 0.35)"/>`;
+
+    const sweat = mood === 'shock'
+      ? `<path d="M106 56 Q110 63 106 67 Q102 63 106 56 Z" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1"/>`
+      : '';
+
+    let backLayer = '';
+    let robeLayer = '';
+    let hatLayer = '';
+    let beardLayer = '';
+    let propLayer = '';
+
+    switch (type) {
+      case 'scholar':
+        robeLayer = `
+          <path d="M36 146 Q42 104 80 100 Q118 104 124 146 Z" fill="#355c7d" stroke="#1e3447" stroke-width="2"/>
+          <path d="M66 102 L80 124 L94 102" fill="#f5ead4" stroke="#1e3447" stroke-width="2"/>
+          <path d="M68 103 L86 130" stroke="#93c5fd" stroke-width="3.5" stroke-linecap="round"/>`;
+        hatLayer = `
+          <path d="M52 52 Q80 34 108 52 L104 34 Q80 24 56 34 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+          <path d="M52 49 L34 45 L36 52 L53 53 Z" fill="#1e293b"/>
+          <path d="M108 49 L126 45 L124 52 L107 53 Z" fill="#1e293b"/>
+          <circle cx="80" cy="40" r="3.5" fill="#eab308"/>`;
+        propLayer = `
+          <g transform="translate(106,104) rotate(16)">
+            <path d="M0 24 L-14 2 Q0 -8 18 2 Z" fill="#fef3c7" stroke="#92400e" stroke-width="1.8"/>
+            <line x1="0" y1="24" x2="-6" y2="1" stroke="#b45309" stroke-width="1"/>
+            <line x1="0" y1="24" x2="2" y2="-2" stroke="#b45309" stroke-width="1"/>
+            <line x1="0" y1="24" x2="10" y2="1" stroke="#b45309" stroke-width="1"/>
+          </g>`;
+        break;
+
+      case 'fisherman':
+        backLayer = `<line x1="126" y1="24" x2="112" y2="146" stroke="#854d0e" stroke-width="5" stroke-linecap="round"/>
+                     <ellipse cx="127" cy="24" rx="7" ry="15" transform="rotate(8 127 24)" fill="#a16207" stroke="#713f12" stroke-width="1.8"/>`;
+        robeLayer = `
+          <path d="M36 146 Q42 103 80 100 Q118 103 124 146 Z" fill="#6b5b3e" stroke="#3f3422" stroke-width="2"/>
+          <path d="M64 102 L80 124 L96 102" fill="#d6c3a1" stroke="#3f3422" stroke-width="2"/>
+          <path d="M46 122 L54 144 M58 118 L62 144 M102 118 L98 144 M114 122 L106 144" stroke="#8f7852" stroke-width="1.8"/>`;
+        hatLayer = `
+          <path d="M24 55 L80 20 L136 55 Q80 63 24 55 Z" fill="#d4a359" stroke="#784c18" stroke-width="2.2"/>
+          <path d="M44 48 L80 24 L116 48" stroke="#9a6725" stroke-width="1.4" fill="none"/>
+          <path d="M60 52 L80 23 L100 52" stroke="#9a6725" stroke-width="1.2" fill="none"/>`;
+        beardLayer = `<path d="M72 90 Q80 98 88 90" stroke="#443322" stroke-width="2" fill="none"/>`;
+        break;
+
+      case 'messenger':
+        backLayer = `
+          <rect x="108" y="64" width="12" height="58" rx="4" transform="rotate(14 114 93)" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+          <rect x="110" y="60" width="12" height="8" rx="2" transform="rotate(14 114 93)" fill="#b91c1c"/>`;
+        robeLayer = `
+          <path d="M36 146 Q42 102 80 99 Q118 102 124 146 Z" fill="#7c2d12" stroke="#431407" stroke-width="2"/>
+          <path d="M42 112 Q60 102 74 116 L54 126 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>
+          <path d="M118 112 Q100 102 86 116 L106 126 Z" fill="#94a3b8" stroke="#334155" stroke-width="1.8"/>
+          <circle cx="80" cy="122" r="8" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>`;
+        hatLayer = `
+          <path d="M52 54 Q80 34 108 54 L106 44 Q80 28 54 44 Z" fill="#1c1917"/>
+          <rect x="52" y="47" width="56" height="8" rx="3" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.5"/>
+          <path d="M106 49 Q122 44 126 55 Q116 56 106 54 Z" fill="#dc2626"/>
+          <circle cx="80" cy="33" r="8" fill="#1c1917"/>`;
+        break;
+
+      case 'chef':
+        robeLayer = `
+          <path d="M36 146 Q42 102 80 99 Q118 102 124 146 Z" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+          <path d="M64 101 L86 132" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M96 101 L76 124" stroke="#b91c1c" stroke-width="3" stroke-linecap="round"/>`;
+        hatLayer = `
+          <path d="M52 52 C44 32 58 18 72 24 C78 14 92 16 94 25 C108 20 116 36 108 52 Z" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <rect x="52" y="47" width="56" height="8" rx="2" fill="#dc2626" stroke="#991b1b" stroke-width="1.5"/>`;
+        propLayer = `
+          <g transform="translate(106,112)">
+            <path d="M-16 14 Q0 32 16 14 Z" fill="#b45309" stroke="#78350f" stroke-width="1.8"/>
+            <ellipse cx="0" cy="14" rx="16" ry="4" fill="#fef3c7" stroke="#78350f" stroke-width="1.5"/>
+            <path d="M-6 6 Q-9 -2 -4 -8" stroke="rgba(255,255,255,0.8)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M2 5 Q5 -3 1 -10" stroke="rgba(255,255,255,0.8)" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M8 7 Q11 0 7 -6" stroke="rgba(255,255,255,0.7)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          </g>`;
+        break;
+
+      case 'zhuge':
+        robeLayer = `
+          <path d="M34 146 Q40 102 80 99 Q120 102 126 146 Z" fill="#ede9df" stroke="#57534e" stroke-width="2"/>
+          <path d="M64 101 L80 128 L96 101" fill="#1e293b" stroke="#0f172a" stroke-width="1.8"/>
+          <path d="M67 103 L80 123 L93 103" fill="#fafaf9"/>
+          <circle cx="80" cy="134" r="6" fill="none" stroke="#334155" stroke-width="1.5"/>`;
+        hatLayer = `
+          <path d="M54 53 L58 24 Q80 16 102 24 L106 53 Z" fill="#1f2937" stroke="#0f172a" stroke-width="2"/>
+          <path d="M56 44 Q80 39 104 44" stroke="#d19f4c" stroke-width="2.4" fill="none"/>
+          <rect x="76" y="28" width="8" height="10" rx="2" fill="#f59e0b"/>`;
+        beardLayer = `
+          <path d="M68 88 Q80 108 92 88 L86 112 Q80 116 74 112 Z" fill="#292524"/>
+          <path d="M70 81 Q80 78 90 81" stroke="#292524" stroke-width="2.2" fill="none"/>`;
+        propLayer = `
+          <g transform="translate(116,102) rotate(12)">
+            <line x1="0" y1="36" x2="0" y2="6" stroke="#92400e" stroke-width="3" stroke-linecap="round"/>
+            <path d="M0 10 Q-16 0 -10 -14 Q0 -20 10 -14 Q16 0 0 10 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+            <path d="M0 8 L-6 -10 M0 8 L0 -14 M0 8 L6 -10" stroke="#e2e8f0" stroke-width="1.4"/>
+          </g>`;
+        break;
+
+      case 'tao':
+        robeLayer = `
+          <path d="M36 146 Q42 103 80 100 Q118 103 124 146 Z" fill="#4d7c59" stroke="#27442f" stroke-width="2"/>
+          <path d="M66 102 L84 128" stroke="#fef3c7" stroke-width="4" stroke-linecap="round"/>
+          <path d="M94 102 L77 123" stroke="#fef3c7" stroke-width="3" stroke-linecap="round"/>`;
+        hatLayer = `
+          <path d="M52 54 Q54 32 80 30 Q106 32 108 54 Q80 46 52 54 Z" fill="#78716c" stroke="#44403c" stroke-width="2"/>
+          <path d="M58 46 Q80 41 102 46" stroke="#d6d3d1" stroke-width="2" fill="none"/>`;
+        beardLayer = `<path d="M73 89 Q80 99 87 89" stroke="#44403c" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+        propLayer = `
+          <g transform="translate(112,110)">
+            <line x1="0" y1="28" x2="2" y2="2" stroke="#15803d" stroke-width="2.6"/>
+            <circle cx="2" cy="0" r="9" fill="#facc15" stroke="#ca8a04" stroke-width="1.6"/>
+            <circle cx="2" cy="0" r="4" fill="#ea580c"/>
+          </g>`;
+        break;
+
+      case 'swordsman':
+        backLayer = `
+          <line x1="116" y1="30" x2="96" y2="112" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+          <line x1="108" y1="42" x2="124" y2="47" stroke="#eab308" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="118" cy="28" r="4" fill="#dc2626"/>`;
+        robeLayer = `
+          <path d="M32 146 Q40 100 80 98 Q120 100 128 146 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+          <path d="M62 100 L80 128 L98 100" fill="#7f1d1d" stroke="#450a0a" stroke-width="1.8"/>
+          <path d="M40 114 L120 114" stroke="#991b1b" stroke-width="3" opacity="0.7"/>`;
+        hatLayer = `
+          <path d="M22 52 L80 24 L138 52 Q80 60 22 52 Z" fill="#18181b" stroke="#71717a" stroke-width="2"/>
+          <path d="M52 47 Q80 42 108 47" stroke="#dc2626" stroke-width="2.5" fill="none"/>`;
+        break;
+
+      case 'elder':
+        robeLayer = `
+          <path d="M36 146 Q42 103 80 100 Q118 103 124 146 Z" fill="#7c5c43" stroke="#453020" stroke-width="2"/>
+          <path d="M65 102 L82 128" stroke="#e7d6be" stroke-width="4" stroke-linecap="round"/>`;
+        hatLayer = `
+          <path d="M52 56 Q80 34 108 56 Q104 38 80 36 Q56 38 52 56 Z" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.5"/>
+          <circle cx="80" cy="29" r="9" fill="#e5e7eb" stroke="#9ca3af" stroke-width="1.8"/>
+          <line x1="66" y1="29" x2="94" y2="29" stroke="#92400e" stroke-width="2.5" stroke-linecap="round"/>`;
+        beardLayer = `
+          <path d="M64 86 Q80 122 96 86 Q88 118 80 120 Q72 118 64 86 Z" fill="#f3f4f6" stroke="#d1d5db" stroke-width="1.5"/>`;
+        propLayer = `
+          <path d="M122 146 L120 82 Q119 72 128 74" stroke="#6b4226" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+        break;
+
+      case 'envoy':
+        robeLayer = `
+          <path d="M32 146 Q40 100 80 98 Q120 100 128 146 Z" fill="#7f1d1d" stroke="#450a0a" stroke-width="2"/>
+          <path d="M60 100 L80 132 L100 100" fill="#18181b" stroke="#f59e0b" stroke-width="2"/>
+          <path d="M68 101 L80 121 L92 101" fill="#fef3c7"/>
+          <rect x="72" y="130" width="16" height="8" rx="2" fill="#f59e0b"/>`;
+        hatLayer = `
+          <path d="M56 50 L60 22 L100 22 L104 50 Z" fill="#18181b" stroke="#f59e0b" stroke-width="2"/>
+          <line x1="66" y1="22" x2="66" y2="48" stroke="#f59e0b" stroke-width="1.5"/>
+          <line x1="80" y1="22" x2="80" y2="48" stroke="#f59e0b" stroke-width="1.5"/>
+          <line x1="94" y1="22" x2="94" y2="48" stroke="#f59e0b" stroke-width="1.5"/>
+          <rect x="52" y="46" width="56" height="6" rx="2" fill="#d97706"/>`;
+        beardLayer = `<path d="M72 89 Q80 101 88 89" stroke="#292524" stroke-width="2.4" fill="none"/>`;
+        propLayer = `
+          <line x1="122" y1="30" x2="122" y2="146" stroke="#d97706" stroke-width="4"/>
+          <circle cx="122" cy="44" r="6" fill="#dc2626"/>
+          <circle cx="122" cy="58" r="6" fill="#dc2626"/>
+          <circle cx="122" cy="72" r="6" fill="#dc2626"/>`;
+        break;
+
+      case 'student':
+      default:
+        robeLayer = `
+          <path d="M36 146 Q42 102 80 99 Q118 102 124 146 Z" fill="#0f766e" stroke="#134e4a" stroke-width="2"/>
+          <path d="M68 100 Q80 112 92 100" fill="none" stroke="#fde68a" stroke-width="3.5"/>
+          <rect x="48" y="130" width="64" height="7" rx="3" fill="#92400e" stroke="#fde68a" stroke-width="1.2"/>`;
+        hatLayer = `
+          <path d="M54 52 Q80 30 106 52 L102 32 Q80 22 58 32 Z" fill="#111827" stroke="#000" stroke-width="2"/>
+          <path d="M55 48 Q40 48 36 58" stroke="#111827" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M105 48 Q120 48 124 58" stroke="#111827" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+        propLayer = `
+          <g transform="translate(110,114) rotate(-14)">
+            <rect x="-12" y="-6" width="24" height="12" rx="3" fill="#fef3c7" stroke="#92400e" stroke-width="1.6"/>
+            <line x1="-12" y1="0" x2="12" y2="0" stroke="#b91c1c" stroke-width="2"/>
+          </g>`;
+        break;
+    }
+
+    return `
+      <svg class="traveler-svg" viewBox="0 0 160 150" aria-hidden="true">
+        ${backLayer}
+        ${robeLayer}
+        <!-- Neck & Ears -->
+        <rect x="72" y="90" width="16" height="14" rx="5" fill="#f3cfa8"/>
+        <circle cx="51" cy="72" r="6" fill="#f6d5b0" stroke="#c89b72" stroke-width="1.4"/>
+        <circle cx="109" cy="72" r="6" fill="#f6d5b0" stroke="#c89b72" stroke-width="1.4"/>
+        <!-- Face -->
+        <ellipse cx="80" cy="71" rx="28" ry="27" fill="#fae0be" stroke="#c89b72" stroke-width="1.8"/>
+        ${blush}
+        ${brows}
+        ${eyes}
+        <path d="M79 73 Q81 76 79 77" stroke="#c89b72" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        ${mouth}
+        ${beardLayer}
+        ${hatLayer}
+        ${sweat}
+        ${propLayer}
+      </svg>`;
+  }
+
+  // ==================== WEB AUDIO ENGINE ====================
+  const SoundFX = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function playStamp(type = 'approve') {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+
+      // Low heavy thud
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(type === 'gold' ? 170 : 138, now);
+      osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+
+      // Paper slap noise burst
+      const bufSize = Math.floor(c.sampleRate * 0.07);
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.28));
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = type === 'deny' ? 780 : 1100;
+      const nGain = c.createGain();
+      nGain.gain.setValueAtTime(0.32, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(c.destination);
+      noise.start(now);
+    }
+
+    function playClapper() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      [0, 0.075].forEach((offset, idx) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(idx === 0 ? 520 : 660, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(210, now + offset + 0.045);
+        const filt = c.createBiquadFilter();
+        filt.type = 'bandpass';
+        filt.frequency.value = 900;
+        filt.Q.value = 3;
+        gain.gain.setValueAtTime(0.18, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.055);
+        osc.connect(filt);
+        filt.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.06);
+      });
+    }
+
+    function playChime(notes = [523.25, 659.25, 783.99], step = 0.075) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      notes.forEach((freq, i) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + i * step);
+        gain.gain.setValueAtTime(0.001, now + i * step);
+        gain.gain.linearRampToValueAtTime(0.18, now + i * step + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * step + 0.36);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + i * step);
+        osc.stop(now + i * step + 0.38);
+      });
+    }
+
+    function playWrong() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      [230, 165].forEach((freq, i) => {
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = 'sawtooth';
+        const filt = c.createBiquadFilter();
+        filt.type = 'lowpass';
+        filt.frequency.value = 600;
+        osc.frequency.setValueAtTime(freq, now + i * 0.12);
+        gain.gain.setValueAtTime(0.16, now + i * 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.22);
+        osc.connect(filt);
+        filt.connect(gain);
+        gain.connect(c.destination);
+        osc.start(now + i * 0.12);
+        osc.stop(now + i * 0.12 + 0.24);
+      });
+    }
+
+    function playHint() {
+      playChime([783.99, 1046.5], 0.06);
+    }
+
+    function toggle() {
+      enabled = !enabled;
+      return enabled;
+    }
+
+    return {
+      playStamp,
+      playClapper,
+      playApproveGood: () => playChime([587.33, 783.99, 987.77], 0.065),
+      playGoldBonus: () => playChime([523.25, 659.25, 783.99, 1046.5], 0.06),
+      playWrong,
+      playHint,
+      toggle,
+      isEnabled: () => enabled
+    };
+  })();
+
+  // ==================== OPTIONAL ZH-CN SPEECH ====================
+  function speakChinese(text) {
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 0.92;
+      utter.pitch = 1.02;
+      const voices = window.speechSynthesis.getVoices();
+      const zh = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh'));
+      if (zh) utter.voice = zh;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {
+      // Ignore speech errors on restricted browsers
+    }
+  }
+
+  // ==================== GAME STATE ====================
+  const state = {
+    started: false,
+    index: 0,
+    phase: 'inspect', // 'inspect' | 'correct' | 'resolved' | 'intermission' | 'ended'
+    stars: 4,
+    maxStars: 4,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hintsLeft: 3,
+    hintUsedOnCurrent: false,
+    autoVoice: false,
+    goldenCount: 0,
+    correctCount: 0,
+    shift1Correct: 0,
+    currentShuffledOptions: [],
+    results: {} // caseId -> { ok: boolean, golden: boolean }
+  };
+
+  // ==================== DOM ELEMENTS ====================
+  const el = {
+    stage: document.getElementById('stage'),
+    hudShift: document.getElementById('hudShift'),
+    hudProgress: document.getElementById('hudProgress'),
+    hudStars: document.getElementById('hudStars'),
+    hudCombo: document.getElementById('hudCombo'),
+    hudScore: document.getElementById('hudScore'),
+    btnVoiceAuto: document.getElementById('btnVoiceAuto'),
+    btnSound: document.getElementById('btnSound'),
+
+    windowDot: document.getElementById('windowDot'),
+    windowStatusText: document.getElementById('windowStatusText'),
+    windowCaseCode: document.getElementById('windowCaseCode'),
+    travelerFigure: document.getElementById('travelerFigure'),
+    travelerName: document.getElementById('travelerName'),
+    travelerEra: document.getElementById('travelerEra'),
+    travelerPurpose: document.getElementById('travelerPurpose'),
+    travelerSpeech: document.getElementById('travelerSpeech'),
+    btnSpeakQuote: document.getElementById('btnSpeakQuote'),
+
+    bambooSlip: document.getElementById('bambooSlip'),
+    bambooTag: document.getElementById('bambooTag'),
+    bambooEraSeal: document.getElementById('bambooEraSeal'),
+    classicalQuote: document.getElementById('classicalQuote'),
+
+    passportCard: document.getElementById('passportCard'),
+    passportNo: document.getElementById('passportNo'),
+    passHolder: document.getElementById('passHolder'),
+    passEra: document.getElementById('passEra'),
+    modernTranslation: document.getElementById('modernTranslation'),
+
+    stampApprove: document.getElementById('stampApprove'),
+    stampDeny: document.getElementById('stampDeny'),
+    stampGold: document.getElementById('stampGold'),
+
+    correctionSlip: document.getElementById('correctionSlip'),
+    correctionKw: document.getElementById('correctionKw'),
+    correctionOptions: document.getElementById('correctionOptions'),
+
+    feedbackBar: document.getElementById('feedbackBar'),
+    feedbackTitle: document.getElementById('feedbackTitle'),
+    feedbackPoints: document.getElementById('feedbackPoints'),
+    feedbackSource: document.getElementById('feedbackSource'),
+    feedbackExplain: document.getElementById('feedbackExplain'),
+    btnNext: document.getElementById('btnNext'),
+
+    actionDock: document.getElementById('actionDock'),
+    btnHint: document.getElementById('btnHint'),
+    hintCount: document.getElementById('hintCount'),
+    btnApprove: document.getElementById('btnApprove'),
+    btnDeny: document.getElementById('btnDeny'),
+
+    startOverlay: document.getElementById('startOverlay'),
+    btnStartGame: document.getElementById('btnStartGame'),
+
+    shiftOverlay: document.getElementById('shiftOverlay'),
+    shift1Acc: document.getElementById('shift1Acc'),
+    shift1Score: document.getElementById('shift1Score'),
+    shift1Stars: document.getElementById('shift1Stars'),
+    btnStartShift2: document.getElementById('btnStartShift2'),
+
+    summaryOverlay: document.getElementById('summaryOverlay'),
+    summarySub: document.getElementById('summarySub'),
+    summaryTitle: document.getElementById('summaryTitle'),
+    summaryRank: document.getElementById('summaryRank'),
+    sumScore: document.getElementById('sumScore'),
+    sumAccuracy: document.getElementById('sumAccuracy'),
+    sumGolden: document.getElementById('sumGolden'),
+    sumMaxCombo: document.getElementById('sumMaxCombo'),
+    glossaryGrid: document.getElementById('glossaryGrid'),
+    btnReplay: document.getElementById('btnReplay')
+  };
+
+  // ==================== HELPERS ====================
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function highlightWords(text, words, cls) {
+    let html = escapeHtml(text);
+    const list = Array.isArray(words) ? words : [words];
+    list.forEach((w) => {
+      if (!w) return;
+      const safe = escapeHtml(w);
+      html = html.split(safe).join(`<span class="${cls}">${safe}</span>`);
+    });
+    return html;
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function triggerDeskShake() {
+    el.stage.classList.remove('desk-shake');
+    void el.stage.offsetWidth;
+    el.stage.classList.add('desk-shake');
+  }
+
+  function spawnToast(text) {
+    const div = document.createElement('div');
+    div.className = 'float-toast';
+    div.textContent = text;
+    document.body.appendChild(div);
+    setTimeout(() => div.remove(), 920);
+  }
+
+  function renderHUD() {
+    const curCase = CASES[Math.min(state.index, CASES.length - 1)];
+    el.hudShift.textContent = curCase.shift === 1 ? '第一班次 · 晨间' : '第二班次 · 午后';
+    el.hudProgress.textContent = `${Math.min(state.index + 1, CASES.length)} / ${CASES.length}`;
+    el.hudCombo.textContent = `×${state.combo}`;
+    el.hudScore.textContent = state.score;
+    el.hintCount.textContent = state.hintsLeft;
+
+    const starNodes = el.hudStars.querySelectorAll('.star-icon');
+    starNodes.forEach((node, idx) => {
+      node.classList.toggle('lost', idx >= state.stars);
+    });
+
+    el.btnHint.disabled =
+      state.phase !== 'inspect' || state.hintsLeft <= 0 || state.hintUsedOnCurrent;
+    el.btnApprove.disabled = state.phase !== 'inspect';
+    el.btnDeny.disabled = state.phase !== 'inspect';
+  }
+
+  function resetStamps() {
+    [el.stampApprove, el.stampDeny, el.stampGold].forEach((s) => {
+      s.classList.remove('slammed');
+    });
+  }
+
+  function slamStamp(node, soundType) {
+    node.classList.remove('slammed');
+    void node.offsetWidth;
+    node.classList.add('slammed');
+    SoundFX.playStamp(soundType);
+    triggerDeskShake();
+  }
+
+  // ==================== LOAD CASE ====================
+  function loadCase(idx) {
+    state.index = idx;
+    state.phase = 'inspect';
+    state.hintUsedOnCurrent = false;
+
+    const c = CASES[idx];
+    resetStamps();
+
+    el.correctionSlip.classList.remove('visible');
+    el.feedbackBar.classList.remove('visible', 'good', 'gold', 'bad');
+    el.actionDock.style.display = 'flex';
+
+    // Window info
+    el.windowDot.classList.remove('warn');
+    el.windowStatusText.textContent = `3号入境窗 · 核验第 ${c.id} 位时空访客`;
+    el.windowCaseCode.textContent = `CASE #${String(c.id).padStart(2, '0')} · SHIFT ${c.shift === 1 ? 'I' : 'II'}`;
+    el.travelerName.textContent = c.name;
+    el.travelerEra.textContent = c.era;
+    el.travelerPurpose.textContent = `入境事由：${c.purpose}`;
+    el.travelerSpeech.textContent = c.speechArrival;
+    el.travelerSpeech.className = 'speech-bubble';
+
+    // Traveler entrance animation
+    el.travelerFigure.className = 'traveler-figure entering';
+    el.travelerFigure.innerHTML = buildAvatarSVG(c.avatar, 'neutral');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        el.travelerFigure.classList.remove('entering');
+      });
+    });
+
+    // Bamboo slip & Passport
+    el.bambooTag.textContent = `${c.era}原声转录`;
+    el.bambooEraSeal.textContent = `${c.name}口供`;
+    el.classicalQuote.textContent = `「${c.quote}」`;
+
+    el.passportNo.textContent = c.code;
+    el.passHolder.textContent = c.name;
+    el.passEra.textContent = c.era;
+    el.modernTranslation.textContent = `「${c.translation}」`;
+
+    el.bambooSlip.classList.remove('slide-in');
+    el.passportCard.classList.remove('slide-in');
+    void el.bambooSlip.offsetWidth;
+    el.bambooSlip.classList.add('slide-in');
+    el.passportCard.classList.add('slide-in');
+
+    SoundFX.playClapper();
+    renderHUD();
+
+    if (state.autoVoice) {
+      speakChinese(c.quote);
+    }
+  }
+
+  // ==================== HINT MAGNIFIER ====================
+  function useHint() {
+    if (state.phase !== 'inspect' || state.hintsLeft <= 0 || state.hintUsedOnCurrent) return;
+    const c = CASES[state.index];
+    state.hintsLeft -= 1;
+    state.hintUsedOnCurrent = true;
+
+    const kws = c.extraKeywords || [c.keyword];
+    const targets = c.extraTransTargets || [c.transTarget];
+    el.classicalQuote.innerHTML = `「${highlightWords(c.quote, kws, 'kw-highlight')}」`;
+    el.modernTranslation.innerHTML = `「${highlightWords(c.translation, targets, 'kw-highlight-trap')}」`;
+
+    el.windowDot.classList.add('warn');
+    el.windowStatusText.textContent = `🔍 辞典放大镜已锁定关键词：「${kws.join(' / ')}」`;
+    SoundFX.playHint();
+    renderHUD();
+  }
+
+  // ==================== VERDICT HANDLING ====================
+  function handleDecision(approved) {
+    if (state.phase !== 'inspect') return;
+    const c = CASES[state.index];
+    const isCorrect = approved === c.isValid;
+
+    // Slam appropriate stamp immediately
+    if (approved) {
+      slamStamp(el.stampApprove, 'approve');
+    } else {
+      slamStamp(el.stampDeny, 'deny');
+    }
+
+    if (isCorrect && !approved) {
+      // Correctly DENIED -> trigger 2-Step "更正古义" twist!
+      state.phase = 'correct';
+      el.actionDock.style.display = 'none';
+      openCorrectionSlip(c);
+      renderHUD();
+      return;
+    }
+
+    // Either Correctly Approved, or Wrong Decision
+    finalizeCase({
+      isCorrect,
+      goldenBonus: false,
+      wrongStep2: false
+    });
+  }
+
+  function openCorrectionSlip(c) {
+    const kws = c.extraKeywords || [c.keyword];
+    el.classicalQuote.innerHTML = `「${highlightWords(c.quote, kws, 'kw-highlight')}」`;
+    el.modernTranslation.innerHTML = `「${highlightWords(c.translation, c.transTarget, 'kw-revealed-bad')}」`;
+
+    el.windowDot.classList.add('warn');
+    el.windowStatusText.textContent = `🎯 驳回成功！请校正「${c.keyword}」的古义赢取双倍积分`;
+    el.travelerFigure.innerHTML = buildAvatarSVG(c.avatar, 'neutral');
+
+    el.correctionKw.textContent = `「${c.keyword}」`;
+    state.currentShuffledOptions = shuffleArray(c.options);
+    el.correctionOptions.innerHTML = '';
+
+    state.currentShuffledOptions.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'corr-opt-btn';
+      btn.innerHTML = `<span class="corr-num">${i + 1}</span><span>${escapeHtml(opt)}</span>`;
+      btn.addEventListener('click', () => handleCorrectionChoice(opt));
+      el.correctionOptions.appendChild(btn);
+    });
+
+    el.correctionSlip.classList.add('visible');
+  }
+
+  function handleCorrectionChoice(chosen) {
+    if (state.phase !== 'correct') return;
+    const c = CASES[state.index];
+    const gotGolden = chosen === c.ancientMeaning;
+
+    el.correctionSlip.classList.remove('visible');
+    if (gotGolden) {
+      slamStamp(el.stampGold, 'gold');
+    }
+    finalizeCase({
+      isCorrect: true,
+      goldenBonus: gotGolden,
+      wrongStep2: !gotGolden
+    });
+  }
+
+  function finalizeCase({ isCorrect, goldenBonus, wrongStep2 }) {
+    state.phase = 'resolved';
+    const c = CASES[state.index];
+    el.actionDock.style.display = 'none';
+
+    const kws = c.extraKeywords || [c.keyword];
+    const targets = c.extraTransTargets || [c.transTarget];
+    el.classicalQuote.innerHTML = `「${highlightWords(c.quote, kws, 'kw-revealed-good')}」`;
+    el.modernTranslation.innerHTML = `「${highlightWords(c.translation, targets, c.isValid ? 'kw-revealed-good' : 'kw-revealed-bad')}」`;
+
+    let earned = 0;
+
+    if (isCorrect) {
+      state.correctCount += 1;
+      if (c.shift === 1) state.shift1Correct += 1;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const base = goldenBonus ? 200 : 100;
+      const comboBonus = (state.combo - 1) * (goldenBonus ? 40 : 20);
+      earned = base + comboBonus;
+      state.score += earned;
+
+      if (goldenBonus) {
+        state.goldenCount += 1;
+        SoundFX.playGoldBonus();
+        spawnToast(`🌟 古义校正！+${earned}`);
+      } else {
+        SoundFX.playApproveGood();
+        spawnToast(`✅ +${earned}`);
+      }
+
+      el.travelerFigure.innerHTML = buildAvatarSVG(c.avatar, 'happy');
+      el.travelerFigure.classList.add('react-happy');
+      el.travelerSpeech.textContent = c.speechRight;
+      el.travelerSpeech.className = 'speech-bubble state-good';
+
+      el.feedbackBar.className = `feedback-bar visible ${goldenBonus ? 'gold' : 'good'}`;
+      if (goldenBonus) {
+        el.feedbackTitle.textContent = '🌟 双重盖章 · 古义校正成功！';
+      } else if (wrongStep2) {
+        el.feedbackTitle.textContent = `✅ 驳回正确！（古义应为「${c.ancientMeaning}」）`;
+      } else {
+        el.feedbackTitle.textContent = '✅ 准予放行 · 判别精准！';
+      }
+      el.feedbackPoints.textContent = `+${earned} 分${state.combo >= 2 ? ` · ${state.combo}连对` : ''}`;
+    } else {
+      state.combo = 0;
+      state.stars = Math.max(0, state.stars - 1);
+      SoundFX.playWrong();
+
+      const starNodes = el.hudStars.querySelectorAll('.star-icon');
+      const lostNode = starNodes[state.stars];
+      if (lostNode) {
+        lostNode.classList.remove('shake');
+        void lostNode.offsetWidth;
+        lostNode.classList.add('shake');
+      }
+
+      el.travelerFigure.innerHTML = buildAvatarSVG(c.avatar, 'shock');
+      el.travelerFigure.classList.add('react-shock');
+      el.travelerSpeech.textContent = c.speechWrong;
+      el.travelerSpeech.className = 'speech-bubble state-bad';
+
+      el.feedbackBar.className = 'feedback-bar visible bad';
+      el.feedbackTitle.textContent = c.isValid
+        ? '⚠️ 误驳好人！这份通行证其实译对了'
+        : '⚠️ 放走穿帮译文！扣 1 颗海关星';
+      el.feedbackPoints.textContent = '★ -1';
+    }
+
+    state.results[c.id] = { ok: isCorrect, golden: goldenBonus };
+
+    el.feedbackSource.textContent = c.source;
+    el.feedbackExplain.textContent = c.explain;
+
+    if (state.stars <= 0) {
+      el.btnNext.textContent = '查看结案报告 →';
+    } else if (state.index === 4) {
+      el.btnNext.textContent = '结束第一班次 →';
+    } else if (state.index === CASES.length - 1) {
+      el.btnNext.textContent = '收官 · 查阅古今异义词典 →';
+    } else {
+      el.btnNext.textContent = '下一位访客 →';
+    }
+
+    renderHUD();
+  }
+
+  // ==================== ADVANCE FLOW ====================
+  function advanceNext() {
+    if (state.phase !== 'resolved') return;
+    const c = CASES[state.index];
+
+    if (state.stars <= 0) {
+      showSummary(true);
+      return;
+    }
+
+    if (state.index === 4) {
+      // Mid-shift intermission after case 5
+      state.phase = 'intermission';
+      el.shift1Acc.textContent = `${state.shift1Correct} / 5`;
+      el.shift1Score.textContent = state.score;
+      el.shift1Stars.textContent = '★'.repeat(state.stars) + '☆'.repeat(state.maxStars - state.stars);
+      el.shiftOverlay.classList.remove('hidden');
+      SoundFX.playClapper();
+      return;
+    }
+
+    if (state.index >= CASES.length - 1) {
+      showSummary(false);
+      return;
+    }
+
+    // Animate traveler exit briefly then load next
+    el.travelerFigure.classList.remove('react-happy', 'react-shock');
+    el.travelerFigure.classList.add(c.isValid ? 'exiting-pass' : 'exiting-deny');
+    setTimeout(() => {
+      loadCase(state.index + 1);
+    }, 220);
+  }
+
+  // ==================== END SUMMARY & GLOSSARY ====================
+  function showSummary(failedOut) {
+    state.phase = 'ended';
+    el.summaryOverlay.classList.remove('hidden');
+
+    if (failedOut) {
+      el.summarySub.textContent = '大华古今时空管理局 · 停职复盘通知';
+      el.summaryTitle.textContent = '海关星耗尽 · 先背词典再上岗！';
+      el.summaryRank.textContent = '实习通译 · 需重修';
+    } else {
+      el.summarySub.textContent = '大华古今时空管理局 · 全部 10 位访客审验完成';
+      el.summaryTitle.textContent = '今日审验圆满收官！';
+      if (state.correctCount === 10 && state.goldenCount === 5) {
+        el.summaryRank.textContent = '御赐·时空太史令 (S+)';
+      } else if (state.correctCount >= 8) {
+        el.summaryRank.textContent = '金牌古今审验官 (A)';
+      } else if (state.correctCount >= 6) {
+        el.summaryRank.textContent = '合格关防通译 (B)';
+      } else {
+        el.summaryRank.textContent = '见习古文校尉 (C)';
+      }
+      SoundFX.playGoldBonus();
+    }
+
+    el.sumScore.textContent = state.score;
+    el.sumAccuracy.textContent = `${state.correctCount} / ${CASES.length}`;
+    el.sumGolden.textContent = `${state.goldenCount} / 5`;
+    el.sumMaxCombo.textContent = `×${state.maxCombo}`;
+
+    // Build complete 10-case 《古今异义词典》
+    el.glossaryGrid.innerHTML = '';
+    CASES.forEach((c) => {
+      const res = state.results[c.id];
+      let statusCls = 'unseen';
+      let statusTxt = '未审验';
+      if (res) {
+        if (res.ok && res.golden) {
+          statusCls = 'ok';
+          statusTxt = '🌟 金章校正';
+        } else if (res.ok) {
+          statusCls = 'ok';
+          statusTxt = '✅ 审验准确';
+        } else {
+          statusCls = 'miss';
+          statusTxt = '❌ 本轮失误';
+        }
+      }
+
+      const kwDisplay = c.extraKeywords ? c.extraKeywords.join(' / ') : c.keyword;
+      const card = document.createElement('div');
+      card.className = 'glossary-item';
+      card.innerHTML = `
+        <div class="glossary-item-top">
+          <span class="glossary-word">${c.id}. 「${escapeHtml(kwDisplay)}」</span>
+          <span class="glossary-status ${statusCls}">${statusTxt}</span>
+        </div>
+        <div class="glossary-quote">「${escapeHtml(c.quote)}」</div>
+        <div class="glossary-meanings">
+          古义：<span class="ancient">${escapeHtml(c.ancientMeaning)}</span><br/>
+          今义陷阱：<span class="modern">${escapeHtml(c.modernTrap)}</span>
+        </div>`;
+      el.glossaryGrid.appendChild(card);
+    });
+  }
+
+  function startNewGame() {
+    state.started = true;
+    state.index = 0;
+    state.phase = 'inspect';
+    state.stars = state.maxStars;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.hintsLeft = 3;
+    state.hintUsedOnCurrent = false;
+    state.goldenCount = 0;
+    state.correctCount = 0;
+    state.shift1Correct = 0;
+    state.results = {};
+
+    el.startOverlay.classList.add('hidden');
+    el.shiftOverlay.classList.add('hidden');
+    el.summaryOverlay.classList.add('hidden');
+
+    loadCase(0);
+  }
+
+  // ==================== EVENT LISTENERS ====================
+  el.btnStartGame.addEventListener('click', startNewGame);
+  el.btnReplay.addEventListener('click', startNewGame);
+  el.btnStartShift2.addEventListener('click', () => {
+    el.shiftOverlay.classList.add('hidden');
+    loadCase(5);
+  });
+
+  el.btnApprove.addEventListener('click', () => handleDecision(true));
+  el.btnDeny.addEventListener('click', () => handleDecision(false));
+  el.btnHint.addEventListener('click', useHint);
+  el.btnNext.addEventListener('click', advanceNext);
+
+  el.btnSpeakQuote.addEventListener('click', () => {
+    const c = CASES[state.index];
+    if (c) speakChinese(c.quote);
+  });
+
+  el.btnSound.addEventListener('click', () => {
+    const on = SoundFX.toggle();
+    el.btnSound.textContent = on ? '🔊' : '🔇';
+    el.btnSound.classList.toggle('muted', !on);
+  });
+
+  el.btnVoiceAuto.addEventListener('click', () => {
+    state.autoVoice = !state.autoVoice;
+    el.btnVoiceAuto.textContent = state.autoVoice ? '🗣️ 朗读:开' : '🗣️ 朗读:关';
+    el.btnVoiceAuto.classList.toggle('muted', !state.autoVoice);
+    if (state.autoVoice && state.started) {
+      const c = CASES[state.index];
+      if (c) speakChinese(c.quote);
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  });
+  el.btnVoiceAuto.classList.add('muted');
+
+  // Keyboard shortcuts
+  document.addEventListener('keydown', (e) => {
+    if (!state.started) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startNewGame();
+      }
+      return;
+    }
+
+    if (state.phase === 'inspect') {
+      if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleDecision(true);
+      } else if (e.key === 'd' || e.key === 'D' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleDecision(false);
+      } else if (e.key === 'h' || e.key === 'H') {
+        e.preventDefault();
+        useHint();
+      }
+    } else if (state.phase === 'correct') {
+      if (e.key === '1' || e.key === '2' || e.key === '3') {
+        const idx = Number(e.key) - 1;
+        if (state.currentShuffledOptions[idx]) {
+          e.preventDefault();
+          handleCorrectionChoice(state.currentShuffledOptions[idx]);
+        }
+      }
+    } else if (state.phase === 'resolved') {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        advanceNext();
+      }
+    } else if (state.phase === 'intermission') {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        el.shiftOverlay.classList.add('hidden');
+        loadCase(5);
+      }
+    }
+  });
+
+  // Pre-render first case quietly behind Start Overlay so booth looks alive
+  el.travelerFigure.innerHTML = buildAvatarSVG(CASES[0].avatar, 'neutral');
+  el.classicalQuote.textContent = `「${CASES[0].quote}」`;
+  el.modernTranslation.textContent = `「${CASES[0].translation}」`;
+  el.passHolder.textContent = CASES[0].name;
+  el.passEra.textContent = CASES[0].era;
+  el.passportNo.textContent = CASES[0].code;
+  renderHUD();
+})();
+</script>
+</body>
+</html>

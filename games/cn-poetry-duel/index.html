@@ -1,0 +1,3770 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>水墨飞花令 · Poetry Duel</title>
+<style>
+  :root {
+    --paper-bg: #f3ede0;
+    --paper-light: #faf6ec;
+    --paper-deep: #e7decb;
+    --paper-border: #cfc2a8;
+    --ink-black: #1b1a17;
+    --ink-dark: #2f2d28;
+    --ink-mid: #5b564c;
+    --ink-light: #8d8679;
+    --ink-wash: rgba(34, 32, 28, 0.08);
+    --vermilion: #b83227;
+    --vermilion-bright: #d03e31;
+    --vermilion-soft: rgba(184, 50, 39, 0.12);
+    --jade: #36645d;
+    --jade-soft: rgba(54, 100, 93, 0.12);
+    --gold: #a97f36;
+    --gold-soft: rgba(169, 127, 54, 0.16);
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "PingFang SC", "SimSun", Georgia, serif;
+    --font-kai: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --shadow-paper: 0 10px 30px rgba(27, 26, 23, 0.10), 0 2px 8px rgba(27, 26, 23, 0.06);
+    --shadow-card: 0 12px 24px rgba(27, 26, 23, 0.14), 0 2px 6px rgba(27, 26, 23, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--paper-bg);
+    color: var(--ink-black);
+    font-family: var(--font-serif);
+    user-select: none;
+  }
+
+  /* Subtle Xuan-paper texture overlay via pure CSS radial/linear gradients */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    background-image:
+      radial-gradient(ellipse at 18% 12%, rgba(255, 252, 244, 0.65) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 85%, rgba(206, 193, 166, 0.35) 0%, transparent 60%),
+      repeating-linear-gradient(0deg, rgba(80, 68, 48, 0.015) 0px, rgba(80, 68, 48, 0.015) 1px, transparent 1px, transparent 4px),
+      repeating-linear-gradient(90deg, rgba(80, 68, 48, 0.012) 0px, rgba(80, 68, 48, 0.012) 1px, transparent 1px, transparent 5px);
+  }
+
+  /* Background landscape canvas & foreground VFX canvas */
+  #bgCanvas, #vfxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #bgCanvas { z-index: 0; }
+  #vfxCanvas { z-index: 40; }
+
+  /* App Shell */
+  .app-shell {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 10px 18px 14px;
+    gap: 10px;
+  }
+
+  /* ================= TOP HUD ================= */
+  .top-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 14px;
+    background: rgba(250, 246, 236, 0.86);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(180, 165, 138, 0.55);
+    border-radius: 12px;
+    box-shadow: 0 4px 16px rgba(27, 26, 23, 0.06);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--paper-border);
+    background: var(--paper-light);
+    color: var(--ink-dark);
+    text-decoration: none;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .back-link:hover {
+    background: var(--ink-black);
+    color: var(--paper-light);
+    border-color: var(--ink-black);
+  }
+
+  /* 5 Arena Keyword Pills */
+  .arena-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .arena-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(160, 146, 120, 0.45);
+    background: rgba(243, 237, 224, 0.7);
+    color: var(--ink-light);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    transition: all 0.28s ease;
+    position: relative;
+  }
+  .arena-pill .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+  }
+  .arena-pill.active {
+    background: var(--vermilion);
+    border-color: var(--vermilion);
+    color: #fffaf2;
+    box-shadow: 0 3px 10px rgba(184, 50, 39, 0.28);
+  }
+  .arena-pill.active .pill-dot {
+    background: #ffe9b8;
+    opacity: 1;
+  }
+  .arena-pill.cleared {
+    background: var(--jade-soft);
+    border-color: rgba(54, 100, 93, 0.45);
+    color: var(--jade);
+  }
+  .arena-pill.cleared .pill-dot {
+    background: var(--jade);
+    opacity: 1;
+  }
+
+  /* Rank Badge (Cinnabar / Gold Seal) */
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, rgba(169, 127, 54, 0.16), rgba(184, 50, 39, 0.12));
+    border: 1px solid rgba(169, 127, 54, 0.5);
+    color: #7c5617;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .rank-seal-mini {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 3px;
+    background: var(--vermilion);
+    color: #fff7eb;
+    font-size: 11px;
+    font-family: var(--font-kai);
+    line-height: 1;
+  }
+
+  /* Ink Hearts */
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: rgba(243, 237, 224, 0.75);
+    border: 1px solid rgba(180, 165, 138, 0.45);
+  }
+  .heart-icon {
+    width: 17px;
+    height: 17px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+  }
+  .heart-icon.lost {
+    opacity: 0.22;
+    transform: scale(0.82);
+    filter: grayscale(1);
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(243, 237, 224, 0.75);
+    border: 1px solid rgba(180, 165, 138, 0.45);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    white-space: nowrap;
+  }
+  .stat-chip.combo-hot {
+    background: var(--vermilion-soft);
+    border-color: rgba(184, 50, 39, 0.4);
+    color: var(--vermilion);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 31px;
+    padding: 0 9px;
+    border-radius: 8px;
+    border: 1px solid var(--paper-border);
+    background: var(--paper-light);
+    color: var(--ink-dark);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover {
+    border-color: var(--ink-dark);
+    background: #fffdf7;
+  }
+  .icon-btn.muted {
+    opacity: 0.55;
+    background: var(--paper-deep);
+  }
+
+  /* ================= MAIN STAGE ================= */
+  .stage-main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Upper Duel Row: Player | Central Scroll | Rival Poet */
+  .duel-row {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 185px minmax(0, 1fr) 225px;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  /* Side Combatant Panels */
+  .combatant-panel {
+    background: rgba(250, 246, 236, 0.80);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(186, 172, 146, 0.55);
+    border-radius: 14px;
+    padding: 12px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    box-shadow: var(--shadow-paper);
+    overflow: hidden;
+  }
+  .combatant-panel::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(169, 127, 54, 0.18);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .combatant-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    z-index: 2;
+  }
+  .combatant-name {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink-black);
+    letter-spacing: 1px;
+  }
+  .combatant-title {
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+  }
+  .cinnabar-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px 5px;
+    border: 1.5px solid var(--vermilion);
+    border-radius: 3px;
+    color: var(--vermilion);
+    background: rgba(184, 50, 39, 0.06);
+    font-family: var(--font-kai);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 1px;
+    flex-shrink: 0;
+  }
+  .cinnabar-seal.solid {
+    background: var(--vermilion);
+    color: #fff7eb;
+  }
+
+  .portrait-box {
+    width: 100%;
+    flex: 1;
+    min-height: 110px;
+    max-height: 185px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+  .portrait-box svg {
+    width: 100%;
+    height: 100%;
+    max-width: 160px;
+    max-height: 175px;
+    overflow: visible;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  }
+  .portrait-float {
+    animation: poetFloat 4.2s ease-in-out infinite;
+  }
+  @keyframes poetFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-4px); }
+  }
+  .rival-hit svg {
+    transform: translateX(12px) rotate(4deg) scale(0.95);
+    filter: drop-shadow(0 0 12px rgba(184, 50, 39, 0.45));
+  }
+  .player-attack svg {
+    transform: translateX(10px) scale(1.04);
+  }
+  .panel-shake {
+    animation: gentleShake 0.42s ease;
+  }
+  @keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  /* Rival Inspiration HP Bar */
+  .hp-section {
+    width: 100%;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .hp-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+    font-weight: 600;
+  }
+  .hp-bar-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(27, 26, 23, 0.12);
+    border: 1px solid rgba(27, 26, 23, 0.16);
+    overflow: hidden;
+    display: flex;
+    gap: 2px;
+    padding: 1px;
+  }
+  .hp-seg {
+    flex: 1;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #b83227, #d9563c);
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
+    transform-origin: left center;
+  }
+  .hp-seg.empty {
+    transform: scaleX(0);
+    opacity: 0.15;
+  }
+
+  .rival-quote {
+    width: 100%;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-mid);
+    font-family: var(--font-kai);
+    line-height: 1.35;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3px 6px;
+    background: rgba(243, 237, 224, 0.65);
+    border-radius: 7px;
+    z-index: 2;
+  }
+
+  /* Player Hint Button */
+  .hint-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(169, 127, 54, 0.55);
+    background: linear-gradient(180deg, #fbf6e9, #f0e4ca);
+    color: #6d4c14;
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(169, 127, 54, 0.15);
+    transition: all 0.2s ease;
+    z-index: 2;
+  }
+  .hint-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fffaf0, #ebd9b4);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(169, 127, 54, 0.24);
+  }
+  .hint-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .hint-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--gold);
+    color: #fffaf0;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  /* ================= CENTRAL SCROLL (中堂诗卷) ================= */
+  .scroll-wrapper {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  /* Wooden Scroll Rollers on Left & Right */
+  .scroll-roller {
+    width: 16px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    background: linear-gradient(90deg, #5d4026 0%, #8a643f 38%, #6d4d2f 75%, #462f1a 100%);
+    box-shadow: 0 8px 18px rgba(27, 26, 23, 0.22);
+    position: relative;
+    z-index: 3;
+  }
+  .scroll-roller::before, .scroll-roller::after {
+    content: "";
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #c9a66b, #e7cc94, #a78248);
+  }
+  .scroll-roller::before { top: -5px; }
+  .scroll-roller::after { bottom: -5px; }
+
+  .central-scroll {
+    flex: 1;
+    min-width: 0;
+    background: linear-gradient(180deg, #faf6ec 0%, #f4ede0 50%, #efe6d5 100%);
+    border-top: 2px solid #cbb998;
+    border-bottom: 2px solid #cbb998;
+    box-shadow: var(--shadow-paper), inset 0 0 36px rgba(154, 134, 98, 0.14);
+    padding: 14px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Inner brocade double-frame */
+  .central-scroll::before {
+    content: "";
+    position: absolute;
+    inset: 7px 10px;
+    border: 1px solid rgba(169, 127, 54, 0.26);
+    pointer-events: none;
+  }
+
+  .scroll-top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 2;
+  }
+  .arena-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .keyword-stamp {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 6px;
+    border-radius: 6px;
+    background: var(--vermilion);
+    color: #fff9f0;
+    font-family: var(--font-kai);
+    font-size: 18px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(184, 50, 39, 0.25);
+  }
+  .arena-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .arena-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink-black);
+    letter-spacing: 1px;
+  }
+  .arena-sub {
+    font-size: 12px;
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+  }
+
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .mode-badge.antiphonal {
+    background: rgba(27, 26, 23, 0.08);
+    color: var(--ink-dark);
+    border: 1px solid rgba(27, 26, 23, 0.18);
+  }
+  .mode-badge.painting {
+    background: var(--jade-soft);
+    color: var(--jade);
+    border: 1px solid rgba(54, 100, 93, 0.35);
+  }
+  .mode-badge.feihua {
+    background: var(--vermilion-soft);
+    color: var(--vermilion);
+    border: 1px solid rgba(184, 50, 39, 0.35);
+  }
+
+  /* Central Challenge Content Area */
+  .scroll-center-content {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 6px 8px;
+    z-index: 2;
+    text-align: center;
+  }
+
+  .prompt-instruction {
+    font-size: 13.5px;
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+
+  .prompt-verse {
+    font-family: var(--font-kai);
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 700;
+    color: var(--ink-black);
+    letter-spacing: 4px;
+    line-height: 1.35;
+    padding: 10px 24px;
+    position: relative;
+  }
+  .prompt-verse::before, .prompt-verse::after {
+    content: "";
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(169, 127, 54, 0.55), transparent);
+  }
+  .prompt-verse::before { top: 0; }
+  .prompt-verse::after { bottom: 0; }
+
+  .kw-hl {
+    color: var(--vermilion);
+    font-weight: 800;
+  }
+
+  /* Custom Ink Painting Frame for 看画猜诗 */
+  .ink-painting-frame {
+    width: 100%;
+    max-width: 440px;
+    height: 152px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(138, 120, 90, 0.55);
+    background: linear-gradient(180deg, #f7f2e7 0%, #ede4d1 100%);
+    box-shadow: inset 0 0 24px rgba(34, 32, 28, 0.08), 0 4px 12px rgba(27, 26, 23, 0.08);
+    overflow: hidden;
+    position: relative;
+  }
+  .ink-painting-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .painting-caption {
+    font-size: 13.5px;
+    color: var(--ink-dark);
+    font-family: var(--font-serif);
+    letter-spacing: 0.6px;
+  }
+
+  /* Hint Clue Strip */
+  .hint-clue-strip {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(169, 127, 54, 0.14);
+    border: 1px solid rgba(169, 127, 54, 0.4);
+    color: #6b4b12;
+    font-size: 12.5px;
+    font-family: var(--font-sans);
+    font-weight: 600;
+    animation: fadeSlideUp 0.3s ease;
+  }
+  .hint-clue-strip.visible { display: inline-flex; }
+
+  /* Wrong Feedback Toast inside scroll */
+  .wrong-toast {
+    display: none;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--vermilion-soft);
+    border: 1px solid rgba(184, 50, 39, 0.35);
+    color: var(--vermilion);
+    font-size: 12.5px;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    animation: fadeSlideUp 0.25s ease;
+  }
+  .wrong-toast.visible { display: inline-flex; }
+
+  /* Poetic Appreciation Panel (shown on correct answer) */
+  .appreciation-panel {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .apprec-couplet {
+    font-family: var(--font-kai);
+    font-size: clamp(22px, 2.5vw, 31px);
+    font-weight: 700;
+    color: var(--ink-black);
+    letter-spacing: 2.5px;
+    line-height: 1.35;
+  }
+  .apprec-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--jade);
+    font-weight: 700;
+  }
+  .apprec-meaning {
+    max-width: 560px;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--ink-dark);
+    font-family: var(--font-sans);
+    background: rgba(255, 252, 245, 0.78);
+    border: 1px solid rgba(180, 165, 138, 0.45);
+    border-radius: 10px;
+    padding: 8px 14px;
+  }
+  .apprec-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .recite-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid rgba(54, 100, 93, 0.45);
+    background: var(--paper-light);
+    color: var(--jade);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .recite-pill-btn:hover {
+    background: var(--jade);
+    color: #fffdf8;
+  }
+  .next-round-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 22px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, var(--vermilion), #972219);
+    color: #fff9f0;
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 5px 16px rgba(184, 50, 39, 0.30);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .next-round-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 20px rgba(184, 50, 39, 0.38);
+  }
+
+  /* Scroll Footer Progress Dots */
+  .scroll-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-light);
+    font-family: var(--font-sans);
+    z-index: 2;
+  }
+  .round-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .round-dot {
+    width: 24px;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(27, 26, 23, 0.14);
+    transition: all 0.3s ease;
+  }
+  .round-dot.done { background: var(--jade); }
+  .round-dot.current { background: var(--vermilion); width: 34px; }
+
+  /* ================= FANNED XUAN-PAPER HAND (宣纸诗笺) ================= */
+  .hand-section {
+    flex-shrink: 0;
+    height: 222px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 8px 10px 4px;
+    position: relative;
+  }
+
+  .poem-hand {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 1080px;
+    perspective: 1100px;
+  }
+
+  .poem-slip {
+    position: relative;
+    flex: 1;
+    max-width: 242px;
+    min-width: 170px;
+    height: 196px;
+    padding: 14px 14px 12px;
+    border-radius: 10px;
+    border: 1.5px solid #cabba0;
+    background:
+      linear-gradient(180deg, rgba(255, 253, 247, 0.96) 0%, rgba(244, 236, 220, 0.96) 100%);
+    box-shadow: var(--shadow-card);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    text-align: center;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease,
+                border-color 0.25s ease,
+                opacity 0.3s ease;
+    transform: rotate(var(--fan-angle, 0deg)) translateY(var(--fan-y, 0px));
+    transform-origin: bottom center;
+    overflow: hidden;
+  }
+
+  /* Traditional vertical ruling lines (乌丝栏) subtly printed on Xuan-paper slip */
+  .poem-slip::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1px solid rgba(169, 127, 54, 0.25);
+    border-radius: 6px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 34px,
+      rgba(169, 127, 54, 0.08) 34px,
+      rgba(169, 127, 54, 0.08) 35px
+    );
+    pointer-events: none;
+  }
+
+  /* Corner flourish top bar */
+  .slip-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 2;
+  }
+  .slip-index {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 4px;
+    border: 1px solid rgba(184, 50, 39, 0.45);
+    color: var(--vermilion);
+    background: rgba(184, 50, 39, 0.06);
+    font-family: var(--font-kai);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .slip-keyhint {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--ink-light);
+    font-weight: 600;
+  }
+
+  .slip-text {
+    z-index: 2;
+    font-family: var(--font-kai);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-black);
+    line-height: 1.48;
+    letter-spacing: 1.5px;
+    padding: 4px 6px;
+    word-break: keep-all;
+  }
+  .slip-text.long-verse {
+    font-size: 17px;
+    letter-spacing: 0.8px;
+    line-height: 1.5;
+  }
+
+  .slip-bottom {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    z-index: 2;
+    font-size: 11px;
+    color: var(--ink-light);
+    font-family: var(--font-serif);
+  }
+  .slip-bottom-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(169, 127, 54, 0.4), transparent);
+  }
+
+  /* Fan angles for 4 cards */
+  .poem-slip:nth-child(1) { --fan-angle: -4.2deg; --fan-y: 12px; }
+  .poem-slip:nth-child(2) { --fan-angle: -1.4deg; --fan-y: 2px; }
+  .poem-slip:nth-child(3) { --fan-angle: 1.4deg; --fan-y: 2px; }
+  .poem-slip:nth-child(4) { --fan-angle: 4.2deg; --fan-y: 12px; }
+
+  .poem-slip:hover:not(:disabled) {
+    transform: rotate(0deg) translateY(-16px) scale(1.03);
+    border-color: var(--vermilion);
+    box-shadow: 0 20px 36px rgba(27, 26, 23, 0.2), 0 0 0 2px rgba(184, 50, 39, 0.16);
+    z-index: 15;
+  }
+  .poem-slip:active:not(:disabled) {
+    transform: rotate(0deg) translateY(-10px) scale(0.99);
+  }
+
+  .poem-slip.eliminated {
+    opacity: 0.26;
+    pointer-events: none;
+    filter: grayscale(0.75);
+    transform: rotate(var(--fan-angle, 0deg)) translateY(16px) scale(0.94);
+  }
+  .poem-slip.eliminated::after {
+    content: "略";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-kai);
+    font-size: 46px;
+    color: rgba(27, 26, 23, 0.25);
+    pointer-events: none;
+  }
+
+  .poem-slip.wrong-pick {
+    opacity: 0.42;
+    pointer-events: none;
+    border-color: rgba(184, 50, 39, 0.5);
+    background: linear-gradient(180deg, #f8ece8, #ecd8d2);
+    animation: gentleShake 0.38s ease;
+  }
+
+  .poem-slip.correct-pick {
+    transform: rotate(0deg) translateY(-18px) scale(1.04);
+    border-color: var(--vermilion);
+    background: linear-gradient(180deg, #fffcf4, #f9ecd6);
+    box-shadow: 0 18px 34px rgba(184, 50, 39, 0.25), 0 0 0 2px rgba(184, 50, 39, 0.35);
+    z-index: 12;
+  }
+  .poem-slip.correct-pick::after {
+    content: "妙";
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border: 2px solid var(--vermilion);
+    border-radius: 4px;
+    color: var(--vermilion);
+    background: rgba(255, 248, 236, 0.9);
+    font-family: var(--font-kai);
+    font-size: 16px;
+    font-weight: 800;
+    transform: rotate(-8deg);
+    animation: stampPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes stampPop {
+    0% { transform: scale(2.1) rotate(-20deg); opacity: 0; }
+    100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+  }
+
+  .poem-slip.dimmed {
+    opacity: 0.36;
+    pointer-events: none;
+  }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= RANK-UP BANNER ================= */
+  .rank-toast {
+    position: fixed;
+    top: 72px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #25221e, #3d352c);
+    border: 1.5px solid #d9b166;
+    color: #fff6e5;
+    box-shadow: 0 14px 32px rgba(27, 26, 23, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .rank-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .rank-toast .toast-seal {
+    padding: 2px 7px;
+    border-radius: 4px;
+    background: var(--vermilion);
+    color: #fffaf2;
+    font-family: var(--font-kai);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  /* ================= OVERLAYS (Start / Victory / Codex / Game Over) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(28, 25, 21, 0.56);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    transition: opacity 0.35s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scroll-modal {
+    width: 100%;
+    max-width: 780px;
+    max-height: 90dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #fbf7ee 0%, #f1e8d6 100%);
+    border: 2px solid #c8b694;
+    border-radius: 18px;
+    box-shadow: 0 28px 64px rgba(18, 16, 13, 0.42), inset 0 0 42px rgba(154, 134, 98, 0.16);
+    padding: 26px 32px 28px;
+    position: relative;
+    text-align: center;
+  }
+  .scroll-modal.wide {
+    max-width: 960px;
+  }
+  .scroll-modal::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(169, 127, 54, 0.3);
+    border-radius: 12px;
+    pointer-events: none;
+  }
+
+  .modal-crest {
+    width: 100%;
+    max-width: 520px;
+    height: 112px;
+    margin: 0 auto 8px;
+  }
+  .modal-crest svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .title-lockup {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .game-title-main {
+    font-family: var(--font-kai);
+    font-size: clamp(32px, 4.2vw, 46px);
+    font-weight: 800;
+    color: var(--ink-black);
+    letter-spacing: 6px;
+  }
+  .title-seal-big {
+    writing-mode: vertical-rl;
+    padding: 5px 5px;
+    border-radius: 4px;
+    background: var(--vermilion);
+    color: #fff8ee;
+    font-family: var(--font-kai);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    box-shadow: 0 3px 10px rgba(184, 50, 39, 0.32);
+  }
+  .game-subtitle {
+    font-size: 15px;
+    color: var(--ink-mid);
+    letter-spacing: 2px;
+    margin-bottom: 18px;
+  }
+
+  .start-arenas-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 0 auto 20px;
+    max-width: 680px;
+  }
+  .start-arena-card {
+    background: rgba(255, 252, 245, 0.78);
+    border: 1px solid rgba(180, 165, 138, 0.55);
+    border-radius: 11px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .start-arena-kw {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--vermilion-soft);
+    border: 1px solid rgba(184, 50, 39, 0.32);
+    color: var(--vermilion);
+    font-family: var(--font-kai);
+    font-size: 19px;
+    font-weight: 800;
+  }
+  .start-arena-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink-black);
+  }
+  .start-arena-poet {
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+  }
+
+  .rules-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    color: var(--ink-dark);
+  }
+  .rules-strip span {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(27, 26, 23, 0.06);
+  }
+
+  /* Static, poised primary CTA button (no bouncing!) */
+  .primary-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 38px;
+    border-radius: 999px;
+    border: 1.5px solid #e2be79;
+    background: linear-gradient(135deg, #c1372b 0%, #962219 100%);
+    color: #fffaf1;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(164, 38, 28, 0.34);
+    transition: background 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .primary-cta:hover {
+    background: linear-gradient(135deg, #cf3f32 0%, #a5281e 100%);
+    box-shadow: 0 12px 30px rgba(164, 38, 28, 0.42);
+  }
+  .primary-cta:active {
+    transform: scale(0.98);
+  }
+
+  .secondary-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1px solid var(--paper-border);
+    background: var(--paper-light);
+    color: var(--ink-dark);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .secondary-cta:hover {
+    border-color: var(--ink-black);
+    background: #fffdf8;
+  }
+
+  /* Victory & Codex Styles */
+  .summary-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin: 16px 0 18px;
+  }
+  .metric-box {
+    background: rgba(255, 252, 245, 0.85);
+    border: 1px solid rgba(180, 165, 138, 0.55);
+    border-radius: 11px;
+    padding: 10px 8px;
+  }
+  .metric-label {
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    color: var(--ink-mid);
+    margin-bottom: 3px;
+  }
+  .metric-value {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ink-black);
+  }
+  .metric-value.vermilion { color: var(--vermilion); }
+
+  .codex-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 10px 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(180, 165, 138, 0.45);
+  }
+  .codex-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink-black);
+    letter-spacing: 2px;
+  }
+  .codex-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .codex-filter-btn {
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: 1px solid rgba(180, 165, 138, 0.55);
+    background: var(--paper-light);
+    color: var(--ink-mid);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .codex-filter-btn.active {
+    background: var(--vermilion);
+    border-color: var(--vermilion);
+    color: #fffaf2;
+  }
+
+  .codex-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 11px;
+    text-align: left;
+    margin-bottom: 18px;
+  }
+  .codex-card {
+    background: rgba(255, 253, 248, 0.9);
+    border: 1px solid rgba(180, 165, 138, 0.55);
+    border-radius: 11px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: relative;
+  }
+  .codex-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .codex-card-source {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: var(--jade);
+    font-weight: 700;
+  }
+  .codex-kw-tag {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--vermilion-soft);
+    color: var(--vermilion);
+    font-family: var(--font-kai);
+    font-size: 12px;
+    font-weight: 800;
+  }
+  .codex-couplet {
+    font-family: var(--font-kai);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink-black);
+    letter-spacing: 1px;
+    line-height: 1.4;
+  }
+  .codex-meaning {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+  .codex-recite-btn {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid rgba(54, 100, 93, 0.4);
+    background: var(--paper-light);
+    color: var(--jade);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .codex-recite-btn:hover {
+    background: var(--jade);
+    color: #fff;
+  }
+  .codex-empty {
+    grid-column: 1 / -1;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--ink-light);
+    font-size: 14px;
+  }
+
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+  }
+
+  .close-modal-x {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--paper-border);
+    background: var(--paper-light);
+    color: var(--ink-dark);
+    font-size: 18px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    z-index: 5;
+  }
+  .close-modal-x:hover {
+    background: var(--ink-black);
+    color: #fff;
+  }
+  .close-modal-x.hidden {
+    display: none;
+  }
+
+  /* Arena Transition Banner */
+  .arena-intro-banner {
+    position: fixed;
+    inset: 0;
+    z-index: 52;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    background: rgba(243, 237, 224, 0.55);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .arena-intro-banner.show { opacity: 1; }
+  .arena-intro-card {
+    padding: 20px 44px;
+    border-radius: 14px;
+    background: rgba(250, 246, 236, 0.96);
+    border: 2px solid #c8b694;
+    box-shadow: 0 20px 50px rgba(27, 26, 23, 0.22);
+    text-align: center;
+  }
+  .arena-intro-kw {
+    font-family: var(--font-kai);
+    font-size: 42px;
+    color: var(--vermilion);
+    font-weight: 800;
+    letter-spacing: 6px;
+  }
+  .arena-intro-sub {
+    font-size: 16px;
+    color: var(--ink-dark);
+    letter-spacing: 3px;
+    margin-top: 4px;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1080px) {
+    .duel-row {
+      grid-template-columns: 155px minmax(0, 1fr) 185px;
+      gap: 10px;
+    }
+    .poem-slip {
+      min-width: 140px;
+      height: 184px;
+    }
+    .slip-text { font-size: 18px; }
+    .slip-text.long-verse { font-size: 15.5px; }
+  }
+
+  @media (max-width: 820px) {
+    html, body {
+      overflow-y: auto;
+      height: auto;
+      min-height: 100dvh;
+    }
+    .app-shell {
+      height: auto;
+      min-height: 100dvh;
+      padding: 8px 10px 18px;
+      gap: 8px;
+    }
+    .top-hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .hud-center {
+      order: 3;
+      width: 100%;
+      justify-content: center;
+    }
+    .duel-row {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto auto;
+      gap: 8px;
+    }
+    .scroll-wrapper {
+      grid-column: 1 / -1;
+      order: 2;
+      min-height: 250px;
+    }
+    .player-panel { order: 1; }
+    .rival-panel { order: 1; }
+    .combatant-panel {
+      padding: 9px 10px;
+    }
+    .portrait-box {
+      min-height: 78px;
+      max-height: 92px;
+    }
+    .rival-quote { display: none; }
+    .hand-section {
+      height: auto;
+      padding: 6px 0;
+    }
+    .poem-hand {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .poem-slip,
+    .poem-slip:nth-child(n) {
+      --fan-angle: 0deg;
+      --fan-y: 0px;
+      max-width: none;
+      min-width: 0;
+      height: 132px;
+      padding: 10px 10px 9px;
+      transform: none;
+    }
+    .poem-slip:hover:not(:disabled) {
+      transform: translateY(-4px);
+    }
+    .slip-text { font-size: 16.5px; }
+    .slip-text.long-verse { font-size: 14.5px; }
+    .start-arenas-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .summary-metrics {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .codex-grid {
+      grid-template-columns: 1fr;
+    }
+    .scroll-modal {
+      padding: 20px 16px 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<canvas id="vfxCanvas"></canvas>
+
+<!-- Rank Up Floating Seal Toast -->
+<div class="rank-toast" id="rankToast">
+  <span class="toast-seal">晋升</span>
+  <span id="rankToastText">文名渐起，晋升为「秀才」！</span>
+</div>
+
+<!-- Arena Transition Banner -->
+<div class="arena-intro-banner" id="arenaIntroBanner">
+  <div class="arena-intro-card">
+    <div class="arena-intro-kw" id="arenaIntroKw">月令</div>
+    <div class="arena-intro-sub" id="arenaIntroSub">对月独酌 · 李白擂台</div>
+  </div>
+</div>
+
+<!-- Main App Shell -->
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <a class="back-link" href="../../index.html">← 返回大厅</a>
+      <div class="rank-badge" id="rankBadge" title="当前功名品阶">
+        <span class="rank-seal-mini">品</span>
+        <span id="rankName">童生</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="arena-pills" id="arenaPills"></div>
+    </div>
+
+    <div class="hud-right">
+      <div class="hearts-wrap" id="heartsWrap" title="墨心生命"></div>
+      <div class="stat-chip" id="comboChip">连击 ×<span id="comboVal">0</span></div>
+      <div class="stat-chip">诗分 <span id="scoreVal">0</span></div>
+      <button class="icon-btn" id="soundToggleBtn" title="开关古筝音效">🪕 古筝</button>
+      <button class="icon-btn" id="reciteToggleBtn" title="开关诗句朗诵">🔊 朗诵</button>
+      <button class="icon-btn" id="openCodexBtn" title="查看已解锁诗词图鉴">📖 图鉴</button>
+    </div>
+  </header>
+
+  <!-- Main Stage -->
+  <main class="stage-main">
+    <!-- Upper Duel Row -->
+    <section class="duel-row">
+      <!-- Left: Player Scholar -->
+      <aside class="combatant-panel player-panel" id="playerPanel">
+        <div class="combatant-header">
+          <div>
+            <div class="combatant-name">执笔书生</div>
+            <div class="combatant-title" id="playerRankSub">初登诗坛 · 童生</div>
+          </div>
+          <span class="cinnabar-seal" id="playerSeal">童生</span>
+        </div>
+
+        <div class="portrait-box" id="playerPortraitBox"></div>
+
+        <button class="hint-btn" id="hintBtn">
+          <span>📜 诗意提示</span>
+          <span class="hint-count" id="hintCount">3</span>
+        </button>
+      </aside>
+
+      <!-- Center: Xuan-Paper Scroll -->
+      <div class="scroll-wrapper">
+        <div class="scroll-roller"></div>
+        <div class="central-scroll" id="centralScroll">
+          <div class="scroll-top-bar">
+            <div class="arena-banner">
+              <div class="keyword-stamp" id="scrollKwStamp">月</div>
+              <div class="arena-meta">
+                <div class="arena-title" id="scrollArenaTitle">月令 · 对月独酌</div>
+                <div class="arena-sub" id="scrollRoundSub">第一擂台 · 第 1 / 3 回合（总第 1 / 15 题）</div>
+              </div>
+            </div>
+            <div class="mode-badge antiphonal" id="modeBadge">对句飞花</div>
+          </div>
+
+          <div class="scroll-center-content" id="scrollCenter"></div>
+
+          <div class="scroll-footer">
+            <span id="scrollFooterHint">择一宣纸诗笺出招（快捷键 1–4，提示 H）</span>
+            <div class="round-dots" id="roundDots"></div>
+          </div>
+        </div>
+        <div class="scroll-roller"></div>
+      </div>
+
+      <!-- Right: Rival Ink Poet -->
+      <aside class="combatant-panel rival-panel" id="rivalPanel">
+        <div class="combatant-header">
+          <div>
+            <div class="combatant-name" id="rivalName">李白</div>
+            <div class="combatant-title" id="rivalTitle">盛唐 · 诗仙</div>
+          </div>
+          <span class="cinnabar-seal solid" id="rivalSeal">诗仙</span>
+        </div>
+
+        <div class="portrait-box" id="rivalPortraitBox"></div>
+
+        <div class="rival-quote" id="rivalQuote">「举杯邀明月，谁敢与我对诗三巡？」</div>
+
+        <div class="hp-section">
+          <div class="hp-meta">
+            <span>擂主诗兴</span>
+            <span id="rivalHpText">3 / 3</span>
+          </div>
+          <div class="hp-bar-track" id="rivalHpBar">
+            <div class="hp-seg"></div>
+            <div class="hp-seg"></div>
+            <div class="hp-seg"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Bottom: Fanned Xuan-Paper Poem Slips -->
+    <section class="hand-section">
+      <div class="poem-hand" id="poemHand"></div>
+    </section>
+  </main>
+</div>
+
+<!-- ================= START OVERLAY ================= -->
+<div class="overlay" id="startOverlay">
+  <div class="scroll-modal">
+    <div class="modal-crest">
+      <svg viewBox="0 0 520 112" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="crestMtn1" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3c3a35" stop-opacity="0.52"/>
+            <stop offset="100%" stop-color="#f3ede0" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="crestMtn2" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#1f1e1a" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#f3ede0" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="crestSun" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#d44b3c" stop-opacity="0.88"/>
+            <stop offset="72%" stop-color="#b83227" stop-opacity="0.72"/>
+            <stop offset="100%" stop-color="#b83227" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="355" cy="36" r="24" fill="url(#crestSun)"/>
+        <path d="M18 106 Q92 48 164 78 T310 52 T442 74 L506 106 Z" fill="url(#crestMtn1)"/>
+        <path d="M0 110 Q74 72 138 90 T268 62 T388 86 T520 74 L520 112 L0 112 Z" fill="url(#crestMtn2)"/>
+        <!-- Delicate flying ink swallows -->
+        <path d="M196 34 Q202 28 208 33 Q214 28 220 34" stroke="#2c2a26" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        <path d="M234 24 Q238 20 243 24 Q248 20 252 24" stroke="#2c2a26" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+        <path d="M120 46 Q125 42 130 46 Q135 42 140 46" stroke="#4f4c45" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+        <!-- Misty cloud stroke -->
+        <path d="M88 88 Q160 80 230 88 T378 86" stroke="#fbf7ee" stroke-width="4" stroke-linecap="round" opacity="0.65" fill="none"/>
+      </svg>
+    </div>
+
+    <div class="title-lockup">
+      <h1 class="game-title-main">水墨飞花令</h1>
+      <span class="title-seal-big">诗剑风雅</span>
+    </div>
+    <p class="game-subtitle">五令十五关 · 对句飞花与看画猜诗 · 古筝声里晋诗仙</p>
+
+    <div class="start-arenas-grid">
+      <div class="start-arena-card">
+        <div class="start-arena-kw">月</div>
+        <div class="start-arena-name">月令</div>
+        <div class="start-arena-poet">李白擂台</div>
+      </div>
+      <div class="start-arena-card">
+        <div class="start-arena-kw">花</div>
+        <div class="start-arena-name">花令</div>
+        <div class="start-arena-poet">李清照擂台</div>
+      </div>
+      <div class="start-arena-card">
+        <div class="start-arena-kw">春</div>
+        <div class="start-arena-name">春令</div>
+        <div class="start-arena-poet">杜甫擂台</div>
+      </div>
+      <div class="start-arena-card">
+        <div class="start-arena-kw">风</div>
+        <div class="start-arena-name">风令</div>
+        <div class="start-arena-poet">苏轼擂台</div>
+      </div>
+      <div class="start-arena-card">
+        <div class="start-arena-kw" style="font-size:15px;">山水</div>
+        <div class="start-arena-name">山水令</div>
+        <div class="start-arena-poet">王维擂台</div>
+      </div>
+    </div>
+
+    <div class="rules-strip">
+      <span>⚔️ 执宣纸诗笺出招，墨剑破敌</span>
+      <span>🖼️ 融合「对句飞花」与「看画猜诗」</span>
+      <span>📜 3 次诗意提示 · 4 颗墨心护体</span>
+      <span>🏆 晋升：童生 → 状元 → 诗仙</span>
+    </div>
+
+    <div class="modal-actions">
+      <button class="primary-cta" id="startGameBtn">执笔登台 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= VICTORY / GAMEOVER / CODEX MODAL ================= -->
+<div class="overlay hidden" id="resultOverlay">
+  <div class="scroll-modal wide">
+    <button class="close-modal-x hidden" id="closeResultBtn" title="返回对决">×</button>
+
+    <div class="title-lockup" style="margin-top:4px;">
+      <h2 class="game-title-main" id="resultHeading" style="font-size:clamp(26px,3.4vw,38px);">金榜题名 · 诗冠群芳</h2>
+      <span class="title-seal-big" id="resultRankSeal">诗仙</span>
+    </div>
+    <p class="game-subtitle" id="resultSub" style="margin-bottom:10px;">五位先贤尽皆折服，满卷风雅已入诗囊</p>
+
+    <div class="summary-metrics" id="summaryMetrics">
+      <div class="metric-box">
+        <div class="metric-label">最终品阶</div>
+        <div class="metric-value vermilion" id="resRank">诗仙</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">总诗分</div>
+        <div class="metric-value" id="resScore">0</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">最高连击</div>
+        <div class="metric-value" id="resCombo">0</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">已收录名句</div>
+        <div class="metric-value" id="resUnlocked">0 / 15</div>
+      </div>
+    </div>
+
+    <div class="codex-header">
+      <div class="codex-title">📜 诗词图鉴</div>
+      <div class="codex-filters" id="codexFilters"></div>
+    </div>
+
+    <div class="codex-grid" id="codexGrid"></div>
+
+    <div class="modal-actions" id="resultActions">
+      <button class="primary-cta" id="replayBtn">再赴诗会 ▶</button>
+      <a class="secondary-cta" href="../../index.html">← 返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. SCHOLAR RANKS & 5-ARENA / 15-ROUND CLASSICAL POETRY DATA
+   * ===================================================================== */
+  const RANKS = [
+    { name: '童生', minScore: 0,    desc: '初登诗坛' },
+    { name: '秀才', minScore: 150,  desc: '笔下生花' },
+    { name: '举人', minScore: 360,  desc: '才情初显' },
+    { name: '进士', minScore: 620,  desc: '文采斐然' },
+    { name: '探花', minScore: 950,  desc: '风流倜傥' },
+    { name: '榜眼', minScore: 1320, desc: '气吞山河' },
+    { name: '状元', minScore: 1750, desc: '独占鳌头' },
+    { name: '诗仙', minScore: 2250, desc: '名垂千古' }
+  ];
+
+  const ARENAS = [
+    {
+      id: 'moon',
+      keyword: '月',
+      keywords: ['月'],
+      pillLabel: '月',
+      title: '月令 · 对月独酌',
+      poet: '李白',
+      poetDynasty: '盛唐 · 诗仙',
+      poetSeal: '诗仙',
+      themeMood: 'moon',
+      introQuote: '「举杯邀明月，谁敢与我对诗三巡？」',
+      hitQuotes: ['「好一句清辉绝唱！」', '「痛快！竟接住我这招月令！」', '「妙哉！阁下深得明月三昧！」'],
+      missQuote: '「哈哈，月色迷人眼，再斟酌一番！」',
+      rounds: [
+        {
+          id: 'm1',
+          type: 'antiphonal',
+          modeLabel: '对句飞花',
+          instruction: '李白举杯吟出上句，请出下句诗笺应战：',
+          prompt: '「举头望明月」',
+          answer: '低头思故乡',
+          decoys: ['把酒问青天', '明月照我还', '对影成三人'],
+          fullCouplet: '举头望明月，低头思故乡。',
+          poemTitle: '《静夜思》',
+          dynasty: '唐',
+          author: '李白',
+          clue: '盛唐“诗仙”李白最广为传诵的思乡五绝',
+          meaning: '抬头仰望窗外皎洁的明月，低头不禁涌起对故乡的深切思念。语言质朴天成，短短十字道尽游子心声。'
+        },
+        {
+          id: 'm2',
+          type: 'painting',
+          modeLabel: '看画猜诗',
+          sceneId: 'moon_sea',
+          instruction: '观画猜诗 · 请选出最契合此水墨意境的含【月】名句：',
+          caption: '沧海波涛涌起，一轮明月破雾而出，照彻天涯',
+          answer: '海上生明月，天涯共此时',
+          decoys: [
+            '小时不识月，呼作白玉盘',
+            '月落乌啼霜满天，江枫渔火对愁眠',
+            '秦时明月汉时关，万里长征人未还'
+          ],
+          fullCouplet: '海上生明月，天涯共此时。',
+          poemTitle: '《望月怀远》',
+          dynasty: '唐',
+          author: '张九龄',
+          clue: '盛唐名相张九龄《望月怀远》开篇千古名句',
+          meaning: '辽阔无垠的大海上升起一轮明月，远隔天涯的亲人此刻正与我共赏这片清辉。气象雄浑，情意绵长。'
+        },
+        {
+          id: 'm3',
+          type: 'feihua',
+          modeLabel: '飞花压轴',
+          instruction: '李白飞花令压轴出题：白露夜思乡，请接含【月】字下句！',
+          prompt: '「露从今夜白」',
+          answer: '月是故乡明',
+          decoys: ['月出惊山鸟', '月照花林皆似霰', '清风明月本无价'],
+          fullCouplet: '露从今夜白，月是故乡明。',
+          poemTitle: '《月夜忆舍弟》',
+          dynasty: '唐',
+          author: '杜甫',
+          clue: '唐代杜甫于白露节气怀念离散诸弟所作',
+          meaning: '从今夜起进入白露节气，霜露渐浓；看来看去，还是故乡的月亮最为明亮。以主观情思写月，感人至深。'
+        }
+      ]
+    },
+    {
+      id: 'flower',
+      keyword: '花',
+      keywords: ['花'],
+      pillLabel: '花',
+      title: '花令 · 落英缤纷',
+      poet: '李清照',
+      poetDynasty: '宋代 · 易安居士',
+      poetSeal: '易安',
+      themeMood: 'flower',
+      introQuote: '「落花人独立，请君共续芳菲花令。」',
+      hitQuotes: ['「词心玲珑，果真不凡！」', '「花影入诗，妙手天成！」', '「清雅绝伦，易安佩服！」'],
+      missQuote: '「惜花须细品，此句尚差一分意趣。」',
+      rounds: [
+        {
+          id: 'f1',
+          type: 'antiphonal',
+          modeLabel: '对句飞花',
+          instruction: '李清照轻摇团扇吟出上句，请接含【花】字下句：',
+          prompt: '「夜来风雨声」',
+          answer: '花落知多少',
+          decoys: ['桃花依旧笑春风', '无可奈何花落去', '人面不知何处去'],
+          fullCouplet: '夜来风雨声，花落知多少。',
+          poemTitle: '《春晓》',
+          dynasty: '唐',
+          author: '孟浩然',
+          clue: '盛唐山水田园诗人孟浩然《春晓》收尾名句',
+          meaning: '想起昨夜淅沥的风雨声，不知院中吹落了多少娇艳的春花。淡墨轻描，满含惜春之情。'
+        },
+        {
+          id: 'f2',
+          type: 'painting',
+          modeLabel: '看画猜诗',
+          sceneId: 'peach_ducks',
+          instruction: '观画猜诗 · 请选出最契合画中春景的含【花】名句：',
+          caption: '翠竹掩映红桃两三枝，春江微澜，墨鸭悠然戏水',
+          answer: '竹外桃花三两枝，春江水暖鸭先知',
+          decoys: [
+            '接天莲叶无穷碧，映日荷花别样红',
+            '乱花渐欲迷人眼，浅草才能没马蹄',
+            '人间四月芳菲尽，山寺桃花始盛开'
+          ],
+          fullCouplet: '竹外桃花三两枝，春江水暖鸭先知。',
+          poemTitle: '《惠崇春江晚景》',
+          dynasty: '宋',
+          author: '苏轼',
+          clue: '北宋苏轼为画僧惠崇所题的春江题画诗',
+          meaning: '竹林外两三枝桃花初绽，鸭子在水中嬉戏，最先感知到早春江水的回暖。化静为动，充满生机与理趣。'
+        },
+        {
+          id: 'f3',
+          type: 'feihua',
+          modeLabel: '飞花压轴',
+          instruction: '花令压轴对仗！请接「感时花溅泪」之工整下句：',
+          prompt: '「感时花溅泪」',
+          answer: '恨别鸟惊心',
+          decoys: ['似曾相识燕归来', '落花时节又逢君', '花重锦官城'],
+          fullCouplet: '感时花溅泪，恨别鸟惊心。',
+          poemTitle: '《春望》',
+          dynasty: '唐',
+          author: '杜甫',
+          clue: '唐代杜甫于安史之乱陷落长安时所作《春望》',
+          meaning: '感伤时局动荡，见春花亦不禁落泪；痛恨亲人离散，闻鸟鸣也徒增惊心。移情于景，沉郁顿挫。'
+        }
+      ]
+    },
+    {
+      id: 'spring',
+      keyword: '春',
+      keywords: ['春'],
+      pillLabel: '春',
+      title: '春令 · 草长莺飞',
+      poet: '杜甫',
+      poetDynasty: '盛唐 · 诗圣',
+      poetSeal: '诗圣',
+      themeMood: 'spring',
+      introQuote: '「好雨润万物，请以春令名句见高下。」',
+      hitQuotes: ['「笔力千钧，生机勃勃！」', '「好诗！春意已满画卷！」', '「沉雄清丽，不负诗圣擂台！」'],
+      missQuote: '「诗句须合时令意脉，不妨再思。」',
+      rounds: [
+        {
+          id: 's1',
+          type: 'antiphonal',
+          modeLabel: '对句飞花',
+          instruction: '杜甫展卷发问，请接含【春】字之昂扬下句：',
+          prompt: '「野火烧不尽」',
+          answer: '春风吹又生',
+          decoys: ['春来江水绿如蓝', '春色满园关不住', '春江水暖鸭先知'],
+          fullCouplet: '野火烧不尽，春风吹又生。',
+          poemTitle: '《赋得古原草送别》',
+          dynasty: '唐',
+          author: '白居易',
+          clue: '中唐白居易少年成名之作，赞颂原上春草生命力',
+          meaning: '无情的野火无法将春草彻底烧尽，只要春风一吹，它便再度蓬勃生长。简练有力，象征不屈生机。'
+        },
+        {
+          id: 's2',
+          type: 'painting',
+          modeLabel: '看画猜诗',
+          sceneId: 'spring_ferry',
+          instruction: '观画猜诗 · 请选出最契合此烟雨渡口画卷的含【春】名句：',
+          caption: '暮色烟雨春潮渐急，荒寂野渡唯有空舟横泊水面',
+          answer: '春潮带雨晚来急，野渡无人舟自横',
+          decoys: [
+            '春眠不觉晓，处处闻啼鸟',
+            '等闲识得东风面，万紫千红总是春',
+            '日出江花红胜火，春来江水绿如蓝'
+          ],
+          fullCouplet: '春潮带雨晚来急，野渡无人舟自横。',
+          poemTitle: '《滁州西涧》',
+          dynasty: '唐',
+          author: '韦应物',
+          clue: '唐代山水诗人韦应物描写滁州西涧晚雨幽景的绝句',
+          meaning: '傍晚下雨，春潮涨得更急；偏僻的渡口不见行人，只有一只小舟随波横斜飘荡。水墨意境幽深清绝。'
+        },
+        {
+          id: 's3',
+          type: 'feihua',
+          modeLabel: '飞花压轴',
+          instruction: '杜甫亲出压轴本命题！请接含【春】字下句：',
+          prompt: '「好雨知时节」',
+          answer: '当春乃发生',
+          decoys: ['春风又绿江南岸', '春宵一刻值千金', '谁言寸草心'],
+          fullCouplet: '好雨知时节，当春乃发生。',
+          poemTitle: '《春夜喜雨》',
+          dynasty: '唐',
+          author: '杜甫',
+          clue: '正是擂主杜甫客居成都草堂时欣喜春雨所作名篇',
+          meaning: '好雨仿佛懂得农时节气，正值春天万物萌发之际悄然降临。拟人传神，温柔细腻。'
+        }
+      ]
+    },
+    {
+      id: 'wind',
+      keyword: '风',
+      keywords: ['风'],
+      pillLabel: '风',
+      title: '风令 · 乘风破浪',
+      poet: '苏轼',
+      poetDynasty: '北宋 · 东坡居士',
+      poetSeal: '东坡',
+      themeMood: 'wind',
+      introQuote: '「大江东去风浩荡，请接老夫风令！」',
+      hitQuotes: ['「哈哈！好一个潇洒快意！」', '「乘风破浪，气魄惊人！」', '「痛快淋漓，当浮一大白！」'],
+      missQuote: '「莫急莫急，且听风声再择一笺！」',
+      rounds: [
+        {
+          id: 'w1',
+          type: 'antiphonal',
+          modeLabel: '对句飞花',
+          instruction: '苏轼拄杖大笑吟出上句，请接含【风】字妙喻下句：',
+          prompt: '「不知细叶谁裁出」',
+          answer: '二月春风似剪刀',
+          decoys: ['东风无力百花残', '大风起兮云飞扬', '清风半夜鸣蝉'],
+          fullCouplet: '不知细叶谁裁出，二月春风似剪刀。',
+          poemTitle: '《咏柳》',
+          dynasty: '唐',
+          author: '贺知章',
+          clue: '唐代贺知章以剪刀妙喻春风裁柳的经典七绝',
+          meaning: '不知这满树细巧的新叶是谁裁剪出来的？原来二月的春风就像一把灵巧的剪刀。构思新奇灵动。'
+        },
+        {
+          id: 'w2',
+          type: 'painting',
+          modeLabel: '看画猜诗',
+          sceneId: 'wind_sail',
+          instruction: '观画猜诗 · 请选出最契合此惊涛云帆画境的含【风】名句：',
+          caption: '沧海墨浪奔涌，高帆鼓风直指云霄，劈波斩浪而行',
+          answer: '长风破浪会有时，直挂云帆济沧海',
+          decoys: [
+            '羌笛何须怨杨柳，春风不度玉门关',
+            '北风卷地白草折，胡天八月即飞雪',
+            '夜阑卧听风吹雨，铁马冰河入梦来'
+          ],
+          fullCouplet: '长风破浪会有时，直挂云帆济沧海。',
+          poemTitle: '《行路难·其一》',
+          dynasty: '唐',
+          author: '李白',
+          clue: '盛唐李白在逆境中昂扬自勉、高歌理想的豪迈名句',
+          meaning: '坚信总有一天能乘长风破万里浪，高高挂起云帆，横渡沧海实现远大抱负。豪情万丈，激励千古。'
+        },
+        {
+          id: 'w3',
+          type: 'feihua',
+          modeLabel: '飞花压轴',
+          instruction: '东坡居士自出压轴《定风波》！请接含【风】字旷达名句：',
+          prompt: '「回首向来萧瑟处，归去」',
+          answer: '也无风雨也无晴',
+          decoys: ['风吹草低见牛羊', '东风不与周郎便', '古道西风瘦马'],
+          fullCouplet: '回首向来萧瑟处，归去，也无风雨也无晴。',
+          poemTitle: '《定风波·莫听穿林打叶声》',
+          dynasty: '宋',
+          author: '苏轼',
+          clue: '正是擂主苏轼贬谪黄州途中遇雨写下的豁达结句',
+          meaning: '回头望向刚才风雨萧瑟的地方，一切都已过去，心境澄明坦然，既无所谓风雨，也无所谓晴朗。'
+        }
+      ]
+    },
+    {
+      id: 'landscape',
+      keyword: '山/水',
+      keywords: ['山', '水'],
+      pillLabel: '山水',
+      title: '山水令 · 诗中有画',
+      poet: '王维',
+      poetDynasty: '盛唐 · 诗佛',
+      poetSeal: '诗佛',
+      themeMood: 'landscape',
+      introQuote: '「诗中有画，画中有诗，请赴最后一令。」',
+      hitQuotes: ['「山水清音，如临其境。」', '「空灵澄澈，妙契禅机。」', '「善哉！阁下已臻诗画合一之境！」'],
+      missQuote: '「静心观山水，真意自浮现。」',
+      rounds: [
+        {
+          id: 'l1',
+          type: 'antiphonal',
+          modeLabel: '对句飞花',
+          instruction: '王维抚琴起调吟出上句，请接壮阔下句：',
+          prompt: '「白日依山尽」',
+          answer: '黄河入海流',
+          decoys: ['青山郭外斜', '一水护田将绿绕', '绿树村边合'],
+          fullCouplet: '白日依山尽，黄河入海流。',
+          poemTitle: '《登鹳雀楼》',
+          dynasty: '唐',
+          author: '王之涣',
+          clue: '盛唐王之涣登高望远之五绝，气象宏阔壮丽',
+          meaning: '夕阳依傍着西山缓缓沉落，奔腾的黄河滚滚向东流入大海。仅十字便绘出天地壮阔画卷。'
+        },
+        {
+          id: 'l2',
+          type: 'painting',
+          modeLabel: '看画猜诗',
+          sceneId: 'gorge_boat',
+          instruction: '观画猜诗 · 请选出最契合此三峡轻舟画境的含【山/水】名句：',
+          caption: '两岸峭壁层峦叠翠，一叶轻舟顺流疾驰，瞬间穿行万山',
+          answer: '两岸猿声啼不住，轻舟已过万重山',
+          decoys: [
+            '横看成岭侧成峰，远近高低各不同',
+            '千山鸟飞绝，万径人踪灭',
+            '水光潋滟晴方好，山色空蒙雨亦奇'
+          ],
+          fullCouplet: '两岸猿声啼不住，轻舟已过万重山。',
+          poemTitle: '《早发白帝城》',
+          dynasty: '唐',
+          author: '李白',
+          clue: '唐代李白遇赦东归、顺江轻舟疾驰写就的畅快绝句',
+          meaning: '两岸猿猴的啼声还在耳畔回响不停，轻快的小舟早已飞速驶过连绵起伏的万重高山。行云流水，畅快无比。'
+        },
+        {
+          id: 'l3',
+          type: 'feihua',
+          modeLabel: '飞花压轴',
+          instruction: '终极一战！王维吟出《终南别业》上句，请接禅意下句：',
+          prompt: '「行到水穷处」',
+          answer: '坐看云起时',
+          decoys: ['悠然见南山', '清泉石上流', '江清月近人'],
+          fullCouplet: '行到水穷处，坐看云起时。',
+          poemTitle: '《终南别业》',
+          dynasty: '唐',
+          author: '王维',
+          clue: '正是擂主王维隐居终南山写下的千古禅意山水名句',
+          meaning: '闲步走到溪水尽头，便从容坐下，看山间白云悠然升起。蕴含随遇而安、绝处逢生的超然哲思。'
+        }
+      ]
+    }
+  ];
+
+  const TOTAL_ROUNDS = ARENAS.reduce((sum, a) => sum + a.rounds.length, 0);
+  const SLIP_LABELS = ['甲', '乙', '丙', '丁'];
+
+  /* =====================================================================
+   * 2. EXPRESSIVE SVG INK PORTRAITS (PLAYER + 5 RIVAL POETS)
+   * ===================================================================== */
+  function getPlayerPortraitSVG() {
+    return `
+      <svg class="portrait-float" viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg" aria-label="执笔书生">
+        <defs>
+          <radialGradient id="plHalo" cx="50%" cy="46%" r="48%">
+            <stop offset="0%" stop-color="#a97f36" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#a97f36" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <circle cx="80" cy="84" r="64" fill="url(#plHalo)"/>
+        <!-- Flowing scholar ink robes -->
+        <path d="M36 168 Q46 116 64 106 L96 106 Q116 118 126 168 Z" fill="#2c3e3b" opacity="0.92"/>
+        <path d="M64 106 L80 132 L96 106" fill="none" stroke="#f5efe2" stroke-width="4" stroke-linecap="round"/>
+        <path d="M44 166 Q62 130 82 142 Q100 132 118 166" fill="none" stroke="#e4d6bb" stroke-width="1.5" opacity="0.6"/>
+        <!-- Sash -->
+        <path d="M58 138 Q80 144 102 138" stroke="#b83227" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+        <!-- Head -->
+        <ellipse cx="80" cy="70" rx="22" ry="25" fill="#faf4e8" stroke="#24221e" stroke-width="2.2"/>
+        <!-- Scholar cap & hair bun -->
+        <path d="M58 64 Q60 40 80 39 Q100 40 102 64 Q92 53 80 53 Q68 53 58 64 Z" fill="#1e1d1a"/>
+        <rect x="70" y="29" width="20" height="12" rx="4" fill="#1e1d1a"/>
+        <path d="M64 38 Q80 33 96 38" stroke="#b83227" stroke-width="2.2" fill="none"/>
+        <!-- Expressive serene ink eyes & smile -->
+        <path d="M69 69 Q73 66 77 69" stroke="#1e1d1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M84 69 Q88 66 92 69" stroke="#1e1d1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M75 81 Q80 85 86 81" stroke="#3a332c" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- Raised calligraphy brush in right hand -->
+        <g transform="translate(106, 98) rotate(22)">
+          <rect x="-2.5" y="-34" width="5" height="58" rx="2.5" fill="#7a542f"/>
+          <path d="M-3.5 -34 Q0 -48 3.5 -34 Z" fill="#181715"/>
+          <circle cx="0" cy="-44" r="2.2" fill="#b83227" opacity="0.85"/>
+        </g>
+        <!-- Sleeve holding brush -->
+        <path d="M96 116 Q116 122 114 142 Q100 145 92 134" fill="#3a524e" stroke="#24221e" stroke-width="1.6"/>
+      </svg>
+    `;
+  }
+
+  function getRivalPortraitSVG(arenaId) {
+    switch (arenaId) {
+      case 'moon': // 李白 — Moon halo, white flowing robes, raised wine cup & gourd
+        return `
+          <svg class="portrait-float" viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg" aria-label="李白">
+            <defs>
+              <radialGradient id="lbMoon" cx="50%" cy="42%" r="48%">
+                <stop offset="0%" stop-color="#f5e3b0" stop-opacity="0.92"/>
+                <stop offset="68%" stop-color="#e5cf94" stop-opacity="0.35"/>
+                <stop offset="100%" stop-color="#e5cf94" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="82" cy="68" r="56" fill="url(#lbMoon)"/>
+            <!-- Flowing celestial silk ribbon -->
+            <path d="M24 128 Q42 94 76 104 T138 88" stroke="#45413a" stroke-width="3" fill="none" opacity="0.35" stroke-linecap="round"/>
+            <!-- White ink-edged robes -->
+            <path d="M32 168 Q44 114 64 104 L98 104 Q118 114 130 168 Z" fill="#fbf8f0" stroke="#262420" stroke-width="2.2"/>
+            <path d="M64 104 L82 134 L98 104" fill="none" stroke="#262420" stroke-width="2.4"/>
+            <path d="M54 136 Q80 143 106 136" stroke="#b83227" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <!-- Head -->
+            <ellipse cx="80" cy="68" rx="22" ry="25" fill="#faf4e8" stroke="#24221e" stroke-width="2.2"/>
+            <!-- Tang scholar topknot & flying ribbon -->
+            <path d="M58 62 Q60 39 80 38 Q100 39 102 62 Q90 52 80 52 Q70 52 58 62 Z" fill="#1e1d1a"/>
+            <ellipse cx="80" cy="33" rx="10" ry="8" fill="#1e1d1a"/>
+            <path d="M90 35 Q110 28 124 38" stroke="#2c2a26" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+            <!-- Carefree brows, cheerful eyes, light poet mustache -->
+            <path d="M67 62 Q73 59 78 62" stroke="#1e1d1a" stroke-width="1.8" fill="none"/>
+            <path d="M83 62 Q88 59 94 62" stroke="#1e1d1a" stroke-width="1.8" fill="none"/>
+            <path d="M69 68 Q73 65 77 68" stroke="#1e1d1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M84 68 Q88 65 92 68" stroke="#1e1d1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M72 79 Q80 86 88 79" stroke="#262420" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M77 88 Q80 96 83 88" stroke="#262420" stroke-width="1.6" fill="none"/>
+            <!-- Raised Golden Wine Cup -->
+            <g transform="translate(36, 94)">
+              <path d="M-11 -6 L11 -6 L6 6 L-6 6 Z" fill="#c99b44" stroke="#5b3e12" stroke-width="1.5"/>
+              <line x1="0" y1="6" x2="0" y2="15" stroke="#5b3e12" stroke-width="2"/>
+              <line x1="-6" y1="15" x2="6" y2="15" stroke="#5b3e12" stroke-width="2" stroke-linecap="round"/>
+            </g>
+            <!-- Wine gourd at waist -->
+            <g transform="translate(115, 134) rotate(14)">
+              <circle cx="0" cy="-6" r="6" fill="#c58f44" stroke="#4c3312" stroke-width="1.5"/>
+              <circle cx="0" cy="6" r="9.5" fill="#c58f44" stroke="#4c3312" stroke-width="1.5"/>
+              <line x1="-5" y1="-1" x2="5" y2="-1" stroke="#b83227" stroke-width="2"/>
+            </g>
+          </svg>
+        `;
+      case 'flower': // 李清照 — Floral hairpin, Song silk sleeves, painted round fan
+        return `
+          <svg class="portrait-float" viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg" aria-label="李清照">
+            <defs>
+              <radialGradient id="lqzHalo" cx="50%" cy="44%" r="48%">
+                <stop offset="0%" stop-color="#e59595" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#e59595" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="78" r="60" fill="url(#lqzHalo)"/>
+            <!-- Graceful Song robe -->
+            <path d="M36 168 Q48 112 67 104 L93 104 Q112 112 124 168 Z" fill="#e9ded6" stroke="#2c2825" stroke-width="2"/>
+            <path d="M52 168 Q62 126 80 124 Q98 126 108 168 Z" fill="#b84a45" opacity="0.82"/>
+            <path d="M67 104 L80 126 L93 104" fill="none" stroke="#fbf6ec" stroke-width="3.5"/>
+            <!-- Hair & floral bun -->
+            <ellipse cx="80" cy="56" rx="27" ry="26" fill="#1e1d1a"/>
+            <circle cx="80" cy="31" r="11" fill="#1e1d1a"/>
+            <!-- Crimson blossom hairpin -->
+            <circle cx="94" cy="35" r="5" fill="#d04b45"/>
+            <circle cx="100" cy="40" r="4" fill="#e87a74"/>
+            <circle cx="94" cy="42" r="3" fill="#f7d58b"/>
+            <line x1="60" y1="36" x2="104" y2="31" stroke="#c99b44" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Face -->
+            <ellipse cx="80" cy="71" rx="20" ry="23" fill="#fcf6ec" stroke="#2a2622" stroke-width="2"/>
+            <!-- Willow eyebrows & gentle eyes -->
+            <path d="M68 65 Q73 62 77 65" stroke="#2a2622" stroke-width="1.5" fill="none"/>
+            <path d="M83 65 Q87 62 92 65" stroke="#2a2622" stroke-width="1.5" fill="none"/>
+            <path d="M70 71 Q73.5 69 77 71" stroke="#2a2622" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <path d="M83 71 Q86.5 69 90 71" stroke="#2a2622" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <circle cx="80" cy="82" r="2.2" fill="#c74b44"/>
+            <!-- Painted Round Silk Fan (团扇) -->
+            <g transform="translate(115, 118) rotate(12)">
+              <circle cx="0" cy="0" r="21" fill="#faf5e8" stroke="#9e7a3d" stroke-width="2"/>
+              <path d="M-12 6 Q-2 -4 10 -6" stroke="#3c3730" stroke-width="1.5" fill="none"/>
+              <circle cx="4" cy="-5" r="3.2" fill="#cf4a43"/>
+              <circle cx="-3" cy="1" r="2.6" fill="#df6e67"/>
+              <line x1="0" y1="21" x2="0" y2="35" stroke="#7d582b" stroke-width="2.5" stroke-linecap="round"/>
+            </g>
+            <!-- Floating petals -->
+            <ellipse cx="34" cy="54" rx="5" ry="2.6" transform="rotate(-24 34 54)" fill="#d65c55" opacity="0.8"/>
+            <ellipse cx="128" cy="64" rx="4.5" ry="2.4" transform="rotate(30 128 64)" fill="#e3827b" opacity="0.75"/>
+          </svg>
+        `;
+      case 'spring': // 杜甫 — Tang official cap (幞头), wise beard, bamboo poetry scroll
+        return `
+          <svg class="portrait-float" viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg" aria-label="杜甫">
+            <defs>
+              <radialGradient id="dfHalo" cx="50%" cy="46%" r="48%">
+                <stop offset="0%" stop-color="#4e7a69" stop-opacity="0.22"/>
+                <stop offset="100%" stop-color="#4e7a69" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="80" r="60" fill="url(#dfHalo)"/>
+            <!-- Dignified dark olive-ink robe -->
+            <path d="M32 168 Q44 114 63 105 L97 105 Q116 114 128 168 Z" fill="#46544c" stroke="#23221e" stroke-width="2.2"/>
+            <path d="M63 105 L80 136 L97 105" fill="none" stroke="#efe6d3" stroke-width="3.6"/>
+            <path d="M56 140 Q80 146 104 140" stroke="#2c2924" stroke-width="5" stroke-linecap="round" fill="none"/>
+            <!-- Head -->
+            <ellipse cx="80" cy="70" rx="21" ry="24" fill="#f7eedf" stroke="#24221e" stroke-width="2.2"/>
+            <!-- Tang Putou Scholar Hat (幞头) -->
+            <path d="M56 60 Q58 35 80 35 Q102 35 104 60 Z" fill="#21201d"/>
+            <path d="M57 52 Q36 58 28 66" stroke="#21201d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M103 52 Q124 58 132 66" stroke="#21201d" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <!-- Wise brows & flowing beard -->
+            <path d="M67 63 Q73 61 77 64" stroke="#24221e" stroke-width="1.8" fill="none"/>
+            <path d="M83 64 Q87 61 93 63" stroke="#24221e" stroke-width="1.8" fill="none"/>
+            <circle cx="72.5" cy="70" r="2" fill="#24221e"/>
+            <circle cx="87.5" cy="70" r="2" fill="#24221e"/>
+            <path d="M67 83 Q80 112 93 83 Q80 90 67 83 Z" fill="#32302c"/>
+            <path d="M73 82 Q80 80 87 82" stroke="#5b564e" stroke-width="1.5" fill="none"/>
+            <!-- Bamboo Poetry Scroll held in hand -->
+            <g transform="translate(42, 128) rotate(-18)">
+              <rect x="-18" y="-9" width="36" height="18" rx="3" fill="#efe2c4" stroke="#6b4f2a" stroke-width="1.8"/>
+              <rect x="-21" y="-11" width="5" height="22" rx="2" fill="#6b4f2a"/>
+              <rect x="16" y="-11" width="5" height="22" rx="2" fill="#6b4f2a"/>
+              <line x1="-10" y1="-4" x2="-10" y2="5" stroke="#4a4339" stroke-width="1.3"/>
+              <line x1="-3" y1="-4" x2="-3" y2="5" stroke="#4a4339" stroke-width="1.3"/>
+              <line x1="4" y1="-4" x2="4" y2="5" stroke="#4a4339" stroke-width="1.3"/>
+              <line x1="10" y1="-4" x2="10" y2="5" stroke="#b83227" stroke-width="1.4"/>
+            </g>
+          </svg>
+        `;
+      case 'wind': // 苏轼 — Iconic tall Dongpo hat (东坡巾), hearty smile, bamboo staff, wind swirls
+        return `
+          <svg class="portrait-float" viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg" aria-label="苏轼">
+            <defs>
+              <radialGradient id="ssHalo" cx="50%" cy="46%" r="48%">
+                <stop offset="0%" stop-color="#8c7a5b" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#8c7a5b" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="80" r="60" fill="url(#ssHalo)"/>
+            <!-- Dynamic wind lines behind -->
+            <path d="M18 52 Q52 44 86 52 T146 46" stroke="#555047" stroke-width="1.6" fill="none" opacity="0.35" stroke-linecap="round"/>
+            <path d="M14 114 Q48 106 82 114 T144 108" stroke="#555047" stroke-width="1.6" fill="none" opacity="0.3" stroke-linecap="round"/>
+            <!-- Wind-swept broad scholar robe -->
+            <path d="M26 168 Q40 112 62 104 L98 104 Q122 116 134 168 Z" fill="#5e5142" stroke="#221f1c" stroke-width="2.2"/>
+            <path d="M62 104 L80 134 L98 104" fill="none" stroke="#f6eedc" stroke-width="3.6"/>
+            <!-- Head -->
+            <ellipse cx="80" cy="72" rx="23" ry="23" fill="#f9f0e1" stroke="#24221e" stroke-width="2.2"/>
+            <!-- Iconic tall Dongpo Hat (东坡巾) -->
+            <path d="M58 58 L61 22 Q80 16 99 22 L102 58 Z" fill="#23211d"/>
+            <path d="M60 44 Q80 49 100 44" stroke="#b89452" stroke-width="2.2" fill="none"/>
+            <!-- Hearty cheerful eyes & full beard -->
+            <path d="M68 69 Q73 65 78 69" stroke="#1f1d1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M83 69 Q88 65 93 69" stroke="#1f1d1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M72 80 Q80 87 88 80" stroke="#1f1d1a" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M65 86 Q80 107 95 86" fill="#2b2824"/>
+            <!-- Bamboo Walking Staff (竹杖) -->
+            <line x1="126" y1="36" x2="112" y2="168" stroke="#4f6c47" stroke-width="5" stroke-linecap="round"/>
+            <line x1="120" y1="68" x2="127" y2="69" stroke="#2a3d25" stroke-width="2"/>
+            <line x1="116" y1="106" x2="123" y2="107" stroke="#2a3d25" stroke-width="2"/>
+            <path d="M124 46 Q140 36 144 48 Q134 52 124 46 Z" fill="#4f6c47"/>
+          </svg>
+        `;
+      default: // 王维 — Serene hermit robe, misty pine & mountain halo
+        return `
+          <svg class="portrait-float" viewBox="0 0 160 175" xmlns="http://www.w3.org/2000/svg" aria-label="王维">
+            <defs>
+              <radialGradient id="wwHalo" cx="50%" cy="46%" r="50%">
+                <stop offset="0%" stop-color="#36645d" stop-opacity="0.24"/>
+                <stop offset="100%" stop-color="#36645d" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <circle cx="80" cy="78" r="62" fill="url(#wwHalo)"/>
+            <!-- Distant mountain contour inside halo -->
+            <path d="M26 106 Q54 74 82 92 T136 86 L136 116 L26 116 Z" fill="#36645d" opacity="0.22"/>
+            <!-- Hermit celadon-grey ink robe -->
+            <path d="M34 168 Q46 114 65 105 L95 105 Q114 114 126 168 Z" fill="#dbe3df" stroke="#2b3330" stroke-width="2.1"/>
+            <path d="M65 105 L80 135 L95 105" fill="none" stroke="#36645d" stroke-width="3.2"/>
+            <!-- Head -->
+            <ellipse cx="80" cy="70" rx="21" ry="24" fill="#faf4e8" stroke="#24221e" stroke-width="2.1"/>
+            <!-- Serene hermit scarf-cap -->
+            <path d="M58 62 Q62 38 80 37 Q98 38 102 62 Q90 52 80 52 Q70 52 58 62 Z" fill="#2c3330"/>
+            <path d="M66 39 Q80 30 94 39" fill="#36645d"/>
+            <!-- Meditative calm eyes & slender beard -->
+            <path d="M69 70 Q73.5 72 78 70" stroke="#24221e" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+            <path d="M82 70 Q86.5 72 91 70" stroke="#24221e" stroke-width="1.9" fill="none" stroke-linecap="round"/>
+            <path d="M75 81 Q80 84 85 81" stroke="#3c3a36" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+            <path d="M77 90 Q80 102 83 90" stroke="#3c3a36" stroke-width="1.8" fill="none"/>
+            <!-- Pine sprig accent -->
+            <path d="M18 142 Q34 126 48 118" stroke="#3b4d3f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <path d="M36 124 L26 114 M36 124 L35 110 M44 120 L38 108 M44 120 L50 109" stroke="#36645d" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        `;
+    }
+  }
+
+  /* =====================================================================
+   * 3. CUSTOM MINIMAL SVG INK-WASH SCENES FOR「看画猜诗」
+   * ===================================================================== */
+  function getInkSceneSVG(sceneId) {
+    switch (sceneId) {
+      case 'moon_sea': // 海上生明月，天涯共此时
+        return `
+          <svg viewBox="0 0 440 152" xmlns="http://www.w3.org/2000/svg" aria-label="海上明月水墨画">
+            <defs>
+              <linearGradient id="msSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2c3136" stop-opacity="0.32"/>
+                <stop offset="58%" stop-color="#eae2d0" stop-opacity="0.25"/>
+                <stop offset="100%" stop-color="#293136" stop-opacity="0.45"/>
+              </linearGradient>
+              <radialGradient id="msMoon" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#fffdf4"/>
+                <stop offset="68%" stop-color="#f5e7be"/>
+                <stop offset="100%" stop-color="#f5e7be" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+            <rect width="440" height="152" fill="url(#msSky)"/>
+            <!-- Luminous full moon rising over sea -->
+            <circle cx="220" cy="64" r="46" fill="url(#msMoon)"/>
+            <circle cx="220" cy="64" r="24" fill="#fffdf6" opacity="0.96"/>
+            <!-- Distant misty cape silhouettes -->
+            <path d="M0 96 Q58 76 118 96 Z" fill="#3a3d3f" opacity="0.42"/>
+            <path d="M326 96 Q384 74 440 94 L440 98 L326 98 Z" fill="#3a3d3f" opacity="0.38"/>
+            <!-- Rolling ink sea & moon reflection -->
+            <rect x="0" y="95" width="440" height="57" fill="#2d3438" opacity="0.58"/>
+            <ellipse cx="220" cy="108" rx="44" ry="5" fill="#fff8e0" opacity="0.65"/>
+            <ellipse cx="220" cy="121" rx="30" ry="3.5" fill="#fff8e0" opacity="0.45"/>
+            <ellipse cx="220" cy="133" rx="18" ry="2.5" fill="#fff8e0" opacity="0.32"/>
+            <path d="M0 108 Q44 100 88 108 T176 108 T264 108 T352 108 T440 108" stroke="#1e2224" stroke-width="2" fill="none" opacity="0.6"/>
+            <path d="M-10 124 Q36 115 84 124 T180 124 T276 124 T372 124 T450 124" stroke="#1a1d1f" stroke-width="2.4" fill="none" opacity="0.55"/>
+            <path d="M0 140 Q54 132 108 140 T216 140 T324 140 T440 140" stroke="#151718" stroke-width="2.8" fill="none" opacity="0.6"/>
+            <!-- Tiny vermilion seal in corner -->
+            <rect x="404" y="12" width="22" height="22" rx="2" fill="none" stroke="#b83227" stroke-width="1.5" opacity="0.8"/>
+            <text x="415" y="27" text-anchor="middle" fill="#b83227" font-size="11" font-family="STKaiti,KaiTi,serif">望月</text>
+          </svg>
+        `;
+      case 'peach_ducks': // 竹外桃花三两枝，春江水暖鸭先知
+        return `
+          <svg viewBox="0 0 440 152" xmlns="http://www.w3.org/2000/svg" aria-label="竹外桃花鸭戏水水墨画">
+            <rect width="440" height="152" fill="#f5efe2"/>
+            <!-- Soft spring river wash -->
+            <path d="M0 102 Q110 92 220 100 T440 96 L440 152 L0 152 Z" fill="#6a8a82" opacity="0.22"/>
+            <path d="M60 116 Q140 111 220 117 T380 115" stroke="#4d6d66" stroke-width="1.4" fill="none" opacity="0.45"/>
+            <path d="M120 132 Q210 128 310 134" stroke="#4d6d66" stroke-width="1.3" fill="none" opacity="0.4"/>
+            <!-- Ink Bamboo stalks on left -->
+            <g stroke="#2f4a3c" stroke-linecap="round">
+              <line x1="48" y1="152" x2="62" y2="8" stroke-width="4.2" opacity="0.85"/>
+              <line x1="78" y1="152" x2="86" y2="18" stroke-width="3.2" opacity="0.72"/>
+              <line x1="28" y1="152" x2="34" y2="34" stroke-width="2.6" opacity="0.55"/>
+            </g>
+            <!-- Bamboo leaves -->
+            <g fill="#2e4d3e" opacity="0.82">
+              <path d="M60 32 Q82 22 98 28 Q80 35 60 32 Z"/>
+              <path d="M58 46 Q32 34 18 42 Q38 49 58 46 Z"/>
+              <path d="M84 48 Q112 36 126 44 Q104 52 84 48 Z"/>
+              <path d="M54 74 Q78 64 94 71 Q74 78 54 74 Z"/>
+            </g>
+            <!-- Graceful Peach Blossom Branches reaching from right & bamboo -->
+            <path d="M440 24 Q356 44 276 38 Q210 34 152 54" stroke="#3d3028" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+            <path d="M294 39 Q254 62 214 68" stroke="#3d3028" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <!-- Peach blossoms (pink-vermilion ink dots) -->
+            <g>
+              <circle cx="164" cy="50" r="6" fill="#e06b6b" opacity="0.9"/><circle cx="164" cy="50" r="2" fill="#fff0c2"/>
+              <circle cx="192" cy="44" r="5" fill="#eb8a86" opacity="0.9"/><circle cx="192" cy="44" r="1.6" fill="#fff0c2"/>
+              <circle cx="222" cy="66" r="6.5" fill="#d95858" opacity="0.92"/><circle cx="222" cy="66" r="2" fill="#fff0c2"/>
+              <circle cx="256" cy="56" r="5.5" fill="#e87e7a" opacity="0.88"/>
+              <circle cx="288" cy="34" r="7" fill="#d85454" opacity="0.9"/><circle cx="288" cy="34" r="2.2" fill="#fff0c2"/>
+              <circle cx="332" cy="38" r="6" fill="#e47470" opacity="0.9"/>
+              <circle cx="368" cy="30" r="5.5" fill="#dc5f5c" opacity="0.86"/>
+              <circle cx="238" cy="42" r="4.2" fill="#f0a09a" opacity="0.85"/>
+            </g>
+            <!-- Two cute ink-wash swimming ducks on spring river -->
+            <g transform="translate(232, 112)">
+              <path d="M-18 4 Q-12 -7 4 -5 Q16 -4 20 5 Q8 10 -12 9 Z" fill="#2c2a26"/>
+              <circle cx="14" cy="-8" r="6" fill="#2c2a26"/>
+              <path d="M19 -9 L26 -7 L19 -5 Z" fill="#c97d32"/>
+              <ellipse cx="2" cy="11" rx="22" ry="3.5" fill="none" stroke="#4d6d66" stroke-width="1.2" opacity="0.6"/>
+            </g>
+            <g transform="translate(306, 122) scale(0.86)">
+              <path d="M-18 4 Q-12 -7 4 -5 Q16 -4 20 5 Q8 10 -12 9 Z" fill="#46433d"/>
+              <circle cx="-13" cy="-8" r="5.8" fill="#46433d"/>
+              <path d="M-18 -9 L-25 -7 L-18 -5 Z" fill="#c97d32"/>
+              <ellipse cx="0" cy="11" rx="20" ry="3.2" fill="none" stroke="#4d6d66" stroke-width="1.2" opacity="0.55"/>
+            </g>
+            <rect x="404" y="116" width="22" height="22" rx="2" fill="none" stroke="#b83227" stroke-width="1.5" opacity="0.8"/>
+            <text x="415" y="131" text-anchor="middle" fill="#b83227" font-size="11" font-family="STKaiti,KaiTi,serif">春江</text>
+          </svg>
+        `;
+      case 'spring_ferry': // 春潮带雨晚来急，野渡无人舟自横
+        return `
+          <svg viewBox="0 0 440 152" xmlns="http://www.w3.org/2000/svg" aria-label="野渡孤舟春雨图">
+            <defs>
+              <linearGradient id="sfSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#5d6562" stop-opacity="0.34"/>
+                <stop offset="65%" stop-color="#ece5d5" stop-opacity="0.2"/>
+                <stop offset="100%" stop-color="#3e4b49" stop-opacity="0.45"/>
+              </linearGradient>
+            </defs>
+            <rect width="440" height="152" fill="url(#sfSky)"/>
+            <!-- Misty far hills -->
+            <path d="M0 78 Q88 38 176 66 T360 54 L440 72 L440 94 L0 94 Z" fill="#4f5855" opacity="0.34"/>
+            <!-- Slanting spring rain streaks -->
+            <g stroke="#444e4c" stroke-width="1" opacity="0.32">
+              <line x1="60" y1="6" x2="44" y2="74"/><line x1="112" y1="10" x2="96" y2="82"/>
+              <line x1="176" y1="4" x2="160" y2="78"/><line x1="238" y1="12" x2="220" y2="88"/>
+              <line x1="302" y1="8" x2="284" y2="84"/><line x1="368" y1="6" x2="350" y2="82"/>
+              <line x1="414" y1="14" x2="396" y2="90"/>
+            </g>
+            <!-- Wild riverbank & reeds on left -->
+            <path d="M0 86 Q68 82 118 106 L0 124 Z" fill="#2c332f" opacity="0.78"/>
+            <path d="M36 92 Q28 62 20 46 M46 94 Q42 64 46 44 M58 96 Q64 70 72 52 M82 100 Q92 78 96 64" stroke="#222a25" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            <!-- Rapid spring tide ripples -->
+            <path d="M98 110 Q174 102 250 110 T434 106" stroke="#2d3938" stroke-width="1.8" fill="none" opacity="0.55"/>
+            <path d="M62 128 Q154 120 246 128 T440 124" stroke="#263130" stroke-width="2" fill="none" opacity="0.5"/>
+            <path d="M120 142 Q220 135 330 142" stroke="#1f2827" stroke-width="1.8" fill="none" opacity="0.45"/>
+            <!-- Empty unmanned ink wooden boat moored sideways -->
+            <g transform="translate(262, 110) rotate(-6)">
+              <path d="M-56 0 Q-34 18 10 17 Q44 16 62 -3 Q30 4 -12 4 Q-40 3 -56 0 Z" fill="#22201d"/>
+              <!-- Canopy shelter (empty!) -->
+              <path d="M-24 2 Q-6 -19 18 1 Z" fill="#464139" stroke="#1c1a17" stroke-width="1.5"/>
+              <!-- Mooring rope from shore -->
+              <path d="M-52 0 Q-102 12 -148 -6" stroke="#36322c" stroke-width="1.2" fill="none" stroke-dasharray="3 2" opacity="0.75"/>
+            </g>
+            <rect x="404" y="14" width="22" height="22" rx="2" fill="none" stroke="#b83227" stroke-width="1.5" opacity="0.8"/>
+            <text x="415" y="29" text-anchor="middle" fill="#b83227" font-size="11" font-family="STKaiti,KaiTi,serif">野渡</text>
+          </svg>
+        `;
+      case 'wind_sail': // 长风破浪会有时，直挂云帆济沧海
+        return `
+          <svg viewBox="0 0 440 152" xmlns="http://www.w3.org/2000/svg" aria-label="长风破浪云帆图">
+            <rect width="440" height="152" fill="#f2eadb"/>
+            <!-- Sweeping ink gale clouds -->
+            <path d="M14 28 Q112 10 218 28 T424 18" stroke="#4c4a45" stroke-width="2.4" fill="none" opacity="0.34" stroke-linecap="round"/>
+            <path d="M40 48 Q144 32 254 48 T432 40" stroke="#4c4a45" stroke-width="1.8" fill="none" opacity="0.26" stroke-linecap="round"/>
+            <!-- Red sun breaking through clouds -->
+            <circle cx="364" cy="36" r="16" fill="#c74336" opacity="0.8"/>
+            <!-- Tall billowing cloud-sails ship -->
+            <g transform="translate(212, 84)">
+              <!-- Mast -->
+              <line x1="0" y1="-64" x2="0" y2="26" stroke="#24201c" stroke-width="3.2"/>
+              <line x1="-30" y1="-42" x2="-30" y2="24" stroke="#24201c" stroke-width="2.2"/>
+              <!-- Main billowing sail -->
+              <path d="M0 -60 Q46 -32 34 10 L0 4 Z" fill="#fbf7ee" stroke="#26231f" stroke-width="2.2"/>
+              <path d="M2 -42 Q32 -28 28 -18 M2 -24 Q34 -14 31 -4" stroke="#6c6458" stroke-width="1.2" fill="none"/>
+              <!-- Secondary sail -->
+              <path d="M-30 -40 Q2 -20 -6 10 L-30 5 Z" fill="#efe6d3" stroke="#26231f" stroke-width="1.8"/>
+              <!-- Red pennant streaming in gale -->
+              <path d="M0 -64 Q24 -70 46 -62 Q24 -58 0 -58 Z" fill="#b83227"/>
+              <!-- Hull -->
+              <path d="M-54 12 Q-32 32 22 30 Q52 28 66 8 Q26 16 -54 12 Z" fill="#1e1c19"/>
+            </g>
+            <!-- Dramatic surging ink waves -->
+            <path d="M0 118 Q36 92 78 112 T168 106 T258 114 T352 100 T440 116 L440 152 L0 152 Z" fill="#2b3337" opacity="0.72"/>
+            <path d="M0 132 Q54 110 108 130 T228 124 T348 132 T440 122 L440 152 L0 152 Z" fill="#1c2225" opacity="0.82"/>
+            <!-- White foam crests -->
+            <path d="M62 108 Q76 98 92 108 M234 112 Q252 100 272 112 M334 102 Q352 92 370 104" stroke="#fbf7ee" stroke-width="2.2" fill="none" stroke-linecap="round" opacity="0.8"/>
+            <rect x="16" y="14" width="22" height="22" rx="2" fill="none" stroke="#b83227" stroke-width="1.5" opacity="0.8"/>
+            <text x="27" y="29" text-anchor="middle" fill="#b83227" font-size="11" font-family="STKaiti,KaiTi,serif">破浪</text>
+          </svg>
+        `;
+      default: // gorge_boat — 两岸猿声啼不住，轻舟已过万重山
+        return `
+          <svg viewBox="0 0 440 152" xmlns="http://www.w3.org/2000/svg" aria-label="轻舟万重山图">
+            <defs>
+              <linearGradient id="gbPeak" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#222a28" stop-opacity="0.9"/>
+                <stop offset="100%" stop-color="#4e615c" stop-opacity="0.35"/>
+              </linearGradient>
+            </defs>
+            <rect width="440" height="152" fill="#f3ede0"/>
+            <!-- Layered distant ten-thousand mountains -->
+            <path d="M120 98 L168 38 L210 78 L254 24 L300 76 L342 44 L388 98 Z" fill="#637670" opacity="0.32"/>
+            <path d="M84 106 L138 28 L186 84 L232 42 L286 92 L338 30 L394 106 Z" fill="#3f524c" opacity="0.48"/>
+            <!-- Soaring twin ink gorge cliffs left & right -->
+            <path d="M0 0 L84 0 L132 104 L68 122 L0 116 Z" fill="url(#gbPeak)"/>
+            <path d="M440 0 L356 0 L306 104 L374 124 L440 116 Z" fill="url(#gbPeak)"/>
+            <!-- Mist band drifting across the peaks -->
+            <path d="M68 78 Q156 68 232 80 T390 74" stroke="#faf6ec" stroke-width="10" stroke-linecap="round" opacity="0.65" fill="none"/>
+            <!-- Swift river gorge flowing down center -->
+            <path d="M132 104 Q220 96 306 104 L440 152 L0 152 Z" fill="#5c7772" opacity="0.32"/>
+            <path d="M148 116 Q216 112 292 118" stroke="#2d4440" stroke-width="1.5" fill="none" opacity="0.5"/>
+            <path d="M110 134 Q218 128 334 136" stroke="#2d4440" stroke-width="1.6" fill="none" opacity="0.55"/>
+            <!-- Swift small skiff shooting through the gorge -->
+            <g transform="translate(222, 122)">
+              <path d="M-28 0 Q-12 10 18 9 Q34 7 40 -2 Q14 4 -28 0 Z" fill="#1b1a17"/>
+              <circle cx="4" cy="-5" r="3.4" fill="#1b1a17"/>
+              <path d="M1 -2 L8 -2 L10 4 L-1 4 Z" fill="#b83227"/>
+              <!-- Speed wake lines -->
+              <path d="M-34 2 L-64 5 M-32 7 L-58 10" stroke="#2c3e3b" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+            </g>
+            <rect x="196" y="10" width="48" height="20" rx="2" fill="none" stroke="#b83227" stroke-width="1.4" opacity="0.8"/>
+            <text x="220" y="24" text-anchor="middle" fill="#b83227" font-size="11" font-family="STKaiti,KaiTi,serif">万重山</text>
+          </svg>
+        `;
+    }
+  }
+
+  /* =====================================================================
+   * 4. WEB AUDIO PENTATONIC GUZHENG (古筝) SYNTHESIZER + SPEECH (zh-CN)
+   * ===================================================================== */
+  class GuzhengAudio {
+    constructor() {
+      this.ctx = null;
+      this.soundEnabled = true;
+      this.reciteEnabled = true;
+      // D Major Pentatonic scale (宫商角徵羽)
+      this.scale = [293.66, 329.63, 369.99, 440.00, 493.88, 587.33, 659.25, 739.99, 880.00, 987.77, 1174.66];
+    }
+
+    ensureCtx() {
+      if (!this.soundEnabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    pluck(freq, delay = 0, duration = 1.6, volume = 0.16) {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+
+      // Filter simulates silk/steel guzheng string brightness decaying into warm wood resonance
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(Math.min(freq * 6.5, 5200), now);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.4, 420), now + duration * 0.85);
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.0001, now);
+      master.gain.linearRampToValueAtTime(volume, now + 0.008);
+      master.gain.exponentialRampToValueAtTime(volume * 0.42, now + 0.18);
+      master.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+      // Fundamental (triangle for warm pluck)
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+
+      // 2nd harmonic (sine shimmer)
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq * 2, now);
+      const g2 = ctx.createGain();
+      g2.gain.setValueAtTime(0.32, now);
+      g2.gain.exponentialRampToValueAtTime(0.02, now + duration * 0.6);
+
+      // 3rd harmonic transient pluck brightness
+      const osc3 = ctx.createOscillator();
+      osc3.type = 'sine';
+      osc3.frequency.setValueAtTime(freq * 3, now);
+      const g3 = ctx.createGain();
+      g3.gain.setValueAtTime(0.14, now);
+      g3.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc1.connect(filter);
+      osc2.connect(g2); g2.connect(filter);
+      osc3.connect(g3); g3.connect(filter);
+
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      osc1.start(now); osc2.start(now); osc3.start(now);
+      osc1.stop(now + duration + 0.05);
+      osc2.stop(now + duration + 0.05);
+      osc3.stop(now + duration + 0.05);
+    }
+
+    playInkSlash() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(1.8, now);
+      bp.frequency.setValueAtTime(420, now);
+      bp.frequency.exponentialRampToValueAtTime(2200, now + 0.16);
+      bp.frequency.exponentialRampToValueAtTime(700, now + 0.28);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.22, now + 0.05);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+      noise.connect(bp);
+      bp.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    playCorrect(combo = 1) {
+      this.playInkSlash();
+      const baseIdx = Math.min(combo - 1, 4);
+      const notes = [this.scale[baseIdx], this.scale[baseIdx + 2], this.scale[baseIdx + 3], this.scale[baseIdx + 5]];
+      notes.forEach((f, i) => this.pluck(f, 0.04 + i * 0.075, 1.85, 0.14));
+    }
+
+    playWrong() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      this.pluck(196.0, 0, 0.65, 0.16);
+      this.pluck(185.0, 0.09, 0.75, 0.14);
+    }
+
+    playHint() {
+      this.pluck(this.scale[4], 0, 1.2, 0.12);
+      this.pluck(this.scale[6], 0.09, 1.4, 0.13);
+    }
+
+    playHover(idx = 0) {
+      this.pluck(this.scale[2 + (idx % 5)], 0, 0.55, 0.035);
+    }
+
+    playArenaFanfare() {
+      [0, 1, 2, 3, 5, 7].forEach((n, i) => {
+        this.pluck(this.scale[n], i * 0.065, 1.9, 0.12);
+      });
+    }
+
+    playVictoryGlissando() {
+      this.scale.forEach((f, i) => {
+        this.pluck(f, i * 0.055, 2.3, 0.11);
+      });
+    }
+
+    recite(text) {
+      if (!this.reciteEnabled || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'zh-CN';
+        utter.rate = 0.86;
+        utter.pitch = 1.0;
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice = voices.find(v => /zh[-_]?CN/i.test(v.lang)) || voices.find(v => /^zh/i.test(v.lang));
+        if (zhVoice) utter.voice = zhVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    stopRecite() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+  }
+
+  const audio = new GuzhengAudio();
+  if ('speechSynthesis' in window) {
+    window.speechSynthesis.getVoices();
+  }
+
+  /* =====================================================================
+   * 5. HIGH-DPI INK-WASH LANDSCAPE & CALLIGRAPHY SWORD SLASH VFX ENGINE
+   * ===================================================================== */
+  const bgCanvas = document.getElementById('bgCanvas');
+  const bgCtx = bgCanvas.getContext('2d');
+  const vfxCanvas = document.getElementById('vfxCanvas');
+  const vfxCtx = vfxCanvas.getContext('2d');
+
+  let viewW = window.innerWidth;
+  let viewH = window.innerHeight;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let activeMood = 'moon';
+
+  const petals = [];
+  const slashes = [];
+  const inkDrops = [];
+
+  function resizeCanvases() {
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [bgCanvas, vfxCanvas].forEach(c => {
+      c.width = Math.floor(viewW * dpr);
+      c.height = Math.floor(viewH * dpr);
+      c.style.width = viewW + 'px';
+      c.style.height = viewH + 'px';
+    });
+    bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    vfxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function initParticles() {
+    petals.length = 0;
+    const count = Math.min(34, Math.max(18, Math.floor(viewW / 44)));
+    for (let i = 0; i < count; i++) {
+      petals.push(createPetal(true));
+    }
+  }
+
+  function createPetal(randomY = false) {
+    return {
+      x: Math.random() * viewW,
+      y: randomY ? Math.random() * viewH : -20 - Math.random() * 60,
+      size: 4 + Math.random() * 6.5,
+      vx: -0.35 - Math.random() * 0.75,
+      vy: 0.35 + Math.random() * 0.75,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.04,
+      swayPhase: Math.random() * Math.PI * 2,
+      swaySpeed: 0.014 + Math.random() * 0.02,
+      alpha: 0.32 + Math.random() * 0.48
+    };
+  }
+
+  function drawMountainLayer(ctx, yBase, amp, freq, phase, colorTop, colorBot) {
+    ctx.beginPath();
+    ctx.moveTo(0, viewH);
+    for (let x = 0; x <= viewW + 24; x += 24) {
+      const n =
+        Math.sin(x * freq + phase) * amp +
+        Math.sin(x * freq * 2.1 + phase * 1.7) * (amp * 0.42) +
+        Math.cos(x * freq * 0.55 - phase) * (amp * 0.3);
+      ctx.lineTo(x, yBase - n);
+    }
+    ctx.lineTo(viewW, viewH);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, yBase - amp * 1.6, 0, viewH);
+    grad.addColorStop(0, colorTop);
+    grad.addColorStop(1, colorBot);
+    ctx.fillStyle = grad;
+    ctx.fill();
+  }
+
+  function drawBackground(time) {
+    const t = time * 0.0003;
+    bgCtx.clearRect(0, 0, viewW, viewH);
+
+    // Subtle Xuan paper gradient wash
+    const sky = bgCtx.createLinearGradient(0, 0, 0, viewH);
+    sky.addColorStop(0, '#f6f1e6');
+    sky.addColorStop(0.65, '#efe7d6');
+    sky.addColorStop(1, '#e6dcc6');
+    bgCtx.fillStyle = sky;
+    bgCtx.fillRect(0, 0, viewW, viewH);
+
+    // Celestial orb (Moon for Moon/Landscape, Pale Crimson Sun for Flower/Spring/Wind)
+    const orbX = viewW * 0.82;
+    const orbY = viewH * 0.19;
+    const orbR = Math.min(viewW, viewH) * 0.085;
+    const orbGrad = bgCtx.createRadialGradient(orbX, orbY, orbR * 0.15, orbX, orbY, orbR * 1.9);
+    if (activeMood === 'moon') {
+      orbGrad.addColorStop(0, 'rgba(255, 250, 232, 0.92)');
+      orbGrad.addColorStop(0.5, 'rgba(229, 211, 162, 0.34)');
+      orbGrad.addColorStop(1, 'rgba(229, 211, 162, 0)');
+    } else if (activeMood === 'flower') {
+      orbGrad.addColorStop(0, 'rgba(216, 86, 76, 0.34)');
+      orbGrad.addColorStop(0.55, 'rgba(216, 86, 76, 0.12)');
+      orbGrad.addColorStop(1, 'rgba(216, 86, 76, 0)');
+    } else if (activeMood === 'spring') {
+      orbGrad.addColorStop(0, 'rgba(130, 168, 138, 0.28)');
+      orbGrad.addColorStop(0.6, 'rgba(130, 168, 138, 0.09)');
+      orbGrad.addColorStop(1, 'rgba(130, 168, 138, 0)');
+    } else if (activeMood === 'wind') {
+      orbGrad.addColorStop(0, 'rgba(184, 138, 72, 0.28)');
+      orbGrad.addColorStop(0.6, 'rgba(184, 138, 72, 0.09)');
+      orbGrad.addColorStop(1, 'rgba(184, 138, 72, 0)');
+    } else {
+      orbGrad.addColorStop(0, 'rgba(84, 132, 122, 0.25)');
+      orbGrad.addColorStop(0.6, 'rgba(84, 132, 122, 0.08)');
+      orbGrad.addColorStop(1, 'rgba(84, 132, 122, 0)');
+    }
+    bgCtx.fillStyle = orbGrad;
+    bgCtx.beginPath();
+    bgCtx.arc(orbX, orbY, orbR * 1.9, 0, Math.PI * 2);
+    bgCtx.fill();
+
+    // 3 Distant Ink-Wash Mountain Layers
+    drawMountainLayer(bgCtx, viewH * 0.66, 62, 0.0032, 0.6 + t * 0.2, 'rgba(92, 96, 94, 0.13)', 'rgba(239, 231, 214, 0)');
+    drawMountainLayer(bgCtx, viewH * 0.76, 52, 0.0044, 2.3 - t * 0.15, 'rgba(56, 60, 58, 0.16)', 'rgba(239, 231, 214, 0)');
+    drawMountainLayer(bgCtx, viewH * 0.87, 36, 0.0056, 4.1 + t * 0.1, 'rgba(34, 35, 33, 0.17)', 'rgba(230, 220, 198, 0.05)');
+
+    // Drifting mist ribbon
+    const mistY = viewH * 0.72 + Math.sin(t * 2) * 8;
+    const mistGrad = bgCtx.createLinearGradient(0, mistY - 26, 0, mistY + 34);
+    mistGrad.addColorStop(0, 'rgba(250, 246, 236, 0)');
+    mistGrad.addColorStop(0.5, 'rgba(250, 246, 236, 0.48)');
+    mistGrad.addColorStop(1, 'rgba(250, 246, 236, 0)');
+    bgCtx.fillStyle = mistGrad;
+    bgCtx.fillRect(0, mistY - 26, viewW, 60);
+
+    // Floating petals / snow / leaves depending on arena theme
+    for (let i = 0; i < petals.length; i++) {
+      const p = petals[i];
+      p.swayPhase += p.swaySpeed;
+      const windMult = activeMood === 'wind' ? 2.4 : 1.0;
+      p.x += (p.vx * windMult) + Math.sin(p.swayPhase) * 0.45;
+      p.y += p.vy * (activeMood === 'wind' ? 0.85 : 1.0);
+      p.rot += p.vRot;
+
+      if (p.y > viewH + 24 || p.x < -30) {
+        Object.assign(p, createPetal(false));
+        p.x = Math.random() * (viewW + 140);
+      }
+
+      bgCtx.save();
+      bgCtx.translate(p.x, p.y);
+      bgCtx.rotate(p.rot);
+      bgCtx.globalAlpha = p.alpha;
+
+      if (activeMood === 'flower') {
+        bgCtx.fillStyle = '#d96c6b';
+        bgCtx.beginPath();
+        bgCtx.ellipse(0, 0, p.size, p.size * 0.52, 0, 0, Math.PI * 2);
+        bgCtx.fill();
+      } else if (activeMood === 'spring') {
+        bgCtx.fillStyle = '#5e8868';
+        bgCtx.beginPath();
+        bgCtx.ellipse(0, 0, p.size * 1.15, p.size * 0.36, 0, 0, Math.PI * 2);
+        bgCtx.fill();
+      } else if (activeMood === 'wind') {
+        bgCtx.fillStyle = '#756854';
+        bgCtx.beginPath();
+        bgCtx.ellipse(0, 0, p.size * 1.25, p.size * 0.34, 0, 0, Math.PI * 2);
+        bgCtx.fill();
+      } else if (activeMood === 'moon') {
+        bgCtx.fillStyle = '#e7cf8e';
+        bgCtx.beginPath();
+        bgCtx.arc(0, 0, p.size * 0.36, 0, Math.PI * 2);
+        bgCtx.fill();
+      } else {
+        // Landscape snow/mist blossom
+        bgCtx.fillStyle = '#ffffff';
+        bgCtx.beginPath();
+        bgCtx.arc(0, 0, p.size * 0.4, 0, Math.PI * 2);
+        bgCtx.fill();
+      }
+      bgCtx.restore();
+    }
+  }
+
+  /* Calligraphic Ink-Sword Slash (墨剑斩) */
+  function spawnInkSlash(fromEl, toEl) {
+    const startRect = fromEl ? fromEl.getBoundingClientRect() : { left: viewW * 0.4, top: viewH * 0.72, width: 80, height: 40 };
+    const endRect = toEl ? toEl.getBoundingClientRect() : { left: viewW * 0.8, top: viewH * 0.3, width: 120, height: 120 };
+
+    const sx = startRect.left + startRect.width * 0.5;
+    const sy = startRect.top + startRect.height * 0.35;
+    const ex = endRect.left + endRect.width * 0.5;
+    const ey = endRect.top + endRect.height * 0.45;
+
+    // Dramatic sweeping calligraphic S-curve control point
+    const cx = (sx + ex) * 0.5 - (ey - sy) * 0.22;
+    const cy = Math.min(sy, ey) - 65;
+
+    slashes.push({
+      sx, sy, cx, cy, ex, ey,
+      progress: 0,
+      life: 1.0,
+      hitBurstDone: false
+    });
+
+    // Launch ink splash droplets along launch point
+    for (let i = 0; i < 12; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 1.5 + Math.random() * 4.5;
+      inkDrops.push({
+        x: sx, y: sy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.2,
+        r: 2 + Math.random() * 4.5,
+        color: i % 3 === 0 ? '#b83227' : '#1b1a17',
+        life: 1.0,
+        decay: 0.025 + Math.random() * 0.02
+      });
+    }
+  }
+
+  function spawnImpactBurst(x, y, count = 26) {
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 2.2 + Math.random() * 7.8;
+      inkDrops.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.5,
+        r: 2.2 + Math.random() * 6.5,
+        color: i % 3 === 0 ? '#c93b2b' : (i % 5 === 0 ? '#c99b44' : '#1b1a17'),
+        life: 1.0,
+        decay: 0.018 + Math.random() * 0.022
+      });
+    }
+  }
+
+  function spawnCelebrationBurst() {
+    for (let b = 0; b < 3; b++) {
+      setTimeout(() => {
+        spawnImpactBurst(viewW * (0.28 + b * 0.22), viewH * (0.3 + (b % 2) * 0.1), 24);
+      }, b * 180);
+    }
+  }
+
+  function quadPt(sx, sy, cx, cy, ex, ey, t) {
+    const u = 1 - t;
+    return {
+      x: u * u * sx + 2 * u * t * cx + t * t * ex,
+      y: u * u * sy + 2 * u * t * cy + t * t * ey
+    };
+  }
+
+  function drawVFX() {
+    vfxCtx.clearRect(0, 0, viewW, viewH);
+
+    // Draw calligraphic ink-sword slashes
+    for (let i = slashes.length - 1; i >= 0; i--) {
+      const s = slashes[i];
+      if (s.progress < 1) {
+        s.progress = Math.min(1, s.progress + 0.095);
+        if (s.progress >= 1 && !s.hitBurstDone) {
+          s.hitBurstDone = true;
+          spawnImpactBurst(s.ex, s.ey, 28);
+        }
+      } else {
+        s.life -= 0.036;
+      }
+
+      if (s.life <= 0) {
+        slashes.splice(i, 1);
+        continue;
+      }
+
+      const steps = 26;
+      const maxStep = Math.max(2, Math.floor(steps * s.progress));
+      vfxCtx.save();
+      vfxCtx.globalAlpha = Math.max(0, s.life);
+      vfxCtx.lineCap = 'round';
+
+      // Crimson outer aura stroke
+      for (let k = 1; k <= maxStep; k++) {
+        const t0 = (k - 1) / steps;
+        const t1 = k / steps;
+        const p0 = quadPt(s.sx, s.sy, s.cx, s.cy, s.ex, s.ey, t0);
+        const p1 = quadPt(s.sx, s.sy, s.cx, s.cy, s.ex, s.ey, t1);
+        const taper = Math.sin(t1 * Math.PI);
+        vfxCtx.strokeStyle = 'rgba(184, 50, 39, 0.55)';
+        vfxCtx.lineWidth = Math.max(2, taper * 22);
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(p0.x, p0.y);
+        vfxCtx.lineTo(p1.x, p1.y);
+        vfxCtx.stroke();
+
+        // Deep pine-soot ink calligraphy core
+        vfxCtx.strokeStyle = '#191815';
+        vfxCtx.lineWidth = Math.max(1.5, taper * 13);
+        vfxCtx.beginPath();
+        vfxCtx.moveTo(p0.x, p0.y);
+        vfxCtx.lineTo(p1.x, p1.y);
+        vfxCtx.stroke();
+
+        // Dry-brush flying white highlight (飞白)
+        if (k % 2 === 0) {
+          vfxCtx.strokeStyle = 'rgba(250, 245, 234, 0.52)';
+          vfxCtx.lineWidth = Math.max(0.8, taper * 2.6);
+          vfxCtx.beginPath();
+          vfxCtx.moveTo(p0.x + 2, p0.y - 2);
+          vfxCtx.lineTo(p1.x + 2, p1.y - 2);
+          vfxCtx.stroke();
+        }
+      }
+      vfxCtx.restore();
+    }
+
+    // Draw ink droplets
+    for (let i = inkDrops.length - 1; i >= 0; i--) {
+      const d = inkDrops[i];
+      d.x += d.vx;
+      d.y += d.vy;
+      d.vy += 0.14;
+      d.vx *= 0.97;
+      d.life -= d.decay;
+      if (d.life <= 0) {
+        inkDrops.splice(i, 1);
+        continue;
+      }
+      vfxCtx.save();
+      vfxCtx.globalAlpha = d.life * 0.85;
+      vfxCtx.fillStyle = d.color;
+      vfxCtx.beginPath();
+      vfxCtx.arc(d.x, d.y, d.r * d.life, 0, Math.PI * 2);
+      vfxCtx.fill();
+      vfxCtx.restore();
+    }
+  }
+
+  function animate(time) {
+    drawBackground(time);
+    drawVFX();
+    requestAnimationFrame(animate);
+  }
+
+  /* =====================================================================
+   * 6. GAME STATE & CORE LOOP
+   * ===================================================================== */
+  const state = {
+    started: false,
+    finished: false,
+    arenaIdx: 0,
+    roundIdx: 0,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hearts: 4,
+    maxHearts: 4,
+    hints: 3,
+    hintUsedThisRound: false,
+    roundResolved: false,
+    currentOptions: [],
+    unlockedIds: new Set(),
+    currentRankIdx: 0,
+    codexFilter: 'all',
+    codexPeekMode: false
+  };
+
+  /* DOM References */
+  const dom = {
+    arenaPills: document.getElementById('arenaPills'),
+    heartsWrap: document.getElementById('heartsWrap'),
+    rankName: document.getElementById('rankName'),
+    playerRankSub: document.getElementById('playerRankSub'),
+    playerSeal: document.getElementById('playerSeal'),
+    playerPortraitBox: document.getElementById('playerPortraitBox'),
+    playerPanel: document.getElementById('playerPanel'),
+    rivalPanel: document.getElementById('rivalPanel'),
+    rivalName: document.getElementById('rivalName'),
+    rivalTitle: document.getElementById('rivalTitle'),
+    rivalSeal: document.getElementById('rivalSeal'),
+    rivalPortraitBox: document.getElementById('rivalPortraitBox'),
+    rivalQuote: document.getElementById('rivalQuote'),
+    rivalHpText: document.getElementById('rivalHpText'),
+    rivalHpBar: document.getElementById('rivalHpBar'),
+    comboChip: document.getElementById('comboChip'),
+    comboVal: document.getElementById('comboVal'),
+    scoreVal: document.getElementById('scoreVal'),
+    hintBtn: document.getElementById('hintBtn'),
+    hintCount: document.getElementById('hintCount'),
+    scrollKwStamp: document.getElementById('scrollKwStamp'),
+    scrollArenaTitle: document.getElementById('scrollArenaTitle'),
+    scrollRoundSub: document.getElementById('scrollRoundSub'),
+    modeBadge: document.getElementById('modeBadge'),
+    scrollCenter: document.getElementById('scrollCenter'),
+    scrollFooterHint: document.getElementById('scrollFooterHint'),
+    roundDots: document.getElementById('roundDots'),
+    poemHand: document.getElementById('poemHand'),
+    rankToast: document.getElementById('rankToast'),
+    rankToastText: document.getElementById('rankToastText'),
+    arenaIntroBanner: document.getElementById('arenaIntroBanner'),
+    arenaIntroKw: document.getElementById('arenaIntroKw'),
+    arenaIntroSub: document.getElementById('arenaIntroSub'),
+    startOverlay: document.getElementById('startOverlay'),
+    startGameBtn: document.getElementById('startGameBtn'),
+    resultOverlay: document.getElementById('resultOverlay'),
+    closeResultBtn: document.getElementById('closeResultBtn'),
+    resultHeading: document.getElementById('resultHeading'),
+    resultRankSeal: document.getElementById('resultRankSeal'),
+    resultSub: document.getElementById('resultSub'),
+    summaryMetrics: document.getElementById('summaryMetrics'),
+    resRank: document.getElementById('resRank'),
+    resScore: document.getElementById('resScore'),
+    resCombo: document.getElementById('resCombo'),
+    resUnlocked: document.getElementById('resUnlocked'),
+    codexFilters: document.getElementById('codexFilters'),
+    codexGrid: document.getElementById('codexGrid'),
+    resultActions: document.getElementById('resultActions'),
+    replayBtn: document.getElementById('replayBtn'),
+    soundToggleBtn: document.getElementById('soundToggleBtn'),
+    reciteToggleBtn: document.getElementById('reciteToggleBtn'),
+    openCodexBtn: document.getElementById('openCodexBtn')
+  };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function highlightKeywords(text, keywords) {
+    if (!keywords || !keywords.length) return text;
+    const escaped = keywords.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    return text.replace(new RegExp(`(${escaped})`, 'g'), '<span class="kw-hl">$1</span>');
+  }
+
+  function getRankByScore(score) {
+    let idx = 0;
+    for (let i = 0; i < RANKS.length; i++) {
+      if (score >= RANKS[i].minScore) idx = i;
+    }
+    return { idx, ...RANKS[idx] };
+  }
+
+  let rankToastTimer = null;
+  function showRankToast(rankObj) {
+    dom.rankToastText.textContent = `文名远播，功名晋升为「${rankObj.name}」· ${rankObj.desc}！`;
+    dom.rankToast.classList.add('show');
+    clearTimeout(rankToastTimer);
+    rankToastTimer = setTimeout(() => {
+      dom.rankToast.classList.remove('show');
+    }, 2800);
+  }
+
+  let arenaBannerTimer = null;
+  function showArenaBanner(arena) {
+    dom.arenaIntroKw.textContent = `${arena.keyword}令`;
+    dom.arenaIntroSub.textContent = `${arena.title.split('·')[1].trim()} · ${arena.poet}擂台`;
+    dom.arenaIntroBanner.classList.add('show');
+    clearTimeout(arenaBannerTimer);
+    arenaBannerTimer = setTimeout(() => {
+      dom.arenaIntroBanner.classList.remove('show');
+    }, 1250);
+  }
+
+  function renderHUD() {
+    // 5 Arena Pills
+    dom.arenaPills.innerHTML = ARENAS.map((a, idx) => {
+      let cls = 'arena-pill';
+      if (state.finished || idx < state.arenaIdx) cls += ' cleared';
+      else if (idx === state.arenaIdx) cls += ' active';
+      return `<div class="${cls}" title="${a.title}（${a.poet}擂台）"><span class="pill-dot"></span><span>${a.pillLabel}</span></div>`;
+    }).join('');
+
+    // 4 Ink Hearts
+    let heartsHTML = '';
+    for (let i = 0; i < state.maxHearts; i++) {
+      const lost = i >= state.hearts ? ' lost' : '';
+      heartsHTML += `
+        <svg class="heart-icon${lost}" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 20.6l-1.45-1.32C5.4 14.66 2 11.58 2 7.8 2 4.84 4.34 2.5 7.3 2.5c1.7 0 3.33.8 4.7 2.08C13.37 3.3 15 2.5 16.7 2.5 19.66 2.5 22 4.84 22 7.8c0 3.78-3.4 6.86-8.55 11.48L12 20.6z"
+            fill="#b83227" stroke="#7d1f17" stroke-width="1.2"/>
+        </svg>`;
+    }
+    dom.heartsWrap.innerHTML = heartsHTML;
+
+    // Rank
+    const r = getRankByScore(state.score);
+    dom.rankName.textContent = r.name;
+    dom.playerSeal.textContent = r.name;
+    dom.playerRankSub.textContent = `${r.desc} · ${r.name}`;
+
+    // Combo & Score
+    dom.comboVal.textContent = state.combo;
+    dom.comboChip.classList.toggle('combo-hot', state.combo >= 2);
+    dom.scoreVal.textContent = state.score;
+
+    // Hints
+    dom.hintCount.textContent = state.hints;
+    dom.hintBtn.disabled = state.hints <= 0 || state.hintUsedThisRound || state.roundResolved || state.finished;
+  }
+
+  function renderRivalPanel(arena, hpRemaining) {
+    dom.rivalName.textContent = arena.poet;
+    dom.rivalTitle.textContent = arena.poetDynasty;
+    dom.rivalSeal.textContent = arena.poetSeal;
+    dom.rivalPortraitBox.innerHTML = getRivalPortraitSVG(arena.id);
+    dom.rivalQuote.textContent = arena.introQuote;
+    updateRivalHP(hpRemaining, arena.rounds.length);
+  }
+
+  function updateRivalHP(remaining, total) {
+    dom.rivalHpText.textContent = `${remaining} / ${total}`;
+    const segs = dom.rivalHpBar.querySelectorAll('.hp-seg');
+    segs.forEach((seg, i) => {
+      seg.classList.toggle('empty', i >= remaining);
+    });
+  }
+
+  function getGlobalRoundNumber() {
+    let n = 0;
+    for (let i = 0; i < state.arenaIdx; i++) n += ARENAS[i].rounds.length;
+    return n + state.roundIdx + 1;
+  }
+
+  function renderRound(isNewArena = false) {
+    const arena = ARENAS[state.arenaIdx];
+    const round = arena.rounds[state.roundIdx];
+    activeMood = arena.themeMood;
+    state.hintUsedThisRound = false;
+    state.roundResolved = false;
+
+    const hpRemaining = arena.rounds.length - state.roundIdx;
+    if (isNewArena) {
+      renderRivalPanel(arena, hpRemaining);
+      showArenaBanner(arena);
+      audio.playArenaFanfare();
+    } else {
+      updateRivalHP(hpRemaining, arena.rounds.length);
+    }
+
+    // Scroll Header
+    dom.scrollKwStamp.textContent = arena.pillLabel;
+    dom.scrollKwStamp.style.fontSize = arena.pillLabel.length > 1 ? '14px' : '18px';
+    dom.scrollArenaTitle.textContent = arena.title;
+    const arenaNumCn = ['一', '二', '三', '四', '五'][state.arenaIdx];
+    dom.scrollRoundSub.textContent = `第${arenaNumCn}擂台 · 第 ${state.roundIdx + 1} / ${arena.rounds.length} 回合（总第 ${getGlobalRoundNumber()} / ${TOTAL_ROUNDS} 题）`;
+
+    // Mode Badge
+    dom.modeBadge.textContent = round.modeLabel;
+    dom.modeBadge.className = 'mode-badge ' + round.type;
+
+    // Central Scroll Body
+    if (round.type === 'painting') {
+      dom.scrollCenter.innerHTML = `
+        <div class="prompt-instruction">${round.instruction}</div>
+        <div class="ink-painting-frame">${getInkSceneSVG(round.sceneId)}</div>
+        <div class="painting-caption">「${round.caption}」</div>
+        <div class="hint-clue-strip" id="hintClueStrip">📜 提示：${round.clue}</div>
+        <div class="wrong-toast" id="wrongToast">墨迹未合，再品诗意！</div>
+      `;
+    } else {
+      dom.scrollCenter.innerHTML = `
+        <div class="prompt-instruction">${round.instruction}</div>
+        <div class="prompt-verse">${highlightKeywords(round.prompt, arena.keywords)}</div>
+        <div class="hint-clue-strip" id="hintClueStrip">📜 提示：${round.clue}</div>
+        <div class="wrong-toast" id="wrongToast">墨迹未合，再品诗意！</div>
+      `;
+    }
+
+    // Round Dots
+    dom.roundDots.innerHTML = arena.rounds.map((_, idx) => {
+      let cls = 'round-dot';
+      if (idx < state.roundIdx) cls += ' done';
+      else if (idx === state.roundIdx) cls += ' current';
+      return `<span class="${cls}"></span>`;
+    }).join('');
+
+    dom.scrollFooterHint.textContent = '择一宣纸诗笺出招（快捷键 1–4，提示 H）';
+
+    // Fanned Xuan-Paper Poem Slips
+    const opts = shuffle([
+      { text: round.answer, isCorrect: true },
+      ...round.decoys.map(d => ({ text: d, isCorrect: false }))
+    ]);
+    state.currentOptions = opts;
+
+    dom.poemHand.innerHTML = opts.map((opt, idx) => {
+      const longCls = opt.text.length >= 11 ? ' long-verse' : '';
+      return `
+        <button class="poem-slip" data-idx="${idx}" type="button">
+          <div class="slip-top">
+            <span class="slip-index">${SLIP_LABELS[idx]}</span>
+            <span class="slip-keyhint">[${idx + 1}]</span>
+          </div>
+          <div class="slip-text${longCls}">${opt.text}</div>
+          <div class="slip-bottom">
+            <span class="slip-bottom-line"></span>
+            <span>宣纸诗笺</span>
+            <span class="slip-bottom-line"></span>
+          </div>
+        </button>
+      `;
+    }).join('');
+
+    dom.poemHand.querySelectorAll('.poem-slip').forEach((btn, idx) => {
+      btn.addEventListener('click', () => handleSlipChoice(idx, btn));
+      btn.addEventListener('mouseenter', () => {
+        if (!btn.disabled && !state.roundResolved) audio.playHover(idx);
+      });
+    });
+
+    renderHUD();
+  }
+
+  function handleSlipChoice(idx, btnEl) {
+    if (state.roundResolved || state.finished || btnEl.disabled) return;
+    const arena = ARENAS[state.arenaIdx];
+    const round = arena.rounds[state.roundIdx];
+    const chosen = state.currentOptions[idx];
+
+    if (chosen.isCorrect) {
+      state.roundResolved = true;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const basePts = 120;
+      const comboBonus = (state.combo - 1) * 35;
+      const cleanBonus = state.hintUsedThisRound ? 0 : 20;
+      state.score += basePts + comboBonus + cleanBonus;
+
+      state.unlockedIds.add(round.id);
+
+      // Visual feedback on slips
+      dom.poemHand.querySelectorAll('.poem-slip').forEach((el, i) => {
+        el.disabled = true;
+        if (i === idx) el.classList.add('correct-pick');
+        else el.classList.add('dimmed');
+      });
+
+      // Ink-sword calligraphy slash VFX + Combatant animations
+      spawnInkSlash(btnEl, dom.rivalPortraitBox);
+      dom.playerPortraitBox.classList.add('player-attack');
+      setTimeout(() => dom.playerPortraitBox.classList.remove('player-attack'), 380);
+
+      setTimeout(() => {
+        dom.rivalPortraitBox.classList.add('rival-hit');
+        dom.rivalPanel.classList.add('panel-shake');
+        updateRivalHP(arena.rounds.length - state.roundIdx - 1, arena.rounds.length);
+        dom.rivalQuote.textContent = arena.hitQuotes[state.roundIdx % arena.hitQuotes.length];
+        setTimeout(() => {
+          dom.rivalPortraitBox.classList.remove('rival-hit');
+          dom.rivalPanel.classList.remove('panel-shake');
+        }, 460);
+      }, 170);
+
+      // Guzheng arpeggio + zh-CN poetry recitation
+      audio.playCorrect(state.combo);
+      setTimeout(() => {
+        audio.recite(round.fullCouplet);
+      }, 340);
+
+      // Check Scholar Rank Promotion
+      const newRank = getRankByScore(state.score);
+      if (newRank.idx > state.currentRankIdx) {
+        state.currentRankIdx = newRank.idx;
+        showRankToast(newRank);
+      }
+
+      // Reveal Poetic Appreciation in Central Scroll
+      const isLastRoundOverall =
+        state.arenaIdx === ARENAS.length - 1 && state.roundIdx === arena.rounds.length - 1;
+      const isLastInArena = state.roundIdx === arena.rounds.length - 1;
+      const nextBtnText = isLastRoundOverall
+        ? '展阅金榜与图鉴 ▶'
+        : (isLastInArena ? `破关！赴下一令 ▶` : '下一回合 ▶');
+
+      dom.scrollCenter.innerHTML = `
+        <div class="appreciation-panel">
+          <div class="apprec-couplet">${highlightKeywords(round.fullCouplet, arena.keywords)}</div>
+          <div class="apprec-meta">
+            <span>${round.dynasty} · ${round.author}</span>
+            <span>${round.poemTitle}</span>
+            <span class="cinnabar-seal">+${basePts + comboBonus + cleanBonus} 诗分</span>
+          </div>
+          <div class="apprec-meaning">${round.meaning}</div>
+          <div class="apprec-actions">
+            <button class="recite-pill-btn" id="inlineReciteBtn" type="button">🔊 朗诵名句</button>
+            <button class="next-round-btn" id="nextRoundBtn" type="button">${nextBtnText}</button>
+          </div>
+        </div>
+      `;
+
+      dom.scrollFooterHint.textContent = '按 Enter 或 空格键 继续下一战';
+      document.getElementById('inlineReciteBtn').addEventListener('click', () => {
+        audio.recite(round.fullCouplet);
+      });
+      document.getElementById('nextRoundBtn').addEventListener('click', advanceRound);
+
+      renderHUD();
+    } else {
+      // Wrong choice
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      btnEl.disabled = true;
+      btnEl.classList.add('wrong-pick');
+
+      audio.playWrong();
+      dom.playerPanel.classList.add('panel-shake');
+      setTimeout(() => dom.playerPanel.classList.remove('panel-shake'), 420);
+      dom.rivalQuote.textContent = arena.missQuote;
+
+      const wrongToast = document.getElementById('wrongToast');
+      if (wrongToast) {
+        wrongToast.textContent = state.hearts > 0
+          ? `「${chosen.text}」与题未合，折损一颗墨心，请再择良句！`
+          : '四颗墨心已尽，暂且休笔整理！';
+        wrongToast.classList.add('visible');
+      }
+
+      renderHUD();
+
+      if (state.hearts <= 0) {
+        state.finished = true;
+        setTimeout(() => openResultModal('gameover'), 680);
+      }
+    }
+  }
+
+  function useHint() {
+    if (state.hints <= 0 || state.hintUsedThisRound || state.roundResolved || state.finished) return;
+    state.hints -= 1;
+    state.hintUsedThisRound = true;
+    audio.playHint();
+
+    // Eliminate up to 2 remaining decoy slips
+    const slipEls = Array.from(dom.poemHand.querySelectorAll('.poem-slip'));
+    const activeDecoys = slipEls.filter((el, i) => !el.disabled && !state.currentOptions[i].isCorrect);
+    shuffle(activeDecoys).slice(0, 2).forEach(el => {
+      el.disabled = true;
+      el.classList.add('eliminated');
+    });
+
+    const clueStrip = document.getElementById('hintClueStrip');
+    if (clueStrip) clueStrip.classList.add('visible');
+
+    renderHUD();
+  }
+
+  function advanceRound() {
+    audio.stopRecite();
+    const arena = ARENAS[state.arenaIdx];
+    if (state.roundIdx + 1 < arena.rounds.length) {
+      state.roundIdx += 1;
+      renderRound(false);
+    } else if (state.arenaIdx + 1 < ARENAS.length) {
+      state.arenaIdx += 1;
+      state.roundIdx = 0;
+      renderRound(true);
+    } else {
+      state.finished = true;
+      renderHUD();
+      audio.playVictoryGlissando();
+      spawnCelebrationBurst();
+      openResultModal('victory');
+    }
+  }
+
+  /* =====================================================================
+   * 7. VICTORY SCROLL & 诗词图鉴 (POETRY CODEX)
+   * ===================================================================== */
+  function getAllRoundsWithArena() {
+    const list = [];
+    ARENAS.forEach(a => {
+      a.rounds.forEach(r => list.push({ arena: a, round: r }));
+    });
+    return list;
+  }
+
+  function renderCodexFilters() {
+    const filterItems = [{ id: 'all', label: '全部' }, ...ARENAS.map(a => ({ id: a.id, label: `${a.pillLabel}令` }))];
+    dom.codexFilters.innerHTML = filterItems.map(f => `
+      <button class="codex-filter-btn${state.codexFilter === f.id ? ' active' : ''}" data-filter="${f.id}" type="button">${f.label}</button>
+    `).join('');
+
+    dom.codexFilters.querySelectorAll('.codex-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.codexFilter = btn.dataset.filter;
+        renderCodexFilters();
+        renderCodexGrid();
+      });
+    });
+  }
+
+  function renderCodexGrid() {
+    const items = getAllRoundsWithArena().filter(({ arena, round }) => {
+      if (!state.unlockedIds.has(round.id)) return false;
+      if (state.codexFilter !== 'all' && arena.id !== state.codexFilter) return false;
+      return true;
+    });
+
+    if (!items.length) {
+      dom.codexGrid.innerHTML = `<div class="codex-empty">此令暂未收录名句，快回擂台执笔破关吧！</div>`;
+      return;
+    }
+
+    dom.codexGrid.innerHTML = items.map(({ arena, round }) => `
+      <article class="codex-card">
+        <div class="codex-card-top">
+          <div class="codex-card-source">
+            <span class="codex-kw-tag">${arena.pillLabel}令</span>
+            <span>${round.dynasty} · ${round.author} ${round.poemTitle}</span>
+          </div>
+          <button class="codex-recite-btn" data-text="${round.fullCouplet}" type="button">🔊 朗诵</button>
+        </div>
+        <div class="codex-couplet">${highlightKeywords(round.fullCouplet, arena.keywords)}</div>
+        <div class="codex-meaning">${round.meaning}</div>
+      </article>
+    `).join('');
+
+    dom.codexGrid.querySelectorAll('.codex-recite-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const prev = audio.reciteEnabled;
+        audio.reciteEnabled = true;
+        audio.recite(btn.dataset.text);
+        audio.reciteEnabled = prev;
+      });
+    });
+  }
+
+  function openResultModal(mode) {
+    state.codexPeekMode = (mode === 'codex');
+    const rankObj = getRankByScore(state.score);
+
+    dom.resRank.textContent = rankObj.name;
+    dom.resultRankSeal.textContent = rankObj.name;
+    dom.resScore.textContent = state.score;
+    dom.resCombo.textContent = state.maxCombo;
+    dom.resUnlocked.textContent = `${state.unlockedIds.size} / ${TOTAL_ROUNDS}`;
+
+    if (mode === 'victory') {
+      dom.closeResultBtn.classList.add('hidden');
+      dom.resultHeading.textContent = '金榜题名 · 诗冠群芳';
+      dom.resultSub.textContent = `五令十五战全胜通关！先贤尽服，获封「${rankObj.name}」`;
+      dom.resultActions.style.display = 'flex';
+      dom.replayBtn.textContent = '再赴诗会 ▶';
+    } else if (mode === 'gameover') {
+      dom.closeResultBtn.classList.add('hidden');
+      dom.resultHeading.textContent = '墨尽卷收 · 暂歇再战';
+      dom.resultSub.textContent = `此番行至「${ARENAS[state.arenaIdx].title}」，已收录 ${state.unlockedIds.size} 首佳句`;
+      dom.resultActions.style.display = 'flex';
+      dom.replayBtn.textContent = '重整笔墨 ▶';
+    } else {
+      dom.closeResultBtn.classList.remove('hidden');
+      dom.resultHeading.textContent = '水墨诗词图鉴';
+      dom.resultSub.textContent = `已解锁 ${state.unlockedIds.size} / ${TOTAL_ROUNDS} 首千古名句 · 点击任意卡片即可朗诵`;
+      dom.resultActions.style.display = 'none';
+    }
+
+    state.codexFilter = 'all';
+    renderCodexFilters();
+    renderCodexGrid();
+    dom.resultOverlay.classList.remove('hidden');
+  }
+
+  function startNewGame() {
+    audio.stopRecite();
+    state.started = true;
+    state.finished = false;
+    state.arenaIdx = 0;
+    state.roundIdx = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.hearts = state.maxHearts;
+    state.hints = 3;
+    state.hintUsedThisRound = false;
+    state.roundResolved = false;
+    state.unlockedIds = new Set();
+    state.currentRankIdx = 0;
+
+    dom.startOverlay.classList.add('hidden');
+    dom.resultOverlay.classList.add('hidden');
+
+    dom.playerPortraitBox.innerHTML = getPlayerPortraitSVG();
+    renderRound(true);
+  }
+
+  /* =====================================================================
+   * 8. EVENT BINDINGS & INITIALIZATION
+   * ===================================================================== */
+  dom.startGameBtn.addEventListener('click', () => {
+    audio.ensureCtx();
+    startNewGame();
+  });
+
+  dom.replayBtn.addEventListener('click', () => {
+    audio.ensureCtx();
+    startNewGame();
+  });
+
+  dom.hintBtn.addEventListener('click', useHint);
+
+  dom.openCodexBtn.addEventListener('click', () => {
+    openResultModal('codex');
+  });
+
+  dom.closeResultBtn.addEventListener('click', () => {
+    dom.resultOverlay.classList.add('hidden');
+  });
+
+  dom.resultOverlay.addEventListener('click', (e) => {
+    if (e.target === dom.resultOverlay && state.codexPeekMode) {
+      dom.resultOverlay.classList.add('hidden');
+    }
+  });
+
+  dom.soundToggleBtn.addEventListener('click', () => {
+    audio.soundEnabled = !audio.soundEnabled;
+    dom.soundToggleBtn.classList.toggle('muted', !audio.soundEnabled);
+    dom.soundToggleBtn.textContent = audio.soundEnabled ? '🪕 古筝' : '🔇 静音';
+    if (audio.soundEnabled) audio.pluck(audio.scale[3], 0, 1.0, 0.1);
+  });
+
+  dom.reciteToggleBtn.addEventListener('click', () => {
+    audio.reciteEnabled = !audio.reciteEnabled;
+    dom.reciteToggleBtn.classList.toggle('muted', !audio.reciteEnabled);
+    dom.reciteToggleBtn.textContent = audio.reciteEnabled ? '🔊 朗诵' : '🔕 停诵';
+    if (!audio.reciteEnabled) audio.stopRecite();
+  });
+
+  // Keyboard shortcuts: 1-4 choose slip, H hint, Enter/Space next round, Escape close codex peek
+  window.addEventListener('keydown', (e) => {
+    if (!state.started) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        audio.ensureCtx();
+        startNewGame();
+      }
+      return;
+    }
+    if (!dom.resultOverlay.classList.contains('hidden')) {
+      if (e.key === 'Escape' && state.codexPeekMode) {
+        dom.resultOverlay.classList.add('hidden');
+      }
+      return;
+    }
+    if (state.roundResolved) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        advanceRound();
+      }
+      return;
+    }
+    if (['1', '2', '3', '4'].includes(e.key)) {
+      const idx = parseInt(e.key, 10) - 1;
+      const btn = dom.poemHand.querySelector(`.poem-slip[data-idx="${idx}"]`);
+      if (btn && !btn.disabled) handleSlipChoice(idx, btn);
+    } else if (e.key === 'h' || e.key === 'H') {
+      useHint();
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    resizeCanvases();
+    initParticles();
+  });
+
+  // Initial render behind start overlay
+  resizeCanvases();
+  initParticles();
+  dom.playerPortraitBox.innerHTML = getPlayerPortraitSVG();
+  renderRivalPanel(ARENAS[0], 3);
+  renderHUD();
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
