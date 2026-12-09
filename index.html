@@ -1793,6 +1793,21 @@
       });
     });
   });
+  // Save & restore scroll position when entering/returning from a game
+  document.querySelectorAll('.card[href]').forEach((card) => {
+    card.addEventListener('click', () => {
+      try { sessionStorage.setItem('arcade_scroll_y', String(window.scrollY || 0)); } catch {}
+    });
+  });
+  if (!urlSubj) {
+    try {
+      const savedY = parseInt(sessionStorage.getItem('arcade_scroll_y') || '', 10);
+      if (!Number.isNaN(savedY) && savedY > 0) {
+        requestAnimationFrame(() => window.scrollTo(0, savedY));
+        sessionStorage.removeItem('arcade_scroll_y');
+      }
+    } catch {}
+  }
 </script>
 </body>
 </html>
