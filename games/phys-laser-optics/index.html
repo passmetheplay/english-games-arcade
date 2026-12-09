@@ -1,0 +1,2695 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>激光光学折射台 · Laser Optics</title>
+<style>
+  :root {
+    --bg-deep: #050811;
+    --bg-panel: #0c1322;
+    --bg-panel-hi: #121c31;
+    --border-subtle: rgba(100, 180, 255, 0.16);
+    --border-bright: rgba(0, 240, 255, 0.42);
+    --text-primary: #eef4ff;
+    --text-secondary: #8ea4c8;
+    --cyan: #00f0ff;
+    --red: #ff3366;
+    --gold: #ffcb3b;
+    --emerald: #2ef2a4;
+    --magenta: #e040fb;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SF Pro Display", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle at 50% 18%, #0f1b33 0%, #060a14 58%, #03050a 100%);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    user-select: none;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+  }
+
+  /* Subtle ambient grid background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 36px 36px;
+    z-index: 0;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 16px 14px;
+    gap: 10px;
+    flex: 1;
+  }
+
+  /* Top HUD */
+  .hud {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(11, 18, 34, 0.86);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.38);
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-btn, .hud-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-primary);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(130, 175, 255, 0.18);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .hud-btn:hover, .hud-link:hover {
+    background: rgba(0, 240, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.45);
+  }
+
+  .hud-btn:active {
+    background: rgba(0, 240, 255, 0.2);
+  }
+
+  .hud-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .hud-btn.hint-btn {
+    border-color: rgba(255, 203, 59, 0.35);
+    background: rgba(255, 203, 59, 0.09);
+    color: #ffe28a;
+  }
+
+  .hud-btn.hint-btn:hover:not(:disabled) {
+    background: rgba(255, 203, 59, 0.18);
+    border-color: rgba(255, 203, 59, 0.65);
+  }
+
+  .badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    background: rgba(255, 203, 59, 0.22);
+    color: var(--gold);
+  }
+
+  .hud-center {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .level-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.13), rgba(255, 51, 102, 0.1));
+    border: 1px solid rgba(0, 240, 255, 0.28);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .level-pill .lvl-num {
+    color: var(--cyan);
+    font-family: var(--font-mono);
+  }
+
+  .level-pill .lvl-name {
+    color: var(--text-primary);
+  }
+
+  .score-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 203, 59, 0.09);
+    border: 1px solid rgba(255, 203, 59, 0.25);
+    font-size: 13px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    color: var(--gold);
+  }
+
+  /* Live Optics Telemetry Strip */
+  .telemetry-bar {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: rgba(10, 16, 30, 0.78);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    flex-wrap: wrap;
+  }
+
+  .telemetry-metrics {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .metric-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .metric-chip strong {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text-primary);
+  }
+
+  .metric-chip.lit strong {
+    color: var(--emerald);
+    text-shadow: 0 0 10px rgba(46, 242, 164, 0.45);
+  }
+
+  .metric-chip.spare-active {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(255, 203, 59, 0.12);
+    border: 1px solid rgba(255, 203, 59, 0.35);
+    color: #ffe391;
+  }
+
+  .metric-chip.spare-active strong {
+    color: var(--gold);
+  }
+
+  .telemetry-tip {
+    font-size: 12.5px;
+    color: #a8bee0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .telemetry-tip .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+    flex-shrink: 0;
+  }
+
+  /* Optical Bench Stage */
+  .bench-stage {
+    position: relative;
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+  }
+
+  .canvas-frame {
+    position: relative;
+    padding: 10px;
+    border-radius: 20px;
+    background: linear-gradient(145deg, #101a2f 0%, #070b15 100%);
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    box-shadow:
+      0 20px 60px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      0 0 36px rgba(0, 240, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  canvas#benchCanvas {
+    display: block;
+    border-radius: 12px;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Level selector / Legend footer */
+  .bench-footer {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 12px;
+    background: rgba(10, 16, 30, 0.68);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-md);
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .legend-items {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+
+  .swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+
+  .level-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .lvl-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid rgba(140, 180, 255, 0.2);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .lvl-dot:hover {
+    border-color: var(--cyan);
+    color: var(--text-primary);
+  }
+
+  .lvl-dot.active {
+    background: rgba(0, 240, 255, 0.2);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.28);
+  }
+
+  .lvl-dot.cleared {
+    background: rgba(46, 242, 164, 0.16);
+    border-color: rgba(46, 242, 164, 0.55);
+    color: var(--emerald);
+  }
+
+  /* Overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(4, 7, 16, 0.82);
+    backdrop-filter: blur(10px);
+    opacity: 1;
+    transition: opacity 0.24s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 520px;
+    background: linear-gradient(160deg, #111b31 0%, #090e1c 100%);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 22px;
+    padding: 26px 26px 24px;
+    box-shadow:
+      0 26px 80px rgba(0, 0, 0, 0.72),
+      0 0 50px rgba(0, 240, 255, 0.1);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .modal-card.wide {
+    max-width: 660px;
+  }
+
+  .emblem-wrap {
+    width: 118px;
+    height: 118px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 26px;
+    background: radial-gradient(circle at 50% 45%, rgba(0, 240, 255, 0.16), rgba(10, 16, 30, 0.92) 72%);
+    border: 1px solid rgba(0, 240, 255, 0.34);
+    box-shadow: 0 0 36px rgba(0, 240, 255, 0.18);
+  }
+
+  .start-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    background: linear-gradient(90deg, #ffffff 0%, #99f6ff 55%, #ffd970 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .start-sub {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.24em;
+    color: var(--cyan);
+    opacity: 0.85;
+    margin-top: -8px;
+  }
+
+  .start-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #b4c6e4;
+    max-width: 410px;
+  }
+
+  .feature-pills {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    width: 100%;
+    margin: 2px 0;
+  }
+
+  .feature-pill {
+    padding: 9px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(130, 175, 255, 0.14);
+    font-size: 12px;
+    color: #c5d6f3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .feature-pill span.ico {
+    font-size: 17px;
+  }
+
+  /* STATIC primary CTA — explicitly NO bobbing/floating transform animation */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 210px;
+    padding: 13px 28px;
+    border-radius: 14px;
+    border: 1px solid rgba(0, 240, 255, 0.65);
+    background: linear-gradient(135deg, #00c4d6 0%, #0077ff 100%);
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(0, 170, 255, 0.36);
+    transition: background 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    animation: none;
+    transform: none;
+  }
+
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #16daec 0%, #1d88ff 100%);
+    box-shadow: 0 10px 34px rgba(0, 220, 255, 0.5);
+    border-color: #9bf9ff;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(140, 180, 255, 0.25);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.45);
+  }
+
+  /* Clear modal */
+  .stars-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 32px;
+    margin: 2px 0;
+  }
+
+  .star-off {
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+
+  .clear-stats {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+  }
+
+  .clear-stats strong {
+    color: var(--text-primary);
+  }
+
+  /* Optics Principle Card */
+  .principle-card {
+    width: 100%;
+    text-align: left;
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.09), rgba(46, 242, 164, 0.06));
+    border: 1px solid rgba(0, 240, 255, 0.28);
+  }
+
+  .principle-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    margin-bottom: 5px;
+  }
+
+  .principle-title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 5px;
+  }
+
+  .principle-body {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #c2d4f0;
+  }
+
+  /* End Summary Grid */
+  .summary-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    text-align: left;
+  }
+
+  .summary-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(130, 175, 255, 0.14);
+    font-size: 12px;
+  }
+
+  .summary-item .s-name {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .summary-item .s-prin {
+    color: var(--text-secondary);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .summary-item .s-stars {
+    color: var(--gold);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  .end-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+  }
+
+  .end-kpi {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(0, 240, 255, 0.18);
+  }
+
+  .end-kpi .k-val {
+    font-size: 20px;
+    font-weight: 800;
+    font-family: var(--font-mono);
+    color: var(--gold);
+  }
+
+  .end-kpi .k-lbl {
+    font-size: 11.5px;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 60;
+    padding: 9px 18px;
+    border-radius: 999px;
+    background: rgba(12, 21, 40, 0.94);
+    border: 1px solid rgba(255, 203, 59, 0.45);
+    color: #ffe8a3;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 760px) {
+    .app-shell {
+      padding: 8px 10px 10px;
+      gap: 8px;
+    }
+    .hud {
+      padding: 7px 9px;
+      gap: 6px;
+    }
+    .hud-btn, .hud-link {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .level-pill {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+    .score-pill {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .telemetry-bar {
+      padding: 7px 10px;
+    }
+    .canvas-frame {
+      padding: 6px;
+      border-radius: 14px;
+    }
+    .summary-grid {
+      grid-template-columns: 1fr;
+    }
+    .feature-pills {
+      grid-template-columns: 1fr;
+    }
+    .modal-card {
+      padding: 20px 16px;
+    }
+    .start-title {
+      font-size: 23px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-group">
+      <a class="hud-link" href="../../index.html" aria-label="返回大厅">← 返回大厅</a>
+    </div>
+
+    <div class="hud-center">
+      <div class="level-pill">
+        <span class="lvl-num" id="hudLevel">关卡 1/10</span>
+        <span class="lvl-name" id="hudLevelName">光的直线与首次反射</span>
+      </div>
+      <div class="score-pill" id="hudScore">★ 0 · 0分</div>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn hint-btn" id="btnHint" type="button">
+        💡 光学提示 <span class="badge-count" id="hintBadge">3</span>
+      </button>
+      <button class="hud-btn" id="btnReset" type="button">↺ 重置</button>
+      <button class="hud-btn" id="btnSound" type="button">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- Live Optics Telemetry Strip -->
+  <section class="telemetry-bar" aria-live="polite">
+    <div class="telemetry-metrics">
+      <div class="metric-chip">反射次数 <strong id="statReflections">0</strong></div>
+      <div class="metric-chip" id="statTargetsWrap">击中晶体 <strong id="statTargets">0/1</strong></div>
+      <div class="metric-chip" id="statSpareWrap" style="display:none;">备用镜面 <strong id="statSpare">0</strong></div>
+    </div>
+    <div class="telemetry-tip">
+      <span class="dot"></span>
+      <span id="levelTipText">点击镜面即可 90° 切换 / 与 \ 反射角，引导激光点亮晶体</span>
+    </div>
+  </section>
+
+  <!-- Main Optical Bench Canvas -->
+  <main class="bench-stage" id="benchStage">
+    <div class="canvas-frame">
+      <canvas id="benchCanvas" width="800" height="600" aria-label="8乘6激光光学折射实验台"></canvas>
+    </div>
+  </main>
+
+  <!-- Bottom Legend & Quick Level Switcher -->
+  <footer class="bench-footer">
+    <div class="legend-items">
+      <span class="legend-item"><span class="swatch" style="background:#ff3366;box-shadow:0 0 6px #ff3366;"></span>发射器</span>
+      <span class="legend-item"><span class="swatch" style="background:#2ef2a4;box-shadow:0 0 6px #2ef2a4;"></span>目标晶体</span>
+      <span class="legend-item"><span class="swatch" style="background:#7bdcff;"></span>平面镜 / \</span>
+      <span class="legend-item"><span class="swatch" style="background:#00f0ff;border:1px solid #fff;"></span>分束镜 ◇</span>
+      <span class="legend-item"><span class="swatch" style="background:linear-gradient(135deg,#00f0ff,#ffcb3b,#e040fb);"></span>滤色棱镜</span>
+      <span class="legend-item"><span class="swatch" style="background:#3a465f;"></span>碳吸收块</span>
+    </div>
+    <div class="level-dots" id="levelDots" aria-label="关卡进度"></div>
+  </footer>
+</div>
+
+<!-- Start Overlay -->
+<div class="overlay" id="startOverlay">
+  <div class="modal-card">
+    <div class="emblem-wrap" aria-hidden="true">
+      <svg width="96" height="96" viewBox="0 0 96 96" fill="none">
+        <defs>
+          <linearGradient id="prismGrad" x1="20" y1="18" x2="76" y2="78" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8ffaff" stop-opacity="0.92"/>
+            <stop offset="50%" stop-color="#2c6dff" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#e040fb" stop-opacity="0.72"/>
+          </linearGradient>
+          <filter id="glowCyan" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge>
+              <feMergeNode in="blur"/>
+              <feMergeNode in="SourceGraphic"/>
+            </feMerge>
+          </filter>
+        </defs>
+        <!-- Incoming Red Laser -->
+        <line x1="6" y1="56" x2="40" y2="48" stroke="#ff3366" stroke-width="4" stroke-linecap="round" filter="url(#glowCyan)"/>
+        <line x1="6" y1="56" x2="40" y2="48" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
+        <!-- Refracted Cyan, Gold & Magenta Beams -->
+        <line x1="56" y1="45" x2="90" y2="28" stroke="#00f0ff" stroke-width="3.4" stroke-linecap="round" filter="url(#glowCyan)"/>
+        <line x1="56" y1="49" x2="90" y2="50" stroke="#ffcb3b" stroke-width="3.2" stroke-linecap="round" filter="url(#glowCyan)"/>
+        <line x1="56" y1="53" x2="90" y2="72" stroke="#e040fb" stroke-width="3.0" stroke-linecap="round" filter="url(#glowCyan)"/>
+        <line x1="56" y1="45" x2="90" y2="28" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round"/>
+        <line x1="56" y1="49" x2="90" y2="50" stroke="#ffffff" stroke-width="1.0" stroke-linecap="round"/>
+        <!-- Obsidian Prism -->
+        <polygon points="48,16 74,72 22,72" fill="url(#prismGrad)" stroke="#aefaff" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="48,24 65,66 31,66" fill="rgba(6,12,24,0.52)" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        <circle cx="48" cy="48" r="4" fill="#ffffff" filter="url(#glowCyan)"/>
+      </svg>
+    </div>
+
+    <h1 class="start-title">激光光学折射台</h1>
+    <div class="start-sub">LASER OPTICS LAB</div>
+    <p class="start-desc">
+      在黑曜石 8×6 光学实验台上实时追踪激光路径。旋转平面镜、布局备用镜面、借力半透半反分光镜与滤色棱镜，同时点亮所有目标晶体！
+    </p>
+
+    <div class="feature-pills">
+      <div class="feature-pill">
+        <span class="ico">🪞</span>
+        <strong>单击切换 / ↔ \</strong>
+      </div>
+      <div class="feature-pill">
+        <span class="ico">◇</span>
+        <strong>分束一分为二</strong>
+      </div>
+      <div class="feature-pill">
+        <span class="ico">🔭</span>
+        <strong>10 关光学原理</strong>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="btnStart" type="button">发射激光 ▶</button>
+  </div>
+</div>
+
+<!-- Level Clear Overlay -->
+<div class="overlay hidden" id="clearOverlay">
+  <div class="modal-card">
+    <div style="font-size:12px;font-family:var(--font-mono);color:var(--emerald);letter-spacing:0.18em;">OPTICAL LOCK ACHIEVED</div>
+    <h2 style="font-size:24px;font-weight:800;" id="clearTitle">实验台 1 通关！</h2>
+    <div class="stars-row" id="clearStars">★★★</div>
+    <div class="clear-stats">
+      <span>反射 <strong id="clearRefl">1</strong> 次</span>
+      <span>操作 <strong id="clearMoves">1</strong> 步</span>
+      <span>得分 <strong id="clearGain">+300</strong></span>
+    </div>
+
+    <div class="principle-card">
+      <div class="principle-head">🔭 光学原理卡</div>
+      <div class="principle-title" id="principleTitle">光的直线传播与反射定律</div>
+      <div class="principle-body" id="principleBody"></div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btnNextLevel" type="button">下一实验台 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- Victory End Screen Overlay -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal-card wide">
+    <div style="font-size:52px;line-height:1;">🏆</div>
+    <div style="font-size:12px;font-family:var(--font-mono);color:var(--gold);letter-spacing:0.2em;">ALL 10 OPTICAL BENCHES CLEARED</div>
+    <h2 class="start-title">首席光学大师</h2>
+    <p class="start-desc" style="margin-top:-4px;">
+      你已攻克全部 10 座激光光学实验台，精通平面反射、潜望镜、半透半反分光与多路独立传播！
+    </p>
+
+    <div class="end-kpi-row">
+      <div class="end-kpi">
+        <div class="k-val" id="endStars">30/30</div>
+        <div class="k-lbl">总星级</div>
+      </div>
+      <div class="end-kpi">
+        <div class="k-val" id="endScore">3000</div>
+        <div class="k-lbl">总得分</div>
+      </div>
+      <div class="end-kpi">
+        <div class="k-val" id="endHints">3/3</div>
+        <div class="k-lbl">剩余提示</div>
+      </div>
+    </div>
+
+    <div class="summary-grid" id="endSummaryGrid"></div>
+
+    <div class="btn-row">
+      <button class="btn-primary" id="btnPlayAgain" type="button">重新挑战 ▶</button>
+      <a class="btn-secondary" href="../../index.html">← 返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+   * 1. CONSTANTS & OPTICS ENGINE (PURE, TESTABLE RAY-TRACER)
+   * ========================================================= */
+  const COLS = 8;
+  const ROWS = 6;
+
+  const DIRS = {
+    N: { dx: 0, dy: -1 },
+    E: { dx: 1, dy: 0 },
+    S: { dx: 0, dy: 1 },
+    W: { dx: -1, dy: 0 }
+  };
+
+  const REFLECT_MAP = {
+    '/':  { E: 'N', N: 'E', W: 'S', S: 'W' },
+    '\\': { E: 'S', S: 'E', W: 'N', N: 'W' }
+  };
+
+  const COLOR_PALETTE = {
+    red:     { core: '#ffffff', mid: '#ff4275', glow: 'rgba(255, 51, 102, 0.55)', spark: '#ff7096' },
+    cyan:    { core: '#ffffff', mid: '#00f0ff', glow: 'rgba(0, 240, 255, 0.55)',   spark: '#7af7ff' },
+    gold:    { core: '#ffffff', mid: '#ffcb3b', glow: 'rgba(255, 203, 59, 0.58)', spark: '#ffe388' },
+    magenta: { core: '#ffffff', mid: '#e040fb', glow: 'rgba(224, 64, 251, 0.56)', spark: '#f299ff' }
+  };
+
+  /**
+   * 10 Hand-Crafted, Mathematically Verified Solvable Levels (8x6 Grid)
+   */
+  const LEVELS = [
+    {
+      id: 1,
+      name: '光的直线与首次反射',
+      tip: '点击平面镜切换 / 与 \\ 角度，让激光 90° 拐弯点亮晶体',
+      spareMirrors: 0,
+      parMoves: 1,
+      emitter: { x: 1, y: 4, dir: 'E', color: 'red' },
+      targets: [{ x: 5, y: 1 }],
+      mirrors: [
+        { x: 5, y: 4, angle: '\\', fixed: false }
+      ],
+      splitters: [],
+      prisms: [],
+      blocks: [{ x: 3, y: 2 }],
+      solution: [
+        { x: 5, y: 4, kind: 'mirror', angle: '/' }
+      ],
+      principle: {
+        title: '光的直线传播与反射定律',
+        body: '光在同种均匀介质中沿直线传播；当激光射向 45° 平面镜时，严格遵循“反射角 = 入射角”，使光束精确偏转 90° 击中目标。'
+      }
+    },
+    {
+      id: 2,
+      name: '潜望镜原理',
+      tip: '调整两面平面镜使它们相互平行，构造经典 Z 字形潜望光路',
+      spareMirrors: 0,
+      parMoves: 2,
+      emitter: { x: 0, y: 4, dir: 'E', color: 'cyan' },
+      targets: [{ x: 7, y: 1 }],
+      mirrors: [
+        { x: 3, y: 4, angle: '\\', fixed: false },
+        { x: 3, y: 1, angle: '\\', fixed: false }
+      ],
+      splitters: [],
+      prisms: [],
+      blocks: [
+        { x: 4, y: 4 }, { x: 4, y: 3 }, { x: 4, y: 2 },
+        { x: 2, y: 1 }
+      ],
+      solution: [
+        { x: 3, y: 4, kind: 'mirror', angle: '/' },
+        { x: 3, y: 1, kind: 'mirror', angle: '/' }
+      ],
+      principle: {
+        title: '潜望镜双平行镜',
+        body: '两面相互平行且与入射光呈 45° 角的平面镜，可以将光线平移到新的高度并保持原传播方向，这正是潜艇潜望镜的光学核心。'
+      }
+    },
+    {
+      id: 3,
+      name: '三镜绕障',
+      tip: '利用三面平面镜连续转向，绕开中央双碳块屏障',
+      spareMirrors: 0,
+      parMoves: 3,
+      emitter: { x: 0, y: 1, dir: 'E', color: 'red' },
+      targets: [{ x: 6, y: 1 }],
+      mirrors: [
+        { x: 2, y: 1, angle: '/', fixed: false },
+        { x: 2, y: 4, angle: '/', fixed: false },
+        { x: 6, y: 4, angle: '\\', fixed: false }
+      ],
+      splitters: [],
+      prisms: [],
+      blocks: [
+        { x: 4, y: 1 }, { x: 4, y: 2 },
+        { x: 3, y: 3 }, { x: 5, y: 3 }
+      ],
+      solution: [
+        { x: 2, y: 1, kind: 'mirror', angle: '\\' },
+        { x: 2, y: 4, kind: 'mirror', angle: '\\' },
+        { x: 6, y: 4, kind: 'mirror', angle: '/' }
+      ],
+      principle: {
+        title: '多镜串联折返',
+        body: '通过三次 90° 连续反射可构筑 U 形绕障光路。在激光谐振腔与精密光学仪器中，多镜折叠能大幅压缩设备体积。'
+      }
+    },
+    {
+      id: 4,
+      name: '光路迷宫',
+      tip: '实验台上有干扰镜面，试着从晶体倒推唯一光路！',
+      spareMirrors: 0,
+      parMoves: 4,
+      emitter: { x: 0, y: 0, dir: 'E', color: 'cyan' },
+      targets: [{ x: 4, y: 1 }],
+      mirrors: [
+        { x: 2, y: 0, angle: '/', fixed: false },
+        { x: 2, y: 3, angle: '/', fixed: false },
+        { x: 6, y: 3, angle: '\\', fixed: false },
+        { x: 6, y: 1, angle: '/', fixed: false },
+        { x: 6, y: 5, angle: '/', fixed: false },
+        { x: 4, y: 5, angle: '\\', fixed: false }
+      ],
+      splitters: [],
+      prisms: [],
+      blocks: [
+        { x: 3, y: 0 }, { x: 3, y: 1 }, { x: 3, y: 2 },
+        { x: 4, y: 2 }, { x: 5, y: 4 }
+      ],
+      solution: [
+        { x: 2, y: 0, kind: 'mirror', angle: '\\' },
+        { x: 2, y: 3, kind: 'mirror', angle: '\\' },
+        { x: 6, y: 3, kind: 'mirror', angle: '/' },
+        { x: 6, y: 1, kind: 'mirror', angle: '\\' }
+      ],
+      principle: {
+        title: '光路可逆性',
+        body: '若让光线沿原路径反向射回，它将精确重走来时轨迹。解复杂光路迷宫时，从目标晶体反向追踪常能一举排除干扰镜。'
+      }
+    },
+    {
+      id: 5,
+      name: '双目标分束镜 ①',
+      tip: '分束镜 ◇ 一半直通、一半 90° 反射！同时点亮两颗晶体',
+      spareMirrors: 0,
+      parMoves: 2,
+      emitter: { x: 0, y: 3, dir: 'E', color: 'cyan' },
+      targets: [{ x: 6, y: 3 }, { x: 6, y: 1 }],
+      mirrors: [
+        { x: 3, y: 1, angle: '\\', fixed: false }
+      ],
+      splitters: [
+        { x: 3, y: 3, angle: '\\', fixed: false }
+      ],
+      prisms: [],
+      blocks: [
+        { x: 4, y: 2 }, { x: 5, y: 2 }
+      ],
+      solution: [
+        { x: 3, y: 3, kind: 'splitter', angle: '/' },
+        { x: 3, y: 1, kind: 'mirror', angle: '/' }
+      ],
+      principle: {
+        title: '半透半反分光镜',
+        body: '半镀膜光学玻璃（Beam Splitter）令 50% 光能量直接透射、50% 按 45° 反射，使单束激光同时照亮两个目标，是迈克尔逊干涉仪的关键器件。'
+      }
+    },
+    {
+      id: 6,
+      name: '自由布镜 ①',
+      tip: '点击空位放置备用镜面，再点旋转 / ↔ \\，第3次点击或右键收回',
+      spareMirrors: 2,
+      parMoves: 4,
+      emitter: { x: 0, y: 2, dir: 'E', color: 'red' },
+      targets: [{ x: 7, y: 4 }],
+      mirrors: [],
+      splitters: [],
+      prisms: [],
+      blocks: [
+        { x: 4, y: 0 }, { x: 4, y: 1 }, { x: 4, y: 2 }, { x: 4, y: 3 },
+        { x: 2, y: 4 }, { x: 2, y: 5 }
+      ],
+      solution: [
+        { x: 3, y: 2, kind: 'place', angle: '\\' },
+        { x: 3, y: 4, kind: 'place', angle: '\\' }
+      ],
+      principle: {
+        title: '自由光路规划',
+        body: '在光学实验台上自主安放反射镜，只需确保镜面位于入射光轴与目标光轴的交点，即可以最少镜面完成高效导光。'
+      }
+    },
+    {
+      id: 7,
+      name: '双分束星阵',
+      tip: '串联两枚分束镜与两面平面镜，一束激光同时点燃三颗晶体！',
+      spareMirrors: 0,
+      parMoves: 4,
+      emitter: { x: 0, y: 3, dir: 'E', color: 'cyan' },
+      targets: [{ x: 6, y: 1 }, { x: 7, y: 3 }, { x: 2, y: 5 }],
+      mirrors: [
+        { x: 2, y: 1, angle: '\\', fixed: false },
+        { x: 5, y: 5, angle: '\\', fixed: false }
+      ],
+      splitters: [
+        { x: 2, y: 3, angle: '\\', fixed: false },
+        { x: 5, y: 3, angle: '/', fixed: false }
+      ],
+      prisms: [],
+      blocks: [
+        { x: 2, y: 4 }, { x: 3, y: 2 }, { x: 4, y: 2 }, { x: 4, y: 4 }
+      ],
+      solution: [
+        { x: 2, y: 3, kind: 'splitter', angle: '/' },
+        { x: 2, y: 1, kind: 'mirror', angle: '/' },
+        { x: 5, y: 3, kind: 'splitter', angle: '\\' },
+        { x: 5, y: 5, kind: 'mirror', angle: '/' }
+      ],
+      principle: {
+        title: '级联分束网络',
+        body: '多级分光镜串联可将单一光源精准分配至多条独立光路，这种拓扑广泛应用于光纤通信分路器与多通道激光雷达。'
+      }
+    },
+    {
+      id: 8,
+      name: '潜望镜进阶',
+      tip: '将 3 面备用镜放进狭窄廊道拐角，精准穿行抵达右侧晶体',
+      spareMirrors: 3,
+      parMoves: 5,
+      emitter: { x: 1, y: 0, dir: 'S', color: 'red' },
+      targets: [{ x: 7, y: 2 }],
+      mirrors: [],
+      splitters: [],
+      prisms: [],
+      blocks: [
+        { x: 2, y: 0 }, { x: 2, y: 1 }, { x: 2, y: 2 }, { x: 2, y: 3 },
+        { x: 3, y: 2 }, { x: 4, y: 2 }, { x: 4, y: 3 },
+        { x: 5, y: 1 }, { x: 6, y: 1 },
+        { x: 6, y: 3 }, { x: 6, y: 4 }, { x: 6, y: 5 }
+      ],
+      solution: [
+        { x: 1, y: 4, kind: 'place', angle: '\\' },
+        { x: 5, y: 4, kind: 'place', angle: '/' },
+        { x: 5, y: 2, kind: 'place', angle: '/' }
+      ],
+      principle: {
+        title: '受限廊道折光耦合',
+        body: '在弯曲狭槽中依次配置 45° 反射镜，可以让准直激光紧贴管道轴线连续转向，医用激光导光臂正基于这一结构。'
+      }
+    },
+    {
+      id: 9,
+      name: '彩虹棱镜折射',
+      tip: '穿过彩虹滤色棱镜变换光束波长，经分束镜点亮金、紫双晶体！',
+      spareMirrors: 0,
+      parMoves: 3,
+      emitter: { x: 0, y: 4, dir: 'E', color: 'cyan' },
+      targets: [{ x: 7, y: 1 }, { x: 5, y: 5 }],
+      mirrors: [
+        { x: 2, y: 4, angle: '\\', fixed: false },
+        { x: 2, y: 1, angle: '\\', fixed: false }
+      ],
+      splitters: [
+        { x: 5, y: 1, angle: '/', fixed: false }
+      ],
+      prisms: [
+        { x: 2, y: 2, nextColor: 'gold' },
+        { x: 5, y: 3, nextColor: 'magenta' }
+      ],
+      blocks: [
+        { x: 3, y: 4 }, { x: 4, y: 4 }, { x: 4, y: 2 }
+      ],
+      solution: [
+        { x: 2, y: 4, kind: 'mirror', angle: '/' },
+        { x: 2, y: 1, kind: 'mirror', angle: '/' },
+        { x: 5, y: 1, kind: 'splitter', angle: '\\' }
+      ],
+      principle: {
+        title: '光谱滤光与色散变换',
+        body: '不同颜色的激光对应不同波长。光束穿过滤色棱镜与非线性晶体时，光谱成分发生转换，使同一光源呈现金、紫等绚丽色光。'
+      }
+    },
+    {
+      id: 10,
+      name: '终极光学殿堂',
+      tip: '结合旋转镜、2 面备用镜、双分束镜与交汇棱镜，点亮全部 3 颗晶体！',
+      spareMirrors: 2,
+      parMoves: 7,
+      emitter: { x: 0, y: 3, dir: 'E', color: 'cyan' },
+      targets: [{ x: 5, y: 2 }, { x: 7, y: 3 }, { x: 6, y: 1 }],
+      mirrors: [
+        { x: 2, y: 0, angle: '\\', fixed: false },
+        { x: 4, y: 5, angle: '/', fixed: false }
+      ],
+      splitters: [
+        { x: 2, y: 3, angle: '\\', fixed: false },
+        { x: 4, y: 3, angle: '/', fixed: false }
+      ],
+      prisms: [
+        { x: 2, y: 1, nextColor: 'gold' },
+        { x: 6, y: 3, nextColor: 'magenta' }
+      ],
+      blocks: [
+        { x: 1, y: 1 }, { x: 3, y: 2 }, { x: 4, y: 2 },
+        { x: 2, y: 4 }, { x: 3, y: 4 }, { x: 7, y: 1 }
+      ],
+      solution: [
+        { x: 2, y: 3, kind: 'splitter', angle: '/' },
+        { x: 2, y: 0, kind: 'mirror', angle: '/' },
+        { x: 5, y: 0, kind: 'place', angle: '\\' },
+        { x: 4, y: 3, kind: 'splitter', angle: '\\' },
+        { x: 4, y: 5, kind: 'mirror', angle: '\\' },
+        { x: 6, y: 5, kind: 'place', angle: '/' }
+      ],
+      principle: {
+        title: '光的独立传播原理',
+        body: '两束激光在滤色棱镜处垂直交汇时互不干扰、各自沿原方向独立传播。综合运用反射、分光与独立传播，即可驾驭任意复杂光路！'
+      }
+    }
+  ];
+
+  function createEmptyGrid() {
+    const grid = [];
+    for (let y = 0; y < ROWS; y++) {
+      const row = [];
+      for (let x = 0; x < COLS; x++) {
+        row.push({ type: 'empty' });
+      }
+      grid.push(row);
+    }
+    return grid;
+  }
+
+  function buildGridFromLevel(level) {
+    const grid = createEmptyGrid();
+    grid[level.emitter.y][level.emitter.x] = {
+      type: 'emitter',
+      dir: level.emitter.dir,
+      color: level.emitter.color || 'cyan'
+    };
+    for (const t of level.targets) {
+      grid[t.y][t.x] = { type: 'target' };
+    }
+    for (const b of level.blocks) {
+      grid[b.y][b.x] = { type: 'block' };
+    }
+    for (const m of level.mirrors) {
+      grid[m.y][m.x] = { type: 'mirror', angle: m.angle, fixed: !!m.fixed, placed: false };
+    }
+    for (const s of level.splitters) {
+      grid[s.y][s.x] = { type: 'splitter', angle: s.angle, fixed: !!s.fixed };
+    }
+    for (const p of level.prisms) {
+      grid[p.y][p.x] = { type: 'prism', nextColor: p.nextColor || 'gold' };
+    }
+    return grid;
+  }
+
+  /**
+   * Exact grid ray-tracer with guaranteed cycle termination.
+   * Returns { segments, litTargets (Map "x,y"->color), impacts, reflections, prismHits, totalTargets }
+   */
+  function traceRays(grid, level) {
+    const segments = [];
+    const litTargets = new Map();
+    const impacts = [];
+    const visited = new Set();
+    let reflections = 0;
+    let prismHits = 0;
+
+    const em = level.emitter;
+    const queue = [{
+      x: em.x,
+      y: em.y,
+      dir: em.dir,
+      color: em.color || 'cyan',
+      intensity: 1.0
+    }];
+
+    const MAX_SEGMENTS = 128;
+
+    while (queue.length > 0 && segments.length < MAX_SEGMENTS) {
+      const ray = queue.shift();
+      const d = DIRS[ray.dir];
+      const nx = ray.x + d.dx;
+      const ny = ray.y + d.dy;
+
+      // Out of bounds -> beam strikes outer obsidian rail
+      if (nx < 0 || nx >= COLS || ny < 0 || ny >= ROWS) {
+        const endX = ray.x + 0.5 + d.dx * 0.5;
+        const endY = ray.y + 0.5 + d.dy * 0.5;
+        segments.push({
+          x1: ray.x + 0.5,
+          y1: ray.y + 0.5,
+          x2: endX,
+          y2: endY,
+          dir: ray.dir,
+          color: ray.color,
+          intensity: ray.intensity
+        });
+        impacts.push({ x: endX, y: endY, color: ray.color, kind: 'wall' });
+        continue;
+      }
+
+      const stateKey = `${nx},${ny},${ray.dir},${ray.color}`;
+      if (visited.has(stateKey)) {
+        continue;
+      }
+      visited.add(stateKey);
+
+      const cell = grid[ny][nx];
+
+      if (cell.type === 'block' || cell.type === 'emitter') {
+        const stopX = nx + 0.5 - d.dx * 0.36;
+        const stopY = ny + 0.5 - d.dy * 0.36;
+        segments.push({
+          x1: ray.x + 0.5,
+          y1: ray.y + 0.5,
+          x2: stopX,
+          y2: stopY,
+          dir: ray.dir,
+          color: ray.color,
+          intensity: ray.intensity
+        });
+        impacts.push({ x: stopX, y: stopY, color: ray.color, kind: 'block' });
+        continue;
+      }
+
+      segments.push({
+        x1: ray.x + 0.5,
+        y1: ray.y + 0.5,
+        x2: nx + 0.5,
+        y2: ny + 0.5,
+        dir: ray.dir,
+        color: ray.color,
+        intensity: ray.intensity
+      });
+
+      if (cell.type === 'empty') {
+        queue.push({ x: nx, y: ny, dir: ray.dir, color: ray.color, intensity: ray.intensity });
+      } else if (cell.type === 'target') {
+        const tKey = `${nx},${ny}`;
+        if (!litTargets.has(tKey)) {
+          litTargets.set(tKey, ray.color);
+        }
+        impacts.push({ x: nx + 0.5, y: ny + 0.5, color: ray.color, kind: 'target' });
+      } else if (cell.type === 'mirror') {
+        const newDir = REFLECT_MAP[cell.angle][ray.dir];
+        reflections += 1;
+        impacts.push({ x: nx + 0.5, y: ny + 0.5, color: ray.color, kind: 'mirror' });
+        queue.push({ x: nx, y: ny, dir: newDir, color: ray.color, intensity: ray.intensity });
+      } else if (cell.type === 'splitter') {
+        const refDir = REFLECT_MAP[cell.angle][ray.dir];
+        reflections += 1;
+        impacts.push({ x: nx + 0.5, y: ny + 0.5, color: ray.color, kind: 'splitter' });
+        const nextInt = Math.max(0.65, ray.intensity * 0.88);
+        queue.push({ x: nx, y: ny, dir: ray.dir, color: ray.color, intensity: nextInt });
+        queue.push({ x: nx, y: ny, dir: refDir, color: ray.color, intensity: nextInt });
+      } else if (cell.type === 'prism') {
+        const nextColor = cell.nextColor || (ray.color === 'cyan' ? 'gold' : 'magenta');
+        prismHits += 1;
+        impacts.push({ x: nx + 0.5, y: ny + 0.5, color: nextColor, kind: 'prism' });
+        queue.push({ x: nx, y: ny, dir: ray.dir, color: nextColor, intensity: ray.intensity });
+      }
+    }
+
+    return {
+      segments,
+      litTargets,
+      impacts,
+      reflections,
+      prismHits,
+      totalTargets: level.targets.length
+    };
+  }
+
+  // Expose pure verification hooks for automated Node testing (no-op in browser UX)
+  if (typeof globalThis !== 'undefined') {
+    globalThis.__LASER_OPTICS_ENGINE__ = {
+      COLS,
+      ROWS,
+      LEVELS,
+      buildGridFromLevel,
+      traceRays
+    };
+  }
+
+  // Guard DOM setup when loaded in headless Node verification
+  if (typeof document === 'undefined' || !document.getElementById) {
+    return;
+  }
+
+  /* =========================================================
+   * 2. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+   * ========================================================= */
+  const Sound = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        ctx = new AC();
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function tone(freq, type, duration, gainPeak, delay = 0, freqEnd = null) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime + delay;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (freqEnd !== null) {
+        osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+      }
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    return {
+      get enabled() { return enabled; },
+      toggle() {
+        enabled = !enabled;
+        if (enabled) this.playMirrorClick();
+        return enabled;
+      },
+      playMirrorClick() {
+        tone(980, 'triangle', 0.085, 0.12, 0, 1420);
+        tone(1960, 'sine', 0.07, 0.06, 0.01, 1680);
+      },
+      playPlaceMirror() {
+        tone(520, 'sine', 0.11, 0.14, 0, 880);
+        tone(1320, 'triangle', 0.09, 0.07, 0.03);
+      },
+      playPickupMirror() {
+        tone(760, 'sine', 0.1, 0.11, 0, 420);
+      },
+      playLaserStart() {
+        tone(180, 'sawtooth', 0.24, 0.055, 0, 520);
+        tone(360, 'sine', 0.28, 0.07, 0.04, 720);
+      },
+      playCrystalIgnite(litCount) {
+        const chord = [523.25, 659.25, 783.99, 1046.5];
+        const idx = Math.min(Math.max(0, litCount - 1), chord.length - 1);
+        const f = chord[idx];
+        tone(f, 'sine', 0.42, 0.14, 0);
+        tone(f * 1.5, 'triangle', 0.34, 0.07, 0.02);
+        tone(f * 2, 'sine', 0.28, 0.05, 0.04);
+      },
+      playHint() {
+        tone(880, 'sine', 0.16, 0.09, 0, 1174.66);
+        tone(1318.5, 'sine', 0.24, 0.08, 0.1);
+      },
+      playLevelClear() {
+        const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+        notes.forEach((n, i) => {
+          tone(n, 'triangle', 0.45, 0.11, i * 0.075);
+          tone(n * 2, 'sine', 0.32, 0.045, i * 0.075 + 0.02);
+        });
+      },
+      playVictory() {
+        const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+        notes.forEach((n, i) => {
+          tone(n, 'triangle', 0.65, 0.12, i * 0.085);
+          tone(n * 0.5, 'sine', 0.7, 0.07, i * 0.085);
+        });
+      }
+    };
+  })();
+
+  /* =========================================================
+   * 3. GAME STATE & DOM ELEMENTS
+   * ========================================================= */
+  const canvas = document.getElementById('benchCanvas');
+  const ctx = canvas.getContext('2d');
+  const benchStage = document.getElementById('benchStage');
+
+  const elHudLevel = document.getElementById('hudLevel');
+  const elHudLevelName = document.getElementById('hudLevelName');
+  const elHudScore = document.getElementById('hudScore');
+  const elHintBadge = document.getElementById('hintBadge');
+  const elBtnHint = document.getElementById('btnHint');
+  const elBtnReset = document.getElementById('btnReset');
+  const elBtnSound = document.getElementById('btnSound');
+  const elStatReflections = document.getElementById('statReflections');
+  const elStatTargets = document.getElementById('statTargets');
+  const elStatTargetsWrap = document.getElementById('statTargetsWrap');
+  const elStatSpare = document.getElementById('statSpare');
+  const elStatSpareWrap = document.getElementById('statSpareWrap');
+  const elLevelTipText = document.getElementById('levelTipText');
+  const elLevelDots = document.getElementById('levelDots');
+
+  const elStartOverlay = document.getElementById('startOverlay');
+  const elClearOverlay = document.getElementById('clearOverlay');
+  const elEndOverlay = document.getElementById('endOverlay');
+  const elToast = document.getElementById('toast');
+
+  const state = {
+    started: false,
+    levelIndex: 0,
+    grid: null,
+    trace: null,
+    spareLeft: 0,
+    moves: 0,
+    hintsLeft: 3,
+    hintsUsedThisLevel: 0,
+    score: 0,
+    starsPerLevel: new Array(LEVELS.length).fill(0),
+    cleared: new Array(LEVELS.length).fill(false),
+    levelWonLock: false,
+    prevLitKeys: new Set(),
+    hoverCell: null,
+    hintHighlight: null, // { x, y, angle, kind, expiresAt }
+    ripples: [],
+    particles: [],
+    boardRect: { x: 0, y: 0, cellSize: 80, width: 640, height: 480 },
+    dpr: 1,
+    time: 0
+  };
+
+  let toastTimer = null;
+  let winModalTimer = null;
+
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove('show'), 2400);
+  }
+
+  /* =========================================================
+   * 4. PARTICLES & VISUAL FEEDBACK
+   * ========================================================= */
+  function spawnBurst(gx, gy, colorHex, count = 16, speed = 2.4) {
+    const { x, y, cellSize } = state.boardRect;
+    const px = x + gx * cellSize;
+    const py = y + gy * cellSize;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = (0.45 + Math.random() * 0.9) * speed;
+      state.particles.push({
+        x: px,
+        y: py,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 1,
+        decay: 0.02 + Math.random() * 0.022,
+        size: 1.8 + Math.random() * 2.6,
+        color: colorHex
+      });
+    }
+  }
+
+  function spawnRipple(cx, cy, colorHex = '#00f0ff') {
+    state.ripples.push({
+      cx,
+      cy,
+      radius: 0.14,
+      alpha: 0.85,
+      color: colorHex
+    });
+  }
+
+  function updateEffects() {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= p.decay;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    for (let i = state.ripples.length - 1; i >= 0; i--) {
+      const r = state.ripples[i];
+      r.radius += 0.032;
+      r.alpha -= 0.034;
+      if (r.alpha <= 0) state.ripples.splice(i, 1);
+    }
+
+    // Ambient impact sparks along active beam impacts
+    if (state.trace && Math.random() < 0.42) {
+      for (const imp of state.trace.impacts) {
+        if ((imp.kind === 'block' || imp.kind === 'wall') && Math.random() < 0.45) {
+          const pal = COLOR_PALETTE[imp.color] || COLOR_PALETTE.cyan;
+          spawnBurst(imp.x, imp.y, pal.spark, 1, 1.15);
+        } else if (imp.kind === 'target' && Math.random() < 0.35) {
+          spawnBurst(imp.x, imp.y, '#7dffcb', 1, 1.35);
+        } else if (imp.kind === 'prism' && Math.random() < 0.3) {
+          const pal = COLOR_PALETTE[imp.color] || COLOR_PALETTE.gold;
+          spawnBurst(imp.x, imp.y, pal.mid, 1, 1.1);
+        }
+      }
+    }
+  }
+
+  /* =========================================================
+   * 5. LEVEL LIFECYCLE & INTERACTION
+   * ========================================================= */
+  function loadLevel(idx, playIntroSound = false) {
+    clearTimeout(winModalTimer);
+    state.levelIndex = idx;
+    const lvl = LEVELS[idx];
+    state.grid = buildGridFromLevel(lvl);
+    state.spareLeft = lvl.spareMirrors;
+    state.moves = 0;
+    state.hintsUsedThisLevel = 0;
+    state.levelWonLock = false;
+    state.hintHighlight = null;
+    state.prevLitKeys = new Set();
+    state.particles = [];
+    state.ripples = [];
+
+    recomputeOptics(false);
+    updateHUD();
+    renderLevelDots();
+
+    if (playIntroSound) {
+      Sound.playLaserStart();
+    }
+  }
+
+  function recomputeOptics(allowTriggerWin = true) {
+    const lvl = LEVELS[state.levelIndex];
+    const result = traceRays(state.grid, lvl);
+    state.trace = result;
+
+    // Detect newly ignited crystals for audio chord & starburst FX
+    const newLitKeys = new Set(result.litTargets.keys());
+    let newlyLit = 0;
+    for (const key of newLitKeys) {
+      if (!state.prevLitKeys.has(key)) {
+        newlyLit++;
+        const [tx, ty] = key.split(',').map(Number);
+        spawnBurst(tx + 0.5, ty + 0.5, '#2ef2a4', 22, 3.1);
+        spawnBurst(tx + 0.5, ty + 0.5, '#ffcb3b', 12, 2.2);
+        spawnRipple(tx, ty, '#2ef2a4');
+      }
+    }
+    if (newlyLit > 0 && state.started) {
+      Sound.playCrystalIgnite(newLitKeys.size);
+    }
+    state.prevLitKeys = newLitKeys;
+
+    // Update live telemetry strip
+    elStatReflections.textContent = String(result.reflections);
+    elStatTargets.textContent = `${result.litTargets.size}/${result.totalTargets}`;
+    const allLit = result.litTargets.size === result.totalTargets && result.totalTargets > 0;
+    elStatTargetsWrap.classList.toggle('lit', allLit);
+
+    if (lvl.spareMirrors > 0) {
+      elStatSpareWrap.style.display = 'inline-flex';
+      elStatSpareWrap.classList.add('spare-active');
+      elStatSpare.textContent = `${state.spareLeft}/${lvl.spareMirrors}`;
+    } else {
+      elStatSpareWrap.style.display = 'none';
+      elStatSpareWrap.classList.remove('spare-active');
+    }
+
+    if (allowTriggerWin && allLit && !state.levelWonLock) {
+      handleLevelClear();
+    }
+  }
+
+  function handleLevelClear() {
+    state.levelWonLock = true;
+    const lvl = LEVELS[state.levelIndex];
+
+    // Star rating: 3 stars if <= parMoves + 2 and no hints; 2 stars if <= parMoves + 6 or 1 hint; else 1 star
+    let stars = 3;
+    if (state.hintsUsedThisLevel >= 2 || state.moves > lvl.parMoves + 7) {
+      stars = 1;
+    } else if (state.hintsUsedThisLevel === 1 || state.moves > lvl.parMoves + 3) {
+      stars = 2;
+    }
+
+    const basePoints = 200 + stars * 100;
+    const prevStars = state.starsPerLevel[state.levelIndex];
+    let gain = 0;
+    if (!state.cleared[state.levelIndex]) {
+      gain = basePoints;
+      state.score += gain;
+      state.starsPerLevel[state.levelIndex] = stars;
+      state.cleared[state.levelIndex] = true;
+    } else if (stars > prevStars) {
+      gain = (stars - prevStars) * 100;
+      state.score += gain;
+      state.starsPerLevel[state.levelIndex] = stars;
+    }
+
+    updateHUD();
+    renderLevelDots();
+
+    // Celebratory bursts on all lit targets
+    for (const t of lvl.targets) {
+      spawnBurst(t.x + 0.5, t.y + 0.5, '#ffcb3b', 26, 3.6);
+      spawnBurst(t.x + 0.5, t.y + 0.5, '#2ef2a4', 20, 2.8);
+    }
+
+    winModalTimer = setTimeout(() => {
+      Sound.playLevelClear();
+      openClearModal(lvl, stars, gain);
+    }, 620);
+  }
+
+  function openClearModal(lvl, stars, gain) {
+    document.getElementById('clearTitle').textContent = `实验台 ${lvl.id} · ${lvl.name}`;
+    const starHtml = [1, 2, 3]
+      .map(i => `<span class="${i <= stars ? '' : 'star-off'}" style="color:#ffcb3b;">★</span>`)
+      .join('');
+    document.getElementById('clearStars').innerHTML = starHtml;
+    document.getElementById('clearRefl').textContent = String(state.trace.reflections);
+    document.getElementById('clearMoves').textContent = String(state.moves);
+    document.getElementById('clearGain').textContent = gain > 0 ? `+${gain}` : '已收录';
+    document.getElementById('principleTitle').textContent = lvl.principle.title;
+    document.getElementById('principleBody').textContent = lvl.principle.body;
+
+    const btnNext = document.getElementById('btnNextLevel');
+    btnNext.textContent = state.levelIndex < LEVELS.length - 1 ? '下一实验台 ▶' : '查看首席总评 🏆';
+    elClearOverlay.classList.remove('hidden');
+  }
+
+  function openEndScreen() {
+    Sound.playVictory();
+    const totalStars = state.starsPerLevel.reduce((a, b) => a + b, 0);
+    document.getElementById('endStars').textContent = `${totalStars}/${LEVELS.length * 3}`;
+    document.getElementById('endScore').textContent = String(state.score);
+    document.getElementById('endHints').textContent = `${state.hintsLeft}/3`;
+
+    const grid = document.getElementById('endSummaryGrid');
+    grid.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      const s = state.starsPerLevel[idx] || 0;
+      const item = document.createElement('div');
+      item.className = 'summary-item';
+      item.innerHTML = `
+        <div>
+          <div class="s-name">${lvl.id}. ${lvl.name}</div>
+          <div class="s-prin">${lvl.principle.title}</div>
+        </div>
+        <div class="s-stars">${'★'.repeat(s)}${'☆'.repeat(3 - s)}</div>
+      `;
+      grid.appendChild(item);
+    });
+
+    elEndOverlay.classList.remove('hidden');
+  }
+
+  function updateHUD() {
+    const lvl = LEVELS[state.levelIndex];
+    const totalStars = state.starsPerLevel.reduce((a, b) => a + b, 0);
+    elHudLevel.textContent = `关卡 ${lvl.id}/${LEVELS.length}`;
+    elHudLevelName.textContent = lvl.name;
+    elHudScore.textContent = `★ ${totalStars} · ${state.score}分`;
+    elHintBadge.textContent = String(state.hintsLeft);
+    elBtnHint.disabled = state.hintsLeft <= 0 || state.levelWonLock;
+    elLevelTipText.textContent = lvl.tip;
+  }
+
+  function renderLevelDots() {
+    elLevelDots.innerHTML = '';
+    LEVELS.forEach((lvl, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lvl-dot' +
+        (idx === state.levelIndex ? ' active' : '') +
+        (state.cleared[idx] ? ' cleared' : '');
+      btn.textContent = String(lvl.id);
+      btn.title = `关卡 ${lvl.id}: ${lvl.name}`;
+      btn.addEventListener('click', () => {
+        if (!state.started) return;
+        elClearOverlay.classList.add('hidden');
+        elEndOverlay.classList.add('hidden');
+        loadLevel(idx, true);
+      });
+      elLevelDots.appendChild(btn);
+    });
+  }
+
+  function handleCellInteraction(cx, cy, isRightClick = false) {
+    if (!state.started || state.levelWonLock) return;
+    if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) return;
+
+    const cell = state.grid[cy][cx];
+    const lvl = LEVELS[state.levelIndex];
+
+    // Right-click picks up a player-placed mirror immediately
+    if (isRightClick) {
+      if (cell.type === 'mirror' && cell.placed) {
+        state.grid[cy][cx] = { type: 'empty' };
+        state.spareLeft += 1;
+        state.moves += 1;
+        Sound.playPickupMirror();
+        spawnRipple(cx, cy, '#ffcb3b');
+        recomputeOptics(true);
+      }
+      return;
+    }
+
+    // Rotate existing mirror
+    if (cell.type === 'mirror' && !cell.fixed) {
+      if (cell.placed) {
+        // Player-placed mirror cycles: '/' -> '\' -> pickup
+        if (cell.angle === '/') {
+          cell.angle = '\\';
+          state.moves += 1;
+          Sound.playMirrorClick();
+          spawnRipple(cx, cy, '#ffcb3b');
+        } else {
+          state.grid[cy][cx] = { type: 'empty' };
+          state.spareLeft += 1;
+          state.moves += 1;
+          Sound.playPickupMirror();
+          spawnRipple(cx, cy, '#8ea4c8');
+        }
+      } else {
+        // Standard bench mirror: instant 2-state flip '/' <-> '\'
+        cell.angle = cell.angle === '/' ? '\\' : '/';
+        state.moves += 1;
+        Sound.playMirrorClick();
+        spawnRipple(cx, cy, '#00f0ff');
+      }
+      recomputeOptics(true);
+      return;
+    }
+
+    // Rotate existing beam splitter
+    if (cell.type === 'splitter' && !cell.fixed) {
+      cell.angle = cell.angle === '/' ? '\\' : '/';
+      state.moves += 1;
+      Sound.playMirrorClick();
+      spawnRipple(cx, cy, '#00f0ff');
+      recomputeOptics(true);
+      return;
+    }
+
+    // Place spare mirror on empty cell
+    if (cell.type === 'empty' && lvl.spareMirrors > 0) {
+      if (state.spareLeft > 0) {
+        state.grid[cy][cx] = { type: 'mirror', angle: '/', fixed: false, placed: true };
+        state.spareLeft -= 1;
+        state.moves += 1;
+        Sound.playPlaceMirror();
+        spawnRipple(cx, cy, '#ffcb3b');
+        spawnBurst(cx + 0.5, cy + 0.5, '#ffcb3b', 10, 1.8);
+        recomputeOptics(true);
+      } else {
+        showToast('备用镜面已用完，点击已放置的镜面可旋转或收回');
+      }
+    }
+  }
+
+  function triggerHint() {
+    if (!state.started || state.levelWonLock || state.hintsLeft <= 0) return;
+    const lvl = LEVELS[state.levelIndex];
+
+    // 1. Check if a player placed a mirror on a non-solution cell while out of spares
+    if (lvl.spareMirrors > 0 && state.spareLeft === 0) {
+      const solPlaceKeys = new Set(lvl.solution.filter(s => s.kind === 'place').map(s => `${s.x},${s.y}`));
+      for (let y = 0; y < ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+          const c = state.grid[y][x];
+          if (c.type === 'mirror' && c.placed && !solPlaceKeys.has(`${x},${y}`)) {
+            state.hintsLeft -= 1;
+            state.hintsUsedThisLevel += 1;
+            state.hintHighlight = { x, y, angle: 'remove', kind: 'remove', expiresAt: performance.now() + 6500 };
+            Sound.playHint();
+            updateHUD();
+            showToast(`光学提示：先收回 (${String.fromCharCode(65 + x)}${y + 1}) 处多余的镜面`);
+            return;
+          }
+        }
+      }
+    }
+
+    // 2. Find first solution step not currently matched
+    for (const step of lvl.solution) {
+      const cell = state.grid[step.y][step.x];
+      const matched =
+        (step.kind === 'mirror' && cell.type === 'mirror' && cell.angle === step.angle) ||
+        (step.kind === 'splitter' && cell.type === 'splitter' && cell.angle === step.angle) ||
+        (step.kind === 'place' && cell.type === 'mirror' && cell.angle === step.angle);
+
+      if (!matched) {
+        state.hintsLeft -= 1;
+        state.hintsUsedThisLevel += 1;
+        state.hintHighlight = {
+          x: step.x,
+          y: step.y,
+          angle: step.angle,
+          kind: step.kind,
+          expiresAt: performance.now() + 6500
+        };
+        Sound.playHint();
+        updateHUD();
+        const coord = `${String.fromCharCode(65 + step.x)}${step.y + 1}`;
+        const action = step.kind === 'place' ? `在 ${coord} 放置镜面并调为「${step.angle}」` : `将 ${coord} 旋转至「${step.angle}」`;
+        showToast(`💡 光学提示：${action}`);
+        spawnRipple(step.x, step.y, '#ffcb3b');
+        return;
+      }
+    }
+
+    showToast('当前光路已接近完成！');
+  }
+
+  /* =========================================================
+   * 6. HIGH-DPI CANVAS SIZING & RENDERING
+   * ========================================================= */
+  function resizeCanvas() {
+    const stageRect = benchStage.getBoundingClientRect();
+    const maxW = Math.max(300, Math.min(stageRect.width - 24, 900));
+    const maxH = Math.max(240, Math.min(stageRect.height - 24, 600));
+
+    const padX = 28;
+    const padY = 24;
+    const cellW = Math.floor((maxW - padX * 2) / COLS);
+    const cellH = Math.floor((maxH - padY * 2) / ROWS);
+    const cellSize = Math.max(36, Math.min(cellW, cellH, 94));
+
+    const cssW = cellSize * COLS + padX * 2;
+    const cssH = cellSize * ROWS + padY * 2;
+
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    state.dpr = dpr;
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+
+    state.boardRect = {
+      x: padX,
+      y: padY,
+      cellSize,
+      width: cellSize * COLS,
+      height: cellSize * ROWS,
+      cssW,
+      cssH
+    };
+  }
+
+  function pointerToCell(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const lx = clientX - rect.left;
+    const ly = clientY - rect.top;
+    const { x, y, cellSize } = state.boardRect;
+    const cx = Math.floor((lx - x) / cellSize);
+    const cy = Math.floor((ly - y) / cellSize);
+    if (cx < 0 || cx >= COLS || cy < 0 || cy >= ROWS) return null;
+    return { x: cx, y: cy };
+  }
+
+  function drawObsidianBench(t) {
+    const { x, y, cellSize, width, height, cssW, cssH } = state.boardRect;
+
+    // Deep obsidian background
+    const bgGrad = ctx.createLinearGradient(0, 0, cssW, cssH);
+    bgGrad.addColorStop(0, '#070b15');
+    bgGrad.addColorStop(0.5, '#0b1222');
+    bgGrad.addColorStop(1, '#060a13');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, cssW, cssH);
+
+    // Subtle bench recessed surface
+    ctx.fillStyle = '#090f1d';
+    ctx.fillRect(x, y, width, height);
+
+    // Coordinate labels (A-H, 1-6)
+    ctx.fillStyle = 'rgba(130, 170, 225, 0.45)';
+    ctx.font = `600 ${Math.max(10, Math.round(cellSize * 0.14))}px ${getComputedStyle(document.documentElement).getPropertyValue('--font-mono')}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let cx = 0; cx < COLS; cx++) {
+      ctx.fillText(String.fromCharCode(65 + cx), x + (cx + 0.5) * cellSize, y * 0.52);
+    }
+    for (let cy = 0; cy < ROWS; cy++) {
+      ctx.fillText(String(cy + 1), x * 0.52, y + (cy + 0.5) * cellSize);
+    }
+
+    // Subtle grid lines
+    ctx.strokeStyle = 'rgba(0, 210, 255, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let cx = 0; cx <= COLS; cx++) {
+      const gx = x + cx * cellSize + 0.5;
+      ctx.moveTo(gx, y);
+      ctx.lineTo(gx, y + height);
+    }
+    for (let cy = 0; cy <= ROWS; cy++) {
+      const gy = y + cy * cellSize + 0.5;
+      ctx.moveTo(x, gy);
+      ctx.lineTo(x + width, gy);
+    }
+    ctx.stroke();
+
+    // Precision optical bench mounting sockets at cell centers
+    for (let cy = 0; cy < ROWS; cy++) {
+      for (let cx = 0; cx < COLS; cx++) {
+        const px = x + (cx + 0.5) * cellSize;
+        const py = y + (cy + 0.5) * cellSize;
+        ctx.fillStyle = 'rgba(100, 175, 255, 0.11)';
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(1.8, cellSize * 0.032), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Outer optical rail frame
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.34)';
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(x, y, width, height);
+
+    // Hover highlight
+    if (state.hoverCell && state.started && !state.levelWonLock) {
+      const hc = state.hoverCell;
+      const cell = state.grid[hc.y][hc.x];
+      const lvl = LEVELS[state.levelIndex];
+      const canInteract =
+        (cell.type === 'mirror' && !cell.fixed) ||
+        (cell.type === 'splitter' && !cell.fixed) ||
+        (cell.type === 'empty' && lvl.spareMirrors > 0 && state.spareLeft > 0);
+
+      if (canInteract) {
+        const hx = x + hc.x * cellSize;
+        const hy = y + hc.y * cellSize;
+        ctx.fillStyle = cell.type === 'empty'
+          ? 'rgba(255, 203, 59, 0.09)'
+          : 'rgba(0, 240, 255, 0.1)';
+        ctx.fillRect(hx + 2, hy + 2, cellSize - 4, cellSize - 4);
+        ctx.strokeStyle = cell.type === 'empty'
+          ? 'rgba(255, 203, 59, 0.55)'
+          : 'rgba(0, 240, 255, 0.58)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(hx + 2, hy + 2, cellSize - 4, cellSize - 4);
+
+        // Ghost preview for placing spare mirror
+        if (cell.type === 'empty') {
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          drawMirrorPlate(hx + cellSize * 0.5, hy + cellSize * 0.5, cellSize, '/', true);
+          ctx.restore();
+        }
+      }
+    }
+
+    // Hint blueprint highlight
+    if (state.hintHighlight) {
+      const now = performance.now();
+      if (now > state.hintHighlight.expiresAt) {
+        state.hintHighlight = null;
+      } else {
+        const h = state.hintHighlight;
+        const pulse = 0.55 + 0.45 * Math.sin(t * 7);
+        const hx = x + h.x * cellSize;
+        const hy = y + h.y * cellSize;
+        ctx.save();
+        ctx.fillStyle = `rgba(255, 203, 59, ${0.12 + 0.12 * pulse})`;
+        ctx.fillRect(hx + 2, hy + 2, cellSize - 4, cellSize - 4);
+        ctx.strokeStyle = `rgba(255, 203, 59, ${0.65 + 0.35 * pulse})`;
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(hx + 3, hy + 3, cellSize - 6, cellSize - 6);
+        ctx.setLineDash([]);
+
+        const cx = hx + cellSize * 0.5;
+        const cy = hy + cellSize * 0.5;
+        if (h.angle === '/' || h.angle === '\\') {
+          const r = cellSize * 0.33;
+          ctx.strokeStyle = `rgba(255, 224, 115, ${0.7 + 0.3 * pulse})`;
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          if (h.angle === '/') {
+            ctx.moveTo(cx - r, cy + r);
+            ctx.lineTo(cx + r, cy - r);
+          } else {
+            ctx.moveTo(cx - r, cy - r);
+            ctx.lineTo(cx + r, cy + r);
+          }
+          ctx.stroke();
+        } else if (h.kind === 'remove') {
+          const r = cellSize * 0.24;
+          ctx.strokeStyle = '#ff6b8b';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r);
+          ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawLaserBeams(t) {
+    if (!state.trace) return;
+    const { x, y, cellSize } = state.boardRect;
+
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round';
+
+    for (const seg of state.trace.segments) {
+      const pal = COLOR_PALETTE[seg.color] || COLOR_PALETTE.cyan;
+      const sx1 = x + seg.x1 * cellSize;
+      const sy1 = y + seg.y1 * cellSize;
+      const sx2 = x + seg.x2 * cellSize;
+      const sy2 = y + seg.y2 * cellSize;
+      const flicker = 0.94 + 0.06 * Math.sin(t * 16 + seg.x1 * 3 + seg.y1 * 5);
+      const scale = seg.intensity * flicker;
+
+      // Layer 1: Wide outer Gaussian aura
+      ctx.strokeStyle = pal.glow;
+      ctx.globalAlpha = 0.28 * scale;
+      ctx.lineWidth = Math.max(14, cellSize * 0.27);
+      ctx.beginPath();
+      ctx.moveTo(sx1, sy1);
+      ctx.lineTo(sx2, sy2);
+      ctx.stroke();
+
+      // Layer 2: Mid neon sheath
+      ctx.strokeStyle = pal.mid;
+      ctx.globalAlpha = 0.72 * scale;
+      ctx.lineWidth = Math.max(5.5, cellSize * 0.11);
+      ctx.beginPath();
+      ctx.moveTo(sx1, sy1);
+      ctx.lineTo(sx2, sy2);
+      ctx.stroke();
+
+      // Layer 3: White-hot laser core
+      ctx.strokeStyle = pal.core;
+      ctx.globalAlpha = 0.96 * scale;
+      ctx.lineWidth = Math.max(2.1, cellSize * 0.036);
+      ctx.beginPath();
+      ctx.moveTo(sx1, sy1);
+      ctx.lineTo(sx2, sy2);
+      ctx.stroke();
+
+      // Animated traveling photon packets along beam direction
+      const phase = (t * 2.4) % 1;
+      const px = sx1 + (sx2 - sx1) * phase;
+      const py = sy1 + (sy2 - sy1) * phase;
+      const rad = Math.max(3.5, cellSize * 0.065);
+      const pg = ctx.createRadialGradient(px, py, 0, px, py, rad * 2.2);
+      pg.addColorStop(0, 'rgba(255,255,255,0.95)');
+      pg.addColorStop(0.4, pal.mid);
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = 0.85 * scale;
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(px, py, rad * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Impact glow points
+    for (const imp of state.trace.impacts) {
+      const pal = COLOR_PALETTE[imp.color] || COLOR_PALETTE.cyan;
+      const ix = x + imp.x * cellSize;
+      const iy = y + imp.y * cellSize;
+      const r = imp.kind === 'target' ? cellSize * 0.42 : cellSize * 0.18;
+      const g = ctx.createRadialGradient(ix, iy, 0, ix, iy, r);
+      g.addColorStop(0, 'rgba(255,255,255,0.95)');
+      g.addColorStop(0.35, pal.mid);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.globalAlpha = imp.kind === 'target' ? 0.8 : 0.65;
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(ix, iy, r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+
+  function drawEmitter(cx, cy, s, dir, color, t) {
+    const pal = COLOR_PALETTE[color] || COLOR_PALETTE.red;
+    const angleMap = { E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2 };
+    const rot = angleMap[dir] || 0;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+
+    // Base housing
+    const r = s * 0.34;
+    const bodyGrad = ctx.createLinearGradient(-r, -r, r, r);
+    bodyGrad.addColorStop(0, '#2a3752');
+    bodyGrad.addColorStop(0.5, '#172136');
+    bodyGrad.addColorStop(1, '#0d1424');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = 'rgba(180, 210, 255, 0.45)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(-r, -r * 0.82, r * 1.55, r * 1.64, s * 0.1);
+    ctx.fill();
+    ctx.stroke();
+
+    // Laser nozzle barrel
+    ctx.fillStyle = '#334569';
+    ctx.fillRect(r * 0.45, -r * 0.36, r * 0.62, r * 0.72);
+    ctx.strokeStyle = pal.mid;
+    ctx.lineWidth = 1.3;
+    ctx.strokeRect(r * 0.45, -r * 0.36, r * 0.62, r * 0.72);
+
+    // Pulsing energy core
+    const pulse = 0.82 + 0.18 * Math.sin(t * 6);
+    const coreG = ctx.createRadialGradient(-r * 0.1, 0, 1, -r * 0.1, 0, r * 0.56);
+    coreG.addColorStop(0, '#ffffff');
+    coreG.addColorStop(0.4, pal.mid);
+    coreG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = coreG;
+    ctx.globalAlpha = pulse;
+    ctx.beginPath();
+    ctx.arc(-r * 0.1, 0, r * 0.56, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Aperture muzzle flare
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(r * 1.04, 0, s * 0.055, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawTargetCrystal(cx, cy, s, litColor, t) {
+    const isLit = Boolean(litColor);
+    const r = s * 0.34;
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    if (isLit) {
+      // Rotating emerald-gold starburst rays
+      ctx.save();
+      ctx.rotate(t * 0.75);
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(Math.PI / 4);
+        const rayLen = r * (1.32 + 0.16 * Math.sin(t * 5 + i));
+        const lg = ctx.createLinearGradient(0, 0, rayLen, 0);
+        lg.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+        lg.addColorStop(0.45, 'rgba(46, 242, 164, 0.55)');
+        lg.addColorStop(1, 'rgba(255, 203, 59, 0)');
+        ctx.strokeStyle = lg;
+        ctx.lineWidth = Math.max(2, s * 0.04);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(rayLen, 0);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Outer hexagonal/diamond crystal silhouette
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.05);
+    ctx.lineTo(r * 0.85, -r * 0.32);
+    ctx.lineTo(r * 0.85, r * 0.32);
+    ctx.lineTo(0, r * 1.05);
+    ctx.lineTo(-r * 0.85, r * 0.32);
+    ctx.lineTo(-r * 0.85, -r * 0.32);
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(-r, -r, r, r);
+    if (isLit) {
+      const hitPal = COLOR_PALETTE[litColor] || COLOR_PALETTE.gold;
+      grad.addColorStop(0, '#ffffff');
+      grad.addColorStop(0.38, '#2ef2a4');
+      grad.addColorStop(0.8, '#ffcb3b');
+      grad.addColorStop(1, hitPal.mid);
+    } else {
+      grad.addColorStop(0, '#495b80');
+      grad.addColorStop(0.5, '#25324d');
+      grad.addColorStop(1, '#141c2f');
+    }
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.lineWidth = isLit ? 2.2 : 1.5;
+    ctx.strokeStyle = isLit ? '#e4fff4' : 'rgba(135, 175, 240, 0.45)';
+    ctx.stroke();
+
+    // Inner facet lines
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.55);
+    ctx.lineTo(r * 0.45, 0);
+    ctx.lineTo(0, r * 0.55);
+    ctx.lineTo(-r * 0.45, 0);
+    ctx.closePath();
+    ctx.fillStyle = isLit ? 'rgba(255, 255, 255, 0.72)' : 'rgba(130, 175, 255, 0.14)';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawMirrorPlate(cx, cy, s, angle, placed = false) {
+    const r = s * 0.34;
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Rotary mounting ring
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.02, 0, Math.PI * 2);
+    ctx.strokeStyle = placed ? 'rgba(255, 203, 59, 0.55)' : 'rgba(120, 195, 255, 0.25)';
+    ctx.lineWidth = placed ? 1.8 : 1.2;
+    if (placed) ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Rotate 45° for '/' (-45 deg) or '\' (+45 deg)
+    ctx.rotate(angle === '/' ? -Math.PI / 4 : Math.PI / 4);
+
+    // Metallic backplate
+    const halfLen = r * 1.08;
+    const thick = Math.max(7, s * 0.115);
+    const backGrad = ctx.createLinearGradient(-halfLen, 0, halfLen, 0);
+    backGrad.addColorStop(0, placed ? '#b8861d' : '#2d4b73');
+    backGrad.addColorStop(0.5, placed ? '#ffd970' : '#65b4ff');
+    backGrad.addColorStop(1, placed ? '#b8861d' : '#2d4b73');
+
+    ctx.fillStyle = backGrad;
+    ctx.beginPath();
+    ctx.roundRect(-halfLen, -thick / 2, halfLen * 2, thick, thick / 2);
+    ctx.fill();
+
+    // Specular silver mirror core line
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = Math.max(2.4, s * 0.042);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-halfLen * 0.88, 0);
+    ctx.lineTo(halfLen * 0.88, 0);
+    ctx.stroke();
+
+    // End caps
+    ctx.fillStyle = placed ? '#ffcb3b' : '#9ce8ff';
+    ctx.beginPath();
+    ctx.arc(-halfLen, 0, thick * 0.42, 0, Math.PI * 2);
+    ctx.arc(halfLen, 0, thick * 0.42, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawBeamSplitter(cx, cy, s, angle) {
+    const r = s * 0.35;
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Translucent diamond glass housing (◇)
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 1.04);
+    ctx.lineTo(r * 1.04, 0);
+    ctx.lineTo(0, r * 1.04);
+    ctx.lineTo(-r * 1.04, 0);
+    ctx.closePath();
+
+    const g = ctx.createLinearGradient(-r, -r, r, r);
+    g.addColorStop(0, 'rgba(0, 240, 255, 0.24)');
+    g.addColorStop(0.5, 'rgba(170, 245, 255, 0.08)');
+    g.addColorStop(1, 'rgba(0, 150, 255, 0.28)');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.72)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Half-silvered 45° dashed optical film inside
+    ctx.rotate(angle === '/' ? -Math.PI / 4 : Math.PI / 4);
+    const halfLen = r * 0.96;
+    ctx.strokeStyle = '#e5ffff';
+    ctx.lineWidth = Math.max(3, s * 0.055);
+    ctx.setLineDash([Math.max(4, s * 0.07), Math.max(3, s * 0.05)]);
+    ctx.beginPath();
+    ctx.moveTo(-halfLen, 0);
+    ctx.lineTo(halfLen, 0);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Thin continuous glow edge to keep angle crystal-clear
+    ctx.strokeStyle = 'rgba(0, 240, 255, 0.85)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-halfLen, 0);
+    ctx.lineTo(halfLen, 0);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawCarbonBlock(cx, cy, s) {
+    const pad = s * 0.13;
+    const size = s - pad * 2;
+    ctx.save();
+    ctx.translate(cx - size / 2, cy - size / 2);
+
+    const g = ctx.createLinearGradient(0, 0, size, size);
+    g.addColorStop(0, '#2a3346');
+    g.addColorStop(0.5, '#19202e');
+    g.addColorStop(1, '#101520');
+    ctx.fillStyle = g;
+    ctx.strokeStyle = 'rgba(130, 155, 195, 0.32)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, size, size, s * 0.11);
+    ctx.fill();
+    ctx.stroke();
+
+    // Brushed carbon diagonal hatch
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(size * 0.22, size * 0.78);
+    ctx.lineTo(size * 0.78, size * 0.22);
+    ctx.moveTo(size * 0.22, size * 0.48);
+    ctx.lineTo(size * 0.48, size * 0.22);
+    ctx.moveTo(size * 0.52, size * 0.78);
+    ctx.lineTo(size * 0.78, size * 0.52);
+    ctx.stroke();
+
+    // Inner recessed bevel
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.strokeRect(size * 0.16, size * 0.16, size * 0.68, size * 0.68);
+    ctx.restore();
+  }
+
+  function drawColorPrism(cx, cy, s, nextColor, t) {
+    const pal = COLOR_PALETTE[nextColor] || COLOR_PALETTE.gold;
+    const r = s * 0.34;
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Outer spectral aura ring
+    const aura = ctx.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.25);
+    aura.addColorStop(0, pal.glow);
+    aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 1.25, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hexagonal spectral prism lens
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = (Math.PI / 3) * i - Math.PI / 6;
+      const px = Math.cos(a) * r;
+      const py = Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+
+    const grad = ctx.createLinearGradient(-r, -r, r, r);
+    grad.addColorStop(0, 'rgba(0, 240, 255, 0.35)');
+    grad.addColorStop(0.5, pal.mid);
+    grad.addColorStop(1, 'rgba(224, 64, 251, 0.45)');
+    ctx.fillStyle = grad;
+    ctx.globalAlpha = 0.48;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    ctx.strokeStyle = pal.mid;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Inner equilateral glass prism icon
+    ctx.beginPath();
+    ctx.moveTo(0, -r * 0.56);
+    ctx.lineTo(r * 0.52, r * 0.38);
+    ctx.lineTo(-r * 0.52, r * 0.38);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // Orbiting spectral glint
+    const gx = Math.cos(t * 2.2) * r * 0.72;
+    const gy = Math.sin(t * 2.2) * r * 0.72;
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(gx, gy, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawCells(t) {
+    const { x, y, cellSize } = state.boardRect;
+    const litTargets = state.trace ? state.trace.litTargets : new Map();
+
+    for (let cy = 0; cy < ROWS; cy++) {
+      for (let cx = 0; cx < COLS; cx++) {
+        const cell = state.grid[cy][cx];
+        if (cell.type === 'empty') continue;
+
+        const px = x + (cx + 0.5) * cellSize;
+        const py = y + (cy + 0.5) * cellSize;
+
+        if (cell.type === 'block') {
+          drawCarbonBlock(px, py, cellSize);
+        } else if (cell.type === 'emitter') {
+          drawEmitter(px, py, cellSize, cell.dir, cell.color, t);
+        } else if (cell.type === 'target') {
+          drawTargetCrystal(px, py, cellSize, litTargets.get(`${cx},${cy}`) || null, t);
+        } else if (cell.type === 'mirror') {
+          drawMirrorPlate(px, py, cellSize, cell.angle, cell.placed);
+        } else if (cell.type === 'splitter') {
+          drawBeamSplitter(px, py, cellSize, cell.angle);
+        } else if (cell.type === 'prism') {
+          drawColorPrism(px, py, cellSize, cell.nextColor, t);
+        }
+      }
+    }
+  }
+
+  function drawEffects() {
+    const { x, y, cellSize } = state.boardRect;
+
+    // Click ripples
+    for (const r of state.ripples) {
+      const px = x + (r.cx + 0.5) * cellSize;
+      const py = y + (r.cy + 0.5) * cellSize;
+      ctx.save();
+      ctx.strokeStyle = r.color;
+      ctx.globalAlpha = Math.max(0, r.alpha);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py, r.radius * cellSize, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Sparks & crystal refraction particles
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (const p of state.particles) {
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function renderFrame(ts) {
+    state.time = ts * 0.001;
+    updateEffects();
+
+    ctx.save();
+    ctx.scale(state.dpr, state.dpr);
+
+    drawObsidianBench(state.time);
+    drawLaserBeams(state.time);
+    drawCells(state.time);
+    drawEffects();
+
+    ctx.restore();
+    requestAnimationFrame(renderFrame);
+  }
+
+  /* =========================================================
+   * 7. EVENT BINDINGS
+   * ========================================================= */
+  canvas.addEventListener('click', (e) => {
+    const cell = pointerToCell(e.clientX, e.clientY);
+    if (cell) handleCellInteraction(cell.x, cell.y, false);
+  });
+
+  canvas.addEventListener('contextmenu', (e) => {
+    e.preventDefault();
+    const cell = pointerToCell(e.clientX, e.clientY);
+    if (cell) handleCellInteraction(cell.x, cell.y, true);
+  });
+
+  canvas.addEventListener('mousemove', (e) => {
+    state.hoverCell = pointerToCell(e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverCell = null;
+  });
+
+  document.getElementById('btnStart').addEventListener('click', () => {
+    state.started = true;
+    elStartOverlay.classList.add('hidden');
+    Sound.playLaserStart();
+    recomputeOptics(true);
+  });
+
+  elBtnHint.addEventListener('click', triggerHint);
+
+  elBtnReset.addEventListener('click', () => {
+    if (!state.started) return;
+    loadLevel(state.levelIndex, true);
+    showToast('已重置当前实验台');
+  });
+
+  elBtnSound.addEventListener('click', () => {
+    const on = Sound.toggle();
+    elBtnSound.textContent = on ? '🔊 音效' : '🔇 静音';
+  });
+
+  document.getElementById('btnNextLevel').addEventListener('click', () => {
+    elClearOverlay.classList.add('hidden');
+    if (state.levelIndex < LEVELS.length - 1) {
+      loadLevel(state.levelIndex + 1, true);
+    } else {
+      openEndScreen();
+    }
+  });
+
+  document.getElementById('btnPlayAgain').addEventListener('click', () => {
+    elEndOverlay.classList.add('hidden');
+    state.score = 0;
+    state.hintsLeft = 3;
+    state.starsPerLevel.fill(0);
+    state.cleared.fill(false);
+    loadLevel(0, true);
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'r' || e.key === 'R') {
+      if (state.started && elClearOverlay.classList.contains('hidden') && elEndOverlay.classList.contains('hidden')) {
+        loadLevel(state.levelIndex, true);
+      }
+    } else if (e.key === 'h' || e.key === 'H') {
+      if (state.started && elClearOverlay.classList.contains('hidden') && elEndOverlay.classList.contains('hidden')) {
+        triggerHint();
+      }
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      if (!elStartOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        document.getElementById('btnStart').click();
+      } else if (!elClearOverlay.classList.contains('hidden')) {
+        e.preventDefault();
+        document.getElementById('btnNextLevel').click();
+      }
+    }
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+   * 8. BOOT
+   * ========================================================= */
+  loadLevel(0, false);
+  resizeCanvas();
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

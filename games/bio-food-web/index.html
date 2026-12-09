@@ -1,0 +1,3043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>生态食物链守护者 · Food Web</title>
+<style>
+  :root {
+    --bg-base: #f3f7ee;
+    --bg-paper: #fffdf7;
+    --bg-card: #ffffff;
+    --ink-dark: #1d3224;
+    --ink-mid: #466150;
+    --ink-soft: #6f8978;
+    --accent: #2e8b57;
+    --accent-light: #e5f5eb;
+    --accent-border: #8ad0a7;
+    --gold: #f59e0b;
+    --gold-bright: #fbbf24;
+    --gold-soft: #fef3c7;
+    --coral: #e15241;
+    --coral-soft: #feeae7;
+    --sky: #0284c7;
+    --sky-soft: #e0f2fe;
+    --shadow-sm: 0 2px 8px rgba(29, 50, 36, 0.07);
+    --shadow-md: 0 8px 24px rgba(29, 50, 36, 0.10);
+    --shadow-lg: 0 16px 40px rgba(29, 50, 36, 0.14);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --biome-grad: linear-gradient(155deg, #eef7e7 0%, #f8f6ea 52%, #e6f4eb 100%);
+    --biome-accent: #2e8b57;
+    --biome-tint: rgba(46, 139, 87, 0.10);
+    --biome-border: #9bd3ae;
+  }
+
+  /* Biome Dynamic Palettes */
+  body[data-biome="grassland"] {
+    --biome-grad: linear-gradient(155deg, #edf7e2 0%, #faf6e6 55%, #e4f3dc 100%);
+    --biome-accent: #3d8c40;
+    --biome-tint: rgba(61, 140, 64, 0.10);
+    --biome-border: #9ad18b;
+  }
+  body[data-biome="farmland"] {
+    --biome-grad: linear-gradient(155deg, #f7f4dc 0%, #fbf9ec 55%, #eaf4df 100%);
+    --biome-accent: #b7791f;
+    --biome-tint: rgba(183, 121, 31, 0.10);
+    --biome-border: #e3c27a;
+  }
+  body[data-biome="ocean"] {
+    --biome-grad: linear-gradient(155deg, #e0f4fb 0%, #f1f9fc 55%, #dbf0f8 100%);
+    --biome-accent: #0277bd;
+    --biome-tint: rgba(2, 119, 189, 0.10);
+    --biome-border: #81c8ea;
+  }
+  body[data-biome="polar"] {
+    --biome-grad: linear-gradient(155deg, #e5f5fa 0%, #f4f9fc 55%, #e2eef9 100%);
+    --biome-accent: #0369a1;
+    --biome-tint: rgba(3, 105, 161, 0.10);
+    --biome-border: #93c5fd;
+  }
+  body[data-biome="forest"] {
+    --biome-grad: linear-gradient(155deg, #e0f2e6 0%, #f4f7ee 55%, #d6ecdf 100%);
+    --biome-accent: #1b7a4c;
+    --biome-tint: rgba(27, 122, 76, 0.11);
+    --biome-border: #7ec7a0;
+  }
+  body[data-biome="woodland"] {
+    --biome-grad: linear-gradient(155deg, #e6f1e2 0%, #f6f4e9 55%, #dfecd9 100%);
+    --biome-accent: #2f7d4b;
+    --biome-tint: rgba(47, 125, 75, 0.11);
+    --biome-border: #8bc69b;
+  }
+  body[data-biome="pond"] {
+    --biome-grad: linear-gradient(155deg, #dff5ef 0%, #f4fbf8 55%, #e1f4ec 100%);
+    --biome-accent: #0f8b7d;
+    --biome-tint: rgba(15, 139, 125, 0.10);
+    --biome-border: #7fd4c7;
+  }
+  body[data-biome="desert"] {
+    --biome-grad: linear-gradient(155deg, #fbf0db 0%, #fdf8ee 55%, #f5e8ce 100%);
+    --biome-accent: #c26a1b;
+    --biome-tint: rgba(194, 106, 27, 0.11);
+    --biome-border: #e5b780;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    min-height: 100%;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, -apple-system, sans-serif;
+    color: var(--ink-dark);
+    background: var(--biome-grad);
+    transition: background 0.5s ease;
+    overflow-x: hidden;
+  }
+
+  /* Subtle field-guide botanical grid backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(rgba(46, 139, 87, 0.08) 1px, transparent 1px),
+      radial-gradient(circle at 8% 15%, rgba(251, 191, 36, 0.14), transparent 28%),
+      radial-gradient(circle at 92% 85%, var(--biome-tint), transparent 34%);
+    background-size: 24px 24px, 100% 100%, 100% 100%;
+  }
+
+  /* ================= TOP HUD ================= */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 18px;
+    background: rgba(255, 253, 247, 0.90);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1.5px solid rgba(46, 139, 87, 0.16);
+    box-shadow: 0 2px 12px rgba(29, 50, 36, 0.06);
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #eef5ec;
+    color: var(--ink-dark);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    border: 1.5px solid rgba(46, 139, 87, 0.22);
+    transition: background 0.18s, border-color 0.18s;
+    white-space: nowrap;
+  }
+  .btn-back:hover {
+    background: #dff0db;
+    border-color: var(--accent);
+  }
+
+  .mode-pills {
+    display: inline-flex;
+    align-items: center;
+    background: #e9f1e6;
+    padding: 3px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(46, 139, 87, 0.18);
+  }
+
+  .mode-pill {
+    border: none;
+    background: transparent;
+    color: var(--ink-mid);
+    padding: 5px 13px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+  .mode-pill.active {
+    background: var(--biome-accent);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(29, 50, 36, 0.18);
+  }
+  .mode-pill:not(.active):hover {
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--ink-dark);
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--bg-paper);
+    border: 1.5px solid rgba(46, 139, 87, 0.18);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-dark);
+    white-space: nowrap;
+  }
+
+  .hud-pill.progress-pill {
+    background: var(--biome-tint);
+    border-color: var(--biome-border);
+    color: var(--biome-accent);
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 15px;
+    letter-spacing: 1px;
+  }
+  .heart {
+    display: inline-block;
+    transition: transform 0.25s, opacity 0.25s, filter 0.25s;
+  }
+  .heart.lost {
+    opacity: 0.24;
+    filter: grayscale(1);
+    transform: scale(0.82);
+  }
+
+  .combo-pill {
+    background: #fff7e6;
+    border-color: #f6c96a;
+    color: #b45309;
+  }
+  .score-pill {
+    background: #eefaf1;
+    border-color: #8fd3a8;
+    color: #166534;
+  }
+
+  .toggle-btn {
+    border: 1.5px solid rgba(46, 139, 87, 0.22);
+    background: var(--bg-paper);
+    color: var(--ink-dark);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.18s, border-color 0.18s, opacity 0.18s;
+    white-space: nowrap;
+  }
+  .toggle-btn:hover {
+    background: #ebf6ec;
+    border-color: var(--accent);
+  }
+  .toggle-btn.off {
+    opacity: 0.56;
+    background: #f1f3f0;
+  }
+
+  .score-bump {
+    animation: scorePop 0.35s ease;
+  }
+  @keyframes scorePop {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.16); }
+    100% { transform: scale(1); }
+  }
+
+  /* ================= MAIN STAGE ================= */
+  .stage {
+    position: relative;
+    z-index: 2;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 14px 18px 20px;
+    min-height: calc(100vh - 58px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .field-card {
+    background: var(--bg-paper);
+    border: 2px solid var(--biome-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    position: relative;
+  }
+
+  /* ================= MODE 1: FOOD CHAIN ================= */
+  .biome-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 11px 18px;
+    background: rgba(255, 253, 247, 0.92);
+    border: 2px solid var(--biome-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+  }
+
+  .biome-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .biome-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--biome-accent);
+    color: #fff;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+  }
+
+  .biome-subtitle {
+    font-size: 13.5px;
+    color: var(--ink-mid);
+    font-weight: 600;
+  }
+
+  .arrow-rule-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: #fffbeb;
+    border: 1.5px dashed #f59e0b;
+    color: #92400e;
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+
+  /* Energy Flow Track */
+  .energy-track-card {
+    padding: 16px 18px 18px;
+    overflow: hidden;
+  }
+
+  .track-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .track-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .energy-meter-hint {
+    font-size: 12px;
+    font-weight: 700;
+    color: #b45309;
+    background: #fef3c7;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .energy-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: 112px 26px 1fr 26px 1fr 26px 1fr 26px 1fr;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+  }
+
+  .particle-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 15;
+    overflow: visible;
+  }
+
+  .sun-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px 8px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(155deg, #fffbeb 0%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.16), var(--shadow-sm);
+    text-align: center;
+    min-height: 148px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .sun-node.surging {
+    box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.36), 0 0 26px rgba(245, 158, 11, 0.55);
+  }
+
+  .sun-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .sun-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #92400e;
+  }
+
+  .sun-sub {
+    font-size: 11px;
+    font-weight: 700;
+    color: #b45309;
+    background: rgba(255, 255, 255, 0.72);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .flow-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #d4a84f;
+    position: relative;
+    z-index: 2;
+    transition: color 0.3s, transform 0.3s, filter 0.3s;
+  }
+
+  .flow-arrow svg {
+    width: 26px;
+    height: 26px;
+  }
+
+  .flow-arrow.lit {
+    color: #f59e0b;
+    filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.8));
+    transform: scale(1.16);
+  }
+
+  .chain-slot {
+    min-height: 148px;
+    border-radius: var(--radius-md);
+    border: 2px dashed var(--biome-border);
+    background: rgba(255, 255, 255, 0.65);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 8px;
+    text-align: center;
+    position: relative;
+    z-index: 3;
+    transition: border-color 0.22s, background 0.22s, box-shadow 0.22s, transform 0.22s;
+    cursor: default;
+  }
+
+  .chain-slot.next-target {
+    border-color: var(--biome-accent);
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 0 0 4px var(--biome-tint);
+  }
+
+  .chain-slot.filled {
+    border-style: solid;
+    border-color: var(--biome-accent);
+    background: #ffffff;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+  }
+
+  .chain-slot.filled:hover:not(.locked) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(29, 50, 36, 0.12);
+  }
+
+  .chain-slot.correct {
+    border-color: #f59e0b;
+    background: linear-gradient(180deg, #fffef8 0%, #fff8dc 100%);
+    box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.28), 0 8px 20px rgba(245, 158, 11, 0.18);
+  }
+
+  .chain-slot.wrong {
+    border-color: var(--coral);
+    background: var(--coral-soft);
+    animation: slotShake 0.42s ease;
+  }
+
+  @keyframes slotShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  .slot-step-num {
+    position: absolute;
+    top: 7px;
+    left: 8px;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: #f0f4ee;
+    padding: 1px 6px;
+    border-radius: 999px;
+  }
+
+  .slot-remove-hint {
+    position: absolute;
+    top: 6px;
+    right: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #9ca3af;
+    opacity: 0;
+    transition: opacity 0.18s;
+  }
+  .chain-slot.filled:hover:not(.locked) .slot-remove-hint {
+    opacity: 1;
+    color: var(--coral);
+  }
+
+  .slot-role-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .role-0 { background: #dcfce7; color: #166534; }
+  .role-1 { background: #e0f2fe; color: #075985; }
+  .role-2 { background: #fef3c7; color: #92400e; }
+  .role-3 { background: #fee2e2; color: #991b1b; }
+
+  .slot-empty-icon {
+    font-size: 24px;
+    opacity: 0.34;
+    margin-bottom: 4px;
+  }
+
+  .slot-empty-text {
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .placed-emoji {
+    font-size: 38px;
+    line-height: 1.1;
+    margin: 2px 0 4px;
+  }
+
+  .placed-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-dark);
+  }
+
+  .placed-energy-badge {
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+  }
+
+  /* Shuffled Creature Deck */
+  .deck-section {
+    padding: 14px 18px 16px;
+  }
+
+  .deck-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 11px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .deck-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-dark);
+  }
+
+  .deck-sub {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .creature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .creature-card {
+    background: #ffffff;
+    border: 2px solid #d9e6d8;
+    border-radius: var(--radius-md);
+    padding: 13px 12px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 5px;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.2s;
+    box-shadow: var(--shadow-sm);
+    font-family: inherit;
+  }
+
+  .creature-card:hover:not(.used):not(:disabled) {
+    transform: translateY(-4px);
+    border-color: var(--biome-accent);
+    box-shadow: 0 10px 22px rgba(29, 50, 36, 0.12);
+  }
+
+  .creature-card:active:not(.used):not(:disabled) {
+    transform: translateY(-1px) scale(0.98);
+  }
+
+  .creature-card.used {
+    opacity: 0.34;
+    border-style: dashed;
+    background: #f5f7f3;
+    cursor: default;
+    box-shadow: none;
+  }
+
+  .creature-color-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .creature-art {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: inset 0 -3px 8px rgba(0, 0, 0, 0.06);
+  }
+
+  .creature-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    margin-top: 2px;
+  }
+
+  .creature-en {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    letter-spacing: 0.3px;
+  }
+
+  .creature-diet {
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-mid);
+    background: #f4f8f1;
+    padding: 5px 9px;
+    border-radius: 10px;
+    width: 100%;
+    font-weight: 600;
+  }
+
+  .card-key-hint {
+    position: absolute;
+    top: 8px;
+    left: 9px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: #eef3ec;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Action & Feedback Bar */
+  .action-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    background: rgba(255, 253, 247, 0.94);
+    border: 2px solid var(--biome-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+    min-height: 76px;
+  }
+
+  .feedback-area {
+    flex: 1;
+    min-width: 240px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .feedback-icon {
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .feedback-text-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .feedback-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink-dark);
+  }
+  .feedback-title.ok { color: #15803d; }
+  .feedback-title.err { color: #c83324; }
+
+  .feedback-desc {
+    font-size: 13px;
+    color: var(--ink-mid);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  .action-buttons {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .btn-secondary {
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1.5px solid #cbd9ca;
+    background: #ffffff;
+    color: var(--ink-mid);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.18s, border-color 0.18s;
+  }
+  .btn-secondary:hover:not(:disabled) {
+    background: #f2f7f1;
+    border-color: var(--accent);
+    color: var(--ink-dark);
+  }
+  .btn-secondary:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-energy {
+    padding: 11px 24px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.36);
+    transition: filter 0.18s, opacity 0.18s, box-shadow 0.18s;
+    letter-spacing: 0.3px;
+  }
+  .btn-energy:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.48);
+  }
+  .btn-energy:disabled {
+    background: #d3dfd2;
+    color: #7c9080;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .btn-next {
+    padding: 11px 24px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #2e8b57 0%, #1d6f42 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 18px rgba(46, 139, 87, 0.32);
+    transition: filter 0.18s;
+  }
+  .btn-next:hover {
+    filter: brightness(1.07);
+  }
+
+  /* Energy Particle Orb */
+  .energy-orb {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, #fde047 45%, #f59e0b 100%);
+    box-shadow: 0 0 14px 4px rgba(251, 191, 36, 0.9);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* ================= MODE 2: BUTTERFLY EFFECT ================= */
+  .butterfly-event-banner {
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(135deg, #fffdf7 0%, #fff8eb 100%);
+    border: 2px solid #f5b95b;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .event-emblem {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fef3c7, #fde68a);
+    border: 2px solid #f59e0b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    flex-shrink: 0;
+  }
+
+  .event-content {
+    flex: 1;
+  }
+
+  .event-tag-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    flex-wrap: wrap;
+  }
+
+  .event-badge {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #fef3c7;
+    color: #b45309;
+    border: 1px solid #fcd34d;
+  }
+
+  .event-question {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    line-height: 1.4;
+  }
+
+  .butterfly-layout {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  /* Live Population Monitor */
+  .pop-monitor {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .monitor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 8px;
+  }
+
+  .monitor-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-chip {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    transition: background 0.3s, color 0.3s, border-color 0.3s;
+  }
+  .status-chip.alert {
+    background: #fee2e2;
+    color: #991b1b;
+    border-color: #fca5a5;
+  }
+
+  .chart-canvas {
+    position: relative;
+    height: 255px;
+    background: linear-gradient(180deg, rgba(240, 248, 242, 0.72) 0%, rgba(255, 255, 255, 0.95) 100%);
+    border: 1.5px solid #d9e7dc;
+    border-radius: var(--radius-md);
+    padding: 20px 14px 12px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    align-items: end;
+  }
+
+  .chart-baseline {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 50%;
+    border-top: 1.5px dashed rgba(46, 139, 87, 0.28);
+    pointer-events: none;
+  }
+  .chart-baseline-label {
+    position: absolute;
+    right: 4px;
+    top: -17px;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.85);
+    padding: 0 5px;
+    border-radius: 4px;
+  }
+
+  .bar-col {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .bar-track {
+    width: 50px;
+    height: 158px;
+    background: rgba(29, 50, 36, 0.06);
+    border-radius: 12px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    overflow: visible;
+    padding: 3px;
+  }
+
+  .bar-fill {
+    width: 100%;
+    border-radius: 9px;
+    transition: height 0.85s cubic-bezier(0.22, 1, 0.36, 1), background 0.5s ease, box-shadow 0.4s ease;
+    position: relative;
+    min-height: 8px;
+  }
+
+  .bar-delta-tag {
+    position: absolute;
+    top: -26px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1.5px solid #d1dfd4;
+    color: var(--ink-dark);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: all 0.4s ease;
+  }
+  .bar-delta-tag.up {
+    background: #fef3c7;
+    border-color: #f59e0b;
+    color: #b45309;
+  }
+  .bar-delta-tag.down {
+    background: #fee2e2;
+    border-color: #ef4444;
+    color: #b91c1c;
+  }
+  .bar-delta-tag.danger {
+    background: #7f1d1d;
+    border-color: #dc2626;
+    color: #fff;
+  }
+  .bar-delta-tag.gone {
+    background: #374151;
+    border-color: #1f2937;
+    color: #f9fafb;
+  }
+
+  .bar-meta {
+    text-align: center;
+  }
+
+  .bar-emoji {
+    font-size: 22px;
+    line-height: 1.1;
+  }
+
+  .bar-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    margin-top: 2px;
+  }
+
+  .monitor-note {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--ink-mid);
+    font-weight: 600;
+    background: #f3f8f2;
+    padding: 8px 12px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  /* Options Panel */
+  .options-panel {
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .options-heading {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-dark);
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .option-btn {
+    width: 100%;
+    text-align: left;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px solid #d9e6d8;
+    background: #ffffff;
+    color: var(--ink-dark);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-family: inherit;
+    transition: border-color 0.18s, background 0.18s, transform 0.16s, box-shadow 0.18s;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--biome-accent);
+    background: #f7fcf8;
+    transform: translateX(3px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    width: 28px;
+    height: 28px;
+    border-radius: 9px;
+    background: #eef4ec;
+    color: var(--ink-mid);
+    font-size: 13px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    border-color: #22c55e;
+    background: #ecfdf5;
+    color: #14532d;
+  }
+  .option-btn.correct .option-letter {
+    background: #22c55e;
+    color: #fff;
+  }
+
+  .option-btn.wrong {
+    border-color: var(--coral);
+    background: var(--coral-soft);
+    color: #991b1b;
+    animation: slotShake 0.4s ease;
+  }
+  .option-btn.wrong .option-letter {
+    background: var(--coral);
+    color: #fff;
+  }
+
+  .butterfly-feedback {
+    padding: 11px 14px;
+    border-radius: 13px;
+    background: #f5f9f2;
+    border: 1.5px solid #d5e6d7;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 70px;
+  }
+
+  .butterfly-feedback.ok {
+    background: #ecfdf5;
+    border-color: #86efac;
+  }
+  .butterfly-feedback.err {
+    background: #fef2f2;
+    border-color: #fca5a5;
+  }
+
+  /* ================= OVERLAYS (START & END) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(23, 44, 31, 0.46);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 620px;
+    background: linear-gradient(165deg, #fffef9 0%, #f1f8ef 100%);
+    border: 2.5px solid #8fd1a6;
+    border-radius: 26px;
+    box-shadow: var(--shadow-lg);
+    padding: 28px 30px 26px;
+    text-align: center;
+    position: relative;
+  }
+
+  .modal-card.end-modal {
+    max-width: 740px;
+    padding: 24px 26px;
+  }
+
+  .emblem-wrap {
+    width: 136px;
+    height: 136px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .start-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: #e3f5e8;
+    color: #166534;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    margin-bottom: 8px;
+  }
+
+  .start-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #163322;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+
+  .start-desc {
+    font-size: 14.5px;
+    color: var(--ink-mid);
+    line-height: 1.55;
+    max-width: 480px;
+    margin: 0 auto 18px;
+    font-weight: 600;
+  }
+
+  .mode-preview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 11px;
+    margin-bottom: 22px;
+    text-align: left;
+  }
+
+  .mode-preview-box {
+    background: #ffffff;
+    border: 1.5px solid #d5e8d9;
+    border-radius: 15px;
+    padding: 12px 14px;
+  }
+
+  .mode-preview-box h3 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    margin-bottom: 4px;
+  }
+
+  .mode-preview-box p {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+    font-weight: 600;
+  }
+
+  /* STATIC primary CTA button — strictly NO bobbing/floating CSS transform animation */
+  .btn-start-static {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 36px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(135deg, #2e8b57 0%, #1c6b40 100%);
+    color: #ffffff;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 8px 22px rgba(28, 107, 64, 0.34);
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .btn-start-static:hover {
+    background: linear-gradient(135deg, #359d63 0%, #207a49 100%);
+    box-shadow: 0 10px 26px rgba(28, 107, 64, 0.44);
+  }
+
+  .start-biomes-strip {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .start-biomes-strip span {
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #d7e7da;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+
+  /* End Certificate */
+  .cert-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .end-title {
+    font-size: 26px;
+    font-weight: 900;
+    color: #163322;
+    margin-bottom: 4px;
+  }
+
+  .end-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+
+  .stat-box {
+    background: #ffffff;
+    border: 1.5px solid #d5e6d8;
+    border-radius: 14px;
+    padding: 10px 8px;
+  }
+  .stat-val {
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+  .stat-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .laws-box {
+    text-align: left;
+    background: #ffffff;
+    border: 1.5px solid #d4e6d8;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+  }
+
+  .laws-box h3 {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink-dark);
+    margin-bottom: 9px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .laws-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .law-item {
+    font-size: 12.2px;
+    line-height: 1.4;
+    color: var(--ink-mid);
+    background: #f5faf5;
+    border: 1px solid #dfeee2;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-weight: 600;
+  }
+  .law-item strong {
+    color: var(--ink-dark);
+  }
+  .law-item.span-2 {
+    grid-column: span 2;
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 980px) {
+    .energy-track {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .sun-node {
+      min-height: auto;
+      flex-direction: row;
+      justify-content: center;
+      padding: 10px 14px;
+    }
+    .flow-arrow svg {
+      transform: rotate(90deg);
+    }
+    .chain-slot {
+      min-height: 92px;
+      flex-direction: row;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 10px 14px;
+      text-align: left;
+    }
+    .placed-emoji {
+      font-size: 32px;
+      margin: 0;
+    }
+    .creature-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .butterfly-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .stage {
+      padding: 10px 10px 18px;
+    }
+    .mode-preview-grid,
+    .laws-grid,
+    .end-stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .laws-grid {
+      grid-template-columns: 1fr;
+    }
+    .law-item.span-2 {
+      grid-column: span 1;
+    }
+    .bar-track {
+      width: 38px;
+    }
+    .start-title {
+      font-size: 24px;
+    }
+    .event-question {
+      font-size: 15px;
+    }
+  }
+</style>
+</head>
+<body data-biome="grassland">
+
+  <!-- ================= TOP HUD ================= -->
+  <header class="hud" role="banner">
+    <div class="hud-group">
+      <a class="btn-back" href="../../index.html" aria-label="返回大厅">← 返回大厅</a>
+      <div class="mode-pills" role="tablist" aria-label="游戏模式">
+        <button id="pillModeChain" class="mode-pill active" role="tab" aria-selected="true" type="button">🔗 搭建食物链</button>
+        <button id="pillModeButterfly" class="mode-pill" role="tab" aria-selected="false" type="button">🦋 生态蝴蝶效应</button>
+      </div>
+    </div>
+
+    <div class="hud-group">
+      <div id="hudProgress" class="hud-pill progress-pill">生态圈 1/8</div>
+      <div class="hud-pill" aria-label="生命值">
+        <span id="hudHearts" class="hearts-wrap">
+          <span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span>
+        </span>
+      </div>
+      <div id="hudCombo" class="hud-pill combo-pill">🔥 连击 0</div>
+      <div id="hudScore" class="hud-pill score-pill">⭐ 0</div>
+      <button id="btnSound" class="toggle-btn" type="button" aria-pressed="true">🔊 音效</button>
+      <button id="btnVoice" class="toggle-btn" type="button" aria-pressed="true">🗣️ 朗读</button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN GAME STAGE ================= -->
+  <main class="stage">
+
+    <!-- ===== MODE 1: FOOD CHAIN BUILDER ===== -->
+    <section id="modeChainView" aria-label="搭建食物链模式">
+      <div class="biome-banner">
+        <div class="biome-title-wrap">
+          <span id="chainBiomeBadge" class="biome-badge">🌾 草原生态圈</span>
+          <span id="chainBiomeFlavor" class="biome-subtitle">阳光洒满青青草场，找出能量流动的正确顺序！</span>
+        </div>
+        <div class="arrow-rule-chip">💡 箭头方向：被吃者 → 吃者 ＝ 能量流动方向</div>
+      </div>
+
+      <div class="field-card energy-track-card" style="margin-top: 12px;">
+        <div class="track-header">
+          <div class="track-label">⚡ 生态能量流动轨道 <span style="font-size:12px;color:var(--ink-soft);font-weight:600;">（点击下方生物卡片依次填入，点击槽位可取出）</span></div>
+          <div id="energyMeterHint" class="energy-meter-hint">☀️ 太阳光能逐级传递</div>
+        </div>
+
+        <div id="energyTrack" class="energy-track">
+          <div id="particleLayer" class="particle-layer"></div>
+
+          <div id="sunNode" class="sun-node">
+            <svg class="sun-icon" viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <radialGradient id="sunCoreGrad" cx="45%" cy="40%" r="55%">
+                  <stop offset="0%" stop-color="#fffbeb" />
+                  <stop offset="55%" stop-color="#fbbf24" />
+                  <stop offset="100%" stop-color="#f59e0b" />
+                </radialGradient>
+              </defs>
+              <g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">
+                <line x1="32" y1="4" x2="32" y2="12" />
+                <line x1="32" y1="52" x2="32" y2="60" />
+                <line x1="4" y1="32" x2="12" y2="32" />
+                <line x1="52" y1="32" x2="60" y2="32" />
+                <line x1="12.2" y1="12.2" x2="17.9" y2="17.9" />
+                <line x1="46.1" y1="46.1" x2="51.8" y2="51.8" />
+                <line x1="51.8" y1="12.2" x2="46.1" y2="17.9" />
+                <line x1="17.9" y1="46.1" x2="12.2" y2="51.8" />
+              </g>
+              <circle cx="32" cy="32" r="15" fill="url(#sunCoreGrad)" stroke="#d97706" stroke-width="2" />
+            </svg>
+            <div class="sun-title">太阳光能</div>
+            <div class="sun-sub">能量源头</div>
+          </div>
+
+          <div class="flow-arrow" id="arrow0" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M4 14h18m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-slot" id="slot0" data-slot="0" role="button" tabindex="0" aria-label="生产者槽位"></div>
+
+          <div class="flow-arrow" id="arrow1" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M4 14h18m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-slot" id="slot1" data-slot="1" role="button" tabindex="0" aria-label="初级消费者槽位"></div>
+
+          <div class="flow-arrow" id="arrow2" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M4 14h18m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-slot" id="slot2" data-slot="2" role="button" tabindex="0" aria-label="次级消费者槽位"></div>
+
+          <div class="flow-arrow" id="arrow3" aria-hidden="true">
+            <svg viewBox="0 0 28 28"><path d="M4 14h18m-6-6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="chain-slot" id="slot3" data-slot="3" role="button" tabindex="0" aria-label="顶级捕食者槽位"></div>
+        </div>
+      </div>
+
+      <div class="field-card deck-section" style="margin-top: 12px;">
+        <div class="deck-header">
+          <div class="deck-title">🌿 生态圈生物图鉴卡片</div>
+          <div class="deck-sub">快捷键 1~4 选择卡片 · Enter 启动能量流</div>
+        </div>
+        <div id="creatureGrid" class="creature-grid"></div>
+      </div>
+
+      <div class="action-bar" style="margin-top: 12px;">
+        <div class="feedback-area">
+          <div id="chainFeedbackIcon" class="feedback-icon">🌱</div>
+          <div class="feedback-text-wrap">
+            <div id="chainFeedbackTitle" class="feedback-title">请从“生产者”开始搭建这条食物链</div>
+            <div id="chainFeedbackDesc" class="feedback-desc">提示：绿色植物或藻类通过光合作用固定太阳能，总是站在第 1 环！</div>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <button id="btnClearSlots" class="btn-secondary" type="button">↺ 清空重排</button>
+          <button id="btnLaunchEnergy" class="btn-energy" type="button" disabled>⚡ 启动能量流！</button>
+          <button id="btnNextChain" class="btn-next hidden" type="button">下一生态圈 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== MODE 2: BUTTERFLY EFFECT ===== -->
+    <section id="modeButterflyView" class="hidden" aria-label="生态蝴蝶效应模式">
+      <div class="butterfly-event-banner">
+        <div id="bfEventEmblem" class="event-emblem">🐺</div>
+        <div class="event-content">
+          <div class="event-tag-row">
+            <span id="bfBiomeBadge" class="biome-badge">🌾 草原生态危机</span>
+            <span id="bfLawBadge" class="event-badge">🦋 连锁反应推演</span>
+          </div>
+          <div id="bfQuestion" class="event-question">草原上的狼群突然全部消失了！短期内【野兔】和【青草】会怎么变？</div>
+        </div>
+      </div>
+
+      <div class="butterfly-layout" style="margin-top: 12px;">
+        <!-- Left: Animated Population Bar Chart -->
+        <div class="field-card pop-monitor">
+          <div>
+            <div class="monitor-header">
+              <div class="monitor-title">📊 实时生态种群监测仪</div>
+              <span id="bfStatusChip" class="status-chip">🟢 动态平衡中</span>
+            </div>
+
+            <div class="chart-canvas" id="bfChartCanvas">
+              <div class="chart-baseline"><span class="chart-baseline-label">平衡基线</span></div>
+              <!-- 4 bars rendered dynamically -->
+            </div>
+          </div>
+
+          <div id="bfMonitorNote" class="monitor-note">
+            <span>🔬</span>
+            <span id="bfMonitorNoteText">选择右侧预测答案，观察各营养级种群数量的连锁波动！</span>
+          </div>
+        </div>
+
+        <!-- Right: Prediction Choices + Feedback -->
+        <div class="field-card options-panel">
+          <div>
+            <div class="options-heading" style="margin-bottom: 10px;">🧭 预测生态系统将发生什么变化？</div>
+            <div id="bfOptionsList" class="options-list"></div>
+          </div>
+
+          <div id="bfFeedbackBox" class="butterfly-feedback">
+            <div class="feedback-area" style="min-width:0;">
+              <div id="bfFeedbackIcon" class="feedback-icon">🦋</div>
+              <div class="feedback-text-wrap">
+                <div id="bfFeedbackTitle" class="feedback-title">思考食物链中的捕食与依存关系</div>
+                <div id="bfFeedbackDesc" class="feedback-desc">一个环节数量剧变，会沿着食物链迅速波及上下游！</div>
+              </div>
+            </div>
+            <button id="btnNextButterfly" class="btn-next hidden" type="button">下一危机 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ================= START OVERLAY ================= -->
+  <div id="startOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card">
+      <div class="emblem-wrap">
+        <!-- Custom Sun-Leaf-Ecosystem Web SVG Emblem -->
+        <svg viewBox="0 0 160 160" width="136" height="136" aria-hidden="true">
+          <defs>
+            <radialGradient id="emblemBg" cx="50%" cy="45%" r="52%">
+              <stop offset="0%" stop-color="#fffef5" />
+              <stop offset="68%" stop-color="#e3f6e8" />
+              <stop offset="100%" stop-color="#c3ead0" />
+            </radialGradient>
+            <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="100%" stop-color="#15803d" />
+            </linearGradient>
+            <linearGradient id="sunGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="100%" stop-color="#f59e0b" />
+            </linearGradient>
+          </defs>
+          <!-- Outer hand-guide ring -->
+          <circle cx="80" cy="80" r="74" fill="url(#emblemBg)" stroke="#2e8b57" stroke-width="3" />
+          <circle cx="80" cy="80" r="66" fill="none" stroke="#8ad0a7" stroke-width="1.5" stroke-dasharray="5 4" />
+          <!-- Golden ecological web arcs -->
+          <path d="M80 34 C112 38, 128 62, 122 92" fill="none" stroke="#f59e0b" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4" />
+          <path d="M118 102 C100 128, 60 128, 42 102" fill="none" stroke="#2e8b57" stroke-width="3" stroke-linecap="round" />
+          <path d="M38 92 C32 62, 48 38, 80 34" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 4" />
+          <!-- Connecting golden arrows -->
+          <polygon points="122,94 115,85 127,86" fill="#f59e0b" />
+          <polygon points="41,100 50,104 43,111" fill="#2e8b57" />
+          <polygon points="78,34 69,30 72,41" fill="#0284c7" />
+          <!-- Top Sun -->
+          <g transform="translate(80,34)">
+            <circle r="15" fill="url(#sunGold)" stroke="#d97706" stroke-width="2" />
+            <g stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round">
+              <line x1="0" y1="-22" x2="0" y2="-18" />
+              <line x1="16" y1="-16" x2="13" y2="-13" />
+              <line x1="-16" y1="-16" x2="-13" y2="-13" />
+              <line x1="22" y1="0" x2="18" y2="0" />
+              <line x1="-22" y1="0" x2="-18" y2="0" />
+            </g>
+          </g>
+          <!-- Center Lush Leaf -->
+          <path d="M80 112 C56 102, 52 72, 80 54 C108 72, 104 102, 80 112 Z" fill="url(#leafGrad)" stroke="#14532d" stroke-width="2.2" />
+          <path d="M80 62 L80 112 M80 76 L69 69 M80 87 L92 79 M80 98 L68 92" stroke="#dcfce7" stroke-width="2" stroke-linecap="round" />
+          <!-- Web Nodes -->
+          <circle cx="38" cy="96" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5" />
+          <circle cx="38" cy="96" r="4" fill="#38bdf8" />
+          <circle cx="122" cy="96" r="10" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5" />
+          <circle cx="122" cy="96" r="4" fill="#f59e0b" />
+          <circle cx="80" cy="126" r="9" fill="#ffffff" stroke="#2e8b57" stroke-width="2.5" />
+          <circle cx="80" cy="126" r="3.8" fill="#2e8b57" />
+        </svg>
+      </div>
+
+      <div class="start-eyebrow">🌿 自然手账生物实验室 · FOOD WEB</div>
+      <h1 id="startTitle" class="start-title">生态食物链守护者</h1>
+      <p class="start-desc">
+        顺着太阳光能流动的方向，亲手搭建四大生态圈的完整食物链，并在“生态蝴蝶效应”中预判牵一发而动全身的自然法则！
+      </p>
+
+      <div class="mode-preview-grid">
+        <div class="mode-preview-box">
+          <h3>🔗 搭建食物链（8 大生态圈）</h3>
+          <p>太阳 → 生产者 → 初级/次级消费者 → 顶级捕食者，启动金色能量粒子流！</p>
+        </div>
+        <div class="mode-preview-box">
+          <h3>🦋 生态蝴蝶效应（8 场推演）</h3>
+          <p>天敌消失、生物富集、外来入侵……用实时种群柱状图看见生态连锁波动！</p>
+        </div>
+      </div>
+
+      <button id="btnStartGame" class="btn-start-static" type="button">探索生态圈 ▶</button>
+
+      <div class="start-biomes-strip">
+        <span>🌾 草原与农田</span>
+        <span>🌊 海洋与极地</span>
+        <span>🌲 森林与丛林</span>
+        <span>🪷 池塘与荒漠</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= END CERTIFICATE OVERLAY ================= -->
+  <div id="endOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal-card end-modal">
+      <div class="cert-banner">🏆 生态平衡守护大师 · 荣誉认证</div>
+      <h2 id="endTitle" class="end-title">生态圈守护任务完成！</h2>
+      <p id="endSubtitle" class="start-desc" style="margin-bottom: 10px;">
+        你成功掌握了太阳能量传递与生态平衡的核心法则！
+      </p>
+
+      <div class="end-stats">
+        <div class="stat-box">
+          <div id="endScore" class="stat-val">0</div>
+          <div class="stat-lbl">生态总积分</div>
+        </div>
+        <div class="stat-box">
+          <div id="endAccuracy" class="stat-val">100%</div>
+          <div class="stat-lbl">首次答对率</div>
+        </div>
+        <div class="stat-box">
+          <div id="endMaxCombo" class="stat-val">0</div>
+          <div class="stat-lbl">最高连击</div>
+        </div>
+        <div class="stat-box">
+          <div id="endHeartsLeft" class="stat-val">4/4</div>
+          <div class="stat-lbl">剩余生态心</div>
+        </div>
+      </div>
+
+      <div class="laws-box">
+        <h3>📖 自然手账 · 五大生态法则速览</h3>
+        <div class="laws-grid">
+          <div class="law-item"><strong>1. 能量单向流动：</strong>太阳光能由生产者固定，沿食物链逐级向上传递且逐级递减。</div>
+          <div class="law-item"><strong>2. 箭头方向铁律：</strong>箭头永远指向“吃者”（被吃者 → 吃者），代表物质与能量流向。</div>
+          <div class="law-item"><strong>3. 分解者不可缺：</strong>细菌、真菌将遗体分解为无机物归还自然，维持物质循环。</div>
+          <div class="law-item"><strong>4. 生物富集效应：</strong>重金属等难分解毒素沿食物链越往上浓缩越高，顶级捕食者最危险。</div>
+          <div class="law-item span-2"><strong>5. 生态自动调节与限度：</strong>生态系统有一定自动调节能力，但过度捕捞、滥用农药或物种入侵一旦超出限度，就会引发连锁崩溃！</div>
+        </div>
+      </div>
+
+      <div class="end-actions">
+        <button id="btnSwitchOtherMode" class="btn-energy" type="button">🦋 挑战生态蝴蝶效应</button>
+        <button id="btnReplayMode" class="btn-start-static" type="button" style="padding: 11px 26px; font-size: 15px;">🔄 再探当前模式</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== DATA: 8 CURATED FOOD CHAINS ==================== */
+  const ROLE_META = [
+    { label: "生产者", cls: "role-0", energy: "⚡ 能量 100%", desc: "光合作用造有机物" },
+    { label: "初级消费者", cls: "role-1", energy: "⚡ 传递 ~15%", desc: "直接以植物为食" },
+    { label: "次级消费者", cls: "role-2", energy: "⚡ 传递 ~2%", desc: "捕食植食动物" },
+    { label: "顶级捕食者", cls: "role-3", energy: "⚡ 传递 ~0.3%", desc: "食物链顶端" }
+  ];
+
+  const FOOD_CHAINS = [
+    {
+      id: "grassland",
+      biomeKey: "grassland",
+      biomeBadge: "🌾 草原生态圈",
+      flavor: "微风吹拂辽阔草场，谁把阳光变成了鲜嫩有机物？",
+      fact: "青草利用阳光制造有机物，能量经野兔、赤狐逐级流向天空霸主金雕！",
+      organisms: [
+        { name: "青草", en: "Wild Grass", emoji: "🌿", diet: "光合作用制造有机物", color: "#2e8b57", bg: "#dcfce7" },
+        { name: "野兔", en: "Wild Hare", emoji: "🐇", diet: "爱啃鲜嫩青草", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "赤狐", en: "Red Fox", emoji: "🦊", diet: "敏捷追捕草原野兔", color: "#d97706", bg: "#fef3c7" },
+        { name: "金雕", en: "Golden Eagle", emoji: "🦅", diet: "高空俯冲猎捕狐狸", color: "#b91c1c", bg: "#fee2e2" }
+      ]
+    },
+    {
+      id: "farmland",
+      biomeKey: "farmland",
+      biomeBadge: "🌾 农田生态圈",
+      flavor: "金色稻浪间藏着庄稼卫士，快找出农田里的捕食链！",
+      fact: "青蛙是农田害虫蝗虫的天敌，保护青蛙与蛇能有效守护水稻丰收！",
+      organisms: [
+        { name: "水稻", en: "Rice Plant", emoji: "🌾", diet: "吸收阳光结出稻谷", color: "#2e8b57", bg: "#dcfce7" },
+        { name: "蝗虫", en: "Locust", emoji: "🦗", diet: "成群啃食稻叶嫩茎", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "青蛙", en: "Frog", emoji: "🐸", diet: "伸长舌头捕食蝗虫", color: "#d97706", bg: "#fef3c7" },
+        { name: "蛇", en: "Field Snake", emoji: "🐍", diet: "潜伏田埂捕食青蛙", color: "#b91c1c", bg: "#fee2e2" }
+      ]
+    },
+    {
+      id: "ocean",
+      biomeKey: "ocean",
+      biomeBadge: "🌊 海洋生态圈",
+      flavor: "蔚蓝深海里，微小的浮游藻类竟养活了巨大的虎鲸！",
+      fact: "海洋浮游藻类贡献了地球约一半的氧气，是海洋食物网真正的能量基石！",
+      organisms: [
+        { name: "浮游藻类", en: "Phytoplankton", emoji: "🦠", diet: "海面光合作用造养分", color: "#0f8b7d", bg: "#ccfbf1" },
+        { name: "磷虾", en: "Krill", emoji: "🦐", diet: "滤食微小浮游藻类", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "沙丁鱼", en: "Sardine", emoji: "🐟", diet: "成群追食海洋磷虾", color: "#d97706", bg: "#fef3c7" },
+        { name: "虎鲸", en: "Orca", emoji: "🐋", diet: "海洋顶级捕食鱼群", color: "#1d4ed8", bg: "#dbeafe" }
+      ]
+    },
+    {
+      id: "polar",
+      biomeKey: "polar",
+      biomeBadge: "🌊 极地海生态圈",
+      flavor: "冰海之下生命涌动，看看极地冰藻如何点亮整条食物链！",
+      fact: "南极冰层下的冰藻滋养了海量磷虾，维系着企鹅与豹形海豹的极地生机！",
+      organisms: [
+        { name: "冰藻", en: "Ice Algae", emoji: "🧊", diet: "冰层微光下光合作用", color: "#0f8b7d", bg: "#ccfbf1" },
+        { name: "磷虾", en: "Antarctic Krill", emoji: "🦐", diet: "刮食冰底嫩绿冰藻", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "企鹅", en: "Penguin", emoji: "🐧", diet: "潜水高速捕食磷虾", color: "#d97706", bg: "#fef3c7" },
+        { name: "海豹", en: "Leopard Seal", emoji: "🦭", diet: "冰缘巡猎追捕企鹅", color: "#9333ea", bg: "#f3e8ff" }
+      ]
+    },
+    {
+      id: "forest",
+      biomeKey: "forest",
+      biomeBadge: "🌲 森林生态圈",
+      flavor: "郁郁葱葱的针叶林中，谁在悄悄守护着松树健康？",
+      fact: "啄木鸟捕食啃叶害虫毛毛虫，而苍鹰维持着林间鸟类种群的健康平衡！",
+      organisms: [
+        { name: "松树嫩叶", en: "Pine Needles", emoji: "🌲", diet: "常绿针叶进行光合作用", color: "#1b7a4c", bg: "#dcfce7" },
+        { name: "毛毛虫", en: "Caterpillar", emoji: "🐛", diet: "攀爬树枝啃食松叶", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "啄木鸟", en: "Woodpecker", emoji: "🐦", diet: "敲击树干捉毛毛虫", color: "#d97706", bg: "#fef3c7" },
+        { name: "苍鹰", en: "Goshawk", emoji: "🦅", diet: "林冠穿梭捕食飞鸟", color: "#b91c1c", bg: "#fee2e2" }
+      ]
+    },
+    {
+      id: "woodland",
+      biomeKey: "woodland",
+      biomeBadge: "🌲 丛林生态圈",
+      flavor: "秋日橡树林果香四溢，黑夜与白昼的捕手依次登场！",
+      fact: "橡树果储藏着丰富淀粉能量，养活了松鼠，也支撑着黄鼠狼与夜行猫头鹰！",
+      organisms: [
+        { name: "橡树果", en: "Acorn", emoji: "🌰", diet: "橡树光合作用结的果实", color: "#2f7d4b", bg: "#dcfce7" },
+        { name: "松鼠", en: "Squirrel", emoji: "🐿️", diet: "灵巧收集并啃食橡果", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "黄鼠狼", en: "Weasel", emoji: "🦡", diet: "林地追踪捕食松鼠", color: "#d97706", bg: "#fef3c7" },
+        { name: "猫头鹰", en: "Owl", emoji: "🦉", diet: "无声夜袭猎捕黄鼠狼", color: "#b91c1c", bg: "#fee2e2" }
+      ]
+    },
+    {
+      id: "pond",
+      biomeKey: "pond",
+      biomeBadge: "🪷 池塘生态圈",
+      flavor: "碧波荷塘生机盎然，白鹭正静静注视着水面下的动静！",
+      fact: "水草不仅制造食物还释放水中氧气，支撑着小虾、鲫鱼直到优雅的涉禽白鹭！",
+      organisms: [
+        { name: "水草", en: "Aquatic Plant", emoji: "🪷", diet: "水中光合作用释放氧气", color: "#0f8b7d", bg: "#ccfbf1" },
+        { name: "小虾", en: "Pond Shrimp", emoji: "🦐", diet: "躲在水草间啃食嫩草", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "鲫鱼", en: "Crucian Carp", emoji: "🐠", diet: "游弋池底吞食小虾", color: "#d97706", bg: "#fef3c7" },
+        { name: "白鹭", en: "Egret", emoji: "🦢", diet: "浅水伫立精准啄鲫鱼", color: "#b91c1c", bg: "#fee2e2" }
+      ]
+    },
+    {
+      id: "desert",
+      biomeKey: "desert",
+      biomeBadge: "🏜️ 荒漠生态圈",
+      flavor: "烈日炎炎的戈壁荒漠里，每一滴水分与能量都弥足珍贵！",
+      fact: "仙人掌在极端干旱中依然能光合作用造有机物，撑起了整片荒漠的生命链！",
+      organisms: [
+        { name: "仙人掌果", en: "Cactus Fruit", emoji: "🌵", diet: "耐旱多肉光合作用结果", color: "#15803d", bg: "#dcfce7" },
+        { name: "沙漠鼠", en: "Desert Mouse", emoji: "🐭", diet: "夜间觅食仙人掌嫩果", color: "#0284c7", bg: "#e0f2fe" },
+        { name: "响尾蛇", en: "Rattlesnake", emoji: "🐍", diet: "热感应伏击沙漠鼠", color: "#d97706", bg: "#fef3c7" },
+        { name: "草原雕", en: "Steppe Eagle", emoji: "🦅", diet: "盘旋荒漠捕食响尾蛇", color: "#b91c1c", bg: "#fee2e2" }
+      ]
+    }
+  ];
+
+  /* ==================== DATA: 8 BUTTERFLY EFFECT SCENARIOS ==================== */
+  const BUTTERFLY_SCENARIOS = [
+    {
+      id: "wolves_gone",
+      biomeKey: "grassland",
+      biomeBadge: "🌾 草原生态危机",
+      lawBadge: "⚖️ 天敌缺失连锁反应",
+      emblem: "🐺",
+      question: "草原上的狼群突然全部消失了！短期内【野兔】和【青草】会怎么变？",
+      bars: [
+        { name: "青草", emoji: "🌿", init: 68, after: 20, color: "#22c55e", afterColor: "#ef4444", delta: "锐减 📉", deltaType: "down" },
+        { name: "野兔", emoji: "🐇", init: 52, after: 94, color: "#38bdf8", afterColor: "#f59e0b", delta: "暴增 📈", deltaType: "up" },
+        { name: "赤狐", emoji: "🦊", init: 44, after: 66, color: "#fb923c", afterColor: "#f59e0b", delta: "略增 📈", deltaType: "up" },
+        { name: "狼群", emoji: "🐺", init: 36, after: 4, color: "#64748b", afterColor: "#374151", delta: "消失 ✖", deltaType: "gone" }
+      ],
+      options: [
+        { text: "野兔暴增 📈、青草锐减 📉", correct: true },
+        { text: "野兔锐减 📉、青草茂盛 📈", correct: false },
+        { text: "野兔和青草都保持不变 ➡️", correct: false },
+        { text: "青草和野兔一起立刻灭绝 ✖", correct: false }
+      ],
+      explanation: "失去顶级天敌狼群制约，野兔短期内大量繁殖，疯狂啃食导致青草锐减，草场面临退化风险！",
+      monitorAfterNote: "天敌消失 → 野兔数量飙升至 94%，青草被迅速啃低至 20%！"
+    },
+    {
+      id: "frogs_pesticide",
+      biomeKey: "farmland",
+      biomeBadge: "🌾 农田生态危机",
+      lawBadge: "🐛 滥用农药反噬",
+      emblem: "🐛",
+      question: "农田过度喷洒农药消灭了青蛙，【蝗虫】和【水稻】产量会怎样？",
+      bars: [
+        { name: "水稻", emoji: "🌾", init: 78, after: 24, color: "#eab308", afterColor: "#ef4444", delta: "减产 📉", deltaType: "down" },
+        { name: "蝗虫", emoji: "🦗", init: 40, after: 95, color: "#84cc16", afterColor: "#f59e0b", delta: "泛滥 📈", deltaType: "up" },
+        { name: "青蛙", emoji: "🐸", init: 50, after: 6, color: "#22c55e", afterColor: "#374151", delta: "锐减 ✖", deltaType: "gone" },
+        { name: "田蛇", emoji: "🐍", init: 34, after: 14, color: "#0f766e", afterColor: "#ef4444", delta: "缺食 📉", deltaType: "down" }
+      ],
+      options: [
+        { text: "蝗虫泛滥 📈、水稻减产 📉", correct: true },
+        { text: "蝗虫变少 📉、水稻大丰收 📈", correct: false },
+        { text: "青蛙没了，水稻长得更高 📈", correct: false },
+        { text: "田蛇改吃水稻，蝗虫不变 ➡️", correct: false }
+      ],
+      explanation: "青蛙是蝗虫的关键天敌！误杀青蛙后，耐药性强的蝗虫失去控制爆发成灾，反而导致水稻大幅减产！",
+      monitorAfterNote: "青蛙骤降 → 蝗虫飙升至 95% 泛滥成灾，水稻产量跌至 24%！"
+    },
+    {
+      id: "bioaccumulation",
+      biomeKey: "pond",
+      biomeBadge: "🪷 池塘污染警报",
+      lawBadge: "☠️ 生物富集效应",
+      emblem: "☠️",
+      question: "池塘受到不易分解的重金属/农药污染（生物富集），谁体内毒素浓度最高？",
+      bars: [
+        { name: "水草", emoji: "🪷", init: 25, after: 28, color: "#14b8a6", afterColor: "#facc15", delta: "低浓度 1×", deltaType: "up" },
+        { name: "小虾", emoji: "🦐", init: 25, after: 48, color: "#38bdf8", afterColor: "#fb923c", delta: "浓缩 10×", deltaType: "up" },
+        { name: "鲫鱼", emoji: "🐠", init: 25, after: 72, color: "#f59e0b", afterColor: "#ea580c", delta: "高危 100×", deltaType: "up" },
+        { name: "白鹭", emoji: "🦢", init: 25, after: 98, color: "#64748b", afterColor: "#b91c1c", delta: "☠️ 最高 1000×", deltaType: "danger" }
+      ],
+      options: [
+        { text: "食物链顶端的【白鹭】浓度最高！", correct: true },
+        { text: "泡在水里的【水草】浓度最高！", correct: false },
+        { text: "体型最小的【小虾】浓度最高！", correct: false },
+        { text: "所有生物体内毒素浓度完全一样", correct: false }
+      ],
+      explanation: "难分解毒素会随着捕食逐级累加在生物体内（生物富集），营养级越高的顶级捕食者白鹭受害最深！",
+      monitorAfterNote: "柱状图显示毒素浓度：沿水草 → 小虾 → 鲫鱼 → 白鹭呈千倍富集！"
+    },
+    {
+      id: "decomposers_gone",
+      biomeKey: "forest",
+      biomeBadge: "🌲 森林循环危机",
+      lawBadge: "🍄 分解者的使命",
+      emblem: "🍄",
+      question: "如果森林里的细菌、真菌等【分解者】全部消失，森林会怎样？",
+      bars: [
+        { name: "落叶遗体", emoji: "🍂", init: 28, after: 98, color: "#a16207", afterColor: "#b91c1c", delta: "堆积如山 📈", deltaType: "danger" },
+        { name: "土壤养分", emoji: "🌱", init: 74, after: 14, color: "#22c55e", afterColor: "#ef4444", delta: "枯竭 📉", deltaType: "down" },
+        { name: "森林树木", emoji: "🌲", init: 78, after: 28, color: "#15803d", afterColor: "#ef4444", delta: "衰败 📉", deltaType: "down" },
+        { name: "分解者", emoji: "🍄", init: 64, after: 4, color: "#8b5cf6", afterColor: "#374151", delta: "消失 ✖", deltaType: "gone" }
+      ],
+      options: [
+        { text: "动植物遗体堆积如山、物质循环中断！", correct: true },
+        { text: "森林变得一尘不染、树木长得更快！", correct: false },
+        { text: "动物不再需要吃植物了", correct: false },
+        { text: "只影响蘑菇采摘，对森林毫无影响", correct: false }
+      ],
+      explanation: "细菌和真菌是自然界的清洁工！没有分解者把遗体化作无机盐，土壤会逐渐贫瘠，整个生态系统物质循环中断！",
+      monitorAfterNote: "分解者清零 → 落叶遗体堆满林地，土壤养分枯竭导致树木衰败！"
+    },
+    {
+      id: "overfishing",
+      biomeKey: "ocean",
+      biomeBadge: "🌊 海洋过度捕捞",
+      lawBadge: "🎣 营养级联效应",
+      emblem: "🌊",
+      question: "海洋过度捕捞导致大鱼（鲨鱼/金枪鱼）锐减，短期内小鱼和浮游藻类会怎样？",
+      bars: [
+        { name: "浮游藻类", emoji: "🦠", init: 72, after: 26, color: "#14b8a6", afterColor: "#ef4444", delta: "被吃少 📉", deltaType: "down" },
+        { name: "小鱼", emoji: "🐟", init: 50, after: 90, color: "#38bdf8", afterColor: "#f59e0b", delta: "增多 📈", deltaType: "up" },
+        { name: "中型鱼", emoji: "🐡", init: 46, after: 64, color: "#fb923c", afterColor: "#f59e0b", delta: "上升 📈", deltaType: "up" },
+        { name: "大型鱼", emoji: "🦈", init: 42, after: 10, color: "#1d4ed8", afterColor: "#374151", delta: "锐减 📉", deltaType: "gone" }
+      ],
+      options: [
+        { text: "小鱼增多 📈、浮游藻类被吃少 📉", correct: true },
+        { text: "小鱼锐减 📉、浮游藻类疯长 📈", correct: false },
+        { text: "海洋生物全部一起增多 📈", correct: false },
+        { text: "只有大鱼减少，其他毫无波澜 ➡️", correct: false }
+      ],
+      explanation: "大鱼锐减让中小型鱼类压力大减、短期增多，进而消耗掉大量底层浮游藻类，引发自上而下的营养级联震荡！",
+      monitorAfterNote: "大型鱼被过度捕捞 → 小鱼增至 90%，底层浮游藻类降至 26%！"
+    },
+    {
+      id: "volcano_sunlight",
+      biomeKey: "polar",
+      biomeBadge: "☀️ 全球阳光遮蔽",
+      lawBadge: "☀️ 太阳能基石法则",
+      emblem: "☀️",
+      question: "连续几个月火山灰遮天蔽日没有阳光，食物链最先崩溃的是哪一环？",
+      bars: [
+        { name: "绿色植物", emoji: "🌿", init: 82, after: 10, color: "#22c55e", afterColor: "#b91c1c", delta: "最先崩溃 ✖", deltaType: "danger" },
+        { name: "植食动物", emoji: "🐇", init: 60, after: 22, color: "#38bdf8", afterColor: "#ef4444", delta: "随后锐减 📉", deltaType: "down" },
+        { name: "肉食动物", emoji: "🦊", init: 44, after: 28, color: "#f59e0b", afterColor: "#ef4444", delta: "连锁衰退 📉", deltaType: "down" },
+        { name: "顶级捕食者", emoji: "🦅", init: 32, after: 20, color: "#9333ea", afterColor: "#ef4444", delta: "终将受创 📉", deltaType: "down" }
+      ],
+      options: [
+        { text: "【生产者（绿色植物）】无法光合作用，全链崩溃！", correct: true },
+        { text: "【顶级捕食者】看不见猎物所以最先灭绝", correct: false },
+        { text: "【分解者】最先消失，植物不受影响", correct: false },
+        { text: "食物链靠土壤热量维持，完全不会崩溃", correct: false }
+      ],
+      explanation: "太阳光能是绝大多数生态系统的终极能量源头！没有阳光，生产者立刻停产，随后所有消费者都会失去食物来源！",
+      monitorAfterNote: "阳光断绝 → 绿色植物率先骤降至 10%，各级消费者接连陷入危机！"
+    },
+    {
+      id: "invasive_species",
+      biomeKey: "pond",
+      biomeBadge: "🪷 湿地物种入侵",
+      lawBadge: "⚠️ 外来入侵警示",
+      emblem: "🐟",
+      question: "外来入侵物种【水葫芦/清道夫】无天敌疯长，本地生态会怎样？",
+      bars: [
+        { name: "入侵物种", emoji: "🟣", init: 18, after: 96, color: "#a855f7", afterColor: "#b91c1c", delta: "疯长占满 📈", deltaType: "danger" },
+        { name: "本地水草", emoji: "🪷", init: 72, after: 16, color: "#14b8a6", afterColor: "#ef4444", delta: "缺光锐减 📉", deltaType: "down" },
+        { name: "本地小鱼", emoji: "🐠", init: 64, after: 18, color: "#38bdf8", afterColor: "#ef4444", delta: "缺氧锐减 📉", deltaType: "down" },
+        { name: "水鸟白鹭", emoji: "🦢", init: 48, after: 22, color: "#f59e0b", afterColor: "#ef4444", delta: "被迫迁离 📉", deltaType: "down" }
+      ],
+      options: [
+        { text: "霸占资源，本地生物锐减 📉！", correct: true },
+        { text: "丰富物种多样性，本地鱼虾更多 📈", correct: false },
+        { text: "入侵物种会自动停止繁殖，和平共处", correct: false },
+        { text: "只占水面，水下鱼草完全不受影响", correct: false }
+      ],
+      explanation: "外来入侵物种在当地缺少天敌制约，会疯狂抢占阳光、氧气和食物，挤压本地物种生存空间，绝不能随意放生外来生物！",
+      monitorAfterNote: "入侵物种暴涨至 96% 遮蔽水面 → 本地水草与鱼群跌破 20%！"
+    },
+    {
+      id: "rabbits_overgraze",
+      biomeKey: "desert",
+      biomeBadge: "🌾 草原负反馈调节",
+      lawBadge: "🔄 生态自动调节",
+      emblem: "🔥",
+      question: "草原野兔过多啃光大片草皮后，接下来野兔自己会怎样？",
+      bars: [
+        { name: "青草草皮", emoji: "🌿", init: 24, after: 14, color: "#eab308", afterColor: "#ef4444", delta: "见底 📉", deltaType: "down" },
+        { name: "草原野兔", emoji: "🐇", init: 94, after: 28, color: "#f59e0b", afterColor: "#ef4444", delta: "随缺食暴跌 📉", deltaType: "down" },
+        { name: "土壤保水", emoji: "💧", init: 38, after: 22, color: "#38bdf8", afterColor: "#ef4444", delta: "沙化加剧 📉", deltaType: "down" },
+        { name: "后续草场", emoji: "🌱", init: 20, after: 54, color: "#22c55e", afterColor: "#16a34a", delta: "兔少后缓复 📈", deltaType: "up" }
+      ],
+      options: [
+        { text: "食物短缺，野兔数量也会随之暴跌（自动调节）！", correct: true },
+        { text: "野兔学会自己光合作用，继续暴增 📈", correct: false },
+        { text: "野兔数量永远停在最高峰不再变化 ➡️", correct: false },
+        { text: "草皮越啃长得越茂盛，兔草双丰收 📈", correct: false }
+      ],
+      explanation: "这就是生态系统的负反馈自动调节！当野兔超出草原承载力啃光青草，饥饿和疾病会让野兔数量骤降，草场才得以喘息恢复。",
+      monitorAfterNote: "草皮见底 → 野兔因食物短缺从 94% 暴跌至 28%，负反馈开始发挥作用！"
+    }
+  ];
+
+  /* ==================== WEB AUDIO SYNTHESIZER (ZERO EXTERNAL FILES) ==================== */
+  const SFX = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(function () {});
+      }
+      return this.ctx;
+    },
+    /* Leaf rustle + soft marimba pop */
+    leafPop() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Short filtered noise rustle
+      const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1900, now);
+      filter.Q.value = 1.6;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.08, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      noise.connect(filter).connect(nGain).connect(ctx.destination);
+      noise.start(now);
+
+      // Soft woody pop
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, now);
+      osc.frequency.exponentialRampToValueAtTime(660, now + 0.075);
+      gain.gain.setValueAtTime(0.14, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    },
+    /* Gentle reverse pop when removing a card */
+    removeTick() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(460, now);
+      osc.frequency.exponentialRampToValueAtTime(290, now + 0.08);
+      gain.gain.setValueAtTime(0.10, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    },
+    /* Shimmering golden energy flow cascade */
+    energyCascade() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+      notes.forEach(function (freq, idx) {
+        const t = now + idx * 0.095;
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        overtone.type = "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        overtone.frequency.setValueAtTime(freq * 2, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        osc.connect(gain);
+        overtone.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        overtone.start(t);
+        osc.stop(t + 0.38);
+        overtone.stop(t + 0.38);
+      });
+    },
+    /* Nature bird chirp + warm chime celebration */
+    celebrate() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Sweet dual bird chirp
+      [0, 0.14].forEach(function (offset, idx) {
+        const t = now + offset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(idx === 0 ? 1550 : 1780, t);
+        osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 2250 : 2580, t + 0.085);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.075, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.12);
+      });
+      // Warm sunlit chord chime
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach(function (freq, i) {
+        const t = now + 0.22 + i * 0.04;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.09, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.58);
+      });
+    },
+    /* Gentle wood thud */
+    woodThud() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(92, now + 0.14);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.18);
+    }
+  };
+
+  /* ==================== SPEECH SYNTHESIS ==================== */
+  const Voice = {
+    enabled: true,
+    speak(text) {
+      if (!this.enabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const clean = String(text).replace(/[🌾🌊🌲🪷🏜️☀️⚡🔗🦋📈📉☠️✖🔥❤️⭐]/g, "");
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = "zh-CN";
+        u.rate = 1.06;
+        u.pitch = 1.04;
+        window.speechSynthesis.speak(u);
+      } catch (e) {
+        // Ignore speech synthesis errors on restricted platforms
+      }
+    },
+    stop() {
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+  };
+
+  /* ==================== GAME STATE ==================== */
+  const state = {
+    mode: "chain", // "chain" | "butterfly"
+    started: false,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hearts: 4,
+    maxHearts: 4,
+    firstTryCorrect: 0,
+    totalCompleted: 0,
+
+    // Mode 1 state
+    chainIdx: 0,
+    shuffledDeck: [],
+    placedSlots: [null, null, null, null], // stores indices into shuffledDeck
+    chainLocked: false,
+    chainHadMistake: false,
+
+    // Mode 2 state
+    bfIdx: 0,
+    bfOptions: [],
+    bfLocked: false,
+    bfHadMistake: false
+  };
+
+  /* ==================== DOM REFERENCES ==================== */
+  const $ = function (id) { return document.getElementById(id); };
+
+  const el = {
+    pillModeChain: $("pillModeChain"),
+    pillModeButterfly: $("pillModeButterfly"),
+    hudProgress: $("hudProgress"),
+    hudHearts: $("hudHearts"),
+    hudCombo: $("hudCombo"),
+    hudScore: $("hudScore"),
+    btnSound: $("btnSound"),
+    btnVoice: $("btnVoice"),
+
+    modeChainView: $("modeChainView"),
+    chainBiomeBadge: $("chainBiomeBadge"),
+    chainBiomeFlavor: $("chainBiomeFlavor"),
+    energyTrack: $("energyTrack"),
+    particleLayer: $("particleLayer"),
+    sunNode: $("sunNode"),
+    energyMeterHint: $("energyMeterHint"),
+    creatureGrid: $("creatureGrid"),
+    chainFeedbackIcon: $("chainFeedbackIcon"),
+    chainFeedbackTitle: $("chainFeedbackTitle"),
+    chainFeedbackDesc: $("chainFeedbackDesc"),
+    btnClearSlots: $("btnClearSlots"),
+    btnLaunchEnergy: $("btnLaunchEnergy"),
+    btnNextChain: $("btnNextChain"),
+
+    modeButterflyView: $("modeButterflyView"),
+    bfEventEmblem: $("bfEventEmblem"),
+    bfBiomeBadge: $("bfBiomeBadge"),
+    bfLawBadge: $("bfLawBadge"),
+    bfQuestion: $("bfQuestion"),
+    bfStatusChip: $("bfStatusChip"),
+    bfChartCanvas: $("bfChartCanvas"),
+    bfMonitorNoteText: $("bfMonitorNoteText"),
+    bfOptionsList: $("bfOptionsList"),
+    bfFeedbackBox: $("bfFeedbackBox"),
+    bfFeedbackIcon: $("bfFeedbackIcon"),
+    bfFeedbackTitle: $("bfFeedbackTitle"),
+    bfFeedbackDesc: $("bfFeedbackDesc"),
+    btnNextButterfly: $("btnNextButterfly"),
+
+    startOverlay: $("startOverlay"),
+    btnStartGame: $("btnStartGame"),
+
+    endOverlay: $("endOverlay"),
+    endTitle: $("endTitle"),
+    endSubtitle: $("endSubtitle"),
+    endScore: $("endScore"),
+    endAccuracy: $("endAccuracy"),
+    endMaxCombo: $("endMaxCombo"),
+    endHeartsLeft: $("endHeartsLeft"),
+    btnSwitchOtherMode: $("btnSwitchOtherMode"),
+    btnReplayMode: $("btnReplayMode")
+  };
+
+  /* ==================== HELPERS ==================== */
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function shuffleNonIdentity(arr) {
+    // Ensure shuffled order isn't already the exact 0,1,2,3 solution
+    let res = shuffleArray(arr);
+    let attempts = 0;
+    while (attempts < 8 && res.every(function (item, i) { return item.correctIndex === i; })) {
+      res = shuffleArray(arr);
+      attempts++;
+    }
+    return res;
+  }
+
+  function updateHUD(bumpScore) {
+    const idx = state.mode === "chain" ? state.chainIdx : state.bfIdx;
+    const total = state.mode === "chain" ? FOOD_CHAINS.length : BUTTERFLY_SCENARIOS.length;
+    el.hudProgress.textContent = "生态圈 " + Math.min(idx + 1, total) + "/" + total;
+
+    let heartsHTML = "";
+    for (let i = 0; i < state.maxHearts; i++) {
+      heartsHTML += '<span class="heart' + (i >= state.hearts ? " lost" : "") + '">❤️</span>';
+    }
+    el.hudHearts.innerHTML = heartsHTML;
+
+    el.hudCombo.textContent = "🔥 连击 " + state.combo;
+    el.hudScore.textContent = "⭐ " + state.score;
+    if (bumpScore) {
+      el.hudScore.classList.remove("score-bump");
+      void el.hudScore.offsetWidth;
+      el.hudScore.classList.add("score-bump");
+    }
+
+    el.pillModeChain.classList.toggle("active", state.mode === "chain");
+    el.pillModeChain.setAttribute("aria-selected", String(state.mode === "chain"));
+    el.pillModeButterfly.classList.toggle("active", state.mode === "butterfly");
+    el.pillModeButterfly.setAttribute("aria-selected", String(state.mode === "butterfly"));
+  }
+
+  function resetModeSession(mode) {
+    state.mode = mode;
+    state.hearts = state.maxHearts;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.firstTryCorrect = 0;
+    state.totalCompleted = 0;
+    state.score = 0;
+    el.endOverlay.classList.add("hidden");
+
+    if (mode === "chain") {
+      state.chainIdx = 0;
+      el.modeChainView.classList.remove("hidden");
+      el.modeButterflyView.classList.add("hidden");
+      loadChain(0);
+    } else {
+      state.bfIdx = 0;
+      el.modeChainView.classList.add("hidden");
+      el.modeButterflyView.classList.remove("hidden");
+      loadButterfly(0);
+    }
+    updateHUD(false);
+  }
+
+  /* ==================== MODE 1: FOOD CHAIN BUILDER ==================== */
+  function loadChain(idx) {
+    const chain = FOOD_CHAINS[idx];
+    document.body.setAttribute("data-biome", chain.biomeKey);
+
+    state.chainIdx = idx;
+    state.chainLocked = false;
+    state.chainHadMistake = false;
+    state.placedSlots = [null, null, null, null];
+
+    const tagged = chain.organisms.map(function (org, i) {
+      return Object.assign({}, org, { correctIndex: i });
+    });
+    state.shuffledDeck = shuffleNonIdentity(tagged);
+
+    el.chainBiomeBadge.textContent = chain.biomeBadge;
+    el.chainBiomeFlavor.textContent = chain.flavor;
+    el.energyMeterHint.textContent = "☀️ 太阳光能逐级传递";
+    el.sunNode.classList.remove("surging");
+    el.particleLayer.innerHTML = "";
+    for (let a = 0; a < 4; a++) {
+      $("arrow" + a).classList.remove("lit");
+    }
+
+    el.chainFeedbackIcon.textContent = "🌱";
+    el.chainFeedbackTitle.className = "feedback-title";
+    el.chainFeedbackTitle.textContent = "请按“被吃者 → 吃者”顺序填入 4 个生态环节";
+    el.chainFeedbackDesc.textContent = "提示：绿色植物或藻类通过光合作用固定太阳能，总是站在第 1 环！";
+
+    el.btnClearSlots.disabled = false;
+    el.btnClearSlots.classList.remove("hidden");
+    el.btnLaunchEnergy.disabled = true;
+    el.btnLaunchEnergy.classList.remove("hidden");
+    el.btnNextChain.classList.add("hidden");
+
+    renderChainSlots();
+    renderCreatureDeck();
+    updateHUD(false);
+  }
+
+  function renderChainSlots() {
+    const nextEmpty = state.placedSlots.indexOf(null);
+
+    for (let i = 0; i < 4; i++) {
+      const slotEl = $("slot" + i);
+      const role = ROLE_META[i];
+      const deckIdx = state.placedSlots[i];
+
+      slotEl.className = "chain-slot";
+      if (state.chainLocked) slotEl.classList.add("locked", "correct");
+      else if (deckIdx !== null) slotEl.classList.add("filled");
+      else if (i === nextEmpty) slotEl.classList.add("next-target");
+
+      if (deckIdx === null) {
+        slotEl.innerHTML =
+          '<span class="slot-step-num">' + (i + 1) + '</span>' +
+          '<span class="slot-role-tag ' + role.cls + '">' + role.label + '</span>' +
+          '<div class="slot-empty-icon">＋</div>' +
+          '<div class="slot-empty-text">' + role.desc + '</div>';
+      } else {
+        const org = state.shuffledDeck[deckIdx];
+        slotEl.innerHTML =
+          '<span class="slot-step-num">' + (i + 1) + '</span>' +
+          (!state.chainLocked ? '<span class="slot-remove-hint">✕ 取出</span>' : '') +
+          '<span class="slot-role-tag ' + role.cls + '">' + role.label + '</span>' +
+          '<div class="placed-emoji">' + org.emoji + '</div>' +
+          '<div class="placed-name">' + org.name + '</div>' +
+          (state.chainLocked ? '<div class="placed-energy-badge">' + role.energy + '</div>' : '');
+      }
+    }
+
+    const allFilled = state.placedSlots.every(function (v) { return v !== null; });
+    el.btnLaunchEnergy.disabled = !allFilled || state.chainLocked;
+    el.btnClearSlots.disabled = state.placedSlots.every(function (v) { return v === null; }) || state.chainLocked;
+  }
+
+  function renderCreatureDeck() {
+    el.creatureGrid.innerHTML = "";
+    state.shuffledDeck.forEach(function (org, deckIdx) {
+      const isUsed = state.placedSlots.indexOf(deckIdx) !== -1;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "creature-card" + (isUsed ? " used" : "");
+      btn.disabled = isUsed || state.chainLocked;
+      btn.innerHTML =
+        '<span class="card-key-hint">' + (deckIdx + 1) + '</span>' +
+        '<span class="creature-color-badge" style="background:' + org.color + ';">生态卡</span>' +
+        '<div class="creature-art" style="background:' + org.bg + ';">' + org.emoji + '</div>' +
+        '<div class="creature-name">' + org.name + '</div>' +
+        '<div class="creature-en">' + org.en + '</div>' +
+        '<div class="creature-diet">' + org.diet + '</div>';
+      btn.addEventListener("click", function () {
+        placeCard(deckIdx);
+      });
+      el.creatureGrid.appendChild(btn);
+    });
+  }
+
+  function placeCard(deckIdx) {
+    if (state.chainLocked) return;
+    if (state.placedSlots.indexOf(deckIdx) !== -1) return;
+    const emptyIdx = state.placedSlots.indexOf(null);
+    if (emptyIdx === -1) return;
+
+    state.placedSlots[emptyIdx] = deckIdx;
+    SFX.leafPop();
+    renderChainSlots();
+    renderCreatureDeck();
+  }
+
+  function removeSlot(slotIdx) {
+    if (state.chainLocked) return;
+    if (state.placedSlots[slotIdx] === null) return;
+    state.placedSlots[slotIdx] = null;
+    SFX.removeTick();
+    renderChainSlots();
+    renderCreatureDeck();
+  }
+
+  function clearAllSlots() {
+    if (state.chainLocked) return;
+    state.placedSlots = [null, null, null, null];
+    SFX.removeTick();
+    renderChainSlots();
+    renderCreatureDeck();
+  }
+
+  function animateEnergyParticles() {
+    el.particleLayer.innerHTML = "";
+    const trackRect = el.energyTrack.getBoundingClientRect();
+    const nodes = [el.sunNode, $("slot0"), $("slot1"), $("slot2"), $("slot3")];
+    const points = nodes.map(function (node) {
+      const r = node.getBoundingClientRect();
+      return {
+        x: r.left - trackRect.left + r.width / 2,
+        y: r.top - trackRect.top + r.height / 2
+      };
+    });
+
+    el.sunNode.classList.add("surging");
+
+    // Sequentially light arrows
+    for (let a = 0; a < 4; a++) {
+      (function (arrowIndex) {
+        setTimeout(function () {
+          $("arrow" + arrowIndex).classList.add("lit");
+        }, arrowIndex * 180 + 80);
+      })(a);
+    }
+
+    // Launch 6 golden glowing energy particles along the center path
+    for (let p = 0; p < 6; p++) {
+      (function (waveIdx) {
+        setTimeout(function () {
+          const orb = document.createElement("div");
+          orb.className = "energy-orb";
+          orb.style.left = points[0].x + "px";
+          orb.style.top = points[0].y + "px";
+          el.particleLayer.appendChild(orb);
+
+          if (orb.animate) {
+            const keyframes = points.map(function (pt, i) {
+              const scale = i === 0 ? 1.15 : i === points.length - 1 ? 0.72 : 1.0 - i * 0.06;
+              return {
+                left: pt.x + "px",
+                top: pt.y + "px",
+                transform: "translate(-50%, -50%) scale(" + scale + ")",
+                opacity: i === points.length - 1 ? 0.35 : 1
+              };
+            });
+            const anim = orb.animate(keyframes, {
+              duration: 1150,
+              easing: "cubic-bezier(0.32, 0.08, 0.24, 1)",
+              fill: "forwards"
+            });
+            anim.onfinish = function () {
+              if (orb.parentNode) orb.parentNode.removeChild(orb);
+            };
+          } else {
+            orb.style.left = points[points.length - 1].x + "px";
+            orb.style.top = points[points.length - 1].y + "px";
+            setTimeout(function () {
+              if (orb.parentNode) orb.parentNode.removeChild(orb);
+            }, 900);
+          }
+        }, waveIdx * 165);
+      })(p);
+    }
+  }
+
+  function submitChain() {
+    if (state.chainLocked) return;
+    if (state.placedSlots.some(function (v) { return v === null; })) return;
+
+    const chain = FOOD_CHAINS[state.chainIdx];
+    const wrongSlots = [];
+    for (let i = 0; i < 4; i++) {
+      const org = state.shuffledDeck[state.placedSlots[i]];
+      if (org.correctIndex !== i) {
+        wrongSlots.push(i);
+      }
+    }
+
+    if (wrongSlots.length === 0) {
+      state.chainLocked = true;
+      state.totalCompleted += 1;
+      if (!state.chainHadMistake) {
+        state.firstTryCorrect += 1;
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      } else {
+        state.combo = 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      }
+      const gained = (state.chainHadMistake ? 60 : 100) + state.combo * 15;
+      state.score += gained;
+
+      SFX.energyCascade();
+      setTimeout(function () { SFX.celebrate(); }, 520);
+
+      renderChainSlots();
+      renderCreatureDeck();
+      animateEnergyParticles();
+      updateHUD(true);
+
+      el.energyMeterHint.textContent = "⚡ 能量流全线贯通！太阳 → 顶级捕食者";
+      el.chainFeedbackIcon.textContent = "🌟";
+      el.chainFeedbackTitle.className = "feedback-title ok";
+      el.chainFeedbackTitle.textContent = "能量流贯通成功！+" + gained + " 分";
+      el.chainFeedbackDesc.textContent = chain.fact;
+
+      el.btnClearSlots.classList.add("hidden");
+      el.btnLaunchEnergy.classList.add("hidden");
+      el.btnNextChain.classList.remove("hidden");
+      el.btnNextChain.textContent = state.chainIdx === FOOD_CHAINS.length - 1 ? "查看生态大师证书 🏆" : "下一生态圈 →";
+
+      Voice.speak("能量流贯通成功！" + chain.fact);
+    } else {
+      state.chainHadMistake = true;
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      SFX.woodThud();
+      updateHUD(false);
+
+      wrongSlots.forEach(function (idx) {
+        const slotEl = $("slot" + idx);
+        slotEl.classList.remove("wrong");
+        void slotEl.offsetWidth;
+        slotEl.classList.add("wrong");
+      });
+
+      const firstWrong = wrongSlots[0];
+      let hintText = "请点击标红的槽位调整顺序：箭头要从“被吃者”指向“吃者”哦！";
+      if (firstWrong === 0) {
+        hintText = "第 1 环必须是能通过光合作用自己制造有机物的【生产者】哦！";
+      } else if (firstWrong === 3) {
+        hintText = "最后 1 环应该是站在食物链最顶端的【顶级捕食者】！";
+      }
+
+      el.chainFeedbackIcon.textContent = "⚠️";
+      el.chainFeedbackTitle.className = "feedback-title err";
+      el.chainFeedbackTitle.textContent = "能量流受阻！有 " + wrongSlots.length + " 个位置顺序不对";
+      el.chainFeedbackDesc.textContent = hintText;
+
+      if (state.hearts === 0) {
+        setTimeout(function () {
+          showEndScreen(false);
+        }, 700);
+      }
+    }
+  }
+
+  /* ==================== MODE 2: BUTTERFLY EFFECT ==================== */
+  function loadButterfly(idx) {
+    const sc = BUTTERFLY_SCENARIOS[idx];
+    document.body.setAttribute("data-biome", sc.biomeKey);
+
+    state.bfIdx = idx;
+    state.bfLocked = false;
+    state.bfHadMistake = false;
+    state.bfOptions = shuffleArray(sc.options);
+
+    el.bfEventEmblem.textContent = sc.emblem;
+    el.bfBiomeBadge.textContent = sc.biomeBadge;
+    el.bfLawBadge.textContent = sc.lawBadge;
+    el.bfQuestion.textContent = sc.question;
+
+    el.bfStatusChip.className = "status-chip";
+    el.bfStatusChip.textContent = "🟢 动态平衡中";
+    el.bfMonitorNoteText.textContent = "选择右侧预测答案，观察各营养级种群数量的连锁波动！";
+
+    el.bfFeedbackBox.className = "butterfly-feedback";
+    el.bfFeedbackIcon.textContent = "🦋";
+    el.bfFeedbackTitle.className = "feedback-title";
+    el.bfFeedbackTitle.textContent = "思考食物链中的捕食与依存关系";
+    el.bfFeedbackDesc.textContent = "一个环节剧烈变化，会沿着食物链迅速波及上下游！";
+    el.btnNextButterfly.classList.add("hidden");
+
+    renderButterflyBars(sc, false);
+    renderButterflyOptions();
+    updateHUD(false);
+  }
+
+  function renderButterflyBars(sc, afterState) {
+    // Keep baseline element
+    el.bfChartCanvas.innerHTML = '<div class="chart-baseline"><span class="chart-baseline-label">平衡基线</span></div>';
+
+    sc.bars.forEach(function (bar, i) {
+      const col = document.createElement("div");
+      col.className = "bar-col";
+
+      const heightPct = afterState ? bar.after : bar.init;
+      const barColor = afterState ? bar.afterColor : bar.color;
+      const deltaClass = afterState ? "bar-delta-tag " + bar.deltaType : "bar-delta-tag";
+      const deltaText = afterState ? bar.delta : bar.init + "%";
+
+      col.innerHTML =
+        '<div class="bar-track">' +
+          '<div class="bar-fill" id="bfBarFill' + i + '" style="height:' + heightPct + '%;background:' + barColor + ';">' +
+            '<span class="' + deltaClass + '" id="bfBarTag' + i + '">' + deltaText + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="bar-meta">' +
+          '<div class="bar-emoji">' + bar.emoji + '</div>' +
+          '<div class="bar-name">' + bar.name + '</div>' +
+        '</div>';
+      el.bfChartCanvas.appendChild(col);
+    });
+  }
+
+  function animateButterflyBarsToAfter(sc) {
+    el.bfStatusChip.className = "status-chip alert";
+    el.bfStatusChip.textContent = "🔴 生态剧烈波动！";
+    el.bfMonitorNoteText.textContent = sc.monitorAfterNote;
+
+    sc.bars.forEach(function (bar, i) {
+      const fill = $("bfBarFill" + i);
+      const tag = $("bfBarTag" + i);
+      if (fill) {
+        fill.style.height = bar.after + "%";
+        fill.style.background = bar.afterColor;
+        fill.style.boxShadow = bar.deltaType === "danger"
+          ? "0 0 14px rgba(185, 28, 28, 0.55)"
+          : "0 4px 12px rgba(0, 0, 0, 0.12)";
+      }
+      if (tag) {
+        tag.className = "bar-delta-tag " + bar.deltaType;
+        tag.textContent = bar.delta;
+      }
+    });
+  }
+
+  function renderButterflyOptions() {
+    const letters = ["A", "B", "C", "D"];
+    el.bfOptionsList.innerHTML = "";
+    state.bfOptions.forEach(function (opt, i) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "option-btn";
+      btn.id = "bfOpt" + i;
+      btn.innerHTML =
+        '<span class="option-letter">' + letters[i] + '</span>' +
+        '<span>' + opt.text + '</span>';
+      btn.addEventListener("click", function () {
+        chooseButterflyOption(i);
+      });
+      el.bfOptionsList.appendChild(btn);
+    });
+  }
+
+  function chooseButterflyOption(optIdx) {
+    if (state.bfLocked) return;
+    const sc = BUTTERFLY_SCENARIOS[state.bfIdx];
+    const picked = state.bfOptions[optIdx];
+    const btn = $("bfOpt" + optIdx);
+
+    if (picked.correct) {
+      state.bfLocked = true;
+      state.totalCompleted += 1;
+      if (!state.bfHadMistake) {
+        state.firstTryCorrect += 1;
+        state.combo += 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      } else {
+        state.combo = 1;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      }
+      const gained = (state.bfHadMistake ? 60 : 100) + state.combo * 15;
+      state.score += gained;
+
+      btn.classList.add("correct");
+      for (let i = 0; i < state.bfOptions.length; i++) {
+        $("bfOpt" + i).disabled = true;
+      }
+
+      SFX.energyCascade();
+      setTimeout(function () { SFX.celebrate(); }, 360);
+
+      animateButterflyBarsToAfter(sc);
+      updateHUD(true);
+
+      el.bfFeedbackBox.className = "butterfly-feedback ok";
+      el.bfFeedbackIcon.textContent = "✨";
+      el.bfFeedbackTitle.className = "feedback-title ok";
+      el.bfFeedbackTitle.textContent = "推演精准！+" + gained + " 分";
+      el.bfFeedbackDesc.textContent = sc.explanation;
+
+      el.btnNextButterfly.classList.remove("hidden");
+      el.btnNextButterfly.textContent = state.bfIdx === BUTTERFLY_SCENARIOS.length - 1 ? "查看生态大师证书 🏆" : "下一生态危机 →";
+
+      Voice.speak("推演正确！" + sc.explanation);
+    } else {
+      state.bfHadMistake = true;
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      SFX.woodThud();
+      updateHUD(false);
+
+      btn.classList.add("wrong");
+      btn.disabled = true;
+
+      el.bfFeedbackBox.className = "butterfly-feedback err";
+      el.bfFeedbackIcon.textContent = "🤔";
+      el.bfFeedbackTitle.className = "feedback-title err";
+      el.bfFeedbackTitle.textContent = "再想想生态链的上下游关系！";
+      el.bfFeedbackDesc.textContent = "看看左侧监测仪里的生物谁吃谁、谁依赖谁，再选一次吧！";
+
+      if (state.hearts === 0) {
+        setTimeout(function () {
+          showEndScreen(false);
+        }, 700);
+      }
+    }
+  }
+
+  /* ==================== END SCREEN ==================== */
+  function showEndScreen(completedAll) {
+    Voice.stop();
+    const total = state.mode === "chain" ? FOOD_CHAINS.length : BUTTERFLY_SCENARIOS.length;
+    const denom = Math.max(1, state.totalCompleted || (completedAll ? total : 1));
+    const acc = Math.round((state.firstTryCorrect / denom) * 100);
+
+    if (completedAll) {
+      el.endTitle.textContent = "生态平衡守护大师！";
+      el.endSubtitle.textContent = state.mode === "chain"
+        ? "你已成功贯通全部 8 大生态圈的能量食物链，能量流动法则牢记于心！"
+        : "你已成功预判全部 8 场生态蝴蝶效应危机，深谙自然平衡之道！";
+      SFX.celebrate();
+    } else {
+      el.endTitle.textContent = "生态圈需要再次守护";
+      el.endSubtitle.textContent = "生态心耗尽啦，复习一下五大生态法则，立刻满血重来！";
+    }
+
+    el.endScore.textContent = state.score;
+    el.endAccuracy.textContent = acc + "%";
+    el.endMaxCombo.textContent = "×" + state.maxCombo;
+    el.endHeartsLeft.textContent = state.hearts + "/" + state.maxHearts;
+
+    if (state.mode === "chain") {
+      el.btnSwitchOtherMode.textContent = "🦋 挑战生态蝴蝶效应";
+    } else {
+      el.btnSwitchOtherMode.textContent = "🔗 挑战搭建食物链";
+    }
+
+    el.endOverlay.classList.remove("hidden");
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  el.btnStartGame.addEventListener("click", function () {
+    state.started = true;
+    el.startOverlay.classList.add("hidden");
+    SFX.leafPop();
+    resetModeSession("chain");
+  });
+
+  el.pillModeChain.addEventListener("click", function () {
+    SFX.leafPop();
+    Voice.stop();
+    if (!state.started) {
+      state.started = true;
+      el.startOverlay.classList.add("hidden");
+    }
+    resetModeSession("chain");
+  });
+
+  el.pillModeButterfly.addEventListener("click", function () {
+    SFX.leafPop();
+    Voice.stop();
+    if (!state.started) {
+      state.started = true;
+      el.startOverlay.classList.add("hidden");
+    }
+    resetModeSession("butterfly");
+  });
+
+  for (let s = 0; s < 4; s++) {
+    (function (slotIndex) {
+      const slotNode = $("slot" + slotIndex);
+      slotNode.addEventListener("click", function () {
+        removeSlot(slotIndex);
+      });
+      slotNode.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") {
+          ev.preventDefault();
+          removeSlot(slotIndex);
+        }
+      });
+    })(s);
+  }
+
+  el.btnClearSlots.addEventListener("click", clearAllSlots);
+  el.btnLaunchEnergy.addEventListener("click", submitChain);
+
+  el.btnNextChain.addEventListener("click", function () {
+    SFX.leafPop();
+    Voice.stop();
+    if (state.chainIdx + 1 < FOOD_CHAINS.length) {
+      loadChain(state.chainIdx + 1);
+    } else {
+      showEndScreen(true);
+    }
+  });
+
+  el.btnNextButterfly.addEventListener("click", function () {
+    SFX.leafPop();
+    Voice.stop();
+    if (state.bfIdx + 1 < BUTTERFLY_SCENARIOS.length) {
+      loadButterfly(state.bfIdx + 1);
+    } else {
+      showEndScreen(true);
+    }
+  });
+
+  el.btnSound.addEventListener("click", function () {
+    SFX.enabled = !SFX.enabled;
+    el.btnSound.textContent = SFX.enabled ? "🔊 音效" : "🔇 静音";
+    el.btnSound.classList.toggle("off", !SFX.enabled);
+    el.btnSound.setAttribute("aria-pressed", String(SFX.enabled));
+    if (SFX.enabled) SFX.leafPop();
+  });
+
+  el.btnVoice.addEventListener("click", function () {
+    Voice.enabled = !Voice.enabled;
+    el.btnVoice.textContent = Voice.enabled ? "🗣️ 朗读" : "🔇 朗读关";
+    el.btnVoice.classList.toggle("off", !Voice.enabled);
+    el.btnVoice.setAttribute("aria-pressed", String(Voice.enabled));
+    if (!Voice.enabled) Voice.stop();
+  });
+
+  el.btnSwitchOtherMode.addEventListener("click", function () {
+    SFX.leafPop();
+    resetModeSession(state.mode === "chain" ? "butterfly" : "chain");
+  });
+
+  el.btnReplayMode.addEventListener("click", function () {
+    SFX.leafPop();
+    resetModeSession(state.mode);
+  });
+
+  /* Keyboard shortcuts for crisp desktop play */
+  document.addEventListener("keydown", function (ev) {
+    if (!state.started || !el.endOverlay.classList.contains("hidden")) return;
+
+    if (state.mode === "chain") {
+      if (ev.key >= "1" && ev.key <= "4") {
+        placeCard(Number(ev.key) - 1);
+      } else if (ev.key === "Backspace") {
+        if (!state.chainLocked) {
+          for (let i = 3; i >= 0; i--) {
+            if (state.placedSlots[i] !== null) {
+              removeSlot(i);
+              break;
+            }
+          }
+        }
+      } else if (ev.key === "Enter") {
+        if (!state.chainLocked && !el.btnLaunchEnergy.disabled) {
+          submitChain();
+        } else if (state.chainLocked && !el.btnNextChain.classList.contains("hidden")) {
+          el.btnNextChain.click();
+        }
+      }
+    } else {
+      const map = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+      const key = ev.key.toLowerCase();
+      if (key in map && !state.bfLocked) {
+        const optBtn = $("bfOpt" + map[key]);
+        if (optBtn && !optBtn.disabled) chooseButterflyOption(map[key]);
+      } else if (ev.key === "Enter" && state.bfLocked && !el.btnNextButterfly.classList.contains("hidden")) {
+        el.btnNextButterfly.click();
+      }
+    }
+  });
+
+  // Render initial background stage cleanly behind Start Overlay
+  loadChain(0);
+})();
+</script>
+</body>
+</html>

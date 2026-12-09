@@ -1,0 +1,3437 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>化学实验室安全官 · Reaction Lab</title>
+<style>
+  :root {
+    --bg-deep: #0b0f14;
+    --bg-console: #131922;
+    --bg-panel: #1a222e;
+    --bg-elevated: #222c3b;
+    --border-steel: #2e3b4e;
+    --border-bright: #465872;
+    --text-main: #eef4fc;
+    --text-muted: #93a4bc;
+    --text-dim: #667892;
+    --amber: #f59e0b;
+    --amber-glow: rgba(245, 158, 11, 0.35);
+    --amber-soft: rgba(245, 158, 11, 0.14);
+    --cyan: #22d3ee;
+    --cyan-glow: rgba(34, 211, 238, 0.3);
+    --emerald: #10b981;
+    --emerald-glow: rgba(16, 185, 129, 0.35);
+    --crimson: #ef4444;
+    --crimson-glow: rgba(239, 68, 68, 0.38);
+    --violet: #a855f7;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background:
+      radial-gradient(circle at 18% 0%, rgba(34, 211, 238, 0.08), transparent 40%),
+      radial-gradient(circle at 82% 8%, rgba(245, 158, 11, 0.09), transparent 42%),
+      linear-gradient(180deg, #0b0f14 0%, #0f151e 100%);
+  }
+
+  /* Hazard stripe utility */
+  .hazard-bar {
+    height: 6px;
+    width: 100%;
+    flex-shrink: 0;
+    background: repeating-linear-gradient(
+      -45deg,
+      #f59e0b 0px,
+      #f59e0b 12px,
+      #161b22 12px,
+      #161b22 24px
+    );
+    box-shadow: 0 2px 12px rgba(245, 158, 11, 0.25);
+  }
+
+  /* Top HUD */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(15, 21, 30, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-steel);
+  }
+
+  .hud-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-steel);
+    color: var(--text-main);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: border-color 0.16s, background 0.16s, color 0.16s;
+    white-space: nowrap;
+  }
+
+  .back-btn:hover {
+    border-color: var(--amber);
+    background: #232d3d;
+    color: #fde68a;
+  }
+
+  .dept-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #0d1219;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-steel);
+    flex-wrap: wrap;
+  }
+
+  .dept-pill {
+    position: relative;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 12px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .dept-pill:hover {
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .dept-pill.active {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(245, 158, 11, 0.08));
+    border-color: rgba(245, 158, 11, 0.7);
+    color: #fef3c7;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.18);
+  }
+
+  .dept-pill .done-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 8px var(--emerald);
+    display: none;
+  }
+
+  .dept-pill.completed .done-dot {
+    display: inline-block;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-panel);
+    border: 1px solid var(--border-steel);
+    font-size: 13px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .stat-chip.progress-chip {
+    color: #bae6fd;
+    border-color: rgba(34, 211, 238, 0.35);
+  }
+
+  .stat-chip.hearts-chip {
+    gap: 3px;
+    letter-spacing: 1px;
+  }
+
+  .heart {
+    display: inline-block;
+    font-size: 14px;
+    transition: transform 0.25s, opacity 0.25s, filter 0.25s;
+  }
+
+  .heart.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+
+  .stat-chip.combo-chip {
+    color: #fde68a;
+    border-color: rgba(245, 158, 11, 0.35);
+  }
+
+  .stat-chip.score-chip {
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.35);
+  }
+
+  .toggle-btn {
+    border: 1px solid var(--border-steel);
+    background: var(--bg-panel);
+    color: var(--text-main);
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .toggle-btn:hover {
+    border-color: var(--cyan);
+  }
+
+  .toggle-btn.off {
+    color: var(--text-dim);
+    background: #10151d;
+    border-color: #253040;
+  }
+
+  /* Main Console Layout */
+  .console-shell {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    justify-content: center;
+  }
+
+  /* Progress strip */
+  .progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #17202c;
+    border: 1px solid #263345;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 8%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--amber));
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Inspection Console Stage */
+  .inspection-stage {
+    display: grid;
+    grid-template-columns: minmax(320px, 430px) 1fr;
+    gap: 16px;
+    background: linear-gradient(180deg, #171f2b 0%, #121822 100%);
+    border: 1px solid var(--border-steel);
+    border-radius: var(--radius-lg);
+    padding: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .inspection-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--amber), transparent);
+    opacity: 0.7;
+  }
+
+  /* Observation Viewport */
+  .viewport-frame {
+    position: relative;
+    background: #090e14;
+    border: 2px solid #2c3c52;
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    box-shadow: inset 0 0 26px rgba(34, 211, 238, 0.12), 0 0 24px rgba(15, 23, 42, 0.7);
+  }
+
+  .viewport-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #7dd3fc;
+    letter-spacing: 0.06em;
+    padding: 0 2px;
+  }
+
+  .led-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .led-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 10px var(--emerald);
+  }
+
+  .led-dot.warn {
+    background: var(--amber);
+    box-shadow: 0 0 10px var(--amber);
+  }
+
+  .led-dot.danger {
+    background: var(--crimson);
+    box-shadow: 0 0 10px var(--crimson);
+  }
+
+  .canvas-box {
+    position: relative;
+    width: 100%;
+    height: 245px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 45%, #162233 0%, #090d14 100%);
+    border: 1px solid rgba(56, 189, 248, 0.25);
+  }
+
+  #labCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Subtle lab reticle & glass glare */
+  .viewport-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(125deg, rgba(255, 255, 255, 0.06) 0%, transparent 32%),
+      repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 4px);
+  }
+
+  .viewport-corner {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(34, 211, 238, 0.55);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .vc-tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; }
+  .vc-tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; }
+  .vc-bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; }
+  .vc-br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; }
+
+  /* Ink Stamp Impact Overlay */
+  .stamp-mark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(2.2);
+    opacity: 0;
+    pointer-events: none;
+    padding: 8px 18px;
+    border-radius: 10px;
+    border: 4px solid currentColor;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: rgba(11, 15, 20, 0.78);
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.65);
+    white-space: nowrap;
+    z-index: 6;
+  }
+
+  .stamp-mark.show {
+    animation: stampSlam 0.34s cubic-bezier(0.18, 0.89, 0.32, 1.25) forwards;
+  }
+
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: translate(-50%, -50%) rotate(-18deg) scale(2.4); }
+    65% { opacity: 1; transform: translate(-50%, -50%) rotate(-10deg) scale(0.95); }
+    100% { opacity: 0.96; transform: translate(-50%, -50%) rotate(-11deg) scale(1); }
+  }
+
+  .viewport-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding: 0 2px;
+    gap: 8px;
+  }
+
+  .telemetry-tag {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #fbbf24;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+
+  /* Right Dossier Panel */
+  .dossier-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  .dossier-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .case-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dept-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.38);
+    color: #67e8f9;
+  }
+
+  .dept-badge.safety {
+    background: rgba(245, 158, 11, 0.14);
+    border-color: rgba(245, 158, 11, 0.48);
+    color: #fde68a;
+  }
+
+  .dept-badge.phenom {
+    background: rgba(168, 85, 247, 0.15);
+    border-color: rgba(168, 85, 247, 0.45);
+    color: #e9d5ff;
+  }
+
+  .rule-hint {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: #101620;
+    border: 1px solid #263345;
+    padding: 4px 10px;
+    border-radius: 8px;
+  }
+
+  .scenario-card {
+    background: linear-gradient(180deg, #1d2634 0%, #17202c 100%);
+    border: 1px solid #314157;
+    border-radius: 14px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .scenario-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--amber);
+    letter-spacing: 0.06em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .speak-again-btn {
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    color: #a5f3fc;
+    border-radius: 6px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  .speak-again-btn:hover {
+    background: rgba(34, 211, 238, 0.22);
+  }
+
+  .scenario-title {
+    font-size: 23px;
+    line-height: 1.38;
+    font-weight: 800;
+    color: #f8fafc;
+    letter-spacing: 0.01em;
+  }
+
+  .scenario-sub {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #b7c6db;
+  }
+
+  /* Feedback Drawer inside Dossier */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 13px 16px;
+    border: 1px solid var(--border-steel);
+    background: #101620;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .feedback-box.idle {
+    border-style: dashed;
+    border-color: #2b394d;
+    color: var(--text-muted);
+  }
+
+  .feedback-box.correct {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.17), rgba(16, 185, 129, 0.05));
+    border-color: rgba(16, 185, 129, 0.7);
+  }
+
+  .feedback-box.wrong {
+    background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(239, 68, 68, 0.06));
+    border-color: rgba(239, 68, 68, 0.72);
+  }
+
+  .feedback-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .feedback-verdict {
+    font-size: 16px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .feedback-box.correct .feedback-verdict { color: #6ee7b7; }
+  .feedback-box.wrong .feedback-verdict { color: #fca5a5; }
+
+  .golden-pill {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.18);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+  }
+
+  .feedback-text {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #e2ecf8;
+  }
+
+  .feedback-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .formula-chip {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #93c5fd;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+
+  .next-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f59e0b, #ea580c);
+    color: #11161f;
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.3);
+    transition: filter 0.15s, transform 0.12s;
+    margin-left: auto;
+  }
+
+  .next-btn:hover { filter: brightness(1.08); }
+  .next-btn:active { transform: translateY(1px); }
+
+  /* Action Deck (Stamps or 4 Choices) */
+  .action-deck {
+    display: grid;
+    gap: 14px;
+  }
+
+  .action-deck.dual-stamps {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .action-deck.quad-choices {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Tactile Chunky Stamp Buttons */
+  .stamp-btn {
+    position: relative;
+    border: 2px solid var(--border-steel);
+    border-radius: 16px;
+    padding: 18px 20px;
+    background: linear-gradient(180deg, #1f2a3a 0%, #151d28 100%);
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    text-align: left;
+    box-shadow: 0 7px 0 #0a0e14, 0 12px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.16s, background 0.16s;
+  }
+
+  .stamp-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 0 #0a0e14, 0 16px 28px rgba(0, 0, 0, 0.42);
+  }
+
+  .stamp-btn:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 2px 0 #0a0e14, 0 4px 10px rgba(0, 0, 0, 0.35);
+  }
+
+  .stamp-btn:disabled {
+    cursor: default;
+    opacity: 0.72;
+  }
+
+  .stamp-btn.physical {
+    border-color: rgba(34, 211, 238, 0.55);
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.34) 0%, rgba(17, 24, 39, 0.96) 100%);
+  }
+  .stamp-btn.physical:hover:not(:disabled) {
+    border-color: #22d3ee;
+    background: linear-gradient(180deg, rgba(14, 116, 144, 0.48) 0%, rgba(17, 24, 39, 0.98) 100%);
+  }
+
+  .stamp-btn.chemical {
+    border-color: rgba(249, 115, 22, 0.6);
+    background: linear-gradient(180deg, rgba(194, 65, 12, 0.34) 0%, rgba(17, 24, 39, 0.96) 100%);
+  }
+  .stamp-btn.chemical:hover:not(:disabled) {
+    border-color: #fb923c;
+    background: linear-gradient(180deg, rgba(194, 65, 12, 0.48) 0%, rgba(17, 24, 39, 0.98) 100%);
+  }
+
+  .stamp-btn.safe {
+    border-color: rgba(16, 185, 129, 0.58);
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.42) 0%, rgba(17, 24, 39, 0.96) 100%);
+  }
+  .stamp-btn.safe:hover:not(:disabled) {
+    border-color: #34d399;
+    background: linear-gradient(180deg, rgba(6, 95, 70, 0.58) 0%, rgba(17, 24, 39, 0.98) 100%);
+  }
+
+  .stamp-btn.danger {
+    border-color: rgba(239, 68, 68, 0.64);
+    background: linear-gradient(180deg, rgba(153, 27, 27, 0.44) 0%, rgba(17, 24, 39, 0.96) 100%);
+  }
+  .stamp-btn.danger:hover:not(:disabled) {
+    border-color: #f87171;
+    background: linear-gradient(180deg, rgba(153, 27, 27, 0.62) 0%, rgba(17, 24, 39, 0.98) 100%);
+  }
+
+  .stamp-btn.is-correct {
+    opacity: 1 !important;
+    border-color: #34d399 !important;
+    box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.45), 0 6px 0 #064e3b !important;
+  }
+
+  .stamp-btn.is-wrong {
+    opacity: 1 !important;
+    border-color: #f87171 !important;
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.45), 0 6px 0 #7f1d1d !important;
+  }
+
+  .stamp-main {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .stamp-icon {
+    font-size: 32px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .stamp-title {
+    font-size: 19px;
+    font-weight: 900;
+    color: #ffffff;
+  }
+
+  .stamp-desc {
+    font-size: 13px;
+    color: #cbd5e1;
+    margin-top: 3px;
+  }
+
+  .keycap {
+    flex-shrink: 0;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: rgba(11, 15, 20, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow: inset 0 -2px 0 rgba(255, 255, 255, 0.12);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    color: #fde68a;
+  }
+
+  /* Quad Choice Buttons for Phenomenon Lab */
+  .choice-btn {
+    border: 2px solid var(--border-steel);
+    border-radius: 14px;
+    padding: 15px 16px;
+    background: linear-gradient(180deg, #1d2635 0%, #141c27 100%);
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    box-shadow: 0 5px 0 #0a0e14;
+    transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.16s, background 0.16s;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--amber);
+    background: linear-gradient(180deg, #243144 0%, #18212f 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 7px 0 #0a0e14;
+  }
+
+  .choice-btn:active:not(:disabled) {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #0a0e14;
+  }
+
+  .choice-btn:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+
+  .choice-btn.is-correct {
+    opacity: 1 !important;
+    border-color: #34d399 !important;
+    background: linear-gradient(180deg, rgba(16, 185, 129, 0.28), rgba(6, 78, 59, 0.45)) !important;
+  }
+
+  .choice-btn.is-wrong {
+    opacity: 1 !important;
+    border-color: #f87171 !important;
+    background: linear-gradient(180deg, rgba(239, 68, 68, 0.28), rgba(127, 29, 29, 0.45)) !important;
+  }
+
+  .choice-text {
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.35;
+    color: #f8fafc;
+  }
+
+  /* Shake animation on wrong answer */
+  @keyframes consoleShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .shake { animation: consoleShake 0.32s ease; }
+
+  /* Overlays (Start & End) */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(7, 10, 15, 0.88);
+    backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 680px;
+    background: linear-gradient(180deg, #17202d 0%, #101620 100%);
+    border: 1px solid #354761;
+    border-radius: 22px;
+    overflow: hidden;
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(245, 158, 11, 0.12);
+  }
+
+  .modal-body {
+    padding: 24px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 15px;
+  }
+
+  .lab-badge-wrap {
+    width: 112px;
+    height: 112px;
+    border-radius: 28px;
+    background: radial-gradient(circle at 50% 35%, rgba(245, 158, 11, 0.25), rgba(34, 211, 238, 0.12) 60%, rgba(15, 23, 42, 0.9));
+    border: 2px solid rgba(245, 158, 11, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 32px rgba(245, 158, 11, 0.3), inset 0 0 18px rgba(34, 211, 238, 0.22);
+  }
+
+  .modal-kicker {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--amber);
+    font-weight: 800;
+  }
+
+  .modal-title {
+    font-size: 30px;
+    font-weight: 900;
+    color: #ffffff;
+    line-height: 1.2;
+  }
+
+  .modal-subtitle {
+    font-size: 14px;
+    color: #b7c6db;
+    max-width: 540px;
+    line-height: 1.6;
+  }
+
+  .dept-preview-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .dept-preview-card {
+    background: #121924;
+    border: 1px solid #2b3a4f;
+    border-radius: 13px;
+    padding: 12px 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.16s, background 0.16s;
+  }
+
+  .dept-preview-card:hover {
+    border-color: rgba(245, 158, 11, 0.55);
+  }
+
+  .dept-preview-card.selected {
+    border-color: var(--amber);
+    background: rgba(245, 158, 11, 0.11);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 0.14);
+  }
+
+  .dept-preview-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #f8fafc;
+    margin-bottom: 4px;
+  }
+
+  .dept-preview-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  /* STATIC primary CTA button — strictly NO bobbing/floating animation */
+  .primary-start-btn {
+    border: none;
+    border-radius: 14px;
+    padding: 14px 36px;
+    font-size: 18px;
+    font-weight: 900;
+    font-family: inherit;
+    color: #11161f;
+    background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 55%, #ea580c 100%);
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    cursor: pointer;
+    letter-spacing: 0.04em;
+    transition: filter 0.15s ease;
+    animation: none !important;
+  }
+
+  .primary-start-btn:hover {
+    filter: brightness(1.07);
+  }
+
+  .shortcut-bar {
+    font-size: 12px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* End Screen specifics */
+  .end-stats-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .end-stat {
+    background: #121924;
+    border: 1px solid #2b3a4f;
+    border-radius: 12px;
+    padding: 11px 8px;
+  }
+
+  .end-stat-val {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fef3c7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .end-stat-lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .review-log {
+    width: 100%;
+    max-height: 220px;
+    overflow-y: auto;
+    text-align: left;
+    background: #0d131b;
+    border: 1px solid #273548;
+    border-radius: 13px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .review-log-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--amber);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .review-item {
+    background: #151e2a;
+    border-left: 3px solid var(--crimson);
+    border-radius: 8px;
+    padding: 9px 11px;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .review-item.golden {
+    border-left-color: var(--emerald);
+  }
+
+  .review-item strong {
+    color: #f8fafc;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .review-item span {
+    color: #b7c6db;
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .secondary-btn {
+    border: 1px solid #3c4f69;
+    background: #1a2433;
+    color: #e2ecf8;
+    border-radius: 12px;
+    padding: 12px 20px;
+    font-size: 15px;
+    font-weight: 800;
+    font-family: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .secondary-btn:hover {
+    border-color: var(--cyan);
+    background: #233043;
+  }
+
+  /* Responsive */
+  @media (max-width: 920px) {
+    .inspection-stage {
+      grid-template-columns: 1fr;
+    }
+    .canvas-box {
+      height: 210px;
+    }
+    .scenario-title {
+      font-size: 20px;
+    }
+    .dept-preview-grid {
+      grid-template-columns: 1fr;
+    }
+    .end-stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hud-inner {
+      padding: 8px 10px;
+    }
+    .console-shell {
+      padding: 10px 10px 16px;
+    }
+    .action-deck.dual-stamps,
+    .action-deck.quad-choices {
+      grid-template-columns: 1fr;
+    }
+    .stamp-btn {
+      padding: 14px 16px;
+    }
+    .stamp-title {
+      font-size: 17px;
+    }
+    .modal-body {
+      padding: 18px 16px 20px;
+    }
+    .modal-title {
+      font-size: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="hazard-bar"></div>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-inner">
+      <div class="hud-left">
+        <a class="back-btn" href="../../index.html">← 返回大厅</a>
+        <div class="dept-pills" role="tablist" aria-label="实验室科室">
+          <button class="dept-pill active" data-dept="changes" role="tab">
+            <span>🔥 物理 vs 化学变化</span><span class="done-dot"></span>
+          </button>
+          <button class="dept-pill" data-dept="phenomena" role="tab">
+            <span>✨ 现象猜反应</span><span class="done-dot"></span>
+          </button>
+          <button class="dept-pill" data-dept="safety" role="tab">
+            <span>⚠️ 实验室安检</span><span class="done-dot"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-chip progress-chip" id="hudProgress">核验 1/12</div>
+        <div class="stat-chip hearts-chip" id="hudHearts" aria-label="生命值"></div>
+        <div class="stat-chip combo-chip" id="hudCombo">连击 x0</div>
+        <div class="stat-chip score-chip" id="hudScore">积分 0</div>
+        <button class="toggle-btn" id="btnSound" type="button">🔊 音效</button>
+        <button class="toggle-btn" id="btnVoice" type="button">🗣️ 朗读</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Inspection Console -->
+  <main class="console-shell" id="consoleShell">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <section class="inspection-stage" id="inspectionStage">
+      <!-- Glowing Observation Window -->
+      <div class="viewport-frame">
+        <div class="viewport-header">
+          <span class="led-group">
+            <span class="led-dot" id="viewportLed"></span>
+            <span id="viewportCamLabel">LAB-OPTIC // LIVE FEED</span>
+          </span>
+          <span id="sampleCode">SAMPLE #01</span>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="labCanvas" width="760" height="490"></canvas>
+          <div class="viewport-overlay"></div>
+          <div class="viewport-corner vc-tl"></div>
+          <div class="viewport-corner vc-tr"></div>
+          <div class="viewport-corner vc-bl"></div>
+          <div class="viewport-corner vc-br"></div>
+          <div class="stamp-mark" id="stampMark"></div>
+        </div>
+
+        <div class="viewport-footer">
+          <span id="viewportCaption">观察窗实时模拟中 · 请仔细核验实验现象</span>
+          <span class="telemetry-tag" id="telemetryTag">TEMP 25°C</span>
+        </div>
+      </div>
+
+      <!-- Case Dossier + Feedback -->
+      <div class="dossier-panel">
+        <div class="dossier-top">
+          <div class="case-meta-row">
+            <span class="dept-badge" id="deptBadge">🔥 物理 vs 化学变化</span>
+            <span class="rule-hint" id="ruleHint">黄金法则：是否生成新物质？</span>
+          </div>
+
+          <div class="scenario-card">
+            <div class="scenario-label">
+              <span id="scenarioTag">待核验样本 · 现场记录</span>
+              <button class="speak-again-btn" id="btnSpeakCase" type="button">🔊 重读题目</button>
+            </div>
+            <h1 class="scenario-title" id="scenarioTitle">加载实验样本中…</h1>
+            <p class="scenario-sub" id="scenarioSub"></p>
+          </div>
+        </div>
+
+        <div class="feedback-box idle" id="feedbackBox">
+          <div class="feedback-text" id="feedbackIdleText">
+            请查看左侧实验观察窗与样本描述，按下下方控制台印章或按键完成核验。
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Deck -->
+    <section class="action-deck dual-stamps" id="actionDeck" aria-label="核验控制台"></section>
+  </main>
+
+  <!-- Start Overlay -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal-card">
+      <div class="hazard-bar"></div>
+      <div class="modal-body">
+        <div class="lab-badge-wrap" aria-hidden="true">
+          <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+            <!-- Hazard Shield -->
+            <path d="M40 7L66 17V39C66 56.5 54.8 68.8 40 74C25.2 68.8 14 56.5 14 39V17L40 7Z" fill="#131c28" stroke="#f59e0b" stroke-width="3.2"/>
+            <path d="M40 12.5L60.5 20.5V38.5C60.5 52.8 51.6 62.9 40 67.6C28.4 62.9 19.5 52.8 19.5 38.5V20.5L40 12.5Z" fill="rgba(34,211,238,0.08)" stroke="#22d3ee" stroke-width="1.3" stroke-dasharray="3 3"/>
+            <!-- Safety Goggles -->
+            <rect x="21" y="29" width="38" height="17" rx="8.5" fill="#0b121c" stroke="#38bdf8" stroke-width="2.6"/>
+            <path d="M35.5 45.5C37.2 41.5 42.8 41.5 44.5 45.5" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="25" y="33" width="12.5" height="9" rx="4.5" fill="rgba(34,211,238,0.34)"/>
+            <rect x="42.5" y="33" width="12.5" height="9" rx="4.5" fill="rgba(34,211,238,0.34)"/>
+            <path d="M27.5 35.5L31.5 35.5" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M45 35.5L49 35.5" stroke="#e0f2fe" stroke-width="1.8" stroke-linecap="round"/>
+            <!-- Flask Spark -->
+            <path d="M37 51H43L46.5 60.5C47 61.8 46.1 63 44.7 63H35.3C33.9 63 33 61.8 33.5 60.5L37 51Z" fill="#f59e0b"/>
+            <circle cx="40" cy="57.5" r="1.5" fill="#fef3c7"/>
+            <circle cx="42.3" cy="54.8" r="1.1" fill="#fef3c7"/>
+          </svg>
+        </div>
+
+        <div class="modal-kicker">REACTION LAB // SAFETY CONSOLE</div>
+        <h2 class="modal-title">化学实验室安全官</h2>
+        <p class="modal-subtitle">
+          三大核验科室已就绪！通过发光实验观察窗辨别物理与化学变化、根据炫彩焰色与冒泡现象锁定化学反应、并盖章拦截危险操作。
+        </p>
+
+        <div class="dept-preview-grid" id="startDeptGrid">
+          <div class="dept-preview-card selected" data-start-dept="changes">
+            <div class="dept-preview-title">🔥 物理 vs 化学变化</div>
+            <div class="dept-preview-desc">12 组生活经典样本 · 牢记黄金法则「是否生成新物质」</div>
+          </div>
+          <div class="dept-preview-card" data-start-dept="phenomena">
+            <div class="dept-preview-title">✨ 现象猜反应</div>
+            <div class="dept-preview-desc">10 组动态焰色、冒泡、变色实景 · 4 选 1 锁定化学真相</div>
+          </div>
+          <div class="dept-preview-card" data-start-dept="safety">
+            <div class="dept-preview-title">⚠️ 实验室安检</div>
+            <div class="dept-preview-desc">10 条必背安全红线 · 规范放行或拉响警报立即叫停</div>
+          </div>
+        </div>
+
+        <button class="primary-start-btn" id="btnStartGame" type="button">戴上护目镜 ▶</button>
+
+        <div class="shortcut-bar">
+          <span>⌨️ 快捷键：双印章 <b>[A]</b> / <b>[D]</b></span>
+          <span>四选一 <b>[1] [2] [3] [4]</b></span>
+          <span>下一核验 <b>[Space]</b> / <b>[Enter]</b></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- End / Chief Officer Badge Overlay -->
+  <div class="overlay hidden" id="endOverlay">
+    <div class="modal-card">
+      <div class="hazard-bar"></div>
+      <div class="modal-body">
+        <div class="lab-badge-wrap" aria-hidden="true">
+          <svg width="78" height="78" viewBox="0 0 80 80" fill="none">
+            <polygon points="40,6 49,24 69,27 54.5,41 58,61 40,51.5 22,61 25.5,41 11,27 31,24" fill="rgba(245,158,11,0.22)" stroke="#fbbf24" stroke-width="3"/>
+            <circle cx="40" cy="39" r="15" fill="#131c28" stroke="#22d3ee" stroke-width="2.5"/>
+            <path d="M33.5 39.5L38 44L47 34.5" stroke="#34d399" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+
+        <div class="modal-kicker" id="endKicker">DEPARTMENT INSPECTION COMPLETE</div>
+        <h2 class="modal-title" id="endRankTitle">首席实验室安全官</h2>
+        <p class="modal-subtitle" id="endSubtitle"></p>
+
+        <div class="end-stats-row">
+          <div class="end-stat">
+            <div class="end-stat-val" id="endAcc">100%</div>
+            <div class="end-stat-lbl">核验准确率</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-val" id="endScore">0</div>
+            <div class="end-stat-lbl">本科室积分</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-val" id="endCombo">x0</div>
+            <div class="end-stat-lbl">最高连击</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-val" id="endCleared">1/3</div>
+            <div class="end-stat-lbl">已通关科室</div>
+          </div>
+        </div>
+
+        <div class="review-log" id="reviewLog"></div>
+
+        <div class="end-actions">
+          <button class="primary-start-btn" id="btnNextDept" type="button" style="padding:12px 24px;font-size:15px;">下一科室核验 ▶</button>
+          <button class="secondary-btn" id="btnReplayDept" type="button">重新核验本科室</button>
+          <button class="secondary-btn" id="btnBackOverlay" type="button">切换科室</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. CURRICULUM DATA — 3 DEPARTMENTS (12 + 10 + 10 = 32)
+     ========================================================= */
+  const DEPARTMENTS = {
+    changes: {
+      id: 'changes',
+      name: '🔥 物理 vs 化学变化',
+      mode: 'dual',
+      ruleHint: '黄金法则：判断「是否生成新物质」！',
+      telemetryDefault: 'ANALYZER // MOLECULE SCAN',
+      leftStamp: {
+        value: 'physical',
+        icon: '🧊',
+        title: '物理变化 (无新物质)',
+        desc: '仅形状/状态/位置改变',
+        key: 'A',
+        cls: 'physical',
+        markText: '物理变化 ✓',
+        markColor: '#22d3ee'
+      },
+      rightStamp: {
+        value: 'chemical',
+        icon: '🔥',
+        title: '化学变化 (生成新物质)',
+        desc: '分子重组 · 变成别的物质',
+        key: 'D',
+        cls: 'chemical',
+        markText: '化学变化 ⚡',
+        markColor: '#fb923c'
+      },
+      items: [
+        {
+          id: 'c01',
+          code: 'CHG-01',
+          title: '🧊 冰块在阳光下融化成水',
+          sub: '透明冰块吸收太阳热量，慢慢化作一滩清澈的水。',
+          answer: 'physical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '冰和水本质上都是 H₂O，只是从固态变成液态，没有生成新物质，属于【物理变化】！',
+          formula: 'H₂O (固) → H₂O (液)',
+          telemetry: 'TEMP 0°C → 18°C',
+          caption: '物态相变监测：水分子结构保持不变',
+          anim: 'ice_melt'
+        },
+        {
+          id: 'c02',
+          code: 'CHG-02',
+          title: '🔩 铁钉在潮湿空气中长出红锈',
+          sub: '银灰色的铁钉淋雨受潮几天后，表面覆盖了一层疏松的红棕色铁锈。',
+          answer: 'chemical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '铁与氧气、水发生氧化反应，生成了全新的红棕色氧化铁（铁锈），属于【化学变化】！',
+          formula: 'Fe + O₂ + H₂O → Fe₂O₃·xH₂O',
+          telemetry: 'OXIDATION // +O₂',
+          caption: '表面成分扫描：检测到新物质氧化铁',
+          anim: 'iron_rust'
+        },
+        {
+          id: 'c03',
+          code: 'CHG-03',
+          title: '🎈 气球吹太大“砰”地爆炸',
+          sub: '往气球里不断充气，气压超过橡胶承受极限，瞬间“砰”地裂开。',
+          answer: 'physical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '易错坑！爆炸不一定是化学变化！气球吹破只是橡胶撕裂、空气逸出，没有生成新物质，属于【物理变化】！',
+          formula: '气压膨胀 → 橡胶破裂 (无新物质)',
+          telemetry: 'PRESSURE 185 kPa',
+          caption: '高频易错样本：仅发生机械破裂与气体扩散',
+          anim: 'balloon_pop'
+        },
+        {
+          id: 'c04',
+          code: 'CHG-04',
+          title: '🎆 跨年夜璀璨烟花在空中绽放',
+          sub: '礼花弹升空引燃火药和金属盐，夜空中绽放出五彩光芒并伴随白烟。',
+          answer: 'chemical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '火药剧烈燃烧发光发热，生成了二氧化碳、二氧化硫和金属氧化物等新物质，属于【化学变化】！',
+          formula: '火药 + 金属盐 → 气体 + 氧化物 + 光热',
+          telemetry: 'COMBUSTION // 1200°C',
+          caption: '高能燃烧光谱：伴随发光、发热与新气体生成',
+          anim: 'fireworks'
+        },
+        {
+          id: 'c05',
+          code: 'CHG-05',
+          title: '🍷 葡萄发酵酿成葡萄酒',
+          sub: '把压碎的甜葡萄密封在发酵罐里，静置数周后散发出浓郁酒香。',
+          answer: 'chemical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '酵母菌把葡萄里的糖分转化为酒精（乙醇）和二氧化碳，实打实生成了新物质，属于【化学变化】！',
+          formula: 'C₆H₁₂O₆ → 2C₂H₅OH + 2CO₂↑',
+          telemetry: 'FERMENTATION // CO₂↑',
+          caption: '生物化学发酵：糖类分子重组为乙醇',
+          anim: 'wine_ferment'
+        },
+        {
+          id: 'c06',
+          code: 'CHG-06',
+          title: '🥃 玻璃杯掉在地上摔成碎片',
+          sub: '实验台旁的玻璃杯不小心滑落，落地后碎成大小不一的透明玻璃碴。',
+          answer: 'physical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '摔碎只改变了玻璃的形状和大小，每一块碎片依然是玻璃，没有生成新物质，属于【物理变化】！',
+          formula: '整块玻璃 → 玻璃碎片 (成分不变)',
+          telemetry: 'IMPACT // FRACTURE',
+          caption: '微观成分核对：二氧化硅晶格未变质',
+          anim: 'glass_break'
+        },
+        {
+          id: 'c07',
+          code: 'CHG-07',
+          title: '🍞 面包放久了长出绿毛发霉',
+          sub: '暖湿环境里放了一周的面包表面冒出墨绿色斑点，并散发酸腐味。',
+          answer: 'chemical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '霉菌分解面包中的淀粉与蛋白质，产生了霉菌毒素和异味气体等新物质，属于【化学变化】！',
+          formula: '淀粉/蛋白质 → 腐败产物 + 异味气体',
+          telemetry: 'BIO-DECAY // MOLD',
+          caption: '变质警报：原有营养成分已分解为新物质',
+          anim: 'bread_mold'
+        },
+        {
+          id: 'c08',
+          code: 'CHG-08',
+          title: '💨 干冰升华制造舞台白雾',
+          sub: '干冰块遇常温迅速变成气体，大量吸热让周围水蒸气凝成仙气飘飘的白雾。',
+          answer: 'physical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '干冰升华是固态 CO₂ 直接变气态 CO₂，白雾是水蒸气液化的小水滴，全程没有新物质生成，属于【物理变化】！',
+          formula: 'CO₂ (固) → CO₂ (气) · 升华吸热',
+          telemetry: 'SUBLIMATION -78.5°C',
+          caption: '相变观察：仅发生升华与水汽凝结',
+          anim: 'dry_ice'
+        },
+        {
+          id: 'c09',
+          code: 'CHG-09',
+          title: '🌱 绿叶晒太阳进行光合作用',
+          sub: '阳光照射在绿色叶片上，叶片吸收二氧化碳与水，不断释放氧气小气泡。',
+          answer: 'chemical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '光合作用把二氧化碳和水合成为葡萄糖和氧气，生成了全新的有机物与氧气，属于【化学变化】！',
+          formula: '6CO₂ + 6H₂O → C₆H₁₂O₆ + 6O₂↑',
+          telemetry: 'PHOTOSYNTHESIS // O₂↑',
+          caption: '叶绿体反应舱：正在合成葡萄糖并释氧',
+          anim: 'photosynthesis'
+        },
+        {
+          id: 'c10',
+          code: 'CHG-10',
+          title: '🧂 食盐溶解在温水里',
+          sub: '一勺白色食盐倒入温水并搅拌后，颗粒“消失”不见，得到透明咸水。',
+          answer: 'physical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '食盐只是均匀分散到了水里，水分蒸发后依然能析出原来的食盐，没有生成新物质，属于【物理变化】！',
+          formula: 'NaCl (固) + H₂O → NaCl 水溶液',
+          telemetry: 'DISSOLVE // 35°C',
+          caption: '溶解度观察：蒸发水分即可还原食盐晶体',
+          anim: 'salt_dissolve'
+        },
+        {
+          id: 'c11',
+          code: 'CHG-11',
+          title: '🕯️ 蜡烛燃烧发光发热生成CO₂',
+          sub: '点燃烛芯，明亮火焰跳动发光发热，蜡烛越来越短并生成二氧化碳和水蒸气。',
+          answer: 'chemical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '蜡烛燃烧是石蜡与氧气反应生成二氧化碳和水的新物质过程，属于【化学变化】！（注：单纯蜡油受热熔化才属于物理变化）',
+          formula: '石蜡 + O₂ → CO₂ + H₂O',
+          telemetry: 'FLAME // 800°C',
+          caption: '燃烧监测：检测到 CO₂ 与水蒸气新产物',
+          anim: 'candle_burn'
+        },
+        {
+          id: 'c12',
+          code: 'CHG-12',
+          title: '✂️ 剪刀把宣纸剪成窗花',
+          sub: '巧手用剪刀沿着折痕裁剪，大红宣纸变成了精美的对称窗花图案。',
+          answer: 'physical',
+          goldenRule: '黄金法则：是否生成新物质？',
+          explain: '剪纸只改变了纸张的形状，纸还是原来的纸，没有生成任何新物质，属于【物理变化】！',
+          formula: '红纸 → 窗花形状 (纤维素不变)',
+          telemetry: 'SHAPE CHANGE ONLY',
+          caption: '材料成分扫描：前后均为植物纤维素',
+          anim: 'paper_cut'
+        }
+      ]
+    },
+
+    phenomena: {
+      id: 'phenomena',
+      name: '✨ 现象猜反应',
+      mode: 'quad',
+      ruleHint: '仔细观察左侧实景动画的颜色、火焰与气泡！',
+      telemetryDefault: 'SPECTROMETER // ACTIVE',
+      items: [
+        {
+          id: 'p01',
+          code: 'PHN-01',
+          title: '观察火焰颜色：喷灯瞬间窜出耀眼「金黄色火焰」',
+          sub: '把蘸有白色盐溶液的铂丝放在无色火焰上灼烧，整个观察窗被明亮的金黄光焰点亮！',
+          answer: '钠盐焰色反应（金黄火焰）',
+          choices: [
+            '钠盐焰色反应（金黄火焰）',
+            '铜盐焰色反应（翠绿火焰）',
+            '氢气（点燃有清脆爆鸣声）',
+            '氧气（使带火星木条复燃）'
+          ],
+          goldenRule: '焰色记忆：钠黄铜绿钾浅紫！',
+          explain: '钠元素（Na⁺）的特征焰色是极其鲜明的【金黄色】，食盐（NaCl）洒在煤气灶火焰上也会看到同样的金黄火苗！',
+          formula: 'Na⁺ 焰色反应 → 589 nm 金黄色光',
+          telemetry: 'SPECTRUM 589nm // Na⁺',
+          caption: '火焰光谱仪锁定：耀眼金黄色特征焰色',
+          anim: 'flame_sodium'
+        },
+        {
+          id: 'p02',
+          code: 'PHN-02',
+          title: '观察火焰颜色：喷灯瞬间腾起奇幻「翠绿色火焰」',
+          sub: '灼烧某蓝绿色盐溶液时，火焰像魔法一样变成了耀眼的翡翠绿色！',
+          answer: '铜盐焰色反应（翠绿火焰）',
+          choices: [
+            '铜盐焰色反应（翠绿火焰）',
+            '钠盐焰色反应（金黄火焰）',
+            '酚酞遇碱（无色秒变玫红）',
+            '淀粉 + 碘酒（瞬间变成深蓝色）'
+          ],
+          goldenRule: '焰色记忆：铜盐灼烧呈翠绿色！',
+          explain: '铜离子（Cu²⁺）灼烧时会发出独特的【翠绿色】火焰，许多绿色烟花就是靠铜盐实现的！',
+          formula: 'Cu²⁺ 焰色反应 → 翠绿色光焰',
+          telemetry: 'SPECTRUM 515nm // Cu²⁺',
+          caption: '火焰光谱仪锁定：亮翠绿色特征焰色',
+          anim: 'flame_copper'
+        },
+        {
+          id: 'p03',
+          code: 'PHN-03',
+          title: '通入无色气体后，原本透明的液体变「乳白浑浊」',
+          sub: '玻璃导管往澄清石灰水中吹入气体，气泡翻腾间，透明溶液迅速泛起雪白浊雾！',
+          answer: '二氧化碳（使澄清石灰水变浑浊）',
+          choices: [
+            '二氧化碳（使澄清石灰水变浑浊）',
+            '氧气（使带火星木条复燃）',
+            '氢气（点燃有清脆爆鸣声）',
+            '酚酞遇碱（无色秒变玫红）'
+          ],
+          goldenRule: '经典检验：CO₂ 让澄清石灰水变浑浊！',
+          explain: '二氧化碳与澄清石灰水（氢氧化钙）反应生成难溶于水的白色碳酸钙沉淀，这是实验室检验 CO₂ 的王牌方法！',
+          formula: 'CO₂ + Ca(OH)₂ → CaCO₃↓(白) + H₂O',
+          telemetry: 'TURBIDITY // CaCO₃↓',
+          caption: '浊度传感器飙升：检测到白色碳酸钙微粒',
+          anim: 'limewater'
+        },
+        {
+          id: 'p04',
+          code: 'PHN-04',
+          title: '暗红带火星木条伸入集气瓶，瞬间「轰然复燃」',
+          sub: '原本只剩一点微弱红光的木条刚探进无色气体瓶口，立刻窜出明亮剧烈的火苗！',
+          answer: '氧气（使带火星木条复燃）',
+          choices: [
+            '氧气（使带火星木条复燃）',
+            '二氧化碳（使澄清石灰水变浑浊）',
+            '酸雨腐蚀大理石（冒气泡）',
+            '小苏打 + 白醋（剧烈冒二氧化碳气泡）'
+          ],
+          goldenRule: '经典检验：氧气具有强助燃性！',
+          explain: '氧气虽不能自己燃烧，但有极强的助燃性，能把快熄灭的带火星木条瞬间重新点旺！',
+          formula: 'O₂ 检验：带火星木条 → 剧烈复燃',
+          telemetry: 'O₂ CONC 98% // IGNITE',
+          caption: '助燃检测：集气瓶内火星瞬间复燃',
+          anim: 'oxygen_reignite'
+        },
+        {
+          id: 'p05',
+          code: 'PHN-05',
+          title: '倒扣试管靠近火苗，发出清脆「噗 / 砰」爆鸣声与淡蓝火光',
+          sub: '最轻的无色气体收集在倒扣试管里，点燃验纯时瞬间闪出淡蓝火焰并伴随清脆爆鸣！',
+          answer: '氢气（点燃有清脆爆鸣声）',
+          choices: [
+            '氢气（点燃有清脆爆鸣声）',
+            '氧气（使带火星木条复燃）',
+            '钠盐焰色反应（金黄火焰）',
+            '二氧化碳（使澄清石灰水变浑浊）'
+          ],
+          goldenRule: '验纯口诀：尖锐爆鸣不纯，轻微噗声才纯！',
+          explain: '氢气（H₂）是可燃性气体，与空气混合点燃会产生爆鸣声并生成水。点燃氢气前必须先“验纯”！',
+          formula: '2H₂ + O₂ → 2H₂O (点燃 · 淡蓝火焰)',
+          telemetry: 'ACOUSTIC // POP! H₂',
+          caption: '声波冲击捕捉：淡蓝瞬燃 + 清脆爆鸣',
+          anim: 'hydrogen_pop'
+        },
+        {
+          id: 'p06',
+          code: 'PHN-06',
+          title: '银灰铁钉浸入天蓝溶液，钉子「披上红袍」、蓝液变「浅绿」',
+          sub: '静置片刻，原本亮晶晶的蓝色溶液逐渐褪成浅绿色，铁钉表面长出一层闪亮紫红色金属！',
+          answer: '铁 + 硫酸铜（铁钉变红、蓝液变浅绿）',
+          choices: [
+            '铁 + 硫酸铜（铁钉变红、蓝液变浅绿）',
+            '淀粉 + 碘酒（瞬间变成深蓝色）',
+            '铜盐焰色反应（翠绿火焰）',
+            '酚酞遇碱（无色秒变玫红）'
+          ],
+          goldenRule: '金属活动性：铁比铜活泼，把铜置换出来！',
+          explain: '这就是古代“湿法炼铜”原理！铁把硫酸铜里的红色铜置换出来附着在铁钉上，自己变成浅绿色的硫酸亚铁溶液！',
+          formula: 'Fe + CuSO₄(蓝) → FeSO₄(浅绿) + Cu(红)',
+          telemetry: 'REDOX // Cu²⁺ → Cu',
+          caption: '置换反应进行中：铁钉镀红，液色由蓝转浅绿',
+          anim: 'iron_cuso4'
+        },
+        {
+          id: 'p07',
+          code: 'PHN-07',
+          title: '厨房白色粉末遇透明酸液，瞬间「火山爆发式狂冒白泡」',
+          sub: '把白色粉末倒入锥形瓶，再淋入酸液，海量气泡裹着绵密白沫像火山一样涌出瓶口！',
+          answer: '小苏打 + 白醋（剧烈冒二氧化碳气泡）',
+          choices: [
+            '小苏打 + 白醋（剧烈冒二氧化碳气泡）',
+            '淀粉 + 碘酒（瞬间变成深蓝色）',
+            '铁 + 硫酸铜（铁钉变红、蓝液变浅绿）',
+            '氧气（使带火星木条复燃）'
+          ],
+          goldenRule: '经典居家实验：碳酸氢钠 + 醋酸 → 大量 CO₂！',
+          explain: '小苏打（碳酸氢钠）和白醋（醋酸）迅速发生复分解反应，释放大量二氧化碳气泡，常用来做火山喷发小实验！',
+          formula: 'NaHCO₃ + CH₃COOH → CH₃COONa + H₂O + CO₂↑',
+          telemetry: 'FIZZ RATE // HIGH CO₂',
+          caption: '剧烈产气：大量 CO₂ 泡沫正在喷涌',
+          anim: 'baking_soda_vinegar'
+        },
+        {
+          id: 'p08',
+          code: 'PHN-08',
+          title: '棕黄色液滴滴在白色切片上，瞬间晕染成「深邃蓝紫色」',
+          sub: '用胶头滴管向马铃薯或米饭表面滴下几滴棕黄色液体，接触处立刻变成醒目的深蓝色！',
+          answer: '淀粉 + 碘酒（瞬间变成深蓝色）',
+          choices: [
+            '淀粉 + 碘酒（瞬间变成深蓝色）',
+            '酚酞遇碱（无色秒变玫红）',
+            '铁 + 硫酸铜（铁钉变红、蓝液变浅绿）',
+            '二氧化碳（使澄清石灰水变浑浊）'
+          ],
+          goldenRule: '淀粉专属侦探：碘单质遇淀粉立刻变蓝！',
+          explain: '碘分子会钻进淀粉的螺旋分子结构里形成蓝紫色络合物，所以滴加碘酒就能一秒验出食物里有没有淀粉！',
+          formula: 'I₂ (棕黄) + 淀粉 → 蓝紫色络合物',
+          telemetry: 'COLOR SHIFT // INDIGO',
+          caption: '显色反应捕捉：滴落点瞬间变为深蓝',
+          anim: 'starch_iodine'
+        },
+        {
+          id: 'p09',
+          code: 'PHN-09',
+          title: '酸性液滴落在白色大理石雕像上，表面「嘶嘶冒细泡被腐蚀」',
+          sub: '带着酸性的雨滴不断拍打碳酸钙大理石块，石面冒出细密气泡并逐渐留下坑洼蚀痕。',
+          answer: '酸雨腐蚀大理石（冒气泡）',
+          choices: [
+            '酸雨腐蚀大理石（冒气泡）',
+            '小苏打 + 白醋（剧烈冒二氧化碳气泡）',
+            '氢气（点燃有清脆爆鸣声）',
+            '铜盐焰色反应（翠绿火焰）'
+          ],
+          goldenRule: '文物杀手：酸雨（pH < 5.6）会溶解碳酸钙！',
+          explain: '大理石主要成分是碳酸钙（CaCO₃），遇酸雨中的硫酸/硝酸会发生化学反应生成二氧化碳气泡，导致雕像和建筑被腐蚀！',
+          formula: 'CaCO₃ + 2H⁺ → Ca²⁺ + H₂O + CO₂↑',
+          telemetry: 'ACID RAIN // pH 4.2',
+          caption: '腐蚀监测：碳酸钙表面持续释放细微气泡',
+          anim: 'acid_rain'
+        },
+        {
+          id: 'p10',
+          code: 'PHN-10',
+          title: '两杯「无色清水」相遇，瞬间绽放出惊艳「玫红色」',
+          sub: '滴管把几滴无色指示剂滴入无色碱性溶液中，宛如魔术“清水变红酒”，烧杯瞬间染满玫红！',
+          answer: '酚酞遇碱（无色秒变玫红）',
+          choices: [
+            '酚酞遇碱（无色秒变玫红）',
+            '淀粉 + 碘酒（瞬间变成深蓝色）',
+            '二氧化碳（使澄清石灰水变浑浊）',
+            '钠盐焰色反应（金黄火焰）'
+          ],
+          goldenRule: '酸碱指示剂口诀：无色酚酞遇碱变红，遇酸不变！',
+          explain: '酚酞是最常用的酸碱指示剂之一：在酸性或中性溶液里保持无色，一遇到碱性溶液（如肥皂水、纯碱水）就秒变玫红色！',
+          formula: '无色酚酞 + OH⁻(碱) → 玫红色',
+          telemetry: 'INDICATOR // pH 10.5',
+          caption: '显色扩散：无色溶液正迅速转为鲜艳玫红',
+          anim: 'phenolphthalein'
+        }
+      ]
+    },
+
+    safety: {
+      id: 'safety',
+      name: '⚠️ 实验室安检',
+      mode: 'dual',
+      ruleHint: '安全官职责：规范操作盖「安全」，违规隐患立刻「叫停」！',
+      telemetryDefault: 'SAFETY AUDIT // PROTOCOL',
+      leftStamp: {
+        value: 'safe',
+        icon: '✅',
+        title: '规范安全',
+        desc: '符合安全规程 · 准予放行',
+        key: 'A',
+        cls: 'safe',
+        markText: '安检通过 ✅',
+        markColor: '#34d399'
+      },
+      rightStamp: {
+        value: 'danger',
+        icon: '🚨',
+        title: '危险！立即叫停',
+        desc: '高危隐患 · 触发警报拦截',
+        key: 'D',
+        cls: 'danger',
+        markText: '危险叫停 🚨',
+        markColor: '#f87171'
+      },
+      items: [
+        {
+          id: 's01',
+          code: 'SAF-01',
+          title: '稀释浓硫酸：把水慢慢倒进浓硫酸里',
+          sub: '同学端起一大烧杯水，准备直接往装有浓硫酸的烧杯里倾倒进行稀释。',
+          answer: 'danger',
+          goldenRule: '铁律：酸入水，沿杯壁，慢慢倒，不断搅！',
+          explain: '🚨 危险叫停！浓硫酸密度比水大且遇水剧烈放热，若把水倒进浓硫酸，水浮在表面瞬间沸腾，会把强腐蚀性硫酸液滴炸飞伤人！',
+          formula: '正确做法：浓硫酸缓缓倒入水中并搅拌',
+          telemetry: 'HAZARD // ACID SPLASH',
+          caption: '高危预警：强酸遇水剧烈放热飞溅风险',
+          anim: 'safe_acid'
+        },
+        {
+          id: 's02',
+          code: 'SAF-02',
+          title: '家中炒菜油锅起火：马上倒一盆凉水灭火',
+          sub: '厨房锅里热油窜起高高火苗，有人慌忙端来一盆冷水准备往油锅里泼！',
+          answer: 'danger',
+          goldenRule: '铁律：油锅起火严禁泼水！立即盖锅盖 + 关火！',
+          explain: '🚨 危险叫停！油比水轻浮在水面，冷水沉底遇高温油瞬间汽化膨胀，会把着火的滚烫热油炸满厨房引发爆燃！应盖紧锅盖隔绝氧气并关气源！',
+          formula: '正确灭火：盖锅盖隔绝 O₂ + 关闭燃气',
+          telemetry: 'HAZARD // BOILOVER',
+          caption: '火情预警：油火遇水将产生剧烈爆燃飞溅',
+          anim: 'safe_oilfire'
+        },
+        {
+          id: 's03',
+          code: 'SAF-03',
+          title: '为了刷厕所更干净，把 84 消毒液和洁厕灵混在一起用',
+          sub: '卫生间清洁时，打算同时倒进 84 消毒液和强力酸性的洁厕灵“双倍去污”。',
+          answer: 'danger',
+          goldenRule: '铁律：84 消毒液 + 洁厕灵 = 剧毒氯气 Cl₂！',
+          explain: '🚨 危险叫停！84 消毒液（次氯酸钠）与洁厕灵（盐酸）混合会瞬间生成剧毒黄绿色氯气 Cl₂，在密闭卫生间吸入极易中毒甚至危及生命！绝对禁止混用！',
+          formula: 'NaClO + 2HCl → NaCl + H₂O + Cl₂↑(剧毒)',
+          telemetry: 'TOXIC GAS // Cl₂ ALERT',
+          caption: '毒气侦测：严禁含氯漂白剂与酸性清洁剂混用',
+          anim: 'safe_bleach'
+        },
+        {
+          id: 's04',
+          code: 'SAF-04',
+          title: '闻未知化学药品气味：用手在瓶口轻轻扇动，让少量气体飘进鼻孔',
+          sub: '实验员与试剂瓶保持安全距离，用手掌在瓶口上方轻轻向自己方向扇风辨味。',
+          answer: 'safe',
+          goldenRule: '标准动作：「招气入鼻」安全闻气味法！',
+          explain: '✅ 规范安全！这就是标准“招气入鼻”操作！千万不能把鼻子直接凑到试剂瓶口猛吸，以免吸入高浓度有毒或强烈刺激性气体。',
+          formula: '规范手势：保持距离 · 轻扇飘入',
+          telemetry: 'PROTOCOL // APPROVED',
+          caption: '操作合规：已保持安全间距并轻扇闻味',
+          anim: 'safe_waft'
+        },
+        {
+          id: 's05',
+          code: 'SAF-05',
+          title: '用燃着的酒精灯去直接引燃另一盏酒精灯',
+          sub: '桌面上没找到火柴，同学把一盏已经点着的酒精灯倾斜，凑向另一盏灯的灯芯。',
+          answer: 'danger',
+          goldenRule: '铁律：严禁「灯点灯」，必须用火柴点燃！',
+          explain: '🚨 危险叫停！倾斜燃着的酒精灯极易让液态酒精流出并在桌面瞬间燃烧引发火灾！点燃酒精灯必须使用火柴或打火机！',
+          formula: '严禁灯点灯 · 规范用火柴引燃',
+          telemetry: 'FIRE RISK // SPILL',
+          caption: '高危预警：倾斜灯壶存在酒精泄漏起火风险',
+          anim: 'safe_lamp_light'
+        },
+        {
+          id: 's06',
+          code: 'SAF-06',
+          title: '熄灭酒精灯时用灯帽盖灭，而不是用嘴吹灭',
+          sub: '实验结束，同学拿起配套灯帽垂直盖灭火焰，盖灭后轻提一下再盖紧。',
+          answer: 'safe',
+          goldenRule: '标准动作：灯帽盖灭（隔绝氧气），严禁嘴吹！',
+          explain: '✅ 规范安全！用灯帽盖灭能安全隔绝氧气熄火；若用嘴吹灭，气流可能把火焰吹进灯壶内引燃酒精蒸汽，导致灯壶爆炸！',
+          formula: '盖灭隔绝 O₂ · 严禁口吹',
+          telemetry: 'PROTOCOL // SAFE EXTINGUISH',
+          caption: '操作合规：正在使用灯帽隔绝氧气熄灭',
+          anim: 'safe_lamp_cap'
+        },
+        {
+          id: 's07',
+          code: 'SAF-07',
+          title: '面粉厂车间里有人掏出打火机点烟',
+          sub: '空气中弥漫着细密白色面粉粉尘的加工车间里，有人准备打火点烟。',
+          answer: 'danger',
+          goldenRule: '铁律：可燃粉尘遇明火会引发剧烈粉尘爆炸！',
+          explain: '🚨 危险叫停！面粉、煤粉、淀粉等细小微粒悬浮在空气中与氧气接触面积极大，一点小火苗就会引发威力惊人的粉尘爆炸！',
+          formula: '面粉粉尘 + O₂ + 明火 → 剧烈粉尘爆炸',
+          telemetry: 'EXPLOSION // DUST CLOUD',
+          caption: '防爆警报：高浓度可燃粉尘区严禁一切明火',
+          anim: 'safe_dust'
+        },
+        {
+          id: 's08',
+          code: 'SAF-08',
+          title: '发现室内燃气泄漏：先开窗通风、关阀门，不按电灯开关',
+          sub: '一进家门闻到刺鼻燃气臭味，立刻捂口鼻去关闭燃气总阀并轻开窗户，绝不碰任何电器开关。',
+          answer: 'safe',
+          goldenRule: '标准急救：关阀、开窗、零电火花、撤离报警！',
+          explain: '✅ 规范安全！完全正确的保命流程！按电灯开关、开油烟机、拔插头或在室内打手机都会产生微小电火花，极易瞬间引爆泄漏燃气！',
+          formula: '先关阀开窗 · 绝不触碰电器开关',
+          telemetry: 'GAS LEAK // SAFE ACTION',
+          caption: '应急合规：无电火花操作，空气正在通风稀释',
+          anim: 'safe_gas'
+        },
+        {
+          id: 's09',
+          code: 'SAF-09',
+          title: '给试管加热时，试管口对着自己或旁边同学方便观察',
+          sub: '用试管夹斜持盛有液体的试管加热，为了看清沸腾过程，把试管口朝向人脸方向。',
+          answer: 'danger',
+          goldenRule: '铁律：加热试管时，试管口严禁对着自己或他人！',
+          explain: '🚨 危险叫停！试管内液体受热不均可能突然暴沸喷出，高温药液飞溅会造成面部和眼睛严重烫伤或腐蚀！试管口必须朝向无人处！',
+          formula: '45° 倾斜加热 · 管口朝向无人空旷处',
+          telemetry: 'HAZARD // BOIL EJECTION',
+          caption: '高危预警：液体暴沸喷射方向存在人员！',
+          anim: 'safe_tube'
+        },
+        {
+          id: 's10',
+          code: 'SAF-10',
+          title: '实验结束后认真洗手，不在实验室里吃零食喝饮料',
+          sub: '做完化学实验，把器材清洗归位后立刻去水池用肥皂彻底洗手，绝不在实验台边喝奶茶吃零食。',
+          answer: 'safe',
+          goldenRule: '实验室基本守则：严禁饮食，实验后彻底洗手！',
+          explain: '✅ 规范安全！实验台和手部可能沾染看不见的化学试剂，在实验室吃喝极易误食中毒，实验后认真洗手是每位优秀安全官的好习惯！',
+          formula: '严禁品尝/饮食 · 实验完毕肥皂洗手',
+          telemetry: 'HYGIENE // APPROVED',
+          caption: '操作合规：个人防护与卫生流程全部达标',
+          anim: 'safe_wash'
+        }
+      ]
+    }
+  };
+
+  /* =========================================================
+     2. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+     ========================================================= */
+  class LabAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+    playClick() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(620, now);
+      osc.frequency.exponentialRampToValueAtTime(280, now + 0.045);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+    playStamp(isCorrect) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Heavy rubber stamp thud
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(175, now);
+      osc.frequency.exponentialRampToValueAtTime(48, now + 0.13);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+
+      // Filtered crisp paper slap noise
+      const bufLen = Math.floor(ctx.sampleRate * 0.06);
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.28));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1200;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.22, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      if (isCorrect) {
+        this.playFizz(0.06);
+      } else {
+        this.playAlarm(0.06);
+      }
+    }
+    playFizz(delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        const t = now + idx * 0.055;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
+    }
+    playAlarm(delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      // Short friendly lab warning klaxon (2 soft pulses)
+      [0, 0.14].forEach((offset, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 1100;
+        const t = now + offset;
+        osc.frequency.setValueAtTime(i === 0 ? 390 : 310, t);
+        osc.frequency.linearRampToValueAtTime(i === 0 ? 340 : 260, t + 0.11);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.13);
+      });
+    }
+    playCelebrate() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chord = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      chord.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx % 2 === 0 ? 'triangle' : 'sine';
+        const t = now + idx * 0.07;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.7);
+      });
+    }
+  }
+
+  const audio = new LabAudio();
+
+  /* =========================================================
+     3. VOICE READER (WEB SPEECH API)
+     ========================================================= */
+  let voiceEnabled = true;
+  function speakText(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const cleaned = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '');
+      const u = new SpeechSynthesisUtterance(cleaned);
+      u.lang = 'zh-CN';
+      u.rate = 1.06;
+      u.pitch = 1.0;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  /* =========================================================
+     4. LIVE OBSERVATION WINDOW CANVAS ENGINE (32 CUSTOM SCENES)
+     ========================================================= */
+  const canvas = document.getElementById('labCanvas');
+  const ctx2d = canvas.getContext('2d');
+  let currentAnimKey = 'ice_melt';
+  let animTime = 0;
+  let particles = [];
+
+  function resetSceneAnim(key) {
+    currentAnimKey = key;
+    animTime = 0;
+    particles = [];
+    for (let i = 0; i < 48; i++) {
+      particles.push({
+        x: Math.random(),
+        y: Math.random(),
+        vx: (Math.random() - 0.5) * 0.006,
+        vy: -0.003 - Math.random() * 0.008,
+        r: 2 + Math.random() * 6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.5 + Math.random() * 1.6
+      });
+    }
+  }
+
+  function drawLabGrid(w, h) {
+    ctx2d.save();
+    ctx2d.strokeStyle = 'rgba(56, 189, 248, 0.07)';
+    ctx2d.lineWidth = 1;
+    for (let x = 40; x < w; x += 48) {
+      ctx2d.beginPath(); ctx2d.moveTo(x, 0); ctx2d.lineTo(x, h); ctx2d.stroke();
+    }
+    for (let y = 40; y < h; y += 48) {
+      ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(w, y); ctx2d.stroke();
+    }
+    // Bench horizon
+    const benchGrad = ctx2d.createLinearGradient(0, h - 85, 0, h);
+    benchGrad.addColorStop(0, 'rgba(26, 36, 50, 0.92)');
+    benchGrad.addColorStop(1, 'rgba(11, 16, 24, 0.98)');
+    ctx2d.fillStyle = benchGrad;
+    ctx2d.fillRect(0, h - 82, w, 82);
+    ctx2d.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+    ctx2d.beginPath(); ctx2d.moveTo(0, h - 82); ctx2d.lineTo(w, h - 82); ctx2d.stroke();
+    ctx2d.restore();
+  }
+
+  function drawBeaker(cx, bottomY, bw, bh, liquidColor, liquidLevel, strokeColor = 'rgba(224,242,254,0.68)') {
+    ctx2d.save();
+    const x0 = cx - bw / 2;
+    const y0 = bottomY - bh;
+    if (liquidLevel > 0) {
+      const lh = bh * liquidLevel;
+      const ly = bottomY - lh;
+      ctx2d.fillStyle = liquidColor;
+      ctx2d.beginPath();
+      ctx2d.roundRect(x0 + 6, ly, bw - 12, lh - 5, [4, 4, 14, 14]);
+      ctx2d.fill();
+      // Meniscus highlight
+      ctx2d.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx2d.beginPath();
+      ctx2d.ellipse(cx, ly + 2, bw / 2 - 7, 5, 0, 0, Math.PI * 2);
+      ctx2d.fill();
+    }
+    // Glass outline
+    ctx2d.strokeStyle = strokeColor;
+    ctx2d.lineWidth = 4;
+    ctx2d.beginPath();
+    ctx2d.moveTo(x0 - 8, y0);
+    ctx2d.lineTo(x0, y0 + 12);
+    ctx2d.lineTo(x0, bottomY - 16);
+    ctx2d.quadraticCurveTo(x0, bottomY, x0 + 16, bottomY);
+    ctx2d.lineTo(x0 + bw - 16, bottomY);
+    ctx2d.quadraticCurveTo(x0 + bw, bottomY, x0 + bw, bottomY - 16);
+    ctx2d.lineTo(x0 + bw, y0 + 12);
+    ctx2d.lineTo(x0 + bw + 8, y0);
+    ctx2d.stroke();
+    // Tick marks
+    ctx2d.strokeStyle = 'rgba(224,242,254,0.35)';
+    ctx2d.lineWidth = 2;
+    for (let i = 1; i <= 4; i++) {
+      const ty = bottomY - (bh * 0.18 * i);
+      ctx2d.beginPath();
+      ctx2d.moveTo(x0 + bw - 26, ty);
+      ctx2d.lineTo(x0 + bw - 10, ty);
+      ctx2d.stroke();
+    }
+    ctx2d.restore();
+  }
+
+  function drawBunsenFlame(w, h, t, innerCol, outerCol, glowCol) {
+    const cx = w * 0.5;
+    const baseY = h - 82;
+    // Burner base & tube
+    ctx2d.fillStyle = '#475569';
+    ctx2d.beginPath();
+    ctx2d.roundRect(cx - 56, baseY - 18, 112, 18, 6);
+    ctx2d.fill();
+    ctx2d.fillStyle = '#64748b';
+    ctx2d.fillRect(cx - 16, baseY - 125, 32, 108);
+    ctx2d.fillStyle = '#334155';
+    ctx2d.fillRect(cx - 22, baseY - 132, 44, 12);
+
+    // Ambient glow
+    const g = ctx2d.createRadialGradient(cx, baseY - 210, 14, cx, baseY - 210, 195);
+    g.addColorStop(0, glowCol);
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx2d.fillStyle = g;
+    ctx2d.beginPath();
+    ctx2d.arc(cx, baseY - 210, 195, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    // Outer vivid flame
+    const sway = Math.sin(t * 7.5) * 9;
+    const stretch = Math.sin(t * 11) * 14;
+    ctx2d.fillStyle = outerCol;
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx - 22, baseY - 132);
+    ctx2d.bezierCurveTo(cx - 72, baseY - 205, cx - 28 + sway, baseY - 310 - stretch, cx + sway, baseY - 355 - stretch);
+    ctx2d.bezierCurveTo(cx + 34 + sway, baseY - 305 - stretch, cx + 72, baseY - 205, cx + 22, baseY - 132);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    // Inner bright core
+    ctx2d.fillStyle = innerCol;
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx - 11, baseY - 132);
+    ctx2d.bezierCurveTo(cx - 32, baseY - 185, cx - 12 + sway * 0.5, baseY - 255, cx + sway * 0.5, baseY - 282 - stretch * 0.5);
+    ctx2d.bezierCurveTo(cx + 15 + sway * 0.5, baseY - 255, cx + 32, baseY - 185, cx + 11, baseY - 132);
+    ctx2d.closePath();
+    ctx2d.fill();
+
+    // Platinum wire dipping into flame
+    ctx2d.strokeStyle = '#cbd5e1';
+    ctx2d.lineWidth = 4;
+    ctx2d.beginPath();
+    ctx2d.moveTo(cx + 210, baseY - 170);
+    ctx2d.lineTo(cx + 6, baseY - 215);
+    ctx2d.stroke();
+    ctx2d.fillStyle = '#fff';
+    ctx2d.beginPath();
+    ctx2d.arc(cx + 4, baseY - 215, 6, 0, Math.PI * 2);
+    ctx2d.fill();
+
+    // Rising sparks
+    particles.forEach((p) => {
+      const py = ((p.phase * 70 + t * 140 * p.speed) % 240);
+      const px = cx + Math.sin(t * 4 + p.phase * 4) * (18 + py * 0.16);
+      const alpha = Math.max(0, 1 - py / 240);
+      ctx2d.fillStyle = outerCol;
+      ctx2d.globalAlpha = alpha * 0.85;
+      ctx2d.beginPath();
+      ctx2d.arc(px, baseY - 150 - py, p.r * 0.65, 0, Math.PI * 2);
+      ctx2d.fill();
+    });
+    ctx2d.globalAlpha = 1;
+  }
+
+  function drawScene(w, h, t) {
+    ctx2d.clearRect(0, 0, w, h);
+    drawLabGrid(w, h);
+    const cx = w * 0.5;
+    const baseY = h - 82;
+
+    switch (currentAnimKey) {
+      /* === DEPT 1: PHYSICAL VS CHEMICAL === */
+      case 'ice_melt': {
+        // Warm sun glow
+        const sg = ctx2d.createRadialGradient(w * 0.8, 70, 12, w * 0.8, 70, 150);
+        sg.addColorStop(0, 'rgba(251, 191, 36, 0.85)');
+        sg.addColorStop(1, 'rgba(251, 191, 36, 0)');
+        ctx2d.fillStyle = sg;
+        ctx2d.beginPath(); ctx2d.arc(w * 0.8, 70, 150, 0, Math.PI * 2); ctx2d.fill();
+
+        const melt = (Math.sin(t * 1.1 - 1.2) + 1) * 0.5; // 0..1
+        // Water puddle growing
+        ctx2d.fillStyle = 'rgba(56, 189, 248, 0.58)';
+        ctx2d.beginPath();
+        ctx2d.ellipse(cx, baseY - 4, 105 + melt * 95, 16 + melt * 9, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+        // Ice cube shrinking
+        const size = 128 - melt * 44;
+        ctx2d.fillStyle = 'rgba(186, 230, 253, 0.78)';
+        ctx2d.strokeStyle = '#e0f2fe';
+        ctx2d.lineWidth = 4;
+        ctx2d.beginPath();
+        ctx2d.roundRect(cx - size / 2, baseY - size - 6, size, size, 18);
+        ctx2d.fill();
+        ctx2d.stroke();
+        // Falling water drops
+        for (let i = 0; i < 4; i++) {
+          const dy = ((t * 90 + i * 45) % 90);
+          ctx2d.fillStyle = '#7dd3fc';
+          ctx2d.beginPath();
+          ctx2d.arc(cx - 35 + i * 24, baseY - size + 30 + dy, 4.5, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+        drawBadgeText(w, 'H₂O 固 ⇄ 液', '#7dd3fc');
+        break;
+      }
+
+      case 'iron_rust': {
+        const rustAmt = (Math.sin(t * 0.9 - 1) + 1) * 0.5;
+        // Moist droplets
+        ctx2d.fillStyle = 'rgba(56, 189, 248, 0.45)';
+        particles.slice(0, 14).forEach((p, idx) => {
+          const y = (t * 60 * p.speed + idx * 35) % (baseY - 40);
+          ctx2d.beginPath(); ctx2d.arc(140 + p.x * 480, y + 20, 3.5, 0, Math.PI * 2); ctx2d.fill();
+        });
+        // Iron nail body
+        ctx2d.save();
+        ctx2d.translate(cx, baseY - 120);
+        ctx2d.rotate(-0.18);
+        ctx2d.fillStyle = '#94a3b8';
+        ctx2d.fillRect(-150, -14, 270, 28);
+        ctx2d.fillStyle = '#cbd5e1';
+        ctx2d.fillRect(-170, -34, 24, 68);
+        ctx2d.beginPath(); ctx2d.moveTo(120, -14); ctx2d.lineTo(168, 0); ctx2d.lineTo(120, 14); ctx2d.fill();
+        // Rust crust growing
+        ctx2d.fillStyle = `rgba(180, 68, 24, ${0.35 + rustAmt * 0.62})`;
+        for (let i = 0; i < 16; i++) {
+          const rx = -110 + i * 16;
+          const rr = 10 + ((i * 7) % 10) * rustAmt;
+          ctx2d.beginPath(); ctx2d.arc(rx, (i % 2 === 0 ? -9 : 9), rr, 0, Math.PI * 2); ctx2d.fill();
+        }
+        ctx2d.restore();
+        drawBadgeText(w, 'Fe → Fe₂O₃ 铁锈', '#fb923c');
+        break;
+      }
+
+      case 'balloon_pop': {
+        const cycle = (t * 0.65) % 1;
+        if (cycle < 0.72) {
+          const r = 60 + cycle * 115;
+          const jitter = cycle > 0.55 ? Math.sin(t * 50) * 5 : 0;
+          ctx2d.fillStyle = '#ef4444';
+          ctx2d.beginPath();
+          ctx2d.ellipse(cx + jitter, baseY - 170, r * 0.88, r, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.fillStyle = 'rgba(255,255,255,0.28)';
+          ctx2d.beginPath();
+          ctx2d.ellipse(cx - r * 0.28 + jitter, baseY - 170 - r * 0.3, r * 0.16, r * 0.26, -0.4, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.strokeStyle = '#cbd5e1'; ctx2d.lineWidth = 3;
+          ctx2d.beginPath(); ctx2d.moveTo(cx, baseY - 170 + r); ctx2d.lineTo(cx, baseY); ctx2d.stroke();
+        } else {
+          // Burst shockwave & rubber shards
+          const p = (cycle - 0.72) / 0.28;
+          ctx2d.strokeStyle = `rgba(251, 191, 36, ${1 - p})`;
+          ctx2d.lineWidth = 6;
+          ctx2d.beginPath(); ctx2d.arc(cx, baseY - 170, 50 + p * 170, 0, Math.PI * 2); ctx2d.stroke();
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2;
+            const d = 40 + p * 165;
+            ctx2d.fillStyle = '#f87171';
+            ctx2d.fillRect(cx + Math.cos(ang) * d - 7, baseY - 170 + Math.sin(ang) * d - 4, 14, 8);
+          }
+          ctx2d.fillStyle = '#fef3c7';
+          ctx2d.font = '900 44px sans-serif';
+          ctx2d.textAlign = 'center';
+          ctx2d.fillText('砰 POP!', cx, baseY - 155);
+        }
+        break;
+      }
+
+      case 'fireworks': {
+        const bursts = [
+          { x: w * 0.32, y: 155, col: '#fbbf24', off: 0 },
+          { x: w * 0.65, y: 130, col: '#38bdf8', off: 0.35 },
+          { x: w * 0.49, y: 215, col: '#f43f5e', off: 0.68 }
+        ];
+        bursts.forEach((b) => {
+          const p = (t * 0.6 + b.off) % 1;
+          for (let i = 0; i < 20; i++) {
+            const ang = (i / 20) * Math.PI * 2;
+            const r = p * 115;
+            const px = b.x + Math.cos(ang) * r;
+            const py = b.y + Math.sin(ang) * r + p * p * 35;
+            ctx2d.fillStyle = b.col;
+            ctx2d.globalAlpha = Math.max(0, 1 - p);
+            ctx2d.beginPath(); ctx2d.arc(px, py, 4.5 * (1 - p * 0.4), 0, Math.PI * 2); ctx2d.fill();
+          }
+        });
+        ctx2d.globalAlpha = 1;
+        break;
+      }
+
+      case 'wine_ferment': {
+        drawBeaker(cx, baseY, 170, 225, 'rgba(136, 19, 55, 0.85)', 0.72);
+        // Grapes floating & CO2 bubbles rising
+        for (let i = 0; i < 6; i++) {
+          ctx2d.fillStyle = '#a855f7';
+          ctx2d.beginPath();
+          ctx2d.arc(cx - 42 + i * 17, baseY - 145 + Math.sin(t * 2 + i) * 5, 11, 0, Math.PI * 2);
+          ctx2d.fill();
+        }
+        particles.slice(0, 22).forEach((p, i) => {
+          const dy = ((t * 85 * p.speed + i * 25) % 150);
+          ctx2d.fillStyle = 'rgba(255, 228, 230, 0.75)';
+          ctx2d.beginPath(); ctx2d.arc(cx - 58 + p.x * 116, baseY - 20 - dy, 3.5, 0, Math.PI * 2); ctx2d.fill();
+        });
+        drawBadgeText(w, '糖 → 酒精 + CO₂↑', '#f472b6');
+        break;
+      }
+
+      case 'glass_break': {
+        const p = Math.min(1, ((t * 0.7) % 1.4));
+        const shards = [
+          [-90, -18, 42, 22, -0.35], [-38, -28, 38, 28, 0.25], [16, -24, 48, 24, -0.15],
+          [72, -16, 40, 20, 0.42], [-60, -48, 26, 20, 0.6], [38, -50, 28, 18, -0.5]
+        ];
+        shards.forEach(([dx, dy, sw, sh, rot]) => {
+          ctx2d.save();
+          ctx2d.translate(cx + dx * (0.4 + p * 0.8), baseY + dy * (1 - p * 0.25));
+          ctx2d.rotate(rot * (0.5 + p));
+          ctx2d.fillStyle = 'rgba(186, 230, 253, 0.52)';
+          ctx2d.strokeStyle = '#e0f2fe';
+          ctx2d.lineWidth = 2.5;
+          ctx2d.beginPath();
+          ctx2d.moveTo(-sw / 2, sh / 2); ctx2d.lineTo(0, -sh / 2); ctx2d.lineTo(sw / 2, sh / 2);
+          ctx2d.closePath(); ctx2d.fill(); ctx2d.stroke();
+          ctx2d.restore();
+        });
+        drawBadgeText(w, '仅形状破碎 · 仍是玻璃', '#7dd3fc');
+        break;
+      }
+
+      case 'bread_mold': {
+        const grow = (Math.sin(t * 0.9 - 1) + 1) * 0.5;
+        // Bread slice
+        ctx2d.fillStyle = '#d97706';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 115, baseY - 215, 230, 195, [65, 65, 22, 22]); ctx2d.fill();
+        ctx2d.fillStyle = '#fde68a';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 98, baseY - 198, 196, 162, [52, 52, 16, 16]); ctx2d.fill();
+        // Green mold colonies
+        const spots = [[-36, -130, 32], [28, -110, 38], [-12, -74, 28], [48, -152, 22]];
+        spots.forEach(([sx, sy, sr]) => {
+          ctx2d.fillStyle = 'rgba(21, 128, 61, 0.85)';
+          ctx2d.beginPath(); ctx2d.arc(cx + sx, baseY + sy, sr * (0.45 + grow * 0.65), 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.fillStyle = 'rgba(74, 222, 128, 0.55)';
+          ctx2d.beginPath(); ctx2d.arc(cx + sx - 4, baseY + sy - 4, sr * (0.25 + grow * 0.4), 0, Math.PI * 2); ctx2d.fill();
+        });
+        break;
+      }
+
+      case 'dry_ice': {
+        // White dry ice blocks
+        ctx2d.fillStyle = '#e2e8f0';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 85, baseY - 58, 72, 52, 10); ctx2d.fill();
+        ctx2d.beginPath(); ctx2d.roundRect(cx + 8, baseY - 48, 76, 44, 10); ctx2d.fill();
+        // Billowing white stage fog
+        particles.forEach((p, idx) => {
+          const prog = (t * 0.38 * p.speed + idx * 0.09) % 1;
+          const px = cx + (p.x - 0.5) * (120 + prog * 360);
+          const py = baseY - 35 - prog * 185;
+          ctx2d.fillStyle = `rgba(226, 232, 240, ${(1 - prog) * 0.34})`;
+          ctx2d.beginPath(); ctx2d.arc(px, py, 18 + prog * 36, 0, Math.PI * 2); ctx2d.fill();
+        });
+        drawBadgeText(w, 'CO₂ 固 → 气 (升华)', '#cbd5e1');
+        break;
+      }
+
+      case 'photosynthesis': {
+        // Sun rays
+        ctx2d.fillStyle = '#fbbf24';
+        ctx2d.beginPath(); ctx2d.arc(w * 0.82, 74, 34, 0, Math.PI * 2); ctx2d.fill();
+        // Leaf
+        ctx2d.fillStyle = '#16a34a';
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx - 120, baseY - 40);
+        ctx2d.quadraticCurveTo(cx - 20, baseY - 250, cx + 135, baseY - 185);
+        ctx2d.quadraticCurveTo(cx + 55, baseY - 10, cx - 120, baseY - 40);
+        ctx2d.fill();
+        ctx2d.strokeStyle = '#86efac'; ctx2d.lineWidth = 4;
+        ctx2d.beginPath(); ctx2d.moveTo(cx - 120, baseY - 40); ctx2d.lineTo(cx + 95, baseY - 165); ctx2d.stroke();
+        // Rising O2 bubbles
+        particles.slice(0, 16).forEach((p, idx) => {
+          const dy = (t * 65 * p.speed + idx * 24) % 175;
+          ctx2d.strokeStyle = '#67e8f9'; ctx2d.lineWidth = 2.5;
+          ctx2d.beginPath(); ctx2d.arc(cx - 50 + p.x * 160, baseY - 105 - dy, 7, 0, Math.PI * 2); ctx2d.stroke();
+        });
+        drawBadgeText(w, 'CO₂ + H₂O → 葡萄糖 + O₂↑', '#4ade80');
+        break;
+      }
+
+      case 'salt_dissolve': {
+        drawBeaker(cx, baseY, 185, 220, 'rgba(56, 189, 248, 0.35)', 0.72);
+        // Stirring rod
+        const sx = Math.sin(t * 4) * 32;
+        ctx2d.strokeStyle = '#e2e8f0'; ctx2d.lineWidth = 7; ctx2d.lineCap = 'round';
+        ctx2d.beginPath(); ctx2d.moveTo(cx + sx * 0.4, baseY - 275); ctx2d.lineTo(cx - sx, baseY - 24); ctx2d.stroke();
+        // Dissolving white crystals
+        particles.slice(0, 26).forEach((p, idx) => {
+          const ang = t * 3.5 + idx;
+          const rad = 18 + (idx % 5) * 14;
+          const alpha = 0.25 + 0.55 * ((Math.sin(t * 2 + idx) + 1) * 0.5);
+          ctx2d.fillStyle = `rgba(255,255,255,${alpha})`;
+          ctx2d.fillRect(cx + Math.cos(ang) * rad, baseY - 45 - (idx % 6) * 18, 6, 6);
+        });
+        drawBadgeText(w, '食盐均匀分散 · 蒸发可还原', '#bae6fd');
+        break;
+      }
+
+      case 'candle_burn': {
+        // Candle body
+        ctx2d.fillStyle = '#fef3c7';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 38, baseY - 175, 76, 175, 10); ctx2d.fill();
+        ctx2d.strokeStyle = '#334155'; ctx2d.lineWidth = 4;
+        ctx2d.beginPath(); ctx2d.moveTo(cx, baseY - 175); ctx2d.lineTo(cx, baseY - 196); ctx2d.stroke();
+        // Warm glow
+        const cg = ctx2d.createRadialGradient(cx, baseY - 235, 8, cx, baseY - 235, 140);
+        cg.addColorStop(0, 'rgba(251, 191, 36, 0.7)'); cg.addColorStop(1, 'rgba(251,191,36,0)');
+        ctx2d.fillStyle = cg; ctx2d.beginPath(); ctx2d.arc(cx, baseY - 235, 140, 0, Math.PI * 2); ctx2d.fill();
+        // Flame
+        const sw = Math.sin(t * 8) * 6;
+        ctx2d.fillStyle = '#f97316';
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx, baseY - 295);
+        ctx2d.bezierCurveTo(cx + 34, baseY - 230, cx + 22, baseY - 192, cx, baseY - 192);
+        ctx2d.bezierCurveTo(cx - 22, baseY - 192, cx - 34, baseY - 230, cx + sw, baseY - 295);
+        ctx2d.fill();
+        ctx2d.fillStyle = '#fef08a';
+        ctx2d.beginPath(); ctx2d.ellipse(cx + sw * 0.3, baseY - 224, 11, 28, 0, 0, Math.PI * 2); ctx2d.fill();
+        drawBadgeText(w, '燃烧生成 CO₂ + H₂O', '#fdba74');
+        break;
+      }
+
+      case 'paper_cut': {
+        // Red paper snowflake
+        ctx2d.save();
+        ctx2d.translate(cx, baseY - 155);
+        ctx2d.rotate(Math.sin(t * 1.2) * 0.12);
+        ctx2d.fillStyle = '#dc2626';
+        ctx2d.beginPath(); ctx2d.roundRect(-86, -86, 172, 172, 14); ctx2d.fill();
+        ctx2d.fillStyle = '#0c131d';
+        for (let i = 0; i < 8; i++) {
+          ctx2d.save();
+          ctx2d.rotate((i * Math.PI) / 4);
+          ctx2d.beginPath(); ctx2d.moveTo(0, -18); ctx2d.lineTo(14, -52); ctx2d.lineTo(0, -72); ctx2d.lineTo(-14, -52); ctx2d.closePath();
+          ctx2d.fill();
+          ctx2d.restore();
+        }
+        ctx2d.restore();
+        drawBadgeText(w, '形状变窗花 · 材质仍为纸', '#fca5a5');
+        break;
+      }
+
+      /* === DEPT 2: 10 LIVE PHENOMENA === */
+      case 'flame_sodium':
+        drawBunsenFlame(w, h, t, '#fef9c3', '#facc15', 'rgba(250, 204, 21, 0.55)');
+        break;
+
+      case 'flame_copper':
+        drawBunsenFlame(w, h, t, '#d1fae5', '#10b981', 'rgba(16, 185, 129, 0.58)');
+        break;
+
+      case 'limewater': {
+        const cloud = (Math.sin(t * 1.1 - 1.2) + 1) * 0.5;
+        const r = Math.round(180 + cloud * 72);
+        const g = Math.round(225 + cloud * 28);
+        const b = Math.round(250 + cloud * 5);
+        const a = 0.22 + cloud * 0.72;
+        drawBeaker(cx, baseY, 190, 230, `rgba(${r},${g},${b},${a})`, 0.72);
+        // Delivery tube blowing gas
+        ctx2d.strokeStyle = '#cbd5e1'; ctx2d.lineWidth = 8;
+        ctx2d.beginPath(); ctx2d.moveTo(cx - 170, 82); ctx2d.lineTo(cx - 12, 82); ctx2d.lineTo(cx - 12, baseY - 30); ctx2d.stroke();
+        // Bubbles & milky swirl
+        particles.slice(0, 24).forEach((p, idx) => {
+          const dy = (t * 95 * p.speed + idx * 18) % 140;
+          ctx2d.fillStyle = 'rgba(255,255,255,0.85)';
+          ctx2d.beginPath(); ctx2d.arc(cx - 12 + (p.x - 0.5) * 90, baseY - 28 - dy, 4 + cloud * 3, 0, Math.PI * 2); ctx2d.fill();
+        });
+        drawBadgeText(w, '澄清 → 乳白浑浊', '#f8fafc');
+        break;
+      }
+
+      case 'oxygen_reignite': {
+        // Gas jar
+        drawBeaker(cx, baseY, 165, 250, 'rgba(56, 189, 248, 0.08)', 0.92);
+        const cycle = (t * 0.55) % 1;
+        const depth = Math.min(1, cycle * 2.2);
+        const tipY = 75 + depth * 185;
+        // Wooden splint
+        ctx2d.strokeStyle = '#d97706'; ctx2d.lineWidth = 9; ctx2d.lineCap = 'round';
+        ctx2d.beginPath(); ctx2d.moveTo(cx, 18); ctx2d.lineTo(cx, tipY); ctx2d.stroke();
+        if (cycle < 0.35) {
+          // Glowing ember only
+          ctx2d.fillStyle = '#ef4444';
+          ctx2d.beginPath(); ctx2d.arc(cx, tipY, 8 + Math.sin(t * 16) * 2, 0, Math.PI * 2); ctx2d.fill();
+        } else {
+          // Roaring reignited flame!
+          const fg = ctx2d.createRadialGradient(cx, tipY, 10, cx, tipY, 110);
+          fg.addColorStop(0, 'rgba(251, 191, 36, 0.85)'); fg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+          ctx2d.fillStyle = fg; ctx2d.beginPath(); ctx2d.arc(cx, tipY, 110, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.fillStyle = '#f97316';
+          ctx2d.beginPath();
+          ctx2d.moveTo(cx, tipY - 92);
+          ctx2d.bezierCurveTo(cx + 50, tipY - 30, cx + 32, tipY + 18, cx, tipY + 14);
+          ctx2d.bezierCurveTo(cx - 32, tipY + 18, cx - 50, tipY - 30, cx, tipY - 92);
+          ctx2d.fill();
+          ctx2d.fillStyle = '#fef9c3';
+          ctx2d.beginPath(); ctx2d.ellipse(cx, tipY - 22, 16, 36, 0, 0, Math.PI * 2); ctx2d.fill();
+        }
+        break;
+      }
+
+      case 'hydrogen_pop': {
+        // Inverted test tube
+        ctx2d.save();
+        ctx2d.translate(cx - 25, baseY - 195);
+        ctx2d.rotate(-0.22);
+        ctx2d.strokeStyle = 'rgba(224,242,254,0.75)'; ctx2d.lineWidth = 4;
+        ctx2d.fillStyle = 'rgba(96, 165, 250, 0.14)';
+        ctx2d.beginPath(); ctx2d.roundRect(-26, -110, 52, 195, [26, 26, 4, 4]); ctx2d.fill(); ctx2d.stroke();
+        ctx2d.restore();
+
+        // Ignition flash & sound rings
+        const pulse = (t * 0.9) % 1;
+        const fx = cx - 4, fy = baseY - 105;
+        const g = ctx2d.createRadialGradient(fx, fy, 4, fx, fy, 45 + pulse * 95);
+        g.addColorStop(0, `rgba(147, 197, 253, ${0.95 - pulse * 0.8})`);
+        g.addColorStop(1, 'rgba(59, 130, 246, 0)');
+        ctx2d.fillStyle = g;
+        ctx2d.beginPath(); ctx2d.arc(fx, fy, 45 + pulse * 95, 0, Math.PI * 2); ctx2d.fill();
+
+        for (let i = 0; i < 3; i++) {
+          const rp = (pulse + i * 0.25) % 1;
+          ctx2d.strokeStyle = `rgba(125, 211, 252, ${1 - rp})`;
+          ctx2d.lineWidth = 3;
+          ctx2d.beginPath(); ctx2d.arc(fx, fy, 26 + rp * 135, 0, Math.PI * 2); ctx2d.stroke();
+        }
+        ctx2d.fillStyle = '#bae6fd';
+        ctx2d.font = '900 32px monospace';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('POP! 爆鸣', cx + 110, baseY - 180);
+        break;
+      }
+
+      case 'iron_cuso4': {
+        const prog = (Math.sin(t * 0.85 - 1.2) + 1) * 0.5;
+        // Blue -> pale green liquid transition
+        const r = Math.round(14 + prog * 70);
+        const g = Math.round(135 + prog * 82);
+        const b = Math.round(235 - prog * 95);
+        drawBeaker(cx, baseY, 195, 230, `rgba(${r},${g},${b},0.72)`, 0.74);
+        // Iron nail dipping diagonally
+        ctx2d.save();
+        ctx2d.translate(cx, baseY - 125);
+        ctx2d.rotate(0.32);
+        ctx2d.fillStyle = '#94a3b8';
+        ctx2d.fillRect(-10, -110, 20, 215);
+        // Reddish copper coating on submerged half
+        ctx2d.fillStyle = `rgba(217, 70, 32, ${0.2 + prog * 0.8})`;
+        ctx2d.fillRect(-13, -8, 26, 118);
+        ctx2d.restore();
+        drawBadgeText(w, '蓝液 → 浅绿 · 铁钉镀紫红', '#6ee7b7');
+        break;
+      }
+
+      case 'baking_soda_vinegar': {
+        // Conical flask
+        ctx2d.strokeStyle = 'rgba(224,242,254,0.75)'; ctx2d.lineWidth = 4;
+        ctx2d.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx - 28, baseY - 220);
+        ctx2d.lineTo(cx - 28, baseY - 155);
+        ctx2d.lineTo(cx - 102, baseY - 16);
+        ctx2d.quadraticCurveTo(cx - 108, baseY, cx - 88, baseY);
+        ctx2d.lineTo(cx + 88, baseY);
+        ctx2d.quadraticCurveTo(cx + 108, baseY, cx + 102, baseY - 16);
+        ctx2d.lineTo(cx + 28, baseY - 155);
+        ctx2d.lineTo(cx + 28, baseY - 220);
+        ctx2d.closePath();
+        ctx2d.fill(); ctx2d.stroke();
+
+        // Erupting foam volcano!
+        particles.forEach((p, idx) => {
+          const prog = (t * 0.85 * p.speed + idx * 0.06) % 1;
+          const spread = prog < 0.45 ? 18 : 18 + (prog - 0.45) * 190;
+          const px = cx + (p.x - 0.5) * spread * 2;
+          const py = baseY - 40 - prog * 280 + (prog > 0.7 ? (prog - 0.7) * 140 : 0);
+          ctx2d.fillStyle = `rgba(248, 250, 252, ${0.92 - prog * 0.45})`;
+          ctx2d.beginPath(); ctx2d.arc(px, py, 7 + p.r * 1.4, 0, Math.PI * 2); ctx2d.fill();
+        });
+        drawBadgeText(w, '剧烈泡沫喷涌 · 大量 CO₂↑', '#f8fafc');
+        break;
+      }
+
+      case 'starch_iodine': {
+        // White starch dish / potato slice
+        ctx2d.fillStyle = '#fef9c3';
+        ctx2d.strokeStyle = '#fde047'; ctx2d.lineWidth = 5;
+        ctx2d.beginPath(); ctx2d.ellipse(cx, baseY - 46, 138, 42, 0, 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
+        // Dropper above
+        ctx2d.fillStyle = '#334155';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 14, 34, 28, 42, 10); ctx2d.fill();
+        ctx2d.fillStyle = 'rgba(224,242,254,0.75)';
+        ctx2d.beginPath(); ctx2d.moveTo(cx - 9, 76); ctx2d.lineTo(cx + 9, 76); ctx2d.lineTo(cx + 3, 148); ctx2d.lineTo(cx - 3, 148); ctx2d.closePath(); ctx2d.fill();
+        // Amber iodine drop falling
+        const dropP = (t * 0.85) % 1;
+        if (dropP < 0.45) {
+          const dy = 152 + (dropP / 0.45) * (baseY - 200);
+          ctx2d.fillStyle = '#b45309';
+          ctx2d.beginPath(); ctx2d.arc(cx, dy, 8, 0, Math.PI * 2); ctx2d.fill();
+        }
+        // Deep royal blue bloom
+        const bloom = 26 + ((Math.sin(t * 1.5 - 1) + 1) * 0.5) * 68;
+        const bg = ctx2d.createRadialGradient(cx, baseY - 46, 5, cx, baseY - 46, bloom);
+        bg.addColorStop(0, 'rgba(30, 27, 135, 0.96)');
+        bg.addColorStop(0.7, 'rgba(37, 99, 235, 0.85)');
+        bg.addColorStop(1, 'rgba(37, 99, 235, 0)');
+        ctx2d.fillStyle = bg;
+        ctx2d.beginPath(); ctx2d.ellipse(cx, baseY - 46, bloom * 1.25, bloom * 0.42, 0, 0, Math.PI * 2); ctx2d.fill();
+        drawBadgeText(w, '棕黄碘液 → 瞬间深蓝', '#93c5fd');
+        break;
+      }
+
+      case 'acid_rain': {
+        // Marble block
+        ctx2d.fillStyle = '#e2e8f0';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 135, baseY - 96, 270, 96, 12); ctx2d.fill();
+        // Acid rain drops
+        ctx2d.strokeStyle = '#a3e635'; ctx2d.lineWidth = 3;
+        particles.slice(0, 18).forEach((p, idx) => {
+          const ry = (t * 210 * p.speed + idx * 30) % (baseY - 105);
+          const rx = cx - 125 + p.x * 250;
+          ctx2d.beginPath(); ctx2d.moveTo(rx, ry); ctx2d.lineTo(rx - 4, ry + 18); ctx2d.stroke();
+        });
+        // Sizzling bubbles on surface
+        particles.slice(18, 36).forEach((p, idx) => {
+          const by = (t * 60 * p.speed + idx * 14) % 58;
+          ctx2d.strokeStyle = 'rgba(255,255,255,0.8)'; ctx2d.lineWidth = 2;
+          ctx2d.beginPath(); ctx2d.arc(cx - 115 + p.x * 230, baseY - 96 - by, 3.5 + (idx % 3), 0, Math.PI * 2); ctx2d.stroke();
+        });
+        drawBadgeText(w, '大理石遇酸 · 嘶嘶冒气泡', '#bef264');
+        break;
+      }
+
+      case 'phenolphthalein': {
+        const pink = (Math.sin(t * 1.0 - 1.2) + 1) * 0.5;
+        drawBeaker(cx, baseY, 195, 225, `rgba(236, 72, 153, ${0.12 + pink * 0.78})`, 0.72);
+        // Dropper
+        ctx2d.fillStyle = '#475569';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 12, 26, 24, 34, 8); ctx2d.fill();
+        ctx2d.fillStyle = '#e0f2fe';
+        ctx2d.fillRect(cx - 4, 60, 8, 56);
+        const dp = (t * 1.1) % 1;
+        ctx2d.fillStyle = '#f8fafc';
+        ctx2d.beginPath(); ctx2d.arc(cx, 122 + dp * 90, 6, 0, Math.PI * 2); ctx2d.fill();
+        // Magenta swirl plumes
+        const pg = ctx2d.createRadialGradient(cx, baseY - 95, 10, cx, baseY - 95, 35 + pink * 65);
+        pg.addColorStop(0, 'rgba(244, 63, 94, 0.92)');
+        pg.addColorStop(1, 'rgba(236, 72, 153, 0)');
+        ctx2d.fillStyle = pg;
+        ctx2d.beginPath(); ctx2d.arc(cx, baseY - 95, 35 + pink * 65, 0, Math.PI * 2); ctx2d.fill();
+        drawBadgeText(w, '无色液体 → 秒变玫红', '#f9a8d4');
+        break;
+      }
+
+      /* === DEPT 3: 10 SAFETY SCENARIOS === */
+      case 'safe_acid': {
+        drawBeaker(cx, baseY, 170, 185, 'rgba(250, 204, 21, 0.45)', 0.55);
+        // Water pouring recklessly from top -> splash warning
+        ctx2d.strokeStyle = '#38bdf8'; ctx2d.lineWidth = 10;
+        ctx2d.beginPath(); ctx2d.moveTo(cx + 85, 72); ctx2d.quadraticCurveTo(cx + 12, 90, cx, baseY - 102); ctx2d.stroke();
+        // Violent boiling splashes
+        particles.slice(0, 22).forEach((p, idx) => {
+          const sp = (t * 1.6 * p.speed + idx * 0.12) % 1;
+          const ang = -Math.PI * (0.18 + p.x * 0.64);
+          const dist = sp * 145;
+          ctx2d.fillStyle = '#fb923c';
+          ctx2d.beginPath(); ctx2d.arc(cx + Math.cos(ang) * dist, baseY - 102 + Math.sin(ang) * dist + sp * sp * 75, 5, 0, Math.PI * 2); ctx2d.fill();
+        });
+        drawBadgeText(w, '水倒浓硫酸 · 沸腾飞溅！', '#fbbf24');
+        break;
+      }
+
+      case 'safe_oilfire': {
+        // Frying pan
+        ctx2d.fillStyle = '#334155';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 115, baseY - 52, 230, 52, [6, 6, 26, 26]); ctx2d.fill();
+        ctx2d.fillRect(cx + 110, baseY - 44, 95, 16);
+        // Huge fire plume + water splash
+        const flare = Math.sin(t * 10) * 18;
+        ctx2d.fillStyle = '#ef4444';
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx - 85, baseY - 52);
+        ctx2d.bezierCurveTo(cx - 125, baseY - 190, cx - 20, baseY - 295 - flare, cx, baseY - 320 - flare);
+        ctx2d.bezierCurveTo(cx + 30, baseY - 290 - flare, cx + 125, baseY - 185, cx + 85, baseY - 52);
+        ctx2d.fill();
+        ctx2d.fillStyle = '#fde047';
+        ctx2d.beginPath(); ctx2d.ellipse(cx, baseY - 125, 42, 72, 0, 0, Math.PI * 2); ctx2d.fill();
+        drawBadgeText(w, '油锅起火 + 泼水？', '#fca5a5');
+        break;
+      }
+
+      case 'safe_bleach': {
+        // Two bottles + toxic yellow-green Cl2 cloud
+        ctx2d.fillStyle = '#f8fafc'; ctx2d.beginPath(); ctx2d.roundRect(cx - 135, baseY - 155, 76, 155, 12); ctx2d.fill();
+        ctx2d.fillStyle = '#0284c7'; ctx2d.fillRect(cx - 125, baseY - 100, 56, 46);
+        ctx2d.fillStyle = '#fff'; ctx2d.font = '900 22px sans-serif'; ctx2d.textAlign = 'center'; ctx2d.fillText('84', cx - 97, baseY - 69);
+
+        ctx2d.fillStyle = '#1d4ed8'; ctx2d.beginPath(); ctx2d.roundRect(cx + 59, baseY - 155, 76, 155, 12); ctx2d.fill();
+        ctx2d.fillStyle = '#fef08a'; ctx2d.font = '800 18px sans-serif'; ctx2d.fillText('洁厕灵', cx + 97, baseY - 72);
+
+        // Rising toxic yellow-green gas
+        particles.forEach((p, idx) => {
+          const prog = (t * 0.45 * p.speed + idx * 0.08) % 1;
+          ctx2d.fillStyle = `rgba(163, 230, 53, ${(1 - prog) * 0.42})`;
+          ctx2d.beginPath(); ctx2d.arc(cx + (p.x - 0.5) * 190, baseY - 90 - prog * 210, 18 + prog * 30, 0, Math.PI * 2); ctx2d.fill();
+        });
+        drawBadgeText(w, '黄绿色剧毒氯气 Cl₂↑', '#bef264');
+        break;
+      }
+
+      case 'safe_waft': {
+        // Reagent bottle
+        drawBeaker(cx - 40, baseY, 115, 175, 'rgba(34, 211, 238, 0.35)', 0.58);
+        // Gentle air waves wafting toward right
+        ctx2d.strokeStyle = '#67e8f9'; ctx2d.lineWidth = 4;
+        for (let i = 0; i < 3; i++) {
+          const off = (t * 55 + i * 35) % 110;
+          ctx2d.globalAlpha = 1 - off / 110;
+          ctx2d.beginPath();
+          ctx2d.arc(cx - 35 + off, baseY - 195 - off * 0.25, 22, -0.8, 0.8);
+          ctx2d.stroke();
+        }
+        ctx2d.globalAlpha = 1;
+        // Waving hand indicator
+        const wave = Math.sin(t * 6) * 16;
+        ctx2d.font = '68px sans-serif';
+        ctx2d.textAlign = 'center';
+        ctx2d.fillText('👋', cx + 52 + wave, baseY - 185);
+        drawBadgeText(w, '招气入鼻 · 轻扇闻味', '#6ee7b7');
+        break;
+      }
+
+      case 'safe_lamp_light': {
+        // Upright lamp right
+        drawAlcoholLamp(cx + 78, baseY, 0, false, t);
+        // Tilted lit lamp left pouring flame
+        drawAlcoholLamp(cx - 65, baseY - 62, 0.65, true, t);
+        drawBadgeText(w, '倾斜「灯点灯」操作', '#fbbf24');
+        break;
+      }
+
+      case 'safe_lamp_cap': {
+        drawAlcoholLamp(cx, baseY, 0, false, t);
+        // Lamp cap lowering smoothly onto wick
+        const drop = (Math.sin(t * 1.6) + 1) * 0.5;
+        const capY = baseY - 225 + drop * 62;
+        ctx2d.fillStyle = '#94a3b8';
+        ctx2d.strokeStyle = '#e2e8f0'; ctx2d.lineWidth = 3;
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 24, capY, 48, 42, [18, 18, 4, 4]); ctx2d.fill(); ctx2d.stroke();
+        drawBadgeText(w, '灯帽垂直盖灭酒精灯', '#6ee7b7');
+        break;
+      }
+
+      case 'safe_dust': {
+        // Suspended flour dust cloud
+        particles.forEach((p, idx) => {
+          const px = 80 + ((p.x * 600 + Math.sin(t + idx) * 28) % 600);
+          const py = 70 + ((p.y * 260 + Math.cos(t * 0.8 + idx) * 20) % 260);
+          ctx2d.fillStyle = 'rgba(241, 245, 249, 0.45)';
+          ctx2d.beginPath(); ctx2d.arc(px, py, 5 + p.r * 1.1, 0, Math.PI * 2); ctx2d.fill();
+        });
+        // Lighter spark in center
+        const sparkR = 26 + Math.abs(Math.sin(t * 7)) * 42;
+        const sg = ctx2d.createRadialGradient(cx, baseY - 125, 4, cx, baseY - 125, sparkR * 2);
+        sg.addColorStop(0, 'rgba(251, 146, 60, 0.95)'); sg.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx2d.fillStyle = sg; ctx2d.beginPath(); ctx2d.arc(cx, baseY - 125, sparkR * 2, 0, Math.PI * 2); ctx2d.fill();
+        ctx2d.font = '56px sans-serif'; ctx2d.textAlign = 'center'; ctx2d.fillText('🔥', cx, baseY - 108);
+        drawBadgeText(w, '面粉粉尘云 + 明火', '#fca5a5');
+        break;
+      }
+
+      case 'safe_gas': {
+        // Open window letting fresh breeze in
+        ctx2d.strokeStyle = '#38bdf8'; ctx2d.lineWidth = 5;
+        ctx2d.fillStyle = 'rgba(14, 165, 233, 0.14)';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 125, 70, 250, 175, 10); ctx2d.fill(); ctx2d.stroke();
+        ctx2d.beginPath(); ctx2d.moveTo(cx, 70); ctx2d.lineTo(cx, 245); ctx2d.stroke();
+        // Wind streaks
+        ctx2d.strokeStyle = '#6ee7b7'; ctx2d.lineWidth = 4;
+        for (let i = 0; i < 4; i++) {
+          const wx = ((t * 140 + i * 75) % 240) - 120;
+          ctx2d.beginPath(); ctx2d.moveTo(cx + wx - 35, 115 + i * 32); ctx2d.lineTo(cx + wx + 35, 115 + i * 32); ctx2d.stroke();
+        }
+        drawBadgeText(w, '开窗通风 · 关阀 · 不碰开关', '#6ee7b7');
+        break;
+      }
+
+      case 'safe_tube': {
+        // Tilted test tube boiling violently toward right
+        ctx2d.save();
+        ctx2d.translate(cx - 55, baseY - 125);
+        ctx2d.rotate(0.72);
+        ctx2d.strokeStyle = '#e0f2fe'; ctx2d.lineWidth = 4;
+        ctx2d.fillStyle = 'rgba(249, 115, 22, 0.55)';
+        ctx2d.beginPath(); ctx2d.roundRect(-20, -10, 40, 105, [0, 0, 20, 20]); ctx2d.fill();
+        ctx2d.beginPath(); ctx2d.roundRect(-20, -95, 40, 190, [4, 4, 20, 20]); ctx2d.stroke();
+        ctx2d.restore();
+        // Boiling spray shooting out toward person icon
+        particles.slice(0, 16).forEach((p, idx) => {
+          const sp = (t * 1.5 * p.speed + idx * 0.1) % 1;
+          ctx2d.fillStyle = '#fb923c';
+          ctx2d.beginPath(); ctx2d.arc(cx + 12 + sp * 155, baseY - 185 - sp * 55 + sp * sp * 35, 5, 0, Math.PI * 2); ctx2d.fill();
+        });
+        ctx2d.font = '56px sans-serif'; ctx2d.textAlign = 'center'; ctx2d.fillText('😨', cx + 195, baseY - 185);
+        drawBadgeText(w, '试管口对着人加热！', '#fca5a5');
+        break;
+      }
+
+      case 'safe_wash': {
+        // Clean faucet + bubbly soap wash
+        ctx2d.fillStyle = '#94a3b8';
+        ctx2d.beginPath(); ctx2d.roundRect(cx - 18, 48, 36, 56, 8); ctx2d.fill();
+        ctx2d.fillStyle = 'rgba(56, 189, 248, 0.65)';
+        ctx2d.fillRect(cx - 9, 104, 18, 120);
+        // Sparkling soap bubbles
+        particles.slice(0, 22).forEach((p, idx) => {
+          const ang = t * 1.8 + idx;
+          const bx = cx + Math.cos(ang) * (35 + p.x * 85);
+          const by = baseY - 115 + Math.sin(ang * 1.3) * 45;
+          ctx2d.strokeStyle = '#a5f3fc'; ctx2d.lineWidth = 2.5;
+          ctx2d.fillStyle = 'rgba(186, 230, 253, 0.25)';
+          ctx2d.beginPath(); ctx2d.arc(bx, by, 7 + p.r * 1.2, 0, Math.PI * 2); ctx2d.fill(); ctx2d.stroke();
+        });
+        ctx2d.font = '68px sans-serif'; ctx2d.textAlign = 'center'; ctx2d.fillText('🧼', cx, baseY - 82);
+        drawBadgeText(w, '实验后肥皂洗手 · 严禁饮食', '#6ee7b7');
+        break;
+      }
+    }
+  }
+
+  function drawAlcoholLamp(x, y, rot, lit, t) {
+    ctx2d.save();
+    ctx2d.translate(x, y);
+    ctx2d.rotate(rot);
+    // Glass body
+    ctx2d.fillStyle = 'rgba(56, 189, 248, 0.28)';
+    ctx2d.strokeStyle = '#e0f2fe'; ctx2d.lineWidth = 4;
+    ctx2d.beginPath(); ctx2d.roundRect(-48, -110, 96, 110, [24, 24, 14, 14]); ctx2d.fill(); ctx2d.stroke();
+    ctx2d.fillStyle = '#cbd5e1';
+    ctx2d.fillRect(-16, -130, 32, 22);
+    if (lit) {
+      const sw = Math.sin(t * 9) * 5;
+      ctx2d.fillStyle = '#f97316';
+      ctx2d.beginPath();
+      ctx2d.moveTo(0, -196);
+      ctx2d.bezierCurveTo(26, -155, 16, -130, 0, -130);
+      ctx2d.bezierCurveTo(-16, -130, -26, -155, sw, -196);
+      ctx2d.fill();
+    }
+    ctx2d.restore();
+  }
+
+  function drawBadgeText(w, text, color) {
+    ctx2d.save();
+    ctx2d.font = '800 20px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    const tw = ctx2d.measureText(text).width;
+    const bx = w / 2 - tw / 2 - 18;
+    const by = 22;
+    ctx2d.fillStyle = 'rgba(11, 15, 20, 0.78)';
+    ctx2d.strokeStyle = color;
+    ctx2d.lineWidth = 2;
+    ctx2d.beginPath();
+    ctx2d.roundRect(bx, by, tw + 36, 38, 19);
+    ctx2d.fill();
+    ctx2d.stroke();
+    ctx2d.fillStyle = color;
+    ctx2d.textAlign = 'center';
+    ctx2d.textBaseline = 'middle';
+    ctx2d.fillText(text, w / 2, by + 19);
+    ctx2d.restore();
+  }
+
+  let lastTs = 0;
+  function animLoop(ts) {
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    animTime += dt;
+    drawScene(canvas.width, canvas.height, animTime);
+    requestAnimationFrame(animLoop);
+  }
+
+  /* =========================================================
+     5. GAME STATE & CONTROLLER
+     ========================================================= */
+  const DEPT_ORDER = ['changes', 'phenomena', 'safety'];
+  const state = {
+    started: false,
+    deptId: 'changes',
+    index: 0,
+    hearts: 4,
+    maxHearts: 4,
+    combo: 0,
+    bestCombo: 0,
+    score: 0,
+    correctCount: 0,
+    answered: false,
+    currentChoices: [],
+    missedLog: [],
+    completedDepts: new Set()
+  };
+
+  // DOM refs
+  const hudProgress = document.getElementById('hudProgress');
+  const hudHearts = document.getElementById('hudHearts');
+  const hudCombo = document.getElementById('hudCombo');
+  const hudScore = document.getElementById('hudScore');
+  const progressFill = document.getElementById('progressFill');
+  const viewportLed = document.getElementById('viewportLed');
+  const viewportCamLabel = document.getElementById('viewportCamLabel');
+  const sampleCode = document.getElementById('sampleCode');
+  const viewportCaption = document.getElementById('viewportCaption');
+  const telemetryTag = document.getElementById('telemetryTag');
+  const stampMark = document.getElementById('stampMark');
+  const deptBadge = document.getElementById('deptBadge');
+  const ruleHint = document.getElementById('ruleHint');
+  const scenarioTag = document.getElementById('scenarioTag');
+  const scenarioTitle = document.getElementById('scenarioTitle');
+  const scenarioSub = document.getElementById('scenarioSub');
+  const feedbackBox = document.getElementById('feedbackBox');
+  const actionDeck = document.getElementById('actionDeck');
+  const inspectionStage = document.getElementById('inspectionStage');
+  const startOverlay = document.getElementById('startOverlay');
+  const endOverlay = document.getElementById('endOverlay');
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function updateHUD() {
+    const dept = DEPARTMENTS[state.deptId];
+    const total = dept.items.length;
+    const shownIdx = Math.min(state.index + 1, total);
+    hudProgress.textContent = `核验 ${shownIdx}/${total}`;
+    hudCombo.textContent = `连击 x${state.combo}`;
+    hudScore.textContent = `积分 ${state.score}`;
+
+    const pct = ((state.index + (state.answered ? 1 : 0)) / total) * 100;
+    progressFill.style.width = `${Math.max(5, pct)}%`;
+
+    let heartsHtml = '';
+    for (let i = 0; i < state.maxHearts; i++) {
+      const lost = i >= state.hearts;
+      heartsHtml += `<span class="heart${lost ? ' lost' : ''}">❤️</span>`;
+    }
+    hudHearts.innerHTML = heartsHtml;
+
+    document.querySelectorAll('.dept-pill').forEach((btn) => {
+      const d = btn.dataset.dept;
+      btn.classList.toggle('active', d === state.deptId);
+      btn.classList.toggle('completed', state.completedDepts.has(d));
+    });
+  }
+
+  function startDepartment(deptId, announce = true) {
+    state.deptId = deptId;
+    state.index = 0;
+    state.hearts = state.maxHearts;
+    state.combo = 0;
+    state.bestCombo = 0;
+    state.score = 0;
+    state.correctCount = 0;
+    state.answered = false;
+    state.missedLog = [];
+    endOverlay.classList.add('hidden');
+    renderCurrentQuestion(announce);
+  }
+
+  function renderCurrentQuestion(announce = true) {
+    const dept = DEPARTMENTS[state.deptId];
+    const item = dept.items[state.index];
+    state.answered = false;
+
+    updateHUD();
+
+    // Reset stamp
+    stampMark.className = 'stamp-mark';
+    stampMark.textContent = '';
+
+    // Viewport metadata
+    viewportLed.className = 'led-dot' + (dept.id === 'safety' ? ' warn' : '');
+    viewportCamLabel.textContent = dept.telemetryDefault;
+    sampleCode.textContent = item.code;
+    viewportCaption.textContent = item.caption;
+    telemetryTag.textContent = item.telemetry;
+    resetSceneAnim(item.anim);
+
+    // Dossier card
+    deptBadge.textContent = dept.name;
+    deptBadge.className = 'dept-badge' + (dept.id === 'safety' ? ' safety' : dept.id === 'phenomena' ? ' phenom' : '');
+    ruleHint.textContent = dept.ruleHint;
+    scenarioTag.textContent = `待核验样本 #${state.index + 1} / ${dept.items.length}`;
+    scenarioTitle.textContent = item.title;
+    scenarioSub.textContent = item.sub;
+
+    // Feedback idle state
+    feedbackBox.className = 'feedback-box idle';
+    feedbackBox.innerHTML = `
+      <div class="feedback-text">
+        ${dept.mode === 'dual'
+          ? '请查看左侧实验观察窗与样本描述，按下下方控制台印章 <b>[A]</b> 或 <b>[D]</b> 完成盖章核验。'
+          : '请观察左侧实验现象动画，按下下方 <b>[1]–[4]</b> 按钮锁定对应的物质与反应。'}
+      </div>
+    `;
+
+    // Render controls
+    if (dept.mode === 'dual') {
+      actionDeck.className = 'action-deck dual-stamps';
+      const L = dept.leftStamp;
+      const R = dept.rightStamp;
+      actionDeck.innerHTML = `
+        <button class="stamp-btn ${L.cls}" data-val="${L.value}" type="button">
+          <div class="stamp-main">
+            <span class="stamp-icon">${L.icon}</span>
+            <div>
+              <div class="stamp-title">${L.title}</div>
+              <div class="stamp-desc">${L.desc}</div>
+            </div>
+          </div>
+          <span class="keycap">${L.key}</span>
+        </button>
+        <button class="stamp-btn ${R.cls}" data-val="${R.value}" type="button">
+          <div class="stamp-main">
+            <span class="stamp-icon">${R.icon}</span>
+            <div>
+              <div class="stamp-title">${R.title}</div>
+              <div class="stamp-desc">${R.desc}</div>
+            </div>
+          </div>
+          <span class="keycap">${R.key}</span>
+        </button>
+      `;
+      actionDeck.querySelectorAll('.stamp-btn').forEach((btn) => {
+        btn.addEventListener('click', () => submitAnswer(btn.dataset.val));
+      });
+    } else {
+      actionDeck.className = 'action-deck quad-choices';
+      state.currentChoices = shuffleArray(item.choices);
+      actionDeck.innerHTML = state.currentChoices.map((choice, idx) => `
+        <button class="choice-btn" data-val="${escapeHtml(choice)}" data-idx="${idx}" type="button">
+          <span class="keycap">${idx + 1}</span>
+          <span class="choice-text">${escapeHtml(choice)}</span>
+        </button>
+      `).join('');
+      actionDeck.querySelectorAll('.choice-btn').forEach((btn) => {
+        btn.addEventListener('click', () => submitAnswer(state.currentChoices[Number(btn.dataset.idx)]));
+      });
+    }
+
+    if (announce && state.started) {
+      speakText(item.title);
+    }
+  }
+
+  function escapeHtml(str) {
+    return str
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function submitAnswer(chosenVal) {
+    if (state.answered || !state.started) return;
+    const dept = DEPARTMENTS[state.deptId];
+    const item = dept.items[state.index];
+    state.answered = true;
+
+    const isCorrect = chosenVal === item.answer;
+    audio.playStamp(isCorrect);
+
+    if (isCorrect) {
+      state.correctCount++;
+      state.combo++;
+      if (state.combo > state.bestCombo) state.bestCombo = state.combo;
+      state.score += 100 + Math.min(state.combo - 1, 6) * 25;
+      viewportLed.className = 'led-dot';
+    } else {
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      viewportLed.className = 'led-dot danger';
+      state.missedLog.push({
+        title: item.title,
+        goldenRule: item.goldenRule,
+        explain: item.explain
+      });
+      inspectionStage.classList.remove('shake');
+      void inspectionStage.offsetWidth;
+      inspectionStage.classList.add('shake');
+    }
+
+    // Stamp animation on viewport
+    if (dept.mode === 'dual') {
+      const picked = chosenVal === dept.leftStamp.value ? dept.leftStamp : dept.rightStamp;
+      stampMark.textContent = picked.markText;
+      stampMark.style.color = isCorrect ? picked.markColor : '#f87171';
+    } else {
+      stampMark.textContent = isCorrect ? '现象锁定 ✓' : '核验偏差 ✕';
+      stampMark.style.color = isCorrect ? '#34d399' : '#f87171';
+    }
+    stampMark.classList.remove('show');
+    void stampMark.offsetWidth;
+    stampMark.classList.add('show');
+
+    // Highlight buttons
+    const btns = actionDeck.querySelectorAll('button');
+    btns.forEach((btn) => {
+      btn.disabled = true;
+      const val = dept.mode === 'dual' ? btn.dataset.val : state.currentChoices[Number(btn.dataset.idx)];
+      if (val === item.answer) {
+        btn.classList.add('is-correct');
+      } else if (val === chosenVal && !isCorrect) {
+        btn.classList.add('is-wrong');
+      }
+    });
+
+    const isLast = state.index >= dept.items.length - 1;
+    const outOfHearts = state.hearts <= 0;
+    const nextLabel = outOfHearts
+      ? '查看安全复盘报告 ▶'
+      : isLast
+        ? '领取安全官徽章 ▶'
+        : '下一核验 ▶';
+
+    feedbackBox.className = 'feedback-box ' + (isCorrect ? 'correct' : 'wrong');
+    feedbackBox.innerHTML = `
+      <div class="feedback-top">
+        <span class="feedback-verdict">${isCorrect ? '✅ 核验准确！' : '❌ 核验失误！'}</span>
+        <span class="golden-pill">${escapeHtml(item.goldenRule)}</span>
+      </div>
+      <div class="feedback-text">${escapeHtml(item.explain)}</div>
+      <div class="feedback-actions">
+        <span class="formula-chip">${escapeHtml(item.formula)}</span>
+        <button class="next-btn" id="btnNextQuestion" type="button">${nextLabel}</button>
+      </div>
+    `;
+
+    document.getElementById('btnNextQuestion').addEventListener('click', advanceRound);
+    updateHUD();
+
+    if (!isCorrect) {
+      speakText(item.explain);
+    }
+  }
+
+  function advanceRound() {
+    audio.playClick();
+    const dept = DEPARTMENTS[state.deptId];
+    if (state.hearts <= 0 || state.index >= dept.items.length - 1) {
+      showEndScreen();
+      return;
+    }
+    state.index++;
+    renderCurrentQuestion(true);
+  }
+
+  function showEndScreen() {
+    const dept = DEPARTMENTS[state.deptId];
+    const total = dept.items.length;
+    const answeredCount = state.index + 1;
+    const acc = Math.round((state.correctCount / total) * 100);
+    const passed = state.hearts > 0 && answeredCount === total;
+
+    if (passed) {
+      state.completedDepts.add(state.deptId);
+      audio.playCelebrate();
+    } else {
+      audio.playAlarm();
+    }
+    updateHUD();
+
+    let rankTitle = '首席实验室安全官 · S级';
+    let kicker = 'CHIEF LAB SAFETY OFFICER';
+    if (!passed) {
+      rankTitle = '实验室安全复训警报';
+      kicker = 'SAFETY HEARTS DEPLETED';
+    } else if (acc === 100) {
+      rankTitle = '首席实验室安全官 · 满分传奇';
+    } else if (acc >= 80) {
+      rankTitle = '首席实验室安全官 · A级认证';
+    } else {
+      rankTitle = '见习实验室安全官 · 准予结业';
+    }
+
+    document.getElementById('endKicker').textContent = kicker;
+    document.getElementById('endRankTitle').textContent = rankTitle;
+    document.getElementById('endSubtitle').textContent = passed
+      ? `已完成【${dept.name}】全部 ${total} 项核验！答对 ${state.correctCount}/${total} 题，实验室安全防线稳固！`
+      : `在【${dept.name}】第 ${answeredCount} 项核验时耗尽 4 颗安全心，请先复习下方错题红线再重新挑战！`;
+
+    document.getElementById('endAcc').textContent = `${acc}%`;
+    document.getElementById('endScore').textContent = `${state.score}`;
+    document.getElementById('endCombo').textContent = `x${state.bestCombo}`;
+    document.getElementById('endCleared').textContent = `${state.completedDepts.size}/3`;
+
+    // Missed log or golden takeaways
+    const reviewLog = document.getElementById('reviewLog');
+    if (state.missedLog.length > 0) {
+      reviewLog.innerHTML = `
+        <div class="review-log-title">
+          <span>📋 错题与安全红线复盘（共 ${state.missedLog.length} 条）</span>
+          <span>务必牢记</span>
+        </div>
+        ${state.missedLog.map((m) => `
+          <div class="review-item">
+            <strong>${escapeHtml(m.title)}</strong>
+            <span>${escapeHtml(m.explain)}</span>
+          </div>
+        `).join('')}
+      `;
+    } else {
+      const goldenTakeaways = dept.items.slice(0, 4);
+      reviewLog.innerHTML = `
+        <div class="review-log-title">
+          <span>🏆 零失误通关！本科室黄金要点备忘</span>
+          <span>100% PERFECT</span>
+        </div>
+        ${goldenTakeaways.map((g) => `
+          <div class="review-item golden">
+            <strong>${escapeHtml(g.title)} · ${escapeHtml(g.goldenRule)}</strong>
+            <span>${escapeHtml(g.formula)}</span>
+          </div>
+        `).join('')}
+      `;
+    }
+
+    // Next department button logic
+    const nextDeptId = DEPT_ORDER.find((id) => !state.completedDepts.has(id))
+      || DEPT_ORDER[(DEPT_ORDER.indexOf(state.deptId) + 1) % DEPT_ORDER.length];
+    const btnNextDept = document.getElementById('btnNextDept');
+    btnNextDept.textContent = `前往：${DEPARTMENTS[nextDeptId].name} ▶`;
+    btnNextDept.dataset.nextDept = nextDeptId;
+
+    endOverlay.classList.remove('hidden');
+  }
+
+  /* =========================================================
+     6. EVENT BINDINGS & KEYBOARD SHORTCUTS
+     ========================================================= */
+  // Start overlay department selector
+  let pendingStartDept = 'changes';
+  document.querySelectorAll('.dept-preview-card').forEach((card) => {
+    card.addEventListener('click', () => {
+      audio.playClick();
+      pendingStartDept = card.dataset.startDept;
+      document.querySelectorAll('.dept-preview-card').forEach((c) => {
+        c.classList.toggle('selected', c === card);
+      });
+    });
+  });
+
+  document.getElementById('btnStartGame').addEventListener('click', () => {
+    audio.playClick();
+    state.started = true;
+    startOverlay.classList.add('hidden');
+    startDepartment(pendingStartDept, true);
+  });
+
+  // Top HUD department pills
+  document.querySelectorAll('.dept-pill').forEach((pill) => {
+    pill.addEventListener('click', () => {
+      audio.playClick();
+      const target = pill.dataset.dept;
+      if (!state.started) {
+        pendingStartDept = target;
+        state.started = true;
+        startOverlay.classList.add('hidden');
+      }
+      startDepartment(target, true);
+    });
+  });
+
+  // Sound & Voice toggles
+  const btnSound = document.getElementById('btnSound');
+  btnSound.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    btnSound.textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
+    btnSound.classList.toggle('off', !audio.enabled);
+    if (audio.enabled) audio.playClick();
+  });
+
+  const btnVoice = document.getElementById('btnVoice');
+  btnVoice.addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    btnVoice.textContent = voiceEnabled ? '🗣️ 朗读' : '🔇 闭麦';
+    btnVoice.classList.toggle('off', !voiceEnabled);
+    if (!voiceEnabled && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    audio.playClick();
+  });
+
+  document.getElementById('btnSpeakCase').addEventListener('click', () => {
+    const item = DEPARTMENTS[state.deptId].items[state.index];
+    if (item) speakText(item.title + '。' + item.sub);
+  });
+
+  // End screen buttons
+  document.getElementById('btnNextDept').addEventListener('click', (e) => {
+    audio.playClick();
+    startDepartment(e.currentTarget.dataset.nextDept, true);
+  });
+  document.getElementById('btnReplayDept').addEventListener('click', () => {
+    audio.playClick();
+    startDepartment(state.deptId, true);
+  });
+  document.getElementById('btnBackOverlay').addEventListener('click', () => {
+    audio.playClick();
+    endOverlay.classList.add('hidden');
+    startOverlay.classList.remove('hidden');
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (!startOverlay.classList.contains('hidden')) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('btnStartGame').click();
+      }
+      return;
+    }
+    if (!endOverlay.classList.contains('hidden')) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('btnNextDept').click();
+      }
+      return;
+    }
+
+    const dept = DEPARTMENTS[state.deptId];
+    if (state.answered) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        advanceRound();
+      }
+      return;
+    }
+
+    if (dept.mode === 'dual') {
+      const k = e.key.toLowerCase();
+      if (k === 'a' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        submitAnswer(dept.leftStamp.value);
+      } else if (k === 'd' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        submitAnswer(dept.rightStamp.value);
+      }
+    } else if (dept.mode === 'quad') {
+      const num = Number(e.key);
+      if (num >= 1 && num <= 4 && state.currentChoices[num - 1] !== undefined) {
+        e.preventDefault();
+        submitAnswer(state.currentChoices[num - 1]);
+      }
+    }
+  });
+
+  // Initial render behind start overlay + launch canvas animation
+  renderCurrentQuestion(false);
+  requestAnimationFrame(animLoop);
+})();
+</script>
+</body>
+</html>

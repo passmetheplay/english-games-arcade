@@ -1,0 +1,2611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>细胞微缩工厂 · Cell Factory</title>
+  <style>
+    :root {
+      --bg-deep: #031110;
+      --bg-panel: #08201e;
+      --bg-panel-elev: #0d2c29;
+      --bg-scope: #041615;
+      --border-soft: rgba(52, 211, 153, 0.22);
+      --border-strong: rgba(52, 211, 153, 0.52);
+      --emerald: #34d399;
+      --emerald-bright: #6ee7b7;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --coral: #fb7185;
+      --violet: #c084fc;
+      --text-main: #ecfdf5;
+      --text-sub: #99d5c5;
+      --text-dim: #5f9d8f;
+      --shadow-glow: 0 0 28px rgba(16, 185, 129, 0.16);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 12%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 84%, rgba(34, 211, 238, 0.11), transparent 38%),
+        linear-gradient(160deg, #020c0c 0%, #051716 48%, #041114 100%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    /* ==================== TOP HUD ==================== */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      background: rgba(4, 20, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      flex-wrap: wrap;
+    }
+
+    .hud-left, .hud-center, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--emerald-bright);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .back-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: var(--emerald);
+    }
+
+    .workshop-tabs {
+      display: inline-flex;
+      background: rgba(2, 13, 12, 0.85);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .tab-btn:hover {
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(34, 211, 238, 0.28));
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.28);
+    }
+    .tab-btn.mission-here::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+      display: inline-block;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(13, 44, 41, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .stat-pill strong {
+      color: var(--emerald-bright);
+    }
+    .stat-pill.combo strong {
+      color: var(--amber);
+    }
+    .stat-pill.score strong {
+      color: var(--cyan);
+    }
+
+    .hearts-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(13, 44, 41, 0.78);
+      border: 1px solid rgba(251, 113, 133, 0.25);
+      font-size: 14px;
+    }
+    .heart {
+      transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+    }
+    .heart.lost {
+      opacity: 0.22;
+      filter: grayscale(1);
+      transform: scale(0.85);
+    }
+
+    .hud-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(13, 44, 41, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-sub);
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .hud-toggle:hover {
+      border-color: var(--emerald);
+      color: var(--text-main);
+    }
+    .hud-toggle.on {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(52, 211, 153, 0.55);
+      color: #ffffff;
+    }
+    .hud-toggle.label-toggle.on {
+      background: rgba(34, 211, 238, 0.22);
+      border-color: rgba(34, 211, 238, 0.65);
+      color: #e0faff;
+    }
+
+    /* ==================== MAIN WORKSPACE ==================== */
+    .workspace {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 14px 18px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(355px, 0.82fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    /* ==================== MICROSCOPE STAGE ==================== */
+    .scope-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scope-frame {
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 48%, #0a2d29 0%, #051b19 60%, #020c0c 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.34);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px 10px;
+      box-shadow:
+        inset 0 0 55px rgba(0, 0, 0, 0.72),
+        0 10px 30px rgba(0, 0, 0, 0.45),
+        var(--shadow-glow);
+      overflow: hidden;
+    }
+
+    .scope-frame::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 50%, transparent 56%, rgba(1, 8, 8, 0.65) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .scope-header {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+
+    .scope-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(4, 26, 24, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      font-weight: 700;
+      color: var(--emerald-bright);
+    }
+
+    .scope-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-dim);
+      font-size: 11.5px;
+    }
+
+    .wrong-workshop-banner {
+      position: relative;
+      z-index: 4;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 4px 0 6px;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.48);
+      color: #fef3c7;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .wrong-workshop-banner.visible {
+      display: flex;
+    }
+    .return-workshop-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.25);
+      border: 1px solid rgba(251, 191, 36, 0.7);
+      color: #fffbeb;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .return-workshop-btn:hover {
+      background: rgba(251, 191, 36, 0.38);
+    }
+
+    .svg-stage {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      aspect-ratio: 640 / 435;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell-svg {
+      width: 100%;
+      height: 100%;
+      display: none;
+      user-select: none;
+    }
+    .cell-svg.active {
+      display: block;
+    }
+
+    /* Interactive SVG Organelles */
+    .organelle {
+      cursor: pointer;
+      transition: filter 0.18s ease, opacity 0.18s ease;
+      outline: none;
+    }
+    .organelle:hover,
+    .organelle:focus-visible {
+      filter: drop-shadow(0 0 12px rgba(110, 231, 183, 0.92)) brightness(1.16);
+    }
+    .organelle.hit-correct {
+      filter: drop-shadow(0 0 18px rgba(52, 211, 153, 1)) brightness(1.28);
+    }
+    .organelle.hit-wrong {
+      filter: drop-shadow(0 0 16px rgba(251, 113, 133, 0.98)) brightness(1.1);
+    }
+    .organelle.locked-target {
+      filter: drop-shadow(0 0 16px rgba(52, 211, 153, 0.95)) brightness(1.2);
+    }
+    .organelle.hinted {
+      filter: drop-shadow(0 0 18px rgba(34, 211, 238, 0.98)) brightness(1.22);
+    }
+
+    /* SVG Labels (hidden by default unless toggled or revealed) */
+    .svg-label {
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .cell-svg.show-labels .svg-label,
+    .svg-label.revealed {
+      opacity: 1;
+    }
+
+    /* Radar Hint Ring Animation */
+    .radar-ring {
+      fill: none;
+      stroke: #22d3ee;
+      stroke-width: 3;
+      pointer-events: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: radarPulse 1.35s ease-out infinite;
+    }
+    .radar-ring-inner {
+      fill: rgba(34, 211, 238, 0.12);
+      stroke: #67e8f9;
+      stroke-width: 1.8;
+      stroke-dasharray: 6 4;
+      pointer-events: none;
+    }
+    @keyframes radarPulse {
+      0% { transform: scale(0.86); opacity: 0.95; }
+      75% { transform: scale(1.22); opacity: 0.18; }
+      100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    /* Floating score pop */
+    .float-pop {
+      position: absolute;
+      z-index: 6;
+      left: 50%;
+      top: 42%;
+      transform: translate(-50%, -50%);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+    }
+    .float-pop.show-good {
+      background: rgba(16, 185, 129, 0.92);
+      color: #022c22;
+      box-shadow: 0 0 24px rgba(52, 211, 153, 0.8);
+      animation: popUp 0.9s ease-out forwards;
+    }
+    .float-pop.show-bad {
+      background: rgba(244, 63, 94, 0.92);
+      color: #fff1f2;
+      box-shadow: 0 0 22px rgba(251, 113, 133, 0.7);
+      animation: popUp 0.85s ease-out forwards;
+    }
+    @keyframes popUp {
+      0% { opacity: 0; transform: translate(-50%, -15%) scale(0.85); }
+      20% { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+      100% { opacity: 0; transform: translate(-50%, -110%) scale(0.98); }
+    }
+
+    .scope-footer {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(52, 211, 153, 0.14);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .scope-hover-readout {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 18px;
+    }
+    .scope-scale {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: var(--text-dim);
+      font-size: 11px;
+    }
+    .scale-bar {
+      width: 44px;
+      height: 3px;
+      background: var(--emerald);
+      border-left: 1.5px solid var(--emerald-bright);
+      border-right: 1.5px solid var(--emerald-bright);
+      opacity: 0.75;
+    }
+
+    /* Quick-Click Organelle Chips Bar */
+    .chips-panel {
+      background: rgba(8, 32, 30, 0.88);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+    }
+    .chips-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .chips-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .organelle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(4, 22, 21, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.26);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .organelle-chip:hover {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--emerald);
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.25);
+    }
+    .organelle-chip .chip-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+    .organelle-chip.locked {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--emerald-bright);
+      color: #ffffff;
+    }
+    .organelle-chip.wrong-flash {
+      background: rgba(244, 63, 94, 0.22);
+      border-color: var(--coral);
+    }
+    .organelle-chip.hinted {
+      border-color: var(--cyan);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+    }
+
+    /* ==================== DISPATCH PANEL (RIGHT) ==================== */
+    .dispatch-card {
+      background: linear-gradient(170deg, rgba(10, 38, 35, 0.96), rgba(6, 24, 23, 0.98));
+      border: 1.5px solid rgba(52, 211, 153, 0.34);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), var(--shadow-glow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-strip {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4px;
+    }
+    .prog-dot {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.16);
+      transition: background 0.22s ease;
+    }
+    .prog-dot.done {
+      background: var(--emerald);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.55);
+    }
+    .prog-dot.current {
+      background: var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.75);
+    }
+
+    .dispatch-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .order-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.15);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      color: #a5f3fc;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .workshop-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .workshop-tag.plant {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--emerald-bright);
+    }
+    .workshop-tag.animal {
+      background: rgba(192, 132, 252, 0.18);
+      border: 1px solid rgba(192, 132, 252, 0.45);
+      color: #e9d5ff;
+    }
+
+    .mission-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.2px;
+      line-height: 1.35;
+    }
+
+    .mission-body {
+      background: rgba(3, 18, 17, 0.75);
+      border: 1px solid rgba(52, 211, 153, 0.22);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      font-size: 15px;
+      line-height: 1.65;
+      color: #e6fff7;
+    }
+
+    .multi-tracker {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(34, 211, 238, 0.11);
+      border: 1px dashed rgba(34, 211, 238, 0.45);
+      font-size: 13px;
+      font-weight: 600;
+      color: #cffafe;
+    }
+    .multi-tracker.visible {
+      display: flex;
+    }
+    .multi-slots {
+      display: flex;
+      gap: 6px;
+    }
+    .multi-slot {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(2, 16, 18, 0.8);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      font-size: 12px;
+      color: var(--text-sub);
+    }
+    .multi-slot.filled {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: var(--emerald-bright);
+      color: #ffffff;
+    }
+
+    .dispatch-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hint-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      color: #cffafe;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.18s ease, border-color 0.18s ease;
+    }
+    .hint-btn:hover:not(:disabled) {
+      background: rgba(34, 211, 238, 0.26);
+      border-color: var(--cyan);
+    }
+    .hint-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      color: var(--emerald-bright);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .speak-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    .feedback-box {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 13.5px;
+      line-height: 1.6;
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      background: rgba(4, 21, 20, 0.72);
+      color: var(--text-sub);
+      min-height: 108px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .feedback-box.success {
+      background: rgba(6, 78, 59, 0.42);
+      border-color: rgba(52, 211, 153, 0.62);
+      color: #ecfdf5;
+    }
+    .feedback-box.error {
+      background: rgba(136, 19, 55, 0.34);
+      border-color: rgba(251, 113, 133, 0.58);
+      color: #ffe4e6;
+    }
+    .feedback-box.hint {
+      background: rgba(8, 51, 68, 0.48);
+      border-color: rgba(34, 211, 238, 0.6);
+      color: #ecfeff;
+    }
+
+    .feedback-title {
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .next-btn {
+      width: 100%;
+      padding: 11px 16px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #02201c;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+      transition: filter 0.18s ease;
+    }
+    .next-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .mini-tip {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 2px;
+    }
+
+    /* ==================== OVERLAYS (START & END) ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 12, 12, 0.88);
+      backdrop-filter: blur(10px);
+      overflow-y: auto;
+    }
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 680px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(16, 185, 129, 0.18), transparent 55%),
+        linear-gradient(175deg, #092421 0%, #051615 100%);
+      border: 1.5px solid rgba(52, 211, 153, 0.45);
+      border-radius: 22px;
+      padding: 24px 26px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 40px rgba(16, 185, 129, 0.16);
+      text-align: center;
+    }
+    .modal-card.wide {
+      max-width: 840px;
+      text-align: left;
+    }
+
+    .crest-wrap {
+      width: 240px;
+      height: 126px;
+      margin: 0 auto 10px;
+    }
+
+    .start-kicker {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.15);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      color: #a5f3fc;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      margin-bottom: 8px;
+    }
+
+    .start-title {
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+      letter-spacing: 0.5px;
+    }
+    .start-sub {
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.65;
+      max-width: 540px;
+      margin: 0 auto 16px;
+    }
+
+    .start-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+      text-align: left;
+    }
+    .feature-box {
+      background: rgba(3, 19, 18, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.24);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .feature-box h4 {
+      font-size: 13px;
+      color: var(--emerald-bright);
+      margin-bottom: 4px;
+    }
+    .feature-box p {
+      font-size: 12px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    /* STATIC primary start button — NO bobbing/floating CSS transform animation */
+    .start-primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-width: 220px;
+      padding: 13px 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      color: #02201c;
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      box-shadow: 0 8px 26px rgba(16, 185, 129, 0.42);
+      transition: background 0.18s ease, box-shadow 0.18s ease;
+    }
+    .start-primary-btn:hover {
+      background: linear-gradient(135deg, #34d399, #22d3ee);
+      box-shadow: 0 10px 30px rgba(34, 211, 238, 0.48);
+    }
+
+    /* End Screen & Atlas Table */
+    .end-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(52, 211, 153, 0.22);
+    }
+    .badge-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.3), rgba(34, 211, 238, 0.25));
+      border: 1px solid rgba(110, 231, 183, 0.65);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+    .end-title {
+      font-size: 23px;
+      font-weight: 900;
+      color: #ffffff;
+    }
+    .end-stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .end-stat {
+      background: rgba(3, 19, 18, 0.85);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 12px;
+      padding: 8px 13px;
+      text-align: center;
+      min-width: 82px;
+    }
+    .end-stat .val {
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--emerald-bright);
+    }
+    .end-stat .lbl {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    .atlas-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--emerald-bright);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .atlas-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      border-radius: 12px;
+      background: rgba(3, 17, 16, 0.86);
+      margin-bottom: 16px;
+    }
+    .atlas-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .atlas-table th, .atlas-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(52, 211, 153, 0.14);
+      text-align: left;
+      vertical-align: middle;
+    }
+    .atlas-table th {
+      background: rgba(16, 185, 129, 0.16);
+      color: #d1fae5;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .atlas-table tr:last-child td {
+      border-bottom: none;
+    }
+    .atlas-table .yes {
+      color: #6ee7b7;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .atlas-table .no {
+      color: #fda4af;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .end-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald-bright);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .secondary-btn:hover {
+      background: rgba(16, 185, 129, 0.24);
+    }
+
+    /* ==================== RESPONSIVE ==================== */
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        padding: 10px 12px 24px;
+      }
+      .dispatch-card {
+        order: -1;
+      }
+      .start-features {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .hud {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+      .tab-btn {
+        padding: 5px 9px;
+        font-size: 12px;
+      }
+      .stat-pill, .hud-toggle {
+        font-size: 11.5px;
+        padding: 4px 8px;
+      }
+      .modal-card {
+        padding: 18px 16px;
+      }
+      .start-title {
+        font-size: 22px;
+      }
+      .organelle-chip {
+        font-size: 12px;
+        padding: 6px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+      <div class="workshop-tabs" role="tablist" aria-label="细胞工坊切换">
+        <button id="tab-plant" class="tab-btn active" role="tab" aria-selected="true" data-workshop="plant">
+          🌿 植物细胞工坊
+        </button>
+        <button id="tab-animal" class="tab-btn" role="tab" aria-selected="false" data-workshop="animal">
+          🐾 动物细胞工坊
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="stat-pill">📋 <span id="hud-progress">指令 1/12</span></div>
+      <div class="hearts-wrap" id="hud-hearts" aria-label="生命值">
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+      </div>
+      <div class="stat-pill combo">🔥 连击 <strong id="hud-combo">x0</strong></div>
+      <div class="stat-pill score">⭐ 得分 <strong id="hud-score">0</strong></div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-sound" class="hud-toggle on" aria-pressed="true">🔊 音效</button>
+      <button id="btn-voice" class="hud-toggle on" aria-pressed="true">🗣️ 朗读</button>
+      <button id="btn-labels" class="hud-toggle label-toggle" aria-pressed="false">🔬 名称标注：关</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="workspace">
+    <!-- LEFT: FLUORESCENCE MICROSCOPE STAGE -->
+    <section class="scope-column">
+      <div class="scope-frame">
+        <div class="scope-header">
+          <div class="scope-badge" id="scope-workshop-badge">🌿 植物细胞 · 7 大发光车间</div>
+          <div class="scope-meta">
+            <span>400× FLUOR</span>
+            <span id="scope-mode-tag">测验盲识模式</span>
+          </div>
+        </div>
+
+        <div id="wrong-workshop-banner" class="wrong-workshop-banner">
+          <span id="wrong-workshop-text">当前处于对比浏览，本题需在另一工坊派单</span>
+          <button id="btn-return-workshop" class="return-workshop-btn">切回任务工坊 →</button>
+        </div>
+
+        <div class="svg-stage" id="svg-stage">
+          <div id="float-pop" class="float-pop"></div>
+
+          <!-- ==================== PLANT CELL SVG ==================== -->
+          <svg id="svg-plant" class="cell-svg active" viewBox="0 0 640 435" aria-label="植物细胞荧光剖面图">
+            <defs>
+              <radialGradient id="p-wall-grad" cx="50%" cy="45%" r="60%">
+                <stop offset="0%" stop-color="#34d399" />
+                <stop offset="68%" stop-color="#059669" />
+                <stop offset="100%" stop-color="#065f46" />
+              </radialGradient>
+              <radialGradient id="p-cyto-grad" cx="46%" cy="44%" r="62%">
+                <stop offset="0%" stop-color="#134e4a" stop-opacity="0.92" />
+                <stop offset="62%" stop-color="#0a3330" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#062220" stop-opacity="0.98" />
+              </radialGradient>
+              <radialGradient id="p-vac-grad" cx="38%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.72" />
+                <stop offset="48%" stop-color="#0ea5e9" stop-opacity="0.52" />
+                <stop offset="100%" stop-color="#0369a1" stop-opacity="0.68" />
+              </radialGradient>
+              <radialGradient id="p-nuc-grad" cx="36%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#e879f9" />
+                <stop offset="52%" stop-color="#9333ea" />
+                <stop offset="100%" stop-color="#4c1d95" />
+              </radialGradient>
+              <radialGradient id="p-nucleolus-grad" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#fdf4ff" />
+                <stop offset="50%" stop-color="#f0abfc" />
+                <stop offset="100%" stop-color="#a21caf" />
+              </radialGradient>
+              <linearGradient id="p-chloro-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#86efac" />
+                <stop offset="50%" stop-color="#22c55e" />
+                <stop offset="100%" stop-color="#15803d" />
+              </linearGradient>
+              <linearGradient id="p-mito-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="45%" stop-color="#fb923c" />
+                <stop offset="100%" stop-color="#e11d48" />
+              </linearGradient>
+              <filter id="glow-emerald" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="glow-soft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Background optical reticle -->
+            <g opacity="0.22" pointer-events="none">
+              <circle cx="320" cy="218" r="206" fill="none" stroke="#34d399" stroke-width="1" stroke-dasharray="4 6" />
+              <line x1="20" y1="218" x2="620" y2="218" stroke="#34d399" stroke-width="0.6" stroke-dasharray="3 9" />
+              <line x1="320" y1="10" x2="320" y2="425" stroke="#34d399" stroke-width="0.6" stroke-dasharray="3 9" />
+            </g>
+
+            <!-- 1. CELL WALL (Outer thick rounded hexagon) -->
+            <g class="organelle" data-workshop="plant" data-organelle="cell_wall" role="button" tabindex="0" aria-label="细胞壁">
+              <path d="M 164 38 L 476 38 Q 504 38 518 62 L 574 188 Q 586 218 574 248 L 518 374 Q 504 398 476 398 L 164 398 Q 136 398 122 374 L 66 248 Q 54 218 66 188 L 122 62 Q 136 38 164 38 Z"
+                    fill="url(#p-wall-grad)" stroke="#6ee7b7" stroke-width="4" filter="url(#glow-emerald)" />
+              <path d="M 169 49 L 471 49 Q 495 49 507 70 L 560 190 Q 571 218 560 246 L 507 366 Q 495 387 471 387 L 169 387 Q 145 387 133 366 L 80 246 Q 69 218 80 190 L 133 70 Q 145 49 169 49 Z"
+                    fill="none" stroke="#a7f3d0" stroke-width="2" stroke-dasharray="14 8" opacity="0.65" />
+            </g>
+
+            <!-- 2. CYTOPLASM (Inner translucent bio-matrix) -->
+            <g class="organelle" data-workshop="plant" data-organelle="cytoplasm" role="button" tabindex="0" aria-label="细胞质">
+              <path d="M 178 64 L 462 64 Q 483 64 493 82 L 543 194 Q 552 218 543 242 L 493 354 Q 483 372 462 372 L 178 372 Q 157 372 147 354 L 97 242 Q 88 218 97 194 L 147 82 Q 157 64 178 64 Z"
+                    fill="url(#p-cyto-grad)" />
+              <!-- Subtle cytosolic flow lines & micro-vesicles -->
+              <g opacity="0.34" pointer-events="none">
+                <path d="M 122 210 Q 150 116 250 92" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="5 7" />
+                <path d="M 248 352 Q 350 364 472 332" fill="none" stroke="#5eead4" stroke-width="1.6" stroke-dasharray="6 8" />
+                <circle cx="264" cy="340" r="3.5" fill="#5eead4" />
+                <circle cx="288" cy="350" r="2.5" fill="#99f6e4" />
+                <circle cx="242" cy="112" r="3" fill="#5eead4" />
+                <circle cx="510" cy="212" r="3.5" fill="#5eead4" />
+                <circle cx="128" cy="292" r="2.8" fill="#5eead4" />
+              </g>
+            </g>
+
+            <!-- 3. CELL MEMBRANE (Luminous cyan inner rim with generous hit stroke) -->
+            <g class="organelle" data-workshop="plant" data-organelle="cell_membrane" role="button" tabindex="0" aria-label="细胞膜">
+              <!-- Invisible generous click ring -->
+              <path d="M 178 64 L 462 64 Q 483 64 493 82 L 543 194 Q 552 218 543 242 L 493 354 Q 483 372 462 372 L 178 372 Q 157 372 147 354 L 97 242 Q 88 218 97 194 L 147 82 Q 157 64 178 64 Z"
+                    fill="none" stroke="rgba(34,211,238,0.01)" stroke-width="24" />
+              <!-- Visible glowing double lipid membrane -->
+              <path d="M 178 64 L 462 64 Q 483 64 493 82 L 543 194 Q 552 218 543 242 L 493 354 Q 483 372 462 372 L 178 372 Q 157 372 147 354 L 97 242 Q 88 218 97 194 L 147 82 Q 157 64 178 64 Z"
+                    fill="none" stroke="#22d3ee" stroke-width="5.5" filter="url(#glow-soft)" />
+              <path d="M 181 70 L 459 70 Q 478 70 487 86 L 535 196 Q 544 218 535 240 L 487 350 Q 478 366 459 366 L 181 366 Q 162 366 153 350 L 105 240 Q 96 218 105 196 L 153 86 Q 162 70 181 70 Z"
+                    fill="none" stroke="#a5f3fc" stroke-width="1.6" stroke-dasharray="4 5" opacity="0.85" />
+              <!-- Transmembrane protein gates -->
+              <g fill="#67e8f9" stroke="#083344" stroke-width="1.5">
+                <rect x="242" y="57" width="16" height="14" rx="5" />
+                <rect x="404" y="57" width="16" height="14" rx="5" />
+                <rect x="330" y="365" width="16" height="14" rx="5" />
+                <rect x="530" y="198" width="14" height="16" rx="5" />
+                <rect x="92" y="218" width="14" height="16" rx="5" />
+              </g>
+            </g>
+
+            <!-- 4. LARGE CENTRAL VACUOLE -->
+            <g class="organelle" data-workshop="plant" data-organelle="vacuole" role="button" tabindex="0" aria-label="大液泡">
+              <path d="M 304 166 C 344 140 434 146 452 204 C 468 256 446 322 384 328 C 322 334 276 300 278 242 C 280 202 282 180 304 166 Z"
+                    fill="url(#p-vac-grad)" stroke="#7dd3fc" stroke-width="3.2" filter="url(#glow-soft)" />
+              <!-- Liquid gloss & cell sap sparkles -->
+              <path d="M 312 184 C 336 168 380 166 406 180" fill="none" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round" opacity="0.58" />
+              <ellipse cx="324" cy="202" rx="14" ry="7" fill="#e0f2fe" opacity="0.32" transform="rotate(-18 324 202)" />
+              <circle cx="386" cy="224" r="5" fill="#bae6fd" opacity="0.55" />
+              <circle cx="410" cy="264" r="3.8" fill="#fbcfe8" opacity="0.65" />
+              <circle cx="348" cy="280" r="4.2" fill="#fde68a" opacity="0.55" />
+              <circle cx="372" cy="296" r="2.8" fill="#bae6fd" opacity="0.7" />
+            </g>
+
+            <!-- 5. NUCLEUS -->
+            <g class="organelle" data-workshop="plant" data-organelle="nucleus" role="button" tabindex="0" aria-label="细胞核">
+              <circle cx="198" cy="182" r="54" fill="url(#p-nuc-grad)" stroke="#e9d5ff" stroke-width="3.2" filter="url(#glow-soft)" />
+              <circle cx="198" cy="182" r="46" fill="none" stroke="#f5d0fe" stroke-width="1.6" stroke-dasharray="7 5" opacity="0.72" />
+              <!-- Chromatin DNA waves -->
+              <path d="M 164 176 Q 178 158 192 174 T 222 170" fill="none" stroke="#f0abfc" stroke-width="2.4" stroke-linecap="round" opacity="0.82" />
+              <path d="M 168 198 Q 186 212 204 196 T 232 198" fill="none" stroke="#c4b5fd" stroke-width="2.2" stroke-linecap="round" opacity="0.78" />
+              <!-- Nucleolus -->
+              <circle cx="209" cy="176" r="17" fill="url(#p-nucleolus-grad)" stroke="#fae8ff" stroke-width="1.8" />
+              <circle cx="204" cy="171" r="4.5" fill="#ffffff" opacity="0.65" />
+            </g>
+
+            <!-- 6. CHLOROPLASTS (3 solar discs) -->
+            <g class="organelle" data-workshop="plant" data-organelle="chloroplast" role="button" tabindex="0" aria-label="叶绿体">
+              <!-- Chloroplast 1 (Top Center) -->
+              <g transform="translate(310, 110) rotate(-6)">
+                <ellipse cx="0" cy="0" rx="37" ry="19" fill="url(#p-chloro-grad)" stroke="#bbf7d0" stroke-width="2.5" filter="url(#glow-soft)" />
+                <line x1="-22" y1="0" x2="22" y2="0" stroke="#dcfce7" stroke-width="1.8" opacity="0.7" />
+                <g fill="#dcfce7" stroke="#14532d" stroke-width="0.9">
+                  <rect x="-21" y="-9" width="10" height="4" rx="2" /><rect x="-21" y="-3" width="10" height="4" rx="2" /><rect x="-21" y="3" width="10" height="4" rx="2" />
+                  <rect x="-5" y="-10" width="10" height="4" rx="2" /><rect x="-5" y="-4" width="10" height="4" rx="2" /><rect x="-5" y="2" width="10" height="4" rx="2" /><rect x="-5" y="7" width="10" height="3.5" rx="2" />
+                  <rect x="11" y="-8" width="10" height="4" rx="2" /><rect x="11" y="-2" width="10" height="4" rx="2" /><rect x="11" y="4" width="10" height="4" rx="2" />
+                </g>
+              </g>
+              <!-- Chloroplast 2 (Upper Right) -->
+              <g transform="translate(446, 128) rotate(28)">
+                <ellipse cx="0" cy="0" rx="35" ry="18" fill="url(#p-chloro-grad)" stroke="#bbf7d0" stroke-width="2.5" filter="url(#glow-soft)" />
+                <line x1="-20" y1="0" x2="20" y2="0" stroke="#dcfce7" stroke-width="1.8" opacity="0.7" />
+                <g fill="#dcfce7" stroke="#14532d" stroke-width="0.9">
+                  <rect x="-19" y="-8" width="9.5" height="4" rx="2" /><rect x="-19" y="-2" width="9.5" height="4" rx="2" /><rect x="-19" y="4" width="9.5" height="4" rx="2" />
+                  <rect x="-4" y="-9" width="9.5" height="4" rx="2" /><rect x="-4" y="-3" width="9.5" height="4" rx="2" /><rect x="-4" y="3" width="9.5" height="4" rx="2" />
+                  <rect x="10" y="-7" width="9.5" height="4" rx="2" /><rect x="10" y="-1" width="9.5" height="4" rx="2" /><rect x="10" y="5" width="9.5" height="4" rx="2" />
+                </g>
+              </g>
+              <!-- Chloroplast 3 (Bottom Left) -->
+              <g transform="translate(200, 314) rotate(-18)">
+                <ellipse cx="0" cy="0" rx="38" ry="19.5" fill="url(#p-chloro-grad)" stroke="#bbf7d0" stroke-width="2.5" filter="url(#glow-soft)" />
+                <line x1="-22" y1="0" x2="22" y2="0" stroke="#dcfce7" stroke-width="1.8" opacity="0.7" />
+                <g fill="#dcfce7" stroke="#14532d" stroke-width="0.9">
+                  <rect x="-21" y="-8" width="10" height="4" rx="2" /><rect x="-21" y="-2" width="10" height="4" rx="2" /><rect x="-21" y="4" width="10" height="4" rx="2" />
+                  <rect x="-5" y="-10" width="10" height="4" rx="2" /><rect x="-5" y="-4" width="10" height="4" rx="2" /><rect x="-5" y="2" width="10" height="4" rx="2" />
+                  <rect x="11" y="-8" width="10" height="4" rx="2" /><rect x="11" y="-2" width="10" height="4" rx="2" /><rect x="11" y="4" width="10" height="4" rx="2" />
+                </g>
+              </g>
+            </g>
+
+            <!-- 7. MITOCHONDRIA (2 amber power plants) -->
+            <g class="organelle" data-workshop="plant" data-organelle="mitochondria" role="button" tabindex="0" aria-label="线粒体">
+              <!-- Mitochondrion 1 (Left Mid) -->
+              <g transform="translate(138, 254) rotate(72)">
+                <rect x="-32" y="-16" width="64" height="32" rx="16" fill="url(#p-mito-grad)" stroke="#fef08a" stroke-width="2.4" filter="url(#glow-soft)" />
+                <path d="M -23 0 C -18 -10 -12 -10 -10 0 C -8 10 -2 10 0 0 C 2 -10 8 -10 10 0 C 12 10 18 10 23 0"
+                      fill="none" stroke="#fffbeb" stroke-width="2.4" stroke-linecap="round" />
+              </g>
+              <!-- Mitochondrion 2 (Bottom Right) -->
+              <g transform="translate(476, 294) rotate(-42)">
+                <rect x="-34" y="-17" width="68" height="34" rx="17" fill="url(#p-mito-grad)" stroke="#fef08a" stroke-width="2.4" filter="url(#glow-soft)" />
+                <path d="M -25 0 C -19 -11 -13 -11 -11 0 C -9 11 -2 11 0 0 C 2 -11 9 -11 11 0 C 13 11 19 11 25 0"
+                      fill="none" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Radar Hint Overlay Layer (Plant) -->
+            <g id="radar-plant" pointer-events="none"></g>
+
+            <!-- Callout Labels Layer (Plant — hidden unless toggled or revealed) -->
+            <g id="labels-plant" pointer-events="none">
+              <g class="svg-label" data-label="cell_wall" transform="translate(154, 43)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(2,28,22,0.92)" stroke="#6ee7b7" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#ecfdf5" font-size="12" font-weight="700">🧱 细胞壁</text>
+              </g>
+              <g class="svg-label" data-label="cell_membrane" transform="translate(472, 66)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(4,28,36,0.94)" stroke="#22d3ee" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#cffafe" font-size="12" font-weight="700">🚧 细胞膜</text>
+              </g>
+              <g class="svg-label" data-label="nucleus" transform="translate(198, 122)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(46,16,74,0.94)" stroke="#e879f9" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#fdf4ff" font-size="12" font-weight="700">🏛️ 细胞核</text>
+              </g>
+              <g class="svg-label" data-label="vacuole" transform="translate(366, 240)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(7,42,68,0.94)" stroke="#7dd3fc" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">💧 大液泡</text>
+              </g>
+              <g class="svg-label" data-label="chloroplast" transform="translate(310, 110)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(5,46,22,0.94)" stroke="#86efac" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#dcfce7" font-size="12" font-weight="700">☀️ 叶绿体</text>
+              </g>
+              <g class="svg-label" data-label="mitochondria" transform="translate(476, 332)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(67,20,7,0.94)" stroke="#fde047" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#fef9c3" font-size="12" font-weight="700">⚡ 线粒体</text>
+              </g>
+              <g class="svg-label" data-label="cytoplasm" transform="translate(290, 354)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(6,44,41,0.94)" stroke="#5eead4" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#ccfbf1" font-size="12" font-weight="700">🌊 细胞质</text>
+              </g>
+            </g>
+          </svg>
+
+          <!-- ==================== ANIMAL CELL SVG ==================== -->
+          <svg id="svg-animal" class="cell-svg" viewBox="0 0 640 435" aria-label="动物细胞荧光剖面图">
+            <defs>
+              <radialGradient id="a-cyto-grad" cx="48%" cy="44%" r="60%">
+                <stop offset="0%" stop-color="#164e63" stop-opacity="0.92" />
+                <stop offset="58%" stop-color="#0d3442" stop-opacity="0.95" />
+                <stop offset="100%" stop-color="#08202c" stop-opacity="0.98" />
+              </radialGradient>
+              <radialGradient id="a-nuc-grad" cx="36%" cy="32%" r="68%">
+                <stop offset="0%" stop-color="#f0abfc" />
+                <stop offset="52%" stop-color="#a855f7" />
+                <stop offset="100%" stop-color="#581c87" />
+              </radialGradient>
+              <radialGradient id="a-nucleolus-grad" cx="38%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="48%" stop-color="#f5d0fe" />
+                <stop offset="100%" stop-color="#a21caf" />
+              </radialGradient>
+              <linearGradient id="a-mito-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde047" />
+                <stop offset="45%" stop-color="#fb923c" />
+                <stop offset="100%" stop-color="#e11d48" />
+              </linearGradient>
+              <radialGradient id="a-ribo-grad" cx="35%" cy="30%" r="68%">
+                <stop offset="0%" stop-color="#fef08a" />
+                <stop offset="55%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#0284c7" />
+              </radialGradient>
+              <filter id="glow-cyan" x="-25%" y="-25%" width="150%" height="150%">
+                <feGaussianBlur stdDeviation="5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <filter id="glow-animal-soft" x="-30%" y="-30%" width="160%" height="160%">
+                <feGaussianBlur stdDeviation="3.5" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Background optical reticle -->
+            <g opacity="0.22" pointer-events="none">
+              <circle cx="320" cy="218" r="206" fill="none" stroke="#38bdf8" stroke-width="1" stroke-dasharray="4 6" />
+              <line x1="20" y1="218" x2="620" y2="218" stroke="#38bdf8" stroke-width="0.6" stroke-dasharray="3 9" />
+              <line x1="320" y1="10" x2="320" y2="425" stroke="#38bdf8" stroke-width="0.6" stroke-dasharray="3 9" />
+            </g>
+
+            <!-- 1. CYTOPLASM (Organic rounded oval — NO cell wall!) -->
+            <g class="organelle" data-workshop="animal" data-organelle="cytoplasm" role="button" tabindex="0" aria-label="细胞质">
+              <path d="M 320 48 C 446 46 544 114 552 214 C 560 314 468 386 322 390 C 176 394 84 320 88 218 C 92 116 194 50 320 48 Z"
+                    fill="url(#a-cyto-grad)" />
+              <!-- Subtle cytoskeleton & cytosolic vesicles -->
+              <g opacity="0.34" pointer-events="none">
+                <path d="M 140 162 Q 212 96 324 88" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="5 7" />
+                <path d="M 272 350 Q 380 358 494 294" fill="none" stroke="#67e8f9" stroke-width="1.5" stroke-dasharray="6 8" />
+                <circle cx="364" cy="336" r="4" fill="#67e8f9" />
+                <circle cx="390" cy="346" r="2.6" fill="#a5f3fc" />
+                <circle cx="238" cy="108" r="3" fill="#67e8f9" />
+                <circle cx="508" cy="216" r="3.4" fill="#67e8f9" />
+                <circle cx="136" cy="296" r="3" fill="#67e8f9" />
+              </g>
+            </g>
+
+            <!-- 2. CELL MEMBRANE (Flexible outer plasma membrane, generous hit stroke) -->
+            <g class="organelle" data-workshop="animal" data-organelle="cell_membrane" role="button" tabindex="0" aria-label="细胞膜">
+              <path d="M 320 48 C 446 46 544 114 552 214 C 560 314 468 386 322 390 C 176 394 84 320 88 218 C 92 116 194 50 320 48 Z"
+                    fill="none" stroke="rgba(56,189,248,0.01)" stroke-width="28" />
+              <path d="M 320 48 C 446 46 544 114 552 214 C 560 314 468 386 322 390 C 176 394 84 320 88 218 C 92 116 194 50 320 48 Z"
+                    fill="none" stroke="#38bdf8" stroke-width="6.5" filter="url(#glow-cyan)" />
+              <path d="M 320 56 C 440 54 535 119 543 214 C 550 309 462 378 322 382 C 182 386 93 315 97 218 C 101 121 200 58 320 56 Z"
+                    fill="none" stroke="#bae6fd" stroke-width="1.6" stroke-dasharray="5 6" opacity="0.85" />
+              <!-- Channel protein gates -->
+              <g fill="#7dd3fc" stroke="#0c4a6e" stroke-width="1.5">
+                <rect x="292" y="42" width="16" height="14" rx="5" />
+                <rect x="460" y="78" width="15" height="14" rx="5" transform="rotate(32 467 85)" />
+                <rect x="544" y="206" width="14" height="16" rx="5" />
+                <rect x="438" y="356" width="15" height="14" rx="5" transform="rotate(-28 445 363)" />
+                <rect x="172" y="348" width="15" height="14" rx="5" transform="rotate(28 179 355)" />
+                <rect x="81" y="210" width="14" height="16" rx="5" />
+              </g>
+            </g>
+
+            <!-- 3. NUCLEUS (Central command center) -->
+            <g class="organelle" data-workshop="animal" data-organelle="nucleus" role="button" tabindex="0" aria-label="细胞核">
+              <circle cx="316" cy="216" r="62" fill="url(#a-nuc-grad)" stroke="#f5d0fe" stroke-width="3.4" filter="url(#glow-animal-soft)" />
+              <circle cx="316" cy="216" r="52" fill="none" stroke="#fae8ff" stroke-width="1.6" stroke-dasharray="7 5" opacity="0.72" />
+              <path d="M 278 206 Q 296 186 314 204 T 350 200" fill="none" stroke="#f5d0fe" stroke-width="2.5" stroke-linecap="round" opacity="0.84" />
+              <path d="M 282 232 Q 302 248 324 230 T 354 234" fill="none" stroke="#ddd6fe" stroke-width="2.3" stroke-linecap="round" opacity="0.8" />
+              <circle cx="328" cy="209" r="19" fill="url(#a-nucleolus-grad)" stroke="#ffffff" stroke-width="1.6" />
+              <circle cx="322" cy="203" r="5" fill="#ffffff" opacity="0.68" />
+            </g>
+
+            <!-- 4. MITOCHONDRIA (3 energetic amber powerhouses) -->
+            <g class="organelle" data-workshop="animal" data-organelle="mitochondria" role="button" tabindex="0" aria-label="线粒体">
+              <!-- Mito 1 (Upper Left) -->
+              <g transform="translate(182, 158) rotate(-28)">
+                <rect x="-36" y="-18" width="72" height="36" rx="18" fill="url(#a-mito-grad)" stroke="#fef08a" stroke-width="2.5" filter="url(#glow-animal-soft)" />
+                <path d="M -26 0 C -20 -11 -14 -11 -11 0 C -8 11 -2 11 0 0 C 2 -11 8 -11 11 0 C 14 11 20 11 26 0"
+                      fill="none" stroke="#fffbeb" stroke-width="2.5" stroke-linecap="round" />
+              </g>
+              <!-- Mito 2 (Lower Right) -->
+              <g transform="translate(464, 274) rotate(24)">
+                <rect x="-38" y="-19" width="76" height="38" rx="19" fill="url(#a-mito-grad)" stroke="#fef08a" stroke-width="2.5" filter="url(#glow-animal-soft)" />
+                <path d="M -28 0 C -21 -12 -14 -12 -11 0 C -8 12 -2 12 0 0 C 2 -12 8 -12 11 0 C 14 12 21 12 28 0"
+                      fill="none" stroke="#fffbeb" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <!-- Mito 3 (Bottom Left) -->
+              <g transform="translate(226, 326) rotate(14)">
+                <rect x="-34" y="-17" width="68" height="34" rx="17" fill="url(#a-mito-grad)" stroke="#fef08a" stroke-width="2.4" filter="url(#glow-animal-soft)" />
+                <path d="M -24 0 C -18 -10 -12 -10 -10 0 C -8 10 -2 10 0 0 C 2 -10 8 -10 10 0 C 12 10 18 10 24 0"
+                      fill="none" stroke="#fffbeb" stroke-width="2.4" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- 5. RIBOSOMES (Glowing protein assembly line clusters with generous hit zones) -->
+            <g class="organelle" data-workshop="animal" data-organelle="ribosome" role="button" tabindex="0" aria-label="核糖体">
+              <!-- Cluster 1 (Upper Right Assembly Line) -->
+              <ellipse cx="448" cy="154" rx="54" ry="38" fill="rgba(56,189,248,0.12)" stroke="rgba(125,211,252,0.4)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <path d="M 404 166 C 418 134 456 126 488 148" fill="none" stroke="#7dd3fc" stroke-width="4" stroke-linecap="round" opacity="0.6" />
+              <path d="M 412 180 C 430 156 462 152 486 168" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" opacity="0.55" />
+              <!-- Dual-subunit ribosome beads -->
+              <g filter="url(#glow-animal-soft)">
+                <circle cx="412" cy="158" r="6.5" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="428" cy="142" r="7" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="448" cy="135" r="7.2" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="468" cy="139" r="6.8" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="484" cy="150" r="6.4" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="424" cy="172" r="6.2" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="446" cy="162" r="6.6" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="468" cy="165" r="6.5" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <!-- Polypeptide pearl chain emerging -->
+                <path d="M 448 128 Q 454 114 468 112" fill="none" stroke="#fde047" stroke-width="2.2" stroke-dasharray="3 3" />
+              </g>
+
+              <!-- Cluster 2 (Left Mid Polysome Cluster) -->
+              <ellipse cx="164" cy="248" rx="42" ry="30" fill="rgba(56,189,248,0.12)" stroke="rgba(125,211,252,0.38)" stroke-width="1.5" stroke-dasharray="4 4" />
+              <path d="M 134 256 Q 162 232 192 250" fill="none" stroke="#7dd3fc" stroke-width="3.4" stroke-linecap="round" opacity="0.6" />
+              <g filter="url(#glow-animal-soft)">
+                <circle cx="140" cy="252" r="6.4" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="156" cy="240" r="6.8" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="174" cy="242" r="6.6" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="188" cy="252" r="6.2" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+                <circle cx="162" cy="260" r="6.2" fill="url(#a-ribo-grad)" stroke="#fef9c3" stroke-width="1.3" />
+              </g>
+            </g>
+
+            <!-- Radar Hint Overlay Layer (Animal) -->
+            <g id="radar-animal" pointer-events="none"></g>
+
+            <!-- Callout Labels Layer (Animal) -->
+            <g id="labels-animal" pointer-events="none">
+              <g class="svg-label" data-label="cell_membrane" transform="translate(468, 72)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(4,28,36,0.94)" stroke="#38bdf8" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#e0f2fe" font-size="12" font-weight="700">🚧 细胞膜</text>
+              </g>
+              <g class="svg-label" data-label="nucleus" transform="translate(316, 144)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(46,16,74,0.94)" stroke="#f0abfc" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#fdf4ff" font-size="12" font-weight="700">🏛️ 细胞核</text>
+              </g>
+              <g class="svg-label" data-label="mitochondria" transform="translate(182, 118)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(67,20,7,0.94)" stroke="#fde047" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#fef9c3" font-size="12" font-weight="700">⚡ 线粒体</text>
+              </g>
+              <g class="svg-label" data-label="ribosome" transform="translate(448, 108)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(8,47,73,0.94)" stroke="#fde047" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#fef9c3" font-size="12" font-weight="700">🏭 核糖体</text>
+              </g>
+              <g class="svg-label" data-label="cytoplasm" transform="translate(362, 344)">
+                <rect x="-48" y="-13" width="96" height="24" rx="12" fill="rgba(6,44,54,0.94)" stroke="#67e8f9" stroke-width="1.5" />
+                <text x="0" y="3" text-anchor="middle" fill="#cffafe" font-size="12" font-weight="700">🌊 细胞质</text>
+              </g>
+            </g>
+          </svg>
+        </div>
+
+        <div class="scope-footer">
+          <div class="scope-hover-readout" id="scope-hover-readout">
+            🎯 移动准星至细胞器并点击派单，或使用下方快捷按钮
+          </div>
+          <div class="scope-scale">
+            <span class="scale-bar"></span>
+            <span>10 μm</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK-CLICK ORGANELLE CHIPS -->
+      <div class="chips-panel">
+        <div class="chips-header">
+          <span id="chips-title">⚡ 快捷派单车间（与显微镜图联动）</span>
+          <span style="color: var(--text-dim);">点图或点按钮均可作答</span>
+        </div>
+        <div class="chips-grid" id="chips-grid"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: FACTORY DISPATCH ORDER CARD -->
+    <aside class="dispatch-card">
+      <div class="progress-strip" id="progress-strip" aria-label="12条任务进度"></div>
+
+      <div class="dispatch-top">
+        <span class="order-tag" id="order-tag">📋 急单 #01 / 12</span>
+        <span class="workshop-tag plant" id="workshop-tag">🌿 植物细胞工坊</span>
+      </div>
+
+      <h2 class="mission-title" id="mission-title">准备对焦荧光显微镜…</h2>
+
+      <div class="mission-body" id="mission-body">
+        点击「对焦显微镜 ▶」启动细胞微缩工厂，为 12 项生命调度任务精准派单！
+      </div>
+
+      <div class="multi-tracker" id="multi-tracker">
+        <span>🎯 双目标对比题</span>
+        <div class="multi-slots" id="multi-slots"></div>
+      </div>
+
+      <div class="dispatch-actions">
+        <button id="btn-hint" class="hint-btn">💡 显微放大提示 (3)</button>
+        <button id="btn-speak" class="speak-btn" title="朗读当前工单">🗣️ 重读</button>
+      </div>
+
+      <div class="feedback-box" id="feedback-box">
+        <div>
+          <div class="feedback-title" id="feedback-title">🔬 显微镜待命中</div>
+          <div id="feedback-text">观察显微镜中的立体细胞器形态，直接点击细胞结构或下方快捷按钮完成派单！</div>
+        </div>
+        <button id="btn-next" class="next-btn" style="display:none;">下一条指令 ▶</button>
+      </div>
+
+      <div class="mini-tip">
+        <span>💡 可随时切换上方两个工坊对比动植物差异</span>
+        <span>快捷键：Enter 下一题</span>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== START OVERLAY ==================== -->
+  <div id="start-overlay" class="overlay">
+    <div class="modal-card">
+      <div class="crest-wrap" aria-hidden="true">
+        <svg viewBox="0 0 240 126" width="240" height="126">
+          <defs>
+            <radialGradient id="crest-bg" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#0f3d38" />
+              <stop offset="100%" stop-color="#031211" />
+            </radialGradient>
+          </defs>
+          <!-- Eyepiece glow ring -->
+          <rect x="6" y="8" width="228" height="110" rx="55" fill="url(#crest-bg)" stroke="#34d399" stroke-width="2" />
+          <line x1="120" y1="20" x2="120" y2="106" stroke="rgba(110,231,183,0.28)" stroke-width="1.2" stroke-dasharray="4 4" />
+          <!-- Mini Plant Cell (Left) -->
+          <g transform="translate(65, 63)">
+            <polygon points="-24,-34 24,-34 42,0 24,34 -24,34 -42,0" fill="#065f46" stroke="#6ee7b7" stroke-width="3" />
+            <polygon points="-19,-27 19,-27 34,0 19,27 -19,27 -34,0" fill="#0d3b37" stroke="#22d3ee" stroke-width="1.8" />
+            <ellipse cx="9" cy="4" rx="14" ry="11" fill="#38bdf8" opacity="0.65" />
+            <circle cx="-13" cy="-6" r="10" fill="#a855f7" stroke="#f5d0fe" stroke-width="1.2" />
+            <ellipse cx="4" cy="-16" rx="9" ry="4.5" fill="#4ade80" />
+            <ellipse cx="-10" cy="16" rx="8" ry="4" fill="#fb923c" />
+          </g>
+          <!-- Mini Animal Cell (Right) -->
+          <g transform="translate(175, 63)">
+            <ellipse cx="0" cy="0" rx="40" ry="31" fill="#0e3a4a" stroke="#38bdf8" stroke-width="2.6" />
+            <circle cx="0" cy="0" r="12" fill="#a855f7" stroke="#f5d0fe" stroke-width="1.3" />
+            <ellipse cx="-21" cy="-9" rx="8" ry="4.2" fill="#fb923c" transform="rotate(-22 -21 -9)" />
+            <ellipse cx="21" cy="11" rx="8.5" ry="4.2" fill="#fb923c" transform="rotate(20 21 11)" />
+            <circle cx="19" cy="-11" r="2.6" fill="#fde047" />
+            <circle cx="25" cy="-7" r="2.6" fill="#fde047" />
+            <circle cx="15" cy="-6" r="2.4" fill="#7dd3fc" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="start-kicker">FLUORESCENCE MICROSCOPY · 生物细胞实验工坊</div>
+      <h1 class="start-title">细胞微缩工厂 · Cell Factory</h1>
+      <p class="start-sub">
+        欢迎进入荧光显微镜实验室！接管 <strong>🌿 植物细胞</strong> 与 <strong>🐾 动物细胞</strong> 两座微缩生命工厂，根据 12 条生动工单精准锁定细胞器，掌握动植物细胞结构奥秘！
+      </p>
+
+      <div class="start-features">
+        <div class="feature-box">
+          <h4>🌿 植物细胞 7 大车间</h4>
+          <p>细胞壁、细胞膜、细胞核、线粒体、叶绿体、大液泡、细胞质</p>
+        </div>
+        <div class="feature-box">
+          <h4>🐾 动物细胞 5 大车间</h4>
+          <p>细胞膜、细胞核、线粒体、核糖体、细胞质（无壁无叶绿体）</p>
+        </div>
+        <div class="feature-box">
+          <h4>🔬 盲识 + 荧光雷达</h4>
+          <p>默认关闭图上名称标注考眼力，提供 3 次荧光雷达定位提示</p>
+        </div>
+      </div>
+
+      <button id="btn-start" class="start-primary-btn">对焦显微镜 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== END OVERLAY ==================== -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="modal-card wide">
+      <div class="end-header">
+        <div>
+          <div class="badge-chip" id="end-badge">🏅 微观生物学家</div>
+          <h2 class="end-title" id="end-title">细胞微缩工厂 · 全线调度完成！</h2>
+        </div>
+        <div class="end-stats">
+          <div class="end-stat">
+            <div class="val" id="end-score">0</div>
+            <div class="lbl">总得分</div>
+          </div>
+          <div class="end-stat">
+            <div class="val" id="end-accuracy">100%</div>
+            <div class="lbl">派单准确率</div>
+          </div>
+          <div class="end-stat">
+            <div class="val" id="end-combo">x0</div>
+            <div class="lbl">最高连击</div>
+          </div>
+          <div class="end-stat">
+            <div class="val" id="end-hearts">4/4</div>
+            <div class="lbl">剩余生命</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="atlas-title">📖 《动植物细胞结构对比图鉴》</div>
+      <div class="atlas-wrap">
+        <table class="atlas-table">
+          <thead>
+            <tr>
+              <th>细胞结构</th>
+              <th>工厂角色</th>
+              <th>🌿 植物细胞</th>
+              <th>🐾 动物细胞</th>
+              <th>核心生物功能</th>
+            </tr>
+          </thead>
+          <tbody id="atlas-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="end-actions">
+        <a class="secondary-btn" href="../../index.html">← 返回大厅</a>
+        <button id="btn-restart" class="start-primary-btn">🔬 再次对焦挑战 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ==================== ORGANELLE CATALOG ==================== */
+      const ORGANELLES = {
+        cell_wall: {
+          id: "cell_wall",
+          name: "细胞壁",
+          icon: "🧱",
+          role: "钢筋外墙",
+          shortDesc: "植物专属，保护与支撑细胞形态",
+          plant: true,
+          animal: false,
+          atlasFunc: "主要由纤维素构成，保护内部并支撑细胞，吸水不涨破"
+        },
+        cell_membrane: {
+          id: "cell_membrane",
+          name: "细胞膜",
+          icon: "🚧",
+          role: "安检大门",
+          shortDesc: "控制有用与有害物质进出细胞",
+          plant: true,
+          animal: true,
+          atlasFunc: "具有选择透过性，保护细胞并精准控制物质进出"
+        },
+        nucleus: {
+          id: "nucleus",
+          name: "细胞核",
+          icon: "🏛️",
+          role: "遗传司令部",
+          shortDesc: "储存 DNA 遗传信息，细胞控制中心",
+          plant: true,
+          animal: true,
+          atlasFunc: "储存 DNA 遗传信息，控制生物的生长、发育和遗传"
+        },
+        mitochondria: {
+          id: "mitochondria",
+          name: "线粒体",
+          icon: "⚡",
+          role: "能量发电厂",
+          shortDesc: "呼吸作用分解有机物释放能量",
+          plant: true,
+          animal: true,
+          atlasFunc: "进行呼吸作用，将有机物中的化学能释放出来供生命活动"
+        },
+        chloroplast: {
+          id: "chloroplast",
+          name: "叶绿体",
+          icon: "☀️",
+          role: "光伏车间",
+          shortDesc: "植物专属，光合作用制造有机物",
+          plant: true,
+          animal: false,
+          atlasFunc: "含叶绿素，把太阳能转化为化学能，合成葡萄糖等有机物"
+        },
+        vacuole: {
+          id: "vacuole",
+          name: "大液泡",
+          icon: "💧",
+          role: "果汁水库",
+          shortDesc: "储存细胞液、糖分与植物色素",
+          plant: true,
+          animal: false,
+          atlasFunc: "储存富含糖分、色素、有机酸的细胞液，调节渗透压"
+        },
+        ribosome: {
+          id: "ribosome",
+          name: "核糖体",
+          icon: "🏭",
+          role: "蛋白质流水线",
+          shortDesc: "将氨基酸组装成生命必需蛋白质",
+          plant: true,
+          animal: true,
+          atlasFunc: "按遗传指令将氨基酸脱水缩合，合成各类功能蛋白质"
+        },
+        cytoplasm: {
+          id: "cytoplasm",
+          name: "细胞质",
+          icon: "🌊",
+          role: "厂区物流液",
+          shortDesc: "缓慢流动，新陈代谢的主要场所",
+          plant: true,
+          animal: true,
+          atlasFunc: "充满细胞内部的胶状流体，加速物质运输与化学反应"
+        }
+      };
+
+      const WORKSHOP_ORGANELLES = {
+        plant: ["cell_wall", "cell_membrane", "nucleus", "mitochondria", "chloroplast", "vacuole", "cytoplasm"],
+        animal: ["cell_membrane", "nucleus", "mitochondria", "ribosome", "cytoplasm"]
+      };
+
+      const RADAR_COORDS = {
+        plant: {
+          cell_wall: [{ x: 136, y: 80, r: 34 }, { x: 506, y: 356, r: 34 }],
+          cell_membrane: [{ x: 482, y: 92, r: 30 }, { x: 118, y: 294, r: 30 }],
+          nucleus: [{ x: 198, y: 182, r: 62 }],
+          vacuole: [{ x: 368, y: 240, r: 80 }],
+          chloroplast: [{ x: 310, y: 110, r: 42 }, { x: 446, y: 128, r: 40 }, { x: 200, y: 314, r: 42 }],
+          mitochondria: [{ x: 138, y: 254, r: 40 }, { x: 476, y: 294, r: 42 }],
+          cytoplasm: [{ x: 288, y: 346, r: 40 }]
+        },
+        animal: {
+          cell_membrane: [{ x: 492, y: 110, r: 32 }, { x: 132, y: 318, r: 32 }],
+          nucleus: [{ x: 316, y: 216, r: 70 }],
+          mitochondria: [{ x: 182, y: 158, r: 44 }, { x: 464, y: 274, r: 46 }, { x: 226, y: 326, r: 42 }],
+          ribosome: [{ x: 448, y: 154, r: 54 }, { x: 164, y: 248, r: 42 }],
+          cytoplasm: [{ x: 364, y: 338, r: 42 }]
+        }
+      };
+
+      /* ==================== 12 CELL FACTORY MISSIONS ==================== */
+      const MISSIONS = [
+        {
+          id: 1,
+          workshop: "plant",
+          title: "光伏车间启动",
+          prompt: "☀️ 太阳出来了！植物细胞需要把光能变成葡萄糖储存起来，快把这张工单派给哪个车间？",
+          targets: ["chloroplast"],
+          hintText: "寻找植物细胞里呈翠绿椭圆状、内部像叠放硬币（类囊体）的光合结构！",
+          fact: "叶绿体是植物细胞的「光伏车间」，含有叶绿素，能通过光合作用把光能转化为化学能并制造有机物。"
+        },
+        {
+          id: 2,
+          workshop: "plant",
+          title: "西瓜甜汁溯源",
+          prompt: "🍉 切开大西瓜流出甜甜的红汁，这些富含糖分和色素的细胞液主要存在哪？",
+          targets: ["vacuole"],
+          hintText: "看看植物细胞中央占据大片空间、泛着蓝色水光的透明大水囊！",
+          fact: "大液泡就像植物细胞的「果汁水库」，里面装满细胞液，溶解着糖分、色素和多种味道物质。"
+        },
+        {
+          id: 3,
+          workshop: "animal",
+          title: "百米冲刺供能",
+          prompt: "🏃 运动员百米冲刺消耗大量能量，肌肉细胞里哪个细胞器数量超级多？",
+          targets: ["mitochondria"],
+          hintText: "寻找呈橘红豆荚状、内部有波浪折叠膜（嵴）的「能量发电厂」！",
+          fact: "线粒体是细胞的「发电厂」，通过呼吸作用分解有机物供能，耗能越大的肌肉细胞含线粒体越多。"
+        },
+        {
+          id: 4,
+          workshop: "animal",
+          title: "克隆羊多莉之谜",
+          prompt: "🧬 克隆羊多莉长得像提供哪部分的母羊？快定位储存 DNA 的遗传司令部！",
+          targets: ["nucleus"],
+          hintText: "就在动物细胞正中央，那颗最大的紫罗兰色球体指挥中心！",
+          fact: "细胞核是细胞的「遗传司令部」，里面储存着 DNA 遗传信息，决定着生物的长相和性状。"
+        },
+        {
+          id: 5,
+          workshop: "plant",
+          title: "海带富集碘把关",
+          prompt: "🚧 为什么海带能从海水里富集碘、却把有害物质挡在外面？是谁在严格把关？",
+          targets: ["cell_membrane"],
+          hintText: "紧贴在绿色细胞壁内侧，那一圈发光的青蓝色薄膜与蛋白通道门！",
+          fact: "细胞膜是细胞的「安检大门」，具有选择透过性，让有益物质进入、拦住有害物质并排出废物。"
+        },
+        {
+          id: 6,
+          workshop: "plant",
+          title: "清水防涨破测试",
+          prompt: "🧱 为什么植物细胞放进清水里吸满水也不会像动物红细胞那样涨破？全靠谁撑住？",
+          targets: ["cell_wall"],
+          hintText: "点击植物细胞最外圈厚实的翠绿色六边形「钢筋外墙」！",
+          fact: "细胞壁是植物专属的「钢筋外墙」，由纤维素构成，坚韧有弹性，起到保护与支撑作用。"
+        },
+        {
+          id: 7,
+          workshop: "animal",
+          title: "氨基酸装配线",
+          prompt: "🥩 细胞要把氨基酸组装成蛋白质，必须交给哪条微缩流水线？",
+          targets: ["ribosome"],
+          hintText: "寻找细胞核附近成串发光的金蓝色小颗粒流水线集群！",
+          fact: "核糖体是细胞的「蛋白质流水线」，负责按照遗传蓝图将氨基酸组装成各种功能蛋白质。"
+        },
+        {
+          id: 8,
+          workshop: "plant",
+          title: "厂区物流与代谢",
+          prompt: "🌊 营养物质和各种酶要在各车间之间流动并发生化学反应，细胞新陈代谢的主要场所是哪？",
+          targets: ["cytoplasm"],
+          hintText: "点击细胞膜以内、围绕在各细胞器周围的整片深翠色透明流体区域！",
+          fact: "细胞质是活细胞的「厂区物流液」，它不停流动，加快物质交换，是细胞新陈代谢的主要场所。"
+        },
+        {
+          id: 9,
+          workshop: "animal",
+          title: "动物边界柔性防线",
+          prompt: "🛡️ 动物细胞没有细胞壁，它最外层直接接触外界、既包裹细胞又控制营养进出的边界是什么？",
+          targets: ["cell_membrane"],
+          hintText: "点击动物细胞最外圈柔和发光的天蓝色椭圆边界薄膜！",
+          fact: "动物细胞最外层就是细胞膜，因为它没有坚硬的细胞壁，所以动物细胞能灵活变形。"
+        },
+        {
+          id: 10,
+          workshop: "plant",
+          title: "植物夜间应急供电",
+          prompt: "🌙 夜深了没有阳光，叶绿体暂时停工！植物细胞夜间生长仍需能量，靠哪个车间分解有机物发电？",
+          targets: ["mitochondria"],
+          hintText: "植物细胞里也有橘红色的豆荚形发电厂哦，找找左右两侧的它们！",
+          fact: "千万别忘：植物细胞不仅有叶绿体，也有线粒体！白天光合造粮，昼夜不间断靠线粒体呼吸供能。"
+        },
+        {
+          id: 11,
+          workshop: "plant",
+          title: "对比题：植物专属双结构",
+          prompt: "🔍 对比挑战：动物细胞没有哪 2 个植物专属结构？（提示：依次点选【保护支撑外墙】和【光合作用车间】）",
+          targets: ["cell_wall", "chloroplast"],
+          hintText: "对比一下动物细胞工坊：最外圈坚硬的绿色外墙 + 内部绿色的光合车间，动物细胞统统没有！",
+          fact: "答对了！细胞壁（保护支撑）与叶绿体（光合作用）是植物细胞最经典的专属结构，成熟植物细胞还拥有大液泡。"
+        },
+        {
+          id: 12,
+          workshop: "animal",
+          title: "终极对比：动植物共同核心",
+          prompt: "🏆 终极对比：虽然动植物外形迥异，但它们共同拥有【遗传司令部】和【能量发电厂】，请在动物细胞中点选这 2 个共有结构！",
+          targets: ["nucleus", "mitochondria"],
+          hintText: "找到细胞正中央的紫色指挥核心，以及橘红色波浪内膜的能量发电厂！",
+          fact: "完美通关！细胞核、线粒体、细胞膜和细胞质都是动植物细胞共有的基础结构，共同驱动生命奇迹！"
+        }
+      ];
+
+      /* ==================== STATE ==================== */
+      const state = {
+        started: false,
+        ended: false,
+        missionIdx: 0,
+        activeWorkshop: "plant",
+        hearts: 4,
+        maxHearts: 4,
+        combo: 0,
+        maxCombo: 0,
+        score: 0,
+        correctClicks: 0,
+        totalClicks: 0,
+        hintsLeft: 3,
+        soundOn: true,
+        voiceOn: true,
+        labelsOn: false,
+        missionResolved: false,
+        lockedTargets: [],
+        hintedTarget: null
+      };
+
+      /* ==================== DOM REFS ==================== */
+      const dom = {
+        tabPlant: document.getElementById("tab-plant"),
+        tabAnimal: document.getElementById("tab-animal"),
+        hudProgress: document.getElementById("hud-progress"),
+        hudHearts: document.getElementById("hud-hearts"),
+        hudCombo: document.getElementById("hud-combo"),
+        hudScore: document.getElementById("hud-score"),
+        btnSound: document.getElementById("btn-sound"),
+        btnVoice: document.getElementById("btn-voice"),
+        btnLabels: document.getElementById("btn-labels"),
+        scopeWorkshopBadge: document.getElementById("scope-workshop-badge"),
+        scopeModeTag: document.getElementById("scope-mode-tag"),
+        wrongBanner: document.getElementById("wrong-workshop-banner"),
+        wrongBannerText: document.getElementById("wrong-workshop-text"),
+        btnReturnWorkshop: document.getElementById("btn-return-workshop"),
+        svgPlant: document.getElementById("svg-plant"),
+        svgAnimal: document.getElementById("svg-animal"),
+        radarPlant: document.getElementById("radar-plant"),
+        radarAnimal: document.getElementById("radar-animal"),
+        floatPop: document.getElementById("float-pop"),
+        hoverReadout: document.getElementById("scope-hover-readout"),
+        chipsTitle: document.getElementById("chips-title"),
+        chipsGrid: document.getElementById("chips-grid"),
+        progressStrip: document.getElementById("progress-strip"),
+        orderTag: document.getElementById("order-tag"),
+        workshopTag: document.getElementById("workshop-tag"),
+        missionTitle: document.getElementById("mission-title"),
+        missionBody: document.getElementById("mission-body"),
+        multiTracker: document.getElementById("multi-tracker"),
+        multiSlots: document.getElementById("multi-slots"),
+        btnHint: document.getElementById("btn-hint"),
+        btnSpeak: document.getElementById("btn-speak"),
+        feedbackBox: document.getElementById("feedback-box"),
+        feedbackTitle: document.getElementById("feedback-title"),
+        feedbackText: document.getElementById("feedback-text"),
+        btnNext: document.getElementById("btn-next"),
+        startOverlay: document.getElementById("start-overlay"),
+        btnStart: document.getElementById("btn-start"),
+        endOverlay: document.getElementById("end-overlay"),
+        endBadge: document.getElementById("end-badge"),
+        endTitle: document.getElementById("end-title"),
+        endScore: document.getElementById("end-score"),
+        endAccuracy: document.getElementById("end-accuracy"),
+        endCombo: document.getElementById("end-combo"),
+        endHearts: document.getElementById("end-hearts"),
+        atlasTbody: document.getElementById("atlas-tbody"),
+        btnRestart: document.getElementById("btn-restart")
+      };
+
+      /* ==================== WEB AUDIO SFX ==================== */
+      let audioCtx = null;
+
+      function getAudioCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay, endFreq) {
+        if (!state.soundOn) return;
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const start = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(endFreq, start + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(volume || 0.12, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+
+      function sfxFocusClick() {
+        playTone(620, 0.06, "triangle", 0.08, 0, 880);
+        playTone(1120, 0.04, "sine", 0.05, 0.03, 940);
+      }
+
+      function sfxPartialHit() {
+        playTone(587.33, 0.14, "sine", 0.11, 0);
+        playTone(880, 0.18, "triangle", 0.1, 0.08);
+      }
+
+      function sfxSuccessChime() {
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+        notes.forEach(function (n, idx) {
+          playTone(n, 0.24, idx % 2 === 0 ? "sine" : "triangle", 0.1, idx * 0.055);
+        });
+      }
+
+      function sfxErrorTone() {
+        playTone(230, 0.13, "sawtooth", 0.065, 0, 190);
+        playTone(175, 0.18, "triangle", 0.08, 0.09, 145);
+      }
+
+      function sfxRadarPing() {
+        playTone(740, 0.16, "sine", 0.09, 0, 1240);
+        playTone(1240, 0.22, "sine", 0.06, 0.14, 1480);
+      }
+
+      function sfxVictoryFanfare() {
+        const seq = [
+          { f: 523.25, d: 0.16, t: 0 },
+          { f: 659.25, d: 0.16, t: 0.11 },
+          { f: 783.99, d: 0.18, t: 0.22 },
+          { f: 1046.5, d: 0.38, t: 0.34 },
+          { f: 1318.5, d: 0.44, t: 0.48 }
+        ];
+        seq.forEach(function (s) {
+          playTone(s.f, s.d, "triangle", 0.11, s.t);
+          playTone(s.f * 0.5, s.d, "sine", 0.06, s.t);
+        });
+      }
+
+      /* ==================== VOICE SYNTHESIS ==================== */
+      function speakText(rawText) {
+        if (!state.voiceOn || !state.started) return;
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const clean = String(rawText || "").replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, "").trim();
+          if (!clean) return;
+          const utter = new SpeechSynthesisUtterance(clean);
+          utter.lang = "zh-CN";
+          utter.rate = 1.06;
+          utter.pitch = 1.02;
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          // Safe fallback if browser blocks TTS
+        }
+      }
+
+      function stopSpeech() {
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (err) {}
+        }
+      }
+
+      /* ==================== RENDER HELPERS ==================== */
+      function currentMission() {
+        return MISSIONS[state.missionIdx] || MISSIONS[0];
+      }
+
+      function setWorkshop(workshop, silent) {
+        state.activeWorkshop = workshop;
+        const isPlant = workshop === "plant";
+        dom.tabPlant.classList.toggle("active", isPlant);
+        dom.tabPlant.setAttribute("aria-selected", String(isPlant));
+        dom.tabAnimal.classList.toggle("active", !isPlant);
+        dom.tabAnimal.setAttribute("aria-selected", String(!isPlant));
+
+        dom.svgPlant.classList.toggle("active", isPlant);
+        dom.svgAnimal.classList.toggle("active", !isPlant);
+
+        dom.scopeWorkshopBadge.textContent = isPlant
+          ? "🌿 植物细胞 · 7 大发光车间"
+          : "🐾 动物细胞 · 5 大发光车间（无细胞壁/叶绿体/大液泡）";
+
+        renderChips();
+        updateWorkshopMismatchBanner();
+        if (!silent) sfxFocusClick();
+      }
+
+      function updateWorkshopMismatchBanner() {
+        const m = currentMission();
+        const mismatch = state.started && !state.ended && !state.missionResolved && state.activeWorkshop !== m.workshop;
+        dom.wrongBanner.classList.toggle("visible", mismatch);
+        if (mismatch) {
+          const targetLabel = m.workshop === "plant" ? "🌿 植物细胞工坊" : "🐾 动物细胞工坊";
+          dom.wrongBannerText.textContent = "对比浏览中 · 当前指令 #" + m.id + " 需要在【" + targetLabel + "】派单";
+        }
+      }
+
+      function renderHUD() {
+        const idxDisplay = Math.min(state.missionIdx + 1, MISSIONS.length);
+        dom.hudProgress.textContent = "指令 " + idxDisplay + "/" + MISSIONS.length;
+        dom.hudCombo.textContent = "x" + state.combo;
+        dom.hudScore.textContent = String(state.score);
+
+        const heartEls = dom.hudHearts.querySelectorAll(".heart");
+        heartEls.forEach(function (el, i) {
+          el.classList.toggle("lost", i >= state.hearts);
+        });
+
+        dom.btnSound.classList.toggle("on", state.soundOn);
+        dom.btnSound.setAttribute("aria-pressed", String(state.soundOn));
+        dom.btnSound.textContent = state.soundOn ? "🔊 音效" : "🔇 静音";
+
+        dom.btnVoice.classList.toggle("on", state.voiceOn);
+        dom.btnVoice.setAttribute("aria-pressed", String(state.voiceOn));
+        dom.btnVoice.textContent = state.voiceOn ? "🗣️ 朗读" : "🤫 静默";
+
+        dom.btnLabels.classList.toggle("on", state.labelsOn);
+        dom.btnLabels.setAttribute("aria-pressed", String(state.labelsOn));
+        dom.btnLabels.textContent = state.labelsOn ? "🔬 名称标注：开" : "🔬 名称标注：关";
+
+        dom.svgPlant.classList.toggle("show-labels", state.labelsOn);
+        dom.svgAnimal.classList.toggle("show-labels", state.labelsOn);
+        dom.scopeModeTag.textContent = state.labelsOn ? "图鉴标注模式" : "测验盲识模式";
+
+        const m = currentMission();
+        dom.tabPlant.classList.toggle("mission-here", state.started && !state.ended && m.workshop === "plant");
+        dom.tabAnimal.classList.toggle("mission-here", state.started && !state.ended && m.workshop === "animal");
+
+        dom.btnHint.textContent = "💡 显微放大提示 (" + state.hintsLeft + ")";
+        dom.btnHint.disabled = !state.started || state.ended || state.missionResolved || state.hintsLeft <= 0;
+      }
+
+      function renderProgressStrip() {
+        dom.progressStrip.innerHTML = "";
+        MISSIONS.forEach(function (m, idx) {
+          const dot = document.createElement("div");
+          dot.className = "prog-dot";
+          if (idx < state.missionIdx || (idx === state.missionIdx && state.missionResolved)) {
+            dot.classList.add("done");
+          } else if (idx === state.missionIdx) {
+            dot.classList.add("current");
+          }
+          dot.title = "指令 " + m.id + "：" + m.title;
+          dom.progressStrip.appendChild(dot);
+        });
+      }
+
+      function renderChips() {
+        const list = WORKSHOP_ORGANELLES[state.activeWorkshop];
+        dom.chipsTitle.textContent = state.activeWorkshop === "plant"
+          ? "🌿 植物细胞快捷派单（7 个结构）"
+          : "🐾 动物细胞快捷派单（5 个结构）";
+        dom.chipsGrid.innerHTML = "";
+
+        list.forEach(function (orgId) {
+          const org = ORGANELLES[orgId];
+          const btn = document.createElement("button");
+          btn.className = "organelle-chip";
+          btn.dataset.organelle = orgId;
+          if (state.activeWorkshop === currentMission().workshop && state.lockedTargets.indexOf(orgId) !== -1) {
+            btn.classList.add("locked");
+          }
+          if (state.activeWorkshop === currentMission().workshop && state.hintedTarget === orgId) {
+            btn.classList.add("hinted");
+          }
+          btn.innerHTML = "<span>" + org.icon + " " + org.name + "</span><span class=\"chip-sub\">" + org.role + "</span>";
+          btn.addEventListener("click", function () {
+            handleSelectOrganelle(orgId, state.activeWorkshop);
+          });
+          dom.chipsGrid.appendChild(btn);
+        });
+      }
+
+      function clearSvgVisualStates() {
+        document.querySelectorAll(".organelle").forEach(function (el) {
+          el.classList.remove("hit-correct", "hit-wrong", "locked-target", "hinted");
+        });
+        document.querySelectorAll(".svg-label").forEach(function (el) {
+          el.classList.remove("revealed");
+        });
+        dom.radarPlant.innerHTML = "";
+        dom.radarAnimal.innerHTML = "";
+      }
+
+      function revealSvgLabel(workshop, orgId) {
+        const svg = workshop === "plant" ? dom.svgPlant : dom.svgAnimal;
+        const lbl = svg.querySelector('.svg-label[data-label="' + orgId + '"]');
+        if (lbl) lbl.classList.add("revealed");
+      }
+
+      function getSvgOrganelleEl(workshop, orgId) {
+        const svg = workshop === "plant" ? dom.svgPlant : dom.svgAnimal;
+        return svg.querySelector('.organelle[data-organelle="' + orgId + '"]');
+      }
+
+      function showFloatPop(text, isGood) {
+        dom.floatPop.textContent = text;
+        dom.floatPop.className = "float-pop";
+        void dom.floatPop.offsetWidth;
+        dom.floatPop.classList.add(isGood ? "show-good" : "show-bad");
+      }
+
+      function renderRadarHint(workshop, orgId) {
+        const container = workshop === "plant" ? dom.radarPlant : dom.radarAnimal;
+        container.innerHTML = "";
+        const points = (RADAR_COORDS[workshop] && RADAR_COORDS[workshop][orgId]) || [];
+        const NS = "http://www.w3.org/2000/svg";
+        points.forEach(function (pt) {
+          const outer = document.createElementNS(NS, "circle");
+          outer.setAttribute("cx", String(pt.x));
+          outer.setAttribute("cy", String(pt.y));
+          outer.setAttribute("r", String(pt.r));
+          outer.setAttribute("class", "radar-ring");
+          container.appendChild(outer);
+
+          const inner = document.createElementNS(NS, "circle");
+          inner.setAttribute("cx", String(pt.x));
+          inner.setAttribute("cy", String(pt.y));
+          inner.setAttribute("r", String(Math.max(16, pt.r - 10)));
+          inner.setAttribute("class", "radar-ring-inner");
+          container.appendChild(inner);
+        });
+
+        const el = getSvgOrganelleEl(workshop, orgId);
+        if (el) el.classList.add("hinted");
+      }
+
+      function renderMultiTracker() {
+        const m = currentMission();
+        const isMulti = m.targets.length > 1;
+        dom.multiTracker.classList.toggle("visible", isMulti);
+        if (!isMulti) return;
+
+        dom.multiSlots.innerHTML = "";
+        for (let i = 0; i < m.targets.length; i++) {
+          const slot = document.createElement("span");
+          slot.className = "multi-slot";
+          if (state.lockedTargets[i]) {
+            const org = ORGANELLES[state.lockedTargets[i]];
+            slot.classList.add("filled");
+            slot.textContent = "✓ " + org.name;
+          } else {
+            slot.textContent = "待选 #" + (i + 1);
+          }
+          dom.multiSlots.appendChild(slot);
+        }
+      }
+
+      function loadMission(idx) {
+        state.missionIdx = idx;
+        state.missionResolved = false;
+        state.lockedTargets = [];
+        state.hintedTarget = null;
+        clearSvgVisualStates();
+
+        const m = currentMission();
+        setWorkshop(m.workshop, true);
+
+        dom.orderTag.textContent = "📋 工单 #" + String(m.id).padStart(2, "0") + " / " + MISSIONS.length;
+        dom.workshopTag.className = "workshop-tag " + m.workshop;
+        dom.workshopTag.textContent = m.workshop === "plant" ? "🌿 植物细胞工坊" : "🐾 动物细胞工坊";
+        dom.missionTitle.textContent = m.title;
+        dom.missionBody.textContent = m.prompt;
+
+        dom.feedbackBox.className = "feedback-box";
+        dom.feedbackTitle.textContent = m.targets.length > 1 ? "🔍 对比派单中（需选 2 个）" : "🔬 等待精准派单";
+        dom.feedbackText.textContent = "直接点击显微镜中对应的发光细胞器，或点击下方快捷按钮完成派单！";
+        dom.btnNext.style.display = "none";
+
+        renderMultiTracker();
+        renderProgressStrip();
+        renderHUD();
+        renderChips();
+        updateWorkshopMismatchBanner();
+
+        if (state.started) {
+          speakText(m.prompt);
+        }
+      }
+
+      /* ==================== CORE GAMEPLAY HANDLER ==================== */
+      function handleSelectOrganelle(orgId, workshop) {
+        if (!state.started || state.ended) return;
+        const m = currentMission();
+        const clickedOrg = ORGANELLES[orgId];
+        if (!clickedOrg) return;
+
+        // If mission already resolved, allow inspecting organelles peacefully
+        if (state.missionResolved) {
+          revealSvgLabel(workshop, orgId);
+          sfxFocusClick();
+          dom.hoverReadout.textContent = "🔬 已观察：" + clickedOrg.icon + " " + clickedOrg.name + "（" + clickedOrg.role + "）— " + clickedOrg.shortDesc;
+          return;
+        }
+
+        // If player is currently viewing the other workshop for comparison, guide them cleanly without penalty
+        if (workshop !== m.workshop) {
+          revealSvgLabel(workshop, orgId);
+          sfxFocusClick();
+          const needName = m.workshop === "plant" ? "植物细胞工坊" : "动物细胞工坊";
+          dom.feedbackBox.className = "feedback-box hint";
+          dom.feedbackTitle.textContent = "🔍 对比观察：" + clickedOrg.icon + " " + clickedOrg.name;
+          dom.feedbackText.textContent = clickedOrg.shortDesc + "。当前工单需要在【" + needName + "】完成派单，点上方黄色按钮即可切回！";
+          return;
+        }
+
+        // Ignore already-locked target in multi-select mission
+        if (state.lockedTargets.indexOf(orgId) !== -1) {
+          sfxFocusClick();
+          dom.feedbackBox.className = "feedback-box hint";
+          dom.feedbackTitle.textContent = "✅ 已锁定：" + clickedOrg.name;
+          dom.feedbackText.textContent = "这个细胞器已经锁定啦，请再选出另一项目标结构！";
+          return;
+        }
+
+        state.totalClicks += 1;
+        revealSvgLabel(workshop, orgId);
+        const svgEl = getSvgOrganelleEl(workshop, orgId);
+
+        if (m.targets.indexOf(orgId) !== -1) {
+          // CORRECT SELECTION
+          state.correctClicks += 1;
+          state.lockedTargets.push(orgId);
+          if (svgEl) {
+            svgEl.classList.remove("hinted", "hit-wrong");
+            svgEl.classList.add("locked-target", "hit-correct");
+          }
+
+          if (state.lockedTargets.length < m.targets.length) {
+            // Partial completion for 2-target comparison mission
+            sfxPartialHit();
+            showFloatPop("✓ 锁定 " + clickedOrg.name + " (1/" + m.targets.length + ")", true);
+            dom.radarPlant.innerHTML = "";
+            dom.radarAnimal.innerHTML = "";
+            state.hintedTarget = null;
+            renderMultiTracker();
+            renderChips();
+            dom.feedbackBox.className = "feedback-box success";
+            dom.feedbackTitle.textContent = "✨ 已精准锁定第 1 个：" + clickedOrg.icon + " " + clickedOrg.name;
+            dom.feedbackText.textContent = "太棒了！还差 1 个目标结构，继续点击完成这道对比挑战！";
+            return;
+          }
+
+          // Mission Completed!
+          state.missionResolved = true;
+          state.combo += 1;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+          const gained = 100 + Math.max(0, state.combo - 1) * 20;
+          state.score += gained;
+
+          dom.radarPlant.innerHTML = "";
+          dom.radarAnimal.innerHTML = "";
+          state.hintedTarget = null;
+          sfxSuccessChime();
+          showFloatPop("+" + gained + " 分 · 派单成功！", true);
+
+          const namesJoined = m.targets.map(function (id) {
+            return ORGANELLES[id].icon + " " + ORGANELLES[id].name;
+          }).join(" + ");
+
+          dom.feedbackBox.className = "feedback-box success";
+          dom.feedbackTitle.textContent = "✅ 派单成功：" + namesJoined;
+          dom.feedbackText.textContent = m.fact;
+          dom.btnNext.style.display = "block";
+          dom.btnNext.textContent = state.missionIdx === MISSIONS.length - 1
+            ? "🏆 查看微观生物学家图鉴 ▶"
+            : "下一条指令 ▶";
+
+          renderMultiTracker();
+          renderProgressStrip();
+          renderHUD();
+          renderChips();
+          updateWorkshopMismatchBanner();
+          speakText("派单成功！" + m.fact);
+        } else {
+          // WRONG SELECTION
+          state.combo = 0;
+          state.hearts = Math.max(0, state.hearts - 1);
+          sfxErrorTone();
+          showFloatPop("✗ 不是 " + clickedOrg.name, false);
+
+          if (svgEl) {
+            svgEl.classList.add("hit-wrong");
+            setTimeout(function () {
+              svgEl.classList.remove("hit-wrong");
+            }, 520);
+          }
+
+          const chipEl = dom.chipsGrid.querySelector('.organelle-chip[data-organelle="' + orgId + '"]');
+          if (chipEl) {
+            chipEl.classList.add("wrong-flash");
+            setTimeout(function () {
+              chipEl.classList.remove("wrong-flash");
+            }, 480);
+          }
+
+          let extraTip = "你点击的是【" + clickedOrg.icon + " " + clickedOrg.name + "（" + clickedOrg.role + "）】，它的功能是：" + clickedOrg.shortDesc + "。再仔细读读工单要求吧！";
+          if (m.id === 11 && orgId === "vacuole") {
+            extraTip = "大液泡确实也是植物细胞的特色，但本题要求找出【保护支撑外墙】和【光合作用车间】这 2 个结构哦！";
+          }
+
+          dom.feedbackBox.className = "feedback-box error";
+          dom.feedbackTitle.textContent = "❌ 派单错车间啦（-" + 1 + "❤️）";
+          dom.feedbackText.textContent = extraTip;
+          renderHUD();
+
+          if (state.hearts <= 0) {
+            setTimeout(function () {
+              finishGame(false);
+            }, 650);
+          }
+        }
+      }
+
+      /* ==================== HINT SYSTEM ==================== */
+      function useHint() {
+        if (!state.started || state.ended || state.missionResolved || state.hintsLeft <= 0) return;
+        const m = currentMission();
+        // Find first unlocked target
+        const remaining = m.targets.filter(function (id) {
+          return state.lockedTargets.indexOf(id) === -1;
+        });
+        if (!remaining.length) return;
+        const targetId = remaining[0];
+
+        if (state.hintedTarget === targetId && state.activeWorkshop === m.workshop) {
+          sfxRadarPing();
+          return;
+        }
+
+        state.hintsLeft -= 1;
+        state.hintedTarget = targetId;
+        if (state.activeWorkshop !== m.workshop) {
+          setWorkshop(m.workshop, true);
+        }
+
+        renderRadarHint(m.workshop, targetId);
+        sfxRadarPing();
+        renderHUD();
+        renderChips();
+
+        dom.feedbackBox.className = "feedback-box hint";
+        dom.feedbackTitle.textContent = "📡 荧光放大雷达已锁定目标区域";
+        dom.feedbackText.textContent = m.hintText;
+      }
+
+      /* ==================== END SCREEN & ATLAS ==================== */
+      function buildAtlasTable() {
+        const order = ["cell_wall", "cell_membrane", "nucleus", "mitochondria", "chloroplast", "vacuole", "ribosome", "cytoplasm"];
+        dom.atlasTbody.innerHTML = "";
+        order.forEach(function (id) {
+          const o = ORGANELLES[id];
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            "<td><strong>" + o.icon + " " + o.name + "</strong></td>" +
+            "<td>" + o.role + "</td>" +
+            "<td class=\"" + (o.plant ? "yes" : "no") + "\">" + (o.plant ? "✅ 有" : "❌ 无") + "</td>" +
+            "<td class=\"" + (o.animal ? "yes" : "no") + "\">" + (o.animal ? "✅ 有" : "❌ 无") + "</td>" +
+            "<td>" + o.atlasFunc + "</td>";
+          dom.atlasTbody.appendChild(tr);
+        });
+      }
+
+      function finishGame(isVictory) {
+        state.ended = true;
+        stopSpeech();
+        const accuracy = state.totalClicks > 0
+          ? Math.round((state.correctClicks / state.totalClicks) * 100)
+          : 0;
+
+        if (isVictory) {
+          sfxVictoryFanfare();
+          if (state.hearts === state.maxHearts && accuracy === 100) {
+            dom.endBadge.textContent = "🏅 首席微观生物学家 · 满分通关";
+          } else if (accuracy >= 80) {
+            dom.endBadge.textContent = "🏅 资深微观生物学家";
+          } else {
+            dom.endBadge.textContent = "🏅 微观生物学家";
+          }
+          dom.endTitle.textContent = "细胞微缩工厂 · 12 项指令全线达标！";
+        } else {
+          dom.endBadge.textContent = "🔬 见习微观生物学家";
+          dom.endTitle.textContent = "生命值耗尽 · 复习图鉴后再次对焦吧！";
+        }
+
+        dom.endScore.textContent = String(state.score);
+        dom.endAccuracy.textContent = accuracy + "%";
+        dom.endCombo.textContent = "x" + state.maxCombo;
+        dom.endHearts.textContent = state.hearts + "/" + state.maxHearts;
+
+        buildAtlasTable();
+        dom.endOverlay.classList.remove("hidden");
+        renderHUD();
+      }
+
+      function startNewGame() {
+        state.started = true;
+        state.ended = false;
+        state.missionIdx = 0;
+        state.hearts = state.maxHearts;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.score = 0;
+        state.correctClicks = 0;
+        state.totalClicks = 0;
+        state.hintsLeft = 3;
+        state.missionResolved = false;
+        state.lockedTargets = [];
+        state.hintedTarget = null;
+
+        dom.startOverlay.classList.add("hidden");
+        dom.endOverlay.classList.add("hidden");
+        sfxFocusClick();
+        loadMission(0);
+      }
+
+      /* ==================== EVENT BINDINGS ==================== */
+      function bindOrganelleEvents() {
+        document.querySelectorAll(".organelle").forEach(function (el) {
+          const orgId = el.dataset.organelle;
+          const workshop = el.dataset.workshop;
+
+          el.addEventListener("click", function (ev) {
+            ev.stopPropagation();
+            handleSelectOrganelle(orgId, workshop);
+          });
+
+          el.addEventListener("keydown", function (ev) {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              handleSelectOrganelle(orgId, workshop);
+            }
+          });
+
+          el.addEventListener("mouseenter", function () {
+            const org = ORGANELLES[orgId];
+            if (!org) return;
+            const svg = workshop === "plant" ? dom.svgPlant : dom.svgAnimal;
+            const lbl = svg.querySelector('.svg-label[data-label="' + orgId + '"]');
+            const isRevealed = state.labelsOn || (lbl && lbl.classList.contains("revealed"));
+            dom.hoverReadout.textContent = isRevealed
+              ? "🔬 已锁定：" + org.icon + " " + org.name + "（" + org.role + "）· 点击派单"
+              : "🔬 荧光准星已锁定该细胞结构 · 点击确认派单";
+          });
+
+          el.addEventListener("mouseleave", function () {
+            dom.hoverReadout.textContent = "🎯 移动准星至细胞器并点击派单，或使用下方快捷按钮";
+          });
+        });
+      }
+
+      dom.tabPlant.addEventListener("click", function () {
+        setWorkshop("plant", false);
+      });
+
+      dom.tabAnimal.addEventListener("click", function () {
+        setWorkshop("animal", false);
+      });
+
+      dom.btnReturnWorkshop.addEventListener("click", function () {
+        setWorkshop(currentMission().workshop, false);
+      });
+
+      dom.btnSound.addEventListener("click", function () {
+        state.soundOn = !state.soundOn;
+        renderHUD();
+        if (state.soundOn) sfxFocusClick();
+      });
+
+      dom.btnVoice.addEventListener("click", function () {
+        state.voiceOn = !state.voiceOn;
+        if (!state.voiceOn) stopSpeech();
+        renderHUD();
+        sfxFocusClick();
+      });
+
+      dom.btnLabels.addEventListener("click", function () {
+        state.labelsOn = !state.labelsOn;
+        renderHUD();
+        sfxFocusClick();
+      });
+
+      dom.btnHint.addEventListener("click", useHint);
+
+      dom.btnSpeak.addEventListener("click", function () {
+        if (!state.voiceOn) {
+          state.voiceOn = true;
+          renderHUD();
+        }
+        speakText(currentMission().prompt);
+      });
+
+      dom.btnNext.addEventListener("click", function () {
+        if (!state.missionResolved) return;
+        sfxFocusClick();
+        if (state.missionIdx + 1 < MISSIONS.length) {
+          loadMission(state.missionIdx + 1);
+        } else {
+          finishGame(true);
+        }
+      });
+
+      dom.btnStart.addEventListener("click", startNewGame);
+      dom.btnRestart.addEventListener("click", startNewGame);
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" && state.started && !state.ended && state.missionResolved) {
+          dom.btnNext.click();
+        }
+      });
+
+      /* ==================== INIT ==================== */
+      bindOrganelleEvents();
+      buildAtlasTable();
+      renderProgressStrip();
+      renderHUD();
+      renderChips();
+    })();
+  </script>
+</body>
+</html>

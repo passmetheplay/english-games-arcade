@@ -1,0 +1,3120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>酸碱彩虹实验室 · pH Rainbow Lab</title>
+<style>
+  :root {
+    --bg-ivory: #FAF8F3;
+    --bg-grid: rgba(148, 163, 184, 0.14);
+    --surface: #FFFFFF;
+    --surface-soft: #F4F1EA;
+    --ink: #1E293B;
+    --ink-muted: #5B687C;
+    --border: #E5E0D5;
+    --border-strong: #D5CEBF;
+    --shadow-sm: 0 2px 8px rgba(30, 41, 59, 0.06);
+    --shadow-md: 0 10px 30px rgba(30, 41, 59, 0.09);
+    --shadow-lg: 0 20px 50px rgba(30, 41, 59, 0.14);
+
+    /* pH Zone Signature Colors */
+    --c-strong-acid: #DC2626;
+    --c-strong-acid-bg: #FEF2F2;
+    --c-weak-acid: #F59E0B;
+    --c-weak-acid-bg: #FFFBEB;
+    --c-neutral: #10B981;
+    --c-neutral-bg: #ECFDF5;
+    --c-weak-base: #0EA5E9;
+    --c-weak-base-bg: #F0F9FF;
+    --c-strong-base: #7C3AED;
+    --c-strong-base-bg: #F5F3FF;
+
+    --ph-gradient: linear-gradient(90deg,
+      #B91C1C 0%,
+      #DC2626 8%,
+      #EA580C 18%,
+      #F59E0B 28%,
+      #EAB308 38%,
+      #84CC16 45%,
+      #10B981 50%,
+      #14B8A6 57%,
+      #06B6D4 64%,
+      #0EA5E9 72%,
+      #3B82F6 80%,
+      #6366F1 88%,
+      #7C3AED 94%,
+      #5B21B6 100%
+    );
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background-color: var(--bg-ivory);
+    background-image:
+      radial-gradient(circle at 12% 14%, rgba(244, 63, 94, 0.06), transparent 32%),
+      radial-gradient(circle at 88% 18%, rgba(124, 58, 237, 0.07), transparent 34%),
+      radial-gradient(circle at 50% 92%, rgba(16, 185, 129, 0.06), transparent 36%),
+      linear-gradient(var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  button:focus-visible, a:focus-visible {
+    outline: 3px solid #6366F1;
+    outline-offset: 2px;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 248, 243, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 16px;
+  }
+
+  .hud-inner {
+    max-width: 1220px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: var(--shadow-sm);
+    transition: background 0.18s, border-color 0.18s;
+  }
+
+  .back-link:hover {
+    background: #F1EFE9;
+    border-color: var(--border-strong);
+  }
+
+  .mode-switch {
+    display: inline-flex;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .mode-pill {
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .mode-pill.active {
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.1);
+  }
+
+  .mode-pill.active[data-mode="measure"] {
+    color: #7C3AED;
+  }
+
+  .mode-pill.active[data-mode="neutralize"] {
+    color: #059669;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: var(--shadow-sm);
+    white-space: nowrap;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .heart {
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+
+  .heart.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+
+  .combo-chip {
+    color: #EA580C;
+    border-color: rgba(234, 88, 12, 0.25);
+    background: #FFF7ED;
+  }
+
+  .score-chip {
+    color: #4F46E5;
+    border-color: rgba(79, 70, 229, 0.22);
+    background: #EEF2FF;
+  }
+
+  .toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.18s;
+  }
+
+  .toggle-btn:hover {
+    border-color: var(--border-strong);
+    background: #F8F6F0;
+  }
+
+  .toggle-btn.off {
+    color: var(--ink-muted);
+    background: var(--surface-soft);
+    opacity: 0.78;
+  }
+
+  /* ==================== MAIN LAB WORKSPACE ==================== */
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: calc(100vh - 58px);
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ==================== LEFT: GLASSWARE STAGE ==================== */
+  .beaker-stage {
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 416px;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.96), rgba(248, 246, 240, 0.92)),
+      var(--surface);
+  }
+
+  .stage-header {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .stage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    border: 1px solid var(--border);
+  }
+
+  .stage-badge.tested {
+    background: #F5F3FF;
+    color: #6D28D9;
+    border-color: rgba(124, 58, 237, 0.25);
+  }
+
+  .stage-badge.emergency {
+    background: #FEF2F2;
+    color: #DC2626;
+    border-color: rgba(220, 38, 38, 0.25);
+  }
+
+  .stage-badge.safe {
+    background: #ECFDF5;
+    color: #059669;
+    border-color: rgba(16, 185, 129, 0.3);
+  }
+
+  .ph-live-readout {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 800;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    color: var(--ink);
+    box-shadow: var(--shadow-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .swatch-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #CBD5E1;
+    border: 2px solid rgba(255,255,255,0.9);
+    box-shadow: 0 0 0 1px rgba(30,41,59,0.18);
+    transition: background-color 0.6s ease;
+  }
+
+  .glassware-canvas {
+    position: relative;
+    width: 100%;
+    max-width: 340px;
+    height: 274px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+  }
+
+  .glassware-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Liquid wave motion */
+  .wave-back {
+    animation: waveShiftBack 5.2s linear infinite;
+  }
+  .wave-front {
+    animation: waveShiftFront 3.4s linear infinite;
+  }
+  @keyframes waveShiftBack {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-160px); }
+  }
+  @keyframes waveShiftFront {
+    0% { transform: translateX(-160px); }
+    100% { transform: translateX(0); }
+  }
+
+  .liquid-fill {
+    transition: fill 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+  }
+
+  /* Dropper animations */
+  .dropper-group {
+    transform-origin: 170px 26px;
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+  }
+  .dropper-group.squeezing {
+    transform: translateY(8px) scale(0.97, 1.03);
+  }
+  .dropper-group.hidden-tool {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .falling-drop {
+    opacity: 0;
+    transform: translateY(0) scale(0.7);
+  }
+  .falling-drop.dropping {
+    animation: dropFall 0.62s cubic-bezier(0.45, 0.05, 0.85, 0.55) forwards;
+  }
+  @keyframes dropFall {
+    0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+    18%  { opacity: 1; transform: translateY(10px) scale(1.05); }
+    85%  { opacity: 1; transform: translateY(88px) scale(0.95); }
+    100% { opacity: 0; transform: translateY(96px) scale(1.4); }
+  }
+
+  .splash-ring {
+    opacity: 0;
+    transform-origin: 170px 168px;
+  }
+  .splash-ring.rippling {
+    animation: splashRipple 0.72s ease-out forwards;
+  }
+  @keyframes splashRipple {
+    0%   { opacity: 0.9; transform: scale(0.25); stroke-width: 4; }
+    100% { opacity: 0; transform: scale(2.4); stroke-width: 0.8; }
+  }
+
+  /* Pouring vial for Mode 2 */
+  .pour-vial {
+    opacity: 0;
+    transform-origin: 256px 52px;
+    transform: translate(24px, -10px) rotate(0deg);
+    transition: opacity 0.28s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pour-vial.pouring {
+    opacity: 1;
+    transform: translate(-18px, 6px) rotate(-52deg);
+  }
+
+  .pour-stream {
+    opacity: 0;
+    stroke-dasharray: 8 6;
+  }
+  .pour-stream.pouring {
+    opacity: 0.95;
+    animation: streamFlow 0.32s linear infinite;
+  }
+  @keyframes streamFlow {
+    from { stroke-dashoffset: 14; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Effervescent bubbles */
+  .bubble {
+    opacity: 0;
+  }
+  .bubbles-active .bubble {
+    animation: bubbleRise var(--dur, 1.3s) ease-in var(--delay, 0s) infinite;
+  }
+  .bubbles-fizz .bubble {
+    animation: bubbleFizz var(--dur, 0.75s) ease-out var(--delay, 0s) 3 forwards;
+  }
+  @keyframes bubbleRise {
+    0%   { opacity: 0; transform: translateY(20px) scale(0.5); }
+    25%  { opacity: 0.65; }
+    90%  { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(-64px) scale(1.1); }
+  }
+  @keyframes bubbleFizz {
+    0%   { opacity: 0; transform: translateY(34px) scale(0.4); }
+    20%  { opacity: 0.95; }
+    80%  { opacity: 0.85; }
+    100% { opacity: 0; transform: translateY(-88px) scale(1.35); }
+  }
+
+  /* Neutralization formula pill inside stage */
+  .formula-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: #ECFDF5;
+    border: 1.5px solid #10B981;
+    color: #065F46;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.16);
+    margin-top: 2px;
+  }
+  .formula-pill.show {
+    display: inline-flex;
+    animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.86); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  .stage-actions {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .drop-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, #7C3AED 0%, #6366F1 100%);
+    color: #FFFFFF;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.28);
+    transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+  }
+
+  .drop-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(124, 58, 237, 0.36);
+  }
+
+  .drop-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .drop-btn:disabled {
+    background: #E2E8F0;
+    color: #64748B;
+    box-shadow: none;
+    cursor: default;
+  }
+
+  .drop-btn .kbd {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.22);
+    font-weight: 700;
+  }
+
+  /* ==================== RIGHT: INFO & ACTION PANEL ==================== */
+  .info-panel {
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-height: 416px;
+  }
+
+  .sample-hero {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+  }
+
+  .sample-emoji {
+    width: 60px;
+    height: 60px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .sample-meta {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sample-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.02em;
+    margin-bottom: 3px;
+  }
+
+  .sample-title {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .sample-clue {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink-muted);
+  }
+
+  .step-guide {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: #FFFFFF;
+    font-size: 14px;
+    color: var(--ink-muted);
+    transition: all 0.22s ease;
+  }
+
+  .step-item.active {
+    border-color: rgba(124, 58, 237, 0.45);
+    background: #FAF5FF;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .step-item.done {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: #ECFDF5;
+    color: #065F46;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .step-item.active .step-num {
+    background: #7C3AED;
+    color: #FFFFFF;
+  }
+
+  .step-item.done .step-num {
+    background: #10B981;
+    color: #FFFFFF;
+  }
+
+  /* Indicator color legend mini strip */
+  .indicator-legend {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: #FBF9F5;
+    border: 1px dashed var(--border-strong);
+    font-size: 12px;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+  }
+
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Mode 2 Reagent Choices */
+  .reagent-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .reagent-btn {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: left;
+    padding: 12px 13px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+  }
+
+  .reagent-btn:hover:not(:disabled) {
+    border-color: #6366F1;
+    background: #F8FAFF;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(99, 102, 241, 0.12);
+  }
+
+  .reagent-btn:disabled {
+    cursor: default;
+  }
+
+  .reagent-btn.correct {
+    border-color: #10B981;
+    background: #ECFDF5;
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.2);
+  }
+
+  .reagent-btn.wrong {
+    border-color: #EF4444;
+    background: #FEF2F2;
+    opacity: 0.72;
+  }
+
+  .reagent-icon {
+    font-size: 24px;
+    line-height: 1;
+    margin-top: 1px;
+    flex-shrink: 0;
+  }
+
+  .reagent-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .reagent-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .reagent-tag {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+  }
+
+  .reagent-key {
+    position: absolute;
+    top: 8px;
+    right: 9px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #94A3B8;
+  }
+
+  /* Feedback box */
+  .feedback-box {
+    border-radius: 14px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 70px;
+    transition: all 0.22s ease;
+  }
+
+  .feedback-box.ok {
+    background: #ECFDF5;
+    border-color: #34D399;
+    color: #065F46;
+  }
+
+  .feedback-box.err {
+    background: #FEF2F2;
+    border-color: #F87171;
+    color: #991B1B;
+  }
+
+  .feedback-text {
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .feedback-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    margin-bottom: 2px;
+  }
+
+  .next-btn {
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    background: #1E293B;
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(30, 41, 59, 0.22);
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+
+  .next-btn:hover {
+    background: #0F172A;
+    transform: translateY(-1px);
+  }
+
+  .shake {
+    animation: gentleShake 0.36s ease;
+  }
+  @keyframes gentleShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(5px); }
+    70% { transform: translateX(-4px); }
+  }
+
+  /* ==================== BOTTOM: INTERACTIVE pH RAINBOW SPECTRUM DECK ==================== */
+  .spectrum-deck {
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .spectrum-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .spectrum-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .spectrum-hint {
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  /* Continuous 0–14 Rainbow Ruler with live pins */
+  .ruler-wrap {
+    position: relative;
+    padding-top: 34px;
+    padding-bottom: 22px;
+  }
+
+  .rainbow-bar {
+    position: relative;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--ph-gradient);
+    box-shadow: inset 0 1px 2px rgba(255, 255, 255, 0.45), 0 3px 10px rgba(30, 41, 59, 0.12);
+  }
+
+  .ruler-ticks {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 18px;
+    pointer-events: none;
+  }
+
+  .ruler-tick {
+    position: absolute;
+    transform: translateX(-50%);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ruler-tick.neutral-tick {
+    color: #059669;
+    font-size: 12px;
+  }
+
+  .pins-layer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 52px;
+    pointer-events: none;
+  }
+
+  .history-dot {
+    position: absolute;
+    top: 38px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 2.5px solid #1E293B;
+    transform: translateX(-50%);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    opacity: 0.85;
+  }
+
+  .active-pin {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: #1E293B;
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.26);
+    transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.5s ease;
+    z-index: 5;
+  }
+
+  .active-pin::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    transform: translateX(-50%);
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #1E293B;
+  }
+
+  .active-pin.neutral-glow {
+    background: #059669;
+  }
+  .active-pin.neutral-glow::after {
+    border-top-color: #059669;
+  }
+
+  /* 5-Zone Interactive Buttons */
+  .zones-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+  }
+
+  .zone-btn {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 12px 8px 11px;
+    border-radius: 14px;
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.15s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    overflow: hidden;
+  }
+
+  .zone-btn::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--z-color);
+  }
+
+  .zone-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--z-color);
+    background: var(--z-bg);
+    box-shadow: 0 8px 18px rgba(30, 41, 59, 0.1);
+  }
+
+  .zone-btn:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .zone-btn:disabled {
+    cursor: default;
+  }
+
+  .zone-btn.correct {
+    border-color: var(--z-color);
+    background: var(--z-bg);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.24);
+  }
+
+  .zone-btn.wrong {
+    border-color: #EF4444;
+    background: #FEF2F2;
+    opacity: 0.62;
+  }
+
+  .zone-key {
+    position: absolute;
+    top: 10px;
+    left: 9px;
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--surface-soft);
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .zone-swatch {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--z-color);
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.45), 0 2px 6px rgba(0,0,0,0.14);
+    margin-top: 2px;
+  }
+
+  .zone-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .zone-range {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Mode 2 bottom status strip */
+  .neutral-gauge-note {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: #F8FAFC;
+    border: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    flex-wrap: wrap;
+  }
+  .neutral-gauge-note.show {
+    display: flex;
+  }
+
+  /* ==================== OVERLAYS (START & END ATLAS) ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(250, 248, 243, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 620px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 26px;
+    box-shadow: var(--shadow-lg);
+    padding: 28px 30px 26px;
+    text-align: center;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .modal-card.wide {
+    max-width: 960px;
+    text-align: left;
+  }
+
+  .emblem-wrap {
+    width: 124px;
+    height: 124px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 28px;
+    background: radial-gradient(circle at 30% 25%, #FFFDF9, #F3EFE6);
+    border: 1px solid var(--border);
+    box-shadow: inset 0 2px 6px rgba(255,255,255,0.9), 0 8px 24px rgba(124, 58, 237, 0.12);
+  }
+
+  .modal-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .modal-sub {
+    margin: 6px 0 18px;
+    font-size: 14.5px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  .start-rainbow-bar {
+    height: 10px;
+    border-radius: 999px;
+    background: var(--ph-gradient);
+    margin: 0 auto 18px;
+    max-width: 440px;
+  }
+
+  .start-modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 22px;
+    text-align: left;
+  }
+
+  .start-mode-card {
+    padding: 13px 14px;
+    border-radius: 16px;
+    border: 2px solid var(--border);
+    background: #FAF9F6;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+
+  .start-mode-card.selected {
+    border-color: #7C3AED;
+    background: #F5F3FF;
+  }
+
+  .start-mode-card h3 {
+    margin: 0 0 4px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .start-mode-card p {
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  /* STATIC primary start button — strictly NO bobbing/floating CSS transform animation */
+  .primary-start-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 14px 36px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    color: #FFFFFF;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    box-shadow: 0 8px 24px rgba(109, 40, 217, 0.28);
+    transition: background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .primary-start-btn:hover {
+    box-shadow: 0 10px 28px rgba(109, 40, 217, 0.36);
+  }
+
+  /* ==================== END SCREEN: pH RAINBOW ATLAS ==================== */
+  .end-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+
+  .end-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .end-stat {
+    padding: 9px 14px;
+    border-radius: 14px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    text-align: center;
+    min-width: 88px;
+  }
+
+  .end-stat-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .end-stat-lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-muted);
+  }
+
+  .atlas-box {
+    background: #FAF9F5;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    margin-bottom: 18px;
+  }
+
+  .atlas-title {
+    margin: 0 0 12px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .atlas-spectrum {
+    position: relative;
+    height: 196px;
+    margin: 6px 10px 10px;
+  }
+
+  .atlas-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 16px;
+    transform: translateY(-50%);
+    border-radius: 999px;
+    background: var(--ph-gradient);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 3px 10px rgba(30,41,59,0.12);
+  }
+
+  .atlas-scale-num {
+    position: absolute;
+    top: calc(50% + 12px);
+    transform: translateX(-50%);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--ink-muted);
+  }
+
+  .atlas-node {
+    position: absolute;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: auto;
+  }
+
+  .atlas-stem {
+    width: 2px;
+    background: rgba(30, 41, 59, 0.3);
+  }
+
+  .atlas-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    border: 1.5px solid var(--node-color, #64748B);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
+  }
+
+  .atlas-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .atlas-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    font-size: 12.5px;
+  }
+
+  .atlas-ph-badge {
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: #FFFFFF;
+    font-weight: 800;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary {
+    padding: 11px 18px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-secondary:hover {
+    background: #EAE5DA;
+  }
+
+  .btn-primary {
+    padding: 11px 22px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+    color: #FFFFFF;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 6px 16px rgba(109, 40, 217, 0.25);
+  }
+
+  .btn-primary:hover {
+    box-shadow: 0 8px 20px rgba(109, 40, 217, 0.34);
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 960px) {
+    .lab-grid {
+      grid-template-columns: 1fr;
+    }
+    .beaker-stage, .info-panel {
+      min-height: auto;
+    }
+    .glassware-canvas {
+      height: 240px;
+    }
+    .zones-row {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+    .zone-name {
+      font-size: 13.5px;
+    }
+    .zone-range {
+      font-size: 11px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .hud {
+      padding: 8px 10px;
+    }
+    .app-shell {
+      padding: 10px 10px 20px;
+    }
+    .zones-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .zones-row .zone-btn:last-child {
+      grid-column: span 2;
+    }
+    .reagent-grid {
+      grid-template-columns: 1fr;
+    }
+    .start-modes {
+      grid-template-columns: 1fr;
+    }
+    .atlas-spectrum {
+      display: none;
+    }
+    .modal-card {
+      padding: 22px 18px;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="hud">
+    <div class="hud-inner">
+      <div class="hud-left">
+        <a class="back-link" href="../../index.html" aria-label="返回游戏大厅">← 返回大厅</a>
+        <div class="mode-switch" role="tablist" aria-label="实验模式">
+          <button class="mode-pill active" id="pillMeasure" data-mode="measure" role="tab" aria-selected="true">🌈 测酸碱 pH</button>
+          <button class="mode-pill" id="pillNeutralize" data-mode="neutralize" role="tab" aria-selected="false">🩺 酸碱中和急救</button>
+        </div>
+      </div>
+
+      <div class="hud-center">
+        <div class="stat-chip" id="progressChip">🧪 实验 1/12</div>
+        <div class="hearts-wrap" id="heartsWrap" aria-label="剩余实验机会">
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+          <span class="heart">❤️</span>
+        </div>
+        <div class="stat-chip combo-chip" id="comboChip">🔥 连击 0</div>
+        <div class="stat-chip score-chip" id="scoreChip">⭐ 0 分</div>
+      </div>
+
+      <div class="hud-right">
+        <button class="toggle-btn" id="soundToggle" aria-pressed="true">🔊 音效</button>
+        <button class="toggle-btn" id="voiceToggle" aria-pressed="true">🗣️ 朗读</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="app-shell">
+    <section class="lab-grid">
+      <!-- LEFT: GLASSWARE & LIQUID ANIMATION STAGE -->
+      <div class="card beaker-stage" id="beakerCard">
+        <div class="stage-header">
+          <span class="stage-badge" id="stageBadge">🧪 待滴入指示剂</span>
+          <span class="ph-live-readout" id="phReadout">
+            <span class="swatch-dot" id="swatchDot"></span>
+            <span id="phReadoutText">pH ?.?</span>
+          </span>
+        </div>
+
+        <div class="glassware-canvas">
+          <svg class="glassware-svg" viewBox="0 0 340 280" aria-label="透明玻璃烧杯与滴管实验台">
+            <defs>
+              <!-- Beaker interior liquid clip -->
+              <clipPath id="beakerClip">
+                <path d="M98,118 L98,236 Q98,252 114,252 L226,252 Q242,252 242,236 L242,118 Z" />
+              </clipPath>
+              <!-- Glass specular shine -->
+              <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+                <stop offset="16%" stop-color="#FFFFFF" stop-opacity="0.12" />
+                <stop offset="82%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.48" />
+              </linearGradient>
+              <!-- Dropper bulb gradient -->
+              <linearGradient id="bulbGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#A855F7" />
+                <stop offset="100%" stop-color="#6D28D9" />
+              </linearGradient>
+              <!-- Liquid sheen overlay -->
+              <linearGradient id="liquidDepth" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22" />
+                <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0" />
+                <stop offset="100%" stop-color="#0F172A" stop-opacity="0.16" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft bench shadow -->
+            <ellipse cx="170" cy="262" rx="88" ry="10" fill="rgba(30,41,59,0.09)" />
+
+            <!-- Dropper (Mode 1) -->
+            <g class="dropper-group" id="dropperGroup">
+              <!-- Rubber bulb -->
+              <path d="M159,28 C159,10 181,10 181,28 L180,44 L160,44 Z" fill="url(#bulbGrad)" />
+              <ellipse cx="166" cy="22" rx="3" ry="7" fill="rgba(255,255,255,0.35)" />
+              <!-- Collar -->
+              <rect x="157" y="42" width="26" height="7" rx="3" fill="#475569" />
+              <!-- Glass pipette tube -->
+              <path d="M163,49 L177,49 L175,86 L172,98 L168,98 L165,86 Z" fill="rgba(255,255,255,0.82)" stroke="#94A3B8" stroke-width="1.8" />
+              <!-- Violet indicator fluid inside pipette -->
+              <path d="M165,64 L175,64 L174,86 L171.5,95 L168.5,95 L166,86 Z" fill="#8B5CF6" opacity="0.9" />
+              <line x1="167" y1="53" x2="167" y2="82" stroke="#FFFFFF" stroke-width="1.6" opacity="0.7" />
+            </g>
+
+            <!-- Pouring Neutralizing Flask (Mode 2) -->
+            <g class="pour-vial" id="pourVial">
+              <path d="M238,24 L274,24 L272,38 L286,74 Q289,82 280,82 L232,82 Q223,82 226,74 L240,38 Z" fill="rgba(255,255,255,0.9)" stroke="#64748B" stroke-width="2" />
+              <path d="M235,54 L277,54 L283,74 Q285,79 278,79 L234,79 Q227,79 229,74 Z" id="pourVialLiquid" fill="#10B981" opacity="0.88" />
+              <rect x="235" y="19" width="42" height="6" rx="3" fill="#475569" />
+            </g>
+            <!-- Pouring stream (Mode 2) -->
+            <path id="pourStream" class="pour-stream" d="M214,62 Q184,96 174,166" fill="none" stroke="#10B981" stroke-width="5" stroke-linecap="round" />
+
+            <!-- Falling indicator droplet -->
+            <g class="falling-drop" id="fallingDrop">
+              <path d="M170,96 C170,96 178,108 178,113 A8,8 0 1,1 162,113 C162,108 170,96 170,96 Z" fill="#8B5CF6" />
+              <circle cx="167" cy="112" r="2.2" fill="rgba(255,255,255,0.65)" />
+            </g>
+
+            <!-- Beaker glass back wall -->
+            <path d="M88,106 L94,114 L94,238 Q94,256 112,256 L228,256 Q246,256 246,238 L246,114 L250,106"
+                  fill="rgba(255, 255, 255, 0.56)" stroke="#94A3B8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+
+            <!-- Animated Liquid inside Beaker -->
+            <g clip-path="url(#beakerClip)">
+              <!-- Back wave -->
+              <path id="liquidWaveBack" class="wave-back liquid-fill"
+                    d="M90,164 Q130,154 170,164 T250,164 T330,164 T410,164 L410,260 L90,260 Z"
+                    fill="#E2E8F0" opacity="0.65" />
+              <!-- Front wave -->
+              <path id="liquidWaveFront" class="wave-front liquid-fill"
+                    d="M90,167 Q130,176 170,167 T250,167 T330,167 T410,167 L410,260 L90,260 Z"
+                    fill="#CBD5E1" opacity="0.92" />
+              <!-- Subtle depth shading -->
+              <rect x="94" y="156" width="152" height="100" fill="url(#liquidDepth)" pointer-events="none" />
+
+              <!-- Splash Ripple Ring -->
+              <ellipse id="splashRing" class="splash-ring" cx="170" cy="168" rx="18" ry="6" fill="none" stroke="#FFFFFF" />
+
+              <!-- Bubbles group -->
+              <g id="bubblesGroup" class="bubbles-active">
+                <circle class="bubble" cx="122" cy="224" r="4" fill="rgba(255,255,255,0.75)" style="--dur:1.5s; --delay:0.0s" />
+                <circle class="bubble" cx="144" cy="232" r="5.5" fill="rgba(255,255,255,0.72)" style="--dur:1.2s; --delay:0.25s" />
+                <circle class="bubble" cx="166" cy="228" r="3.5" fill="rgba(255,255,255,0.8)" style="--dur:1.05s; --delay:0.1s" />
+                <circle class="bubble" cx="186" cy="235" r="6" fill="rgba(255,255,255,0.68)" style="--dur:1.35s; --delay:0.35s" />
+                <circle class="bubble" cx="208" cy="226" r="4.5" fill="rgba(255,255,255,0.78)" style="--dur:1.15s; --delay:0.15s" />
+                <circle class="bubble" cx="154" cy="218" r="3" fill="rgba(255,255,255,0.85)" style="--dur:0.9s; --delay:0.4s" />
+                <circle class="bubble" cx="195" cy="220" r="3.5" fill="rgba(255,255,255,0.82)" style="--dur:0.95s; --delay:0.05s" />
+                <circle class="bubble" cx="133" cy="238" r="4" fill="rgba(255,255,255,0.7)" style="--dur:1.1s; --delay:0.3s" />
+              </g>
+            </g>
+
+            <!-- Glass front shine & rim -->
+            <path d="M98,114 L98,236 Q98,252 114,252 L226,252 Q242,252 242,236 L242,114 Z" fill="url(#glassShine)" pointer-events="none" />
+            <ellipse cx="170" cy="110" rx="76" ry="7" fill="none" stroke="#94A3B8" stroke-width="2.4" />
+            <!-- Measurement graduation ticks -->
+            <g stroke="#64748B" stroke-width="1.6" opacity="0.6" font-size="9.5" font-weight="700" fill="#64748B">
+              <line x1="214" y1="145" x2="234" y2="145" /><text x="193" y="148" stroke="none">200</text>
+              <line x1="220" y1="168" x2="234" y2="168" />
+              <line x1="214" y1="191" x2="234" y2="191" /><text x="193" y="194" stroke="none">100</text>
+              <line x1="220" y1="214" x2="234" y2="214" />
+              <line x1="214" y1="234" x2="234" y2="234" /><text x="198" y="237" stroke="none">50</text>
+            </g>
+            <!-- Left highlight reflection -->
+            <path d="M107,132 L107,232" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.55" />
+          </svg>
+        </div>
+
+        <div class="formula-pill" id="formulaPill">⚗️ 酸 + 碱 → 盐 + 水（中和成功 · pH 7.0）</div>
+
+        <div class="stage-actions" id="stageActions">
+          <button class="drop-btn" id="dropIndicatorBtn">
+            <span>💧 滴入紫甘蓝/pH指示剂</span>
+            <span class="kbd">Space</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: PROMPT, STEPS / REAGENTS & FEEDBACK -->
+      <div class="card info-panel">
+        <div>
+          <div class="sample-hero">
+            <div class="sample-emoji" id="sampleEmoji">🍋</div>
+            <div class="sample-meta">
+              <div class="sample-kicker" id="sampleKicker">今日待测液体 · 样本 #1</div>
+              <h2 class="sample-title" id="sampleTitle">柠檬汁</h2>
+              <p class="sample-clue" id="sampleClue">酸甜爽口的柑橘果汁，富含柠檬酸。</p>
+            </div>
+          </div>
+
+          <!-- Mode 1 Step Guide & Legend -->
+          <div id="measureGuideWrap" style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
+            <div class="step-guide">
+              <div class="step-item active" id="step1Box">
+                <span class="step-num">1</span>
+                <span>点击左侧「💧 滴入紫甘蓝/pH指示剂」，观察烧杯液体的魔法变色</span>
+              </div>
+              <div class="step-item" id="step2Box">
+                <span class="step-num">2</span>
+                <span>对照下方 pH 彩虹光谱条，选择对应酸碱区间（支持键盘 1–5）</span>
+              </div>
+            </div>
+
+            <div class="indicator-legend" aria-label="指示剂变色速查">
+              <span class="legend-chip"><span class="legend-dot" style="background:#DC2626"></span>红=强酸</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#F59E0B"></span>橙黄=弱酸</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#10B981"></span>翠绿=中性</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#0EA5E9"></span>青蓝=弱碱</span>
+              <span class="legend-chip"><span class="legend-dot" style="background:#7C3AED"></span>深紫=强碱</span>
+            </div>
+          </div>
+
+          <!-- Mode 2 Neutralization Reagent Choices -->
+          <div id="neutralizeChoicesWrap" style="margin-top: 14px; display: none;">
+            <div style="font-size: 13px; font-weight: 800; color: var(--ink-muted); margin-bottom: 9px;">
+              🧰 请选择最安全有效的中和试剂（快捷键 1–4）：
+            </div>
+            <div class="reagent-grid" id="reagentGrid"></div>
+          </div>
+        </div>
+
+        <!-- Instant Feedback Banner -->
+        <div class="feedback-box" id="feedbackBox">
+          <div class="feedback-text" id="feedbackText">
+            <div class="feedback-title">准备开始实验！</div>
+            先滴入指示剂看变色，或直接点击下方 5 色酸碱区间作答。
+          </div>
+          <button class="next-btn" id="nextBtn" style="display: none;">下一实验 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- BOTTOM: INTERACTIVE pH 0–14 RAINBOW SPECTRUM DECK -->
+    <section class="card spectrum-deck">
+      <div class="spectrum-head">
+        <div class="spectrum-title">🌈 pH 0–14 彩虹光谱刻度尺</div>
+        <div class="spectrum-hint" id="spectrumHint">点击对应酸碱区间（或按键盘 1–5）完成判定</div>
+      </div>
+
+      <div class="ruler-wrap" aria-label="pH 0到14彩虹刻度条">
+        <div class="pins-layer" id="pinsLayer"></div>
+        <div class="rainbow-bar"></div>
+        <div class="ruler-ticks" id="rulerTicks"></div>
+      </div>
+
+      <!-- Mode 1: 5-Zone Clickable Buttons -->
+      <div class="zones-row" id="zonesRow">
+        <button class="zone-btn" data-zone="strong-acid" style="--z-color:#DC2626; --z-bg:#FEF2F2;">
+          <span class="zone-key">1</span>
+          <span class="zone-swatch"></span>
+          <span class="zone-name">强酸</span>
+          <span class="zone-range">pH 0–2</span>
+        </button>
+        <button class="zone-btn" data-zone="weak-acid" style="--z-color:#F59E0B; --z-bg:#FFFBEB;">
+          <span class="zone-key">2</span>
+          <span class="zone-swatch"></span>
+          <span class="zone-name">弱酸</span>
+          <span class="zone-range">pH 3–6</span>
+        </button>
+        <button class="zone-btn" data-zone="neutral" style="--z-color:#10B981; --z-bg:#ECFDF5;">
+          <span class="zone-key">3</span>
+          <span class="zone-swatch"></span>
+          <span class="zone-name">中性</span>
+          <span class="zone-range">pH 7</span>
+        </button>
+        <button class="zone-btn" data-zone="weak-base" style="--z-color:#0EA5E9; --z-bg:#F0F9FF;">
+          <span class="zone-key">4</span>
+          <span class="zone-swatch"></span>
+          <span class="zone-name">弱碱</span>
+          <span class="zone-range">pH 8–11</span>
+        </button>
+        <button class="zone-btn" data-zone="strong-base" style="--z-color:#7C3AED; --z-bg:#F5F3FF;">
+          <span class="zone-key">5</span>
+          <span class="zone-swatch"></span>
+          <span class="zone-name">强碱</span>
+          <span class="zone-range">pH 12–14</span>
+        </button>
+      </div>
+
+      <!-- Mode 2: Live Neutralization Spectrum Legend -->
+      <div class="neutral-gauge-note" id="neutralGaugeNote">
+        <span>🎯 急救目标：将危险的酸性（红/橙）或碱性（蓝/紫）液体，温和中和回到 <strong>pH 7.0 翠绿安全区</strong>！</span>
+        <span>⚗️ 核心规律：<strong>酸 + 碱 → 盐 + 水</strong>（且不可用强腐蚀性酸碱接触皮肤或肠胃）</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== START OVERLAY ==================== -->
+  <div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card">
+      <div class="emblem-wrap">
+        <!-- Vibrant Rainbow Beaker & Dropper SVG Emblem -->
+        <svg viewBox="0 0 120 120" width="96" height="96" aria-hidden="true">
+          <defs>
+            <linearGradient id="emblemRainbow" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#EF4444" />
+              <stop offset="28%" stop-color="#F59E0B" />
+              <stop offset="54%" stop-color="#10B981" />
+              <stop offset="78%" stop-color="#0EA5E9" />
+              <stop offset="100%" stop-color="#7C3AED" />
+            </linearGradient>
+          </defs>
+          <!-- Dropper -->
+          <g transform="translate(56, 4) rotate(24)">
+            <path d="M10,2 C10,-4 22,-4 22,2 L21,14 L11,14 Z" fill="#7C3AED" />
+            <rect x="9" y="13" width="14" height="4" rx="2" fill="#334155" />
+            <path d="M12,17 L20,17 L18,38 L16,44 L14,38 Z" fill="#FFFFFF" stroke="#64748B" stroke-width="1.6" />
+            <path d="M13,24 L19,24 L17.6,37 L16,42 L14.4,37 Z" fill="#A855F7" />
+          </g>
+          <!-- Droplet -->
+          <path d="M58,42 C58,42 63,49 63,52 A5,5 0 1,1 53,52 C53,49 58,42 58,42 Z" fill="#8B5CF6" />
+          <!-- Beaker -->
+          <path d="M24,52 L28,57 L28,96 Q28,108 40,108 L80,108 Q92,108 92,96 L92,57 L95,52"
+                fill="rgba(255,255,255,0.9)" stroke="#475569" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+          <!-- Rainbow liquid -->
+          <path d="M31,74 Q45,69 60,74 T89,74 L89,95 Q89,105 79,105 L41,105 Q31,105 31,95 Z" fill="url(#emblemRainbow)" />
+          <!-- Bubbles -->
+          <circle cx="46" cy="91" r="3.5" fill="rgba(255,255,255,0.75)" />
+          <circle cx="63" cy="85" r="2.8" fill="rgba(255,255,255,0.85)" />
+          <circle cx="74" cy="94" r="4" fill="rgba(255,255,255,0.68)" />
+          <!-- Rim -->
+          <ellipse cx="60" cy="54" rx="34" ry="4" fill="none" stroke="#64748B" stroke-width="2" />
+          <line x1="36" y1="64" x2="36" y2="96" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" opacity="0.7" />
+        </svg>
+      </div>
+
+      <h1 class="modal-title" id="startTitle">酸碱彩虹实验室 · pH Rainbow Lab</h1>
+      <p class="modal-sub">
+        滴入神奇的紫甘蓝/pH 指示剂，见证透明液体化作 0–14 彩虹光谱！<br />
+        亲手测定 14 种日常液体的酸碱性，并用中和反应解决 8 大生活化学急救。
+      </p>
+      <div class="start-rainbow-bar"></div>
+
+      <div class="start-modes">
+        <button class="start-mode-card selected" id="startPickMeasure" type="button">
+          <h3>🌈 测酸碱 pH（12 关）</h3>
+          <p>滴入指示剂看红橙绿蓝紫变色，在 5 色光谱条上精准定位日常液体的酸碱等级。</p>
+        </button>
+        <button class="start-mode-card" id="startPickNeutralize" type="button">
+          <h3>🩺 酸碱中和急救（8 关）</h3>
+          <p>蜜蜂蜇伤、胃酸烧心、水壶除垢……选对温和中和试剂，让烧杯冒泡回归翠绿 pH 7.0！</p>
+        </button>
+      </div>
+
+      <button class="primary-start-btn" id="startGameBtn" type="button">拿起滴管 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== END SCREEN / pH RAINBOW ATLAS ==================== -->
+  <div class="overlay hidden" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+    <div class="modal-card wide">
+      <div class="end-header">
+        <div>
+          <div style="font-size: 13px; font-weight: 800; color: #7C3AED;" id="endRankBadge">🏆 首席彩虹化学家</div>
+          <h2 class="modal-title" id="endTitle" style="font-size: 25px; margin-top: 3px;">实验报告 · pH 彩虹图谱</h2>
+        </div>
+        <div class="end-stats">
+          <div class="end-stat">
+            <div class="end-stat-val" id="endScore">0</div>
+            <div class="end-stat-lbl">总得分</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-val" id="endAccuracy">0%</div>
+            <div class="end-stat-lbl">正确率</div>
+          </div>
+          <div class="end-stat">
+            <div class="end-stat-val" id="endMaxCombo">0</div>
+            <div class="end-stat-lbl">最高连击</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="atlas-box">
+        <div class="atlas-title">
+          <span id="atlasHeading">🌈 本轮实验 pH 0–14 彩虹图谱</span>
+          <span style="font-size: 12px; font-weight: 600; color: var(--ink-muted);" id="atlasSubNote">按实际 pH 值由强酸到强碱排列</span>
+        </div>
+        <div class="atlas-spectrum" id="atlasSpectrum"></div>
+        <div class="atlas-list" id="atlasList"></div>
+      </div>
+
+      <div class="end-actions">
+        <a class="btn-secondary" href="../../index.html">← 返回大厅</a>
+        <button class="btn-secondary" id="endSwitchModeBtn" type="button">🩺 挑战酸碱中和急救</button>
+        <button class="btn-primary" id="endReplayBtn" type="button">再做一轮实验 ↻</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== DATA: 5 ZONES ==================== */
+  const ZONES = [
+    { id: 'strong-acid', name: '强酸', range: 'pH 0–2',   color: '#DC2626', light: '#FEE2E2', key: '1' },
+    { id: 'weak-acid',   name: '弱酸', range: 'pH 3–6',   color: '#F59E0B', light: '#FEF3C7', key: '2' },
+    { id: 'neutral',     name: '中性', range: 'pH 7',     color: '#10B981', light: '#D1FAE5', key: '3' },
+    { id: 'weak-base',   name: '弱碱', range: 'pH 8–11',  color: '#0EA5E9', light: '#E0F2FE', key: '4' },
+    { id: 'strong-base', name: '强碱', range: 'pH 12–14', color: '#7C3AED', light: '#EDE9FE', key: '5' }
+  ];
+
+  const ZONE_MAP = Object.fromEntries(ZONES.map(z => [z.id, z]));
+
+  /* ==================== DATA: 14 EVERYDAY LIQUIDS (MODE 1) ==================== */
+  const PH_SAMPLES = [
+    {
+      id: 'stomach-acid',
+      name: '胃酸',
+      emoji: '🧬',
+      ph: 1.5,
+      zone: 'strong-acid',
+      label: '强酸',
+      rawColor: '#E2E8F0',
+      testedColor: '#DC2626',
+      clue: '人体胃部分泌的消化液，主要成分是盐酸，能杀菌并消化食物。',
+      note: '胃酸 pH 约 1.5，属于强酸！胃黏膜保护着胃壁不被自身消化。'
+    },
+    {
+      id: 'lemon-juice',
+      name: '柠檬汁',
+      emoji: '🍋',
+      ph: 2.2,
+      zone: 'strong-acid',
+      label: '强酸',
+      rawColor: '#FEF9C3',
+      testedColor: '#E11D48',
+      clue: '挤出的新鲜柠檬原汁，入口极酸，富含高浓度柠檬酸。',
+      note: '柠檬汁 pH 约 2.2，酸性很强，常被用来去除鱼腥味和水垢。'
+    },
+    {
+      id: 'vinegar',
+      name: '食醋',
+      emoji: '🍶',
+      ph: 3.0,
+      zone: 'weak-acid',
+      label: '弱酸',
+      rawColor: '#FDE68A',
+      testedColor: '#F97316',
+      clue: '厨房常见调味品，主要含 3%–5% 的醋酸（乙酸）。',
+      note: '食醋 pH 约 3.0，属于弱酸，既能提鲜又能温和中和碱性物质。'
+    },
+    {
+      id: 'cola',
+      name: '碳酸可乐',
+      emoji: '🥤',
+      ph: 3.2,
+      zone: 'weak-acid',
+      label: '弱酸',
+      rawColor: '#D6C7B2',
+      testedColor: '#FB923C',
+      clue: '冒着二氧化碳气泡的汽水，同时含有碳酸和少量磷酸。',
+      note: '碳酸可乐 pH 约 3.2，属于弱酸，长期多喝容易酸蚀牙齿釉质。'
+    },
+    {
+      id: 'tomato-juice',
+      name: '番茄汁',
+      emoji: '🍅',
+      ph: 4.2,
+      zone: 'weak-acid',
+      label: '弱酸',
+      rawColor: '#FECACA',
+      testedColor: '#F59E0B',
+      clue: '鲜榨西红柿汁，酸甜适口，含有苹果酸和柠檬酸。',
+      note: '番茄汁 pH 约 4.2，属于温和弱酸，适合日常烹调提味。'
+    },
+    {
+      id: 'black-coffee',
+      name: '黑咖啡',
+      emoji: '☕',
+      ph: 5.0,
+      zone: 'weak-acid',
+      label: '弱酸',
+      rawColor: '#D6CCC2',
+      testedColor: '#EAB308',
+      clue: '不加奶糖的现煮清咖啡，带有一点微酸回甘风味。',
+      note: '黑咖啡 pH 约 5.0，呈弱酸性，空腹过量饮用可能刺激胃部。'
+    },
+    {
+      id: 'fresh-milk',
+      name: '鲜牛奶',
+      emoji: '🥛',
+      ph: 6.5,
+      zone: 'weak-acid',
+      label: '弱酸',
+      rawColor: '#F8FAFC',
+      testedColor: '#D9A706',
+      clue: '营养丰富的白色乳品，非常接近中性但略微偏酸。',
+      note: '鲜牛奶 pH 约 6.5，属于极弱酸性；一旦变质产乳酸，pH 会降得更低。'
+    },
+    {
+      id: 'pure-water',
+      name: '纯净水',
+      emoji: '💧',
+      ph: 7.0,
+      zone: 'neutral',
+      label: '中性',
+      rawColor: '#E0F2FE',
+      testedColor: '#10B981',
+      clue: '去除了矿物质与杂质的蒸馏水或纯净饮用水。',
+      note: '纯净水在常温下 pH 严格等于 7.0，是酸碱标尺的黄金中点！'
+    },
+    {
+      id: 'human-blood',
+      name: '人体血液',
+      emoji: '🩸',
+      ph: 7.4,
+      zone: 'neutral',
+      label: '中性/微碱',
+      rawColor: '#FCA5A5',
+      testedColor: '#059669',
+      clue: '在血管中循环的生命之河，酸碱度被人体严格精密调控。',
+      note: '人体血液 pH 恒定在 7.35–7.45（中性/微碱），波动过大就会危及健康。'
+    },
+    {
+      id: 'baking-soda-water',
+      name: '小苏打水',
+      emoji: '🫧',
+      ph: 8.5,
+      zone: 'weak-base',
+      label: '弱碱',
+      rawColor: '#E2E8F0',
+      testedColor: '#06B6D4',
+      clue: '碳酸氢钠溶于水配成的溶液，常用于烘焙、清洁与舒缓胃酸。',
+      note: '小苏打水 pH 约 8.5，性质温和安全，是最常用的家用弱碱。'
+    },
+    {
+      id: 'toothpaste-water',
+      name: '牙膏水',
+      emoji: '🪥',
+      ph: 9.5,
+      zone: 'weak-base',
+      label: '弱碱',
+      rawColor: '#ECFEFF',
+      testedColor: '#0EA5E9',
+      clue: '刷牙时牙膏与清水混合形成的微滑泡沫液。',
+      note: '牙膏水 pH 约 9.5，呈弱碱性，能中和细菌分解糖分产生的口腔酸。'
+    },
+    {
+      id: 'soapy-water',
+      name: '肥皂水',
+      emoji: '🧼',
+      ph: 10.5,
+      zone: 'weak-base',
+      label: '弱碱',
+      rawColor: '#F1F5F9',
+      testedColor: '#2563EB',
+      clue: '香皂在水中揉搓出的滑腻溶液，能乳化油污并吹出泡泡。',
+      note: '肥皂水 pH 约 10.5，属于弱碱，摸起来滑滑的，可涂抹中和蜜蜂毒液。'
+    },
+    {
+      id: 'household-ammonia',
+      name: '家用氨水',
+      emoji: '🧴',
+      ph: 11.5,
+      zone: 'strong-base',
+      label: '强碱',
+      rawColor: '#E2E8F0',
+      testedColor: '#7C3AED',
+      clue: '气味刺鼻的玻璃与重油污清洁液，使用时需要通风戴手套。',
+      note: '家用氨水 pH 约 11.5，碱性很强，切忌与含氯漂白剂混用！'
+    },
+    {
+      id: 'drain-cleaner',
+      name: '管道疏通剂',
+      emoji: '⚠️',
+      ph: 13.5,
+      zone: 'strong-base',
+      label: '强碱',
+      rawColor: '#E2E8F0',
+      testedColor: '#5B21B6',
+      clue: '含高浓度氢氧化钠的重度疏通液，能快速溶解堵塞管道的油脂毛发。',
+      note: '管道疏通剂 pH 高达 13.5，属于强腐蚀性强碱，绝对不可接触皮肤！'
+    }
+  ];
+
+  /* ==================== DATA: 8 NEUTRALIZATION EMERGENCIES (MODE 2) ==================== */
+  const NEUTRALIZE_CASES = [
+    {
+      id: 'bee-sting',
+      emoji: '🐝',
+      title: '蜜蜂蜇伤急救',
+      prompt: '被蜜蜂蜇了！毒液含蚁酸 (pH 3.0)，快选什么涂抹中和止痛？',
+      initialPh: 3.0,
+      initialType: 'acid',
+      initialColor: '#EA580C',
+      formula: '蚁酸 + 弱碱 → 盐 + 水（迅速缓解刺痛）',
+      successNote: '答对啦！蜜蜂毒液呈酸性，涂抹弱碱性的肥皂水或小苏打水就能温和中和止痛。',
+      options: [
+        { id: 'soap-soda', icon: '🧼', name: '肥皂水 / 小苏打水', tag: '弱碱 · pH 8.5–10.5', correct: true, reagentColor: '#0EA5E9' },
+        { id: 'vinegar', icon: '🍶', name: '食醋', tag: '弱酸 · pH 3.0', correct: false, wrongMsg: '食醋也是酸性的，酸上加酸不仅不能中和，还会更刺痛哦！' },
+        { id: 'drain', icon: '⚠️', name: '管道疏通剂', tag: '强碱 · pH 13.5', correct: false, wrongMsg: '太危险了！强碱具有强烈腐蚀性，会严重灼伤皮肤！' },
+        { id: 'water', icon: '💧', name: '纯净水', tag: '中性 · pH 7.0', correct: false, wrongMsg: '纯净水是中性的，只能轻微冲洗稀释，无法发生酸碱中和反应。' }
+      ]
+    },
+    {
+      id: 'wasp-sting',
+      emoji: '🐝',
+      title: '马蜂（胡蜂）蜇伤',
+      prompt: '被马蜂（胡蜂）蜇了！毒液呈碱性 (pH 10.0)，该涂什么？',
+      initialPh: 10.0,
+      initialType: 'base',
+      initialColor: '#7C3AED',
+      formula: '碱性毒液 + 醋酸 → 盐 + 水（中和消肿）',
+      successNote: '精准区分！和蜜蜂相反，马蜂毒液呈碱性，要用食醋等弱酸涂抹中和。',
+      options: [
+        { id: 'vinegar', icon: '🍶', name: '食醋', tag: '弱酸 · pH 3.0', correct: true, reagentColor: '#F59E0B' },
+        { id: 'soap', icon: '🧼', name: '肥皂水', tag: '弱碱 · pH 10.5', correct: false, wrongMsg: '马蜂毒液本来就是碱性的，再涂肥皂水会碱上加碱！' },
+        { id: 'soda', icon: '🫧', name: '小苏打水', tag: '弱碱 · pH 8.5', correct: false, wrongMsg: '小苏打水呈弱碱性，适合蜜蜂酸毒，但中和不了马蜂碱毒。' },
+        { id: 'ammonia', icon: '🧴', name: '家用氨水', tag: '强碱 · pH 11.5', correct: false, wrongMsg: '氨水是强碱，既无法中和马蜂毒液，还会刺激灼伤伤口！' }
+      ]
+    },
+    {
+      id: 'excess-stomach-acid',
+      emoji: '🤢',
+      title: '胃酸过多烧心',
+      prompt: '胃酸过多反酸烧心 (pH 1.5)，吃哪种最能温和中和？',
+      initialPh: 1.5,
+      initialType: 'acid',
+      initialColor: '#DC2626',
+      formula: '胃酸 (HCl) + 抗酸弱碱 → 盐 + 水',
+      successNote: '救场成功！小苏打片或含氢氧化铝的胃舒平属于温和弱碱，可安全中和多余胃酸。',
+      options: [
+        { id: 'antacid', icon: '💊', name: '小苏打片 / 胃舒平', tag: '温和弱碱 · 抗酸剂', correct: true, reagentColor: '#06B6D4' },
+        { id: 'lemon', icon: '🍋', name: '浓柠檬汁', tag: '强酸 · pH 2.2', correct: false, wrongMsg: '柠檬汁酸性很强，喝下去会让胃里更酸更烧心！' },
+        { id: 'cola', icon: '🥤', name: '冰镇碳酸可乐', tag: '弱酸 · pH 3.2', correct: false, wrongMsg: '可乐呈弱酸性且含大量气体，会加重反酸和胃胀。' },
+        { id: 'ammonia', icon: '🧴', name: '家用氨水', tag: '强碱 · 有毒腐蚀', correct: false, wrongMsg: '绝对不可入口！强碱会严重灼伤食道和胃黏膜。' }
+      ]
+    },
+    {
+      id: 'acidic-soil',
+      emoji: '🌱',
+      title: '酸性农田土壤改良',
+      prompt: '农田土壤过酸 (pH 4.5) 长不好庄稼，农民撒什么改良？',
+      initialPh: 4.5,
+      initialType: 'acid',
+      initialColor: '#F59E0B',
+      formula: '土壤酸 + 熟石灰 Ca(OH)₂ → 盐 + 水',
+      successNote: '农学满分！熟石灰（氢氧化钙）呈碱性且成本低，是改良酸性土壤的经典法宝。',
+      options: [
+        { id: 'slaked-lime', icon: '🪨', name: '熟石灰水 / 熟石灰', tag: '碱性 · 氢氧化钙', correct: true, reagentColor: '#0EA5E9' },
+        { id: 'vinegar', icon: '🍶', name: '食用白醋', tag: '弱酸 · pH 3.0', correct: false, wrongMsg: '白醋会让已经偏酸的土壤变得更酸，庄稼更难生长！' },
+        { id: 'salt', icon: '🧂', name: '食盐水', tag: '中性 · 氯化钠', correct: false, wrongMsg: '食盐水不仅不能中和酸性，还会导致土壤盐碱板结。' },
+        { id: 'acid', icon: '🍋', name: '柠檬酸溶液', tag: '酸性 · pH 2.2', correct: false, wrongMsg: '柠檬酸属于酸性物质，无法把过酸土壤调回中性。' }
+      ]
+    },
+    {
+      id: 'fish-odor',
+      emoji: '🐟',
+      title: '厨房鱼皮去腥',
+      prompt: '鱼腥味来自碱性胺类物质 (pH 9.2)，做鱼加什么中和去腥？',
+      initialPh: 9.2,
+      initialType: 'base',
+      initialColor: '#0EA5E9',
+      formula: '碱性腥味胺 + 酸性调料 → 无味盐 + 水',
+      successNote: '大厨级化学！料酒、食醋或柠檬汁中的有机酸能与碱性胺中和，瞬间去腥提鲜。',
+      options: [
+        { id: 'lemon-vinegar', icon: '🍋', name: '料酒 / 食醋 / 柠檬汁', tag: '酸性调料 · 温和去腥', correct: true, reagentColor: '#F59E0B' },
+        { id: 'soda', icon: '🫧', name: '小苏打水', tag: '弱碱 · pH 8.5', correct: false, wrongMsg: '小苏打水呈碱性，不但去不掉碱性鱼腥味，还可能让腥味更明显。' },
+        { id: 'soap', icon: '🧼', name: '肥皂水', tag: '弱碱 · 不可食用', correct: false, wrongMsg: '肥皂水既呈碱性又不能用来烹饪食材哦！' },
+        { id: 'lime', icon: '🪨', name: '熟石灰水', tag: '碱性 · 不可调味', correct: false, wrongMsg: '熟石灰是碱性的，不能中和碱性的三甲胺鱼腥味。' }
+      ]
+    },
+    {
+      id: 'kettle-scale',
+      emoji: '🫖',
+      title: '电水壶除水垢',
+      prompt: '电水壶积满碱性碳酸钙水垢 (pH 9.8)，用什么浸泡除垢？',
+      initialPh: 9.8,
+      initialType: 'base',
+      initialColor: '#2563EB',
+      formula: '碳酸钙水垢 + 白醋/柠檬酸 → 可溶盐 + 水 + CO₂↑',
+      successNote: '焕然一新！白醋或柠檬酸与水垢反应冒出气泡，把顽固水垢溶解成可冲洗液体。',
+      options: [
+        { id: 'citric', icon: '🍋', name: '白醋 / 柠檬酸', tag: '弱酸 · 安全除垢', correct: true, reagentColor: '#F97316' },
+        { id: 'soda', icon: '🫧', name: '小苏打水', tag: '弱碱 · pH 8.5', correct: false, wrongMsg: '水垢主要成分碳酸钙呈碱性，遇弱碱小苏打几乎不反应溶解。' },
+        { id: 'soap', icon: '🧼', name: '肥皂水', tag: '弱碱 · pH 10.5', correct: false, wrongMsg: '肥皂水呈弱碱性，只能去油污，溶解不了水垢。' },
+        { id: 'water', icon: '💧', name: '纯净水', tag: '中性 · pH 7.0', correct: false, wrongMsg: '水垢不溶于中性纯净水，单靠泡水是洗不掉的。' }
+      ]
+    },
+    {
+      id: 'sulfuric-spill',
+      emoji: '🧪',
+      title: '实验台酸液泄漏',
+      prompt: '实验台不小心洒了少量稀硫酸 (pH 1.2)，紧急撒什么中和？',
+      initialPh: 1.2,
+      initialType: 'acid',
+      initialColor: '#B91C1C',
+      formula: '稀硫酸 + 小苏打粉 (NaHCO₃) → 盐 + 水 + CO₂↑',
+      successNote: '标准实验室规范！撒小苏打粉（碳酸氢钠）能温和中和酸液，既不剧烈放热又安全好清理。',
+      options: [
+        { id: 'soda-powder', icon: '🫧', name: '小苏打粉 (碳酸氢钠)', tag: '温和弱碱 · 标准应急', correct: true, reagentColor: '#06B6D4' },
+        { id: 'drain', icon: '⚠️', name: '强碱疏通剂', tag: '强碱 · 剧烈放热危险', correct: false, wrongMsg: '强酸遇强碱会剧烈放热飞溅，非常危险！必须用温和弱碱。' },
+        { id: 'vinegar', icon: '🍶', name: '大量食醋', tag: '弱酸 · pH 3.0', correct: false, wrongMsg: '食醋是酸性的，不能中和洒出的稀硫酸。' },
+        { id: 'cola', icon: '🥤', name: '碳酸饮料', tag: '弱酸 · pH 3.2', correct: false, wrongMsg: '碳酸饮料同样偏酸性，完全无法中和硫酸。' }
+      ]
+    },
+    {
+      id: 'tooth-acid',
+      emoji: '🦷',
+      title: '口腔产酸护牙',
+      prompt: '吃完甜食口腔产酸腐蚀牙釉质 (pH 4.8)，用什么刷牙中和？',
+      initialPh: 4.8,
+      initialType: 'acid',
+      initialColor: '#F59E0B',
+      formula: '口腔乳酸 + 含碱牙膏 → 盐 + 水（守护牙釉质）',
+      successNote: '护牙小能手！含碱牙膏呈弱碱性，刷牙时可迅速中和口腔酸性，预防蛀牙。',
+      options: [
+        { id: 'toothpaste', icon: '🪥', name: '含碱牙膏', tag: '弱碱 · pH 9.5', correct: true, reagentColor: '#0EA5E9' },
+        { id: 'lemon', icon: '🍋', name: '柠檬水', tag: '强酸 · pH 2.2', correct: false, wrongMsg: '柠檬水很酸，会进一步软化腐蚀牙齿釉质！' },
+        { id: 'cola', icon: '🥤', name: '碳酸汽水', tag: '弱酸 · pH 3.2', correct: false, wrongMsg: '碳酸饮料含糖又偏酸，是蛀牙的头号帮凶！' },
+        { id: 'vinegar', icon: '🍶', name: '稀白醋', tag: '弱酸 · pH 3.0', correct: false, wrongMsg: '用醋漱口会酸蚀牙齿表面，绝对不能用来中和口腔酸！' }
+      ]
+    }
+  ];
+
+  /* ==================== WEB AUDIO SYNTHESIZER (ZERO EXTERNAL FILES) ==================== */
+  class LabAudio {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    ensureCtx() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+    playPlop() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(860, now + 0.09);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.19);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.24, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.23);
+    }
+    playFizz() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const duration = 0.72;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (Math.random() > 0.3 ? 1 : 0.35);
+      }
+
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2800, now);
+      filter.frequency.exponentialRampToValueAtTime(4600, now + duration);
+      filter.Q.value = 1.4;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16, now + 0.06);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+      noise.stop(now + duration);
+
+      // Tiny rising bubble pops
+      [0.08, 0.2, 0.34, 0.48].forEach((offset, idx) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        const base = 600 + idx * 140;
+        osc.frequency.setValueAtTime(base, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(base * 1.45, now + offset + 0.06);
+        g.gain.setValueAtTime(0.001, now + offset);
+        g.gain.linearRampToValueAtTime(0.08, now + offset + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.07);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.08);
+      });
+    }
+    playRainbowChime() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 987.77, 1174.66];
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.14, t + 0.018);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      });
+    }
+    playGentleBuzzer() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [215, 172].forEach((freq, i) => {
+        const t = now + i * 0.12;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.15, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      });
+    }
+    playClick() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(760, now);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    }
+  }
+
+  const audio = new LabAudio();
+
+  /* ==================== SPEECH SYNTHESIS ==================== */
+  let voiceEnabled = true;
+  function speak(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[🧪🌈🩺💧🐝🤢🌱🐟🫖🦷⚠️🫧🧴🪥🧼🍋🍶🥤🍅☕🥛🩸🪨💊⚗️🎯🏆]/g, '');
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'zh-CN';
+      u.rate = 1.06;
+      u.pitch = 1.04;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  /* ==================== STATE ==================== */
+  const state = {
+    mode: 'measure',        // 'measure' | 'neutralize'
+    selectedStartMode: 'measure',
+    started: false,
+    deck: [],
+    index: 0,
+    hearts: 4,
+    maxHearts: 4,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    correctCount: 0,
+    attemptedCount: 0,
+    indicatorDropped: false,
+    answered: false,
+    hadWrongAttempt: false,
+    history: []             // tested items for pH Rainbow Atlas
+  };
+
+  /* ==================== DOM REFS ==================== */
+  const $ = id => document.getElementById(id);
+  const pillMeasure = $('pillMeasure');
+  const pillNeutralize = $('pillNeutralize');
+  const progressChip = $('progressChip');
+  const heartsWrap = $('heartsWrap');
+  const comboChip = $('comboChip');
+  const scoreChip = $('scoreChip');
+  const soundToggle = $('soundToggle');
+  const voiceToggle = $('voiceToggle');
+
+  const beakerCard = $('beakerCard');
+  const stageBadge = $('stageBadge');
+  const swatchDot = $('swatchDot');
+  const phReadoutText = $('phReadoutText');
+  const dropperGroup = $('dropperGroup');
+  const fallingDrop = $('fallingDrop');
+  const splashRing = $('splashRing');
+  const pourVial = $('pourVial');
+  const pourVialLiquid = $('pourVialLiquid');
+  const pourStream = $('pourStream');
+  const liquidWaveBack = $('liquidWaveBack');
+  const liquidWaveFront = $('liquidWaveFront');
+  const bubblesGroup = $('bubblesGroup');
+  const formulaPill = $('formulaPill');
+  const stageActions = $('stageActions');
+  const dropIndicatorBtn = $('dropIndicatorBtn');
+
+  const sampleEmoji = $('sampleEmoji');
+  const sampleKicker = $('sampleKicker');
+  const sampleTitle = $('sampleTitle');
+  const sampleClue = $('sampleClue');
+  const measureGuideWrap = $('measureGuideWrap');
+  const step1Box = $('step1Box');
+  const step2Box = $('step2Box');
+  const neutralizeChoicesWrap = $('neutralizeChoicesWrap');
+  const reagentGrid = $('reagentGrid');
+  const feedbackBox = $('feedbackBox');
+  const feedbackText = $('feedbackText');
+  const nextBtn = $('nextBtn');
+
+  const spectrumHint = $('spectrumHint');
+  const pinsLayer = $('pinsLayer');
+  const rulerTicks = $('rulerTicks');
+  const zonesRow = $('zonesRow');
+  const neutralGaugeNote = $('neutralGaugeNote');
+
+  const startOverlay = $('startOverlay');
+  const startPickMeasure = $('startPickMeasure');
+  const startPickNeutralize = $('startPickNeutralize');
+  const startGameBtn = $('startGameBtn');
+
+  const endOverlay = $('endOverlay');
+  const endRankBadge = $('endRankBadge');
+  const endTitle = $('endTitle');
+  const endScore = $('endScore');
+  const endAccuracy = $('endAccuracy');
+  const endMaxCombo = $('endMaxCombo');
+  const atlasHeading = $('atlasHeading');
+  const atlasSubNote = $('atlasSubNote');
+  const atlasSpectrum = $('atlasSpectrum');
+  const atlasList = $('atlasList');
+  const endSwitchModeBtn = $('endSwitchModeBtn');
+  const endReplayBtn = $('endReplayBtn');
+
+  /* ==================== HELPERS ==================== */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  // Pick 12 balanced samples from all 14 everyday liquids (guaranteeing every zone appears!)
+  function buildMeasureDeck() {
+    const byZone = {};
+    ZONES.forEach(z => { byZone[z.id] = []; });
+    PH_SAMPLES.forEach(s => { byZone[s.zone].push(s); });
+
+    const picked = [];
+    const leftovers = [];
+    ZONES.forEach(z => {
+      const group = shuffle(byZone[z.id]);
+      // Take at least 2 from every zone (or all if zone has 2)
+      const takeCount = Math.min(2, group.length);
+      for (let i = 0; i < group.length; i++) {
+        if (i < takeCount) picked.push(group[i]);
+        else leftovers.push(group[i]);
+      }
+    });
+    const extraNeeded = 12 - picked.length;
+    shuffle(leftovers).slice(0, extraNeeded).forEach(s => picked.push(s));
+    return shuffle(picked);
+  }
+
+  function buildNeutralizeDeck() {
+    return shuffle(NEUTRALIZE_CASES).map(c => ({
+      ...c,
+      shuffledOptions: shuffle(c.options)
+    }));
+  }
+
+  function phToPercent(ph) {
+    const clamped = Math.max(0, Math.min(14, ph));
+    return (clamped / 14) * 100;
+  }
+
+  function initRulerTicks() {
+    rulerTicks.innerHTML = '';
+    for (let i = 0; i <= 14; i++) {
+      const el = document.createElement('span');
+      el.className = 'ruler-tick' + (i === 7 ? ' neutral-tick' : '');
+      el.style.left = phToPercent(i) + '%';
+      el.textContent = i === 7 ? '7 中性' : String(i);
+      rulerTicks.appendChild(el);
+    }
+  }
+
+  function setLiquidColor(hex) {
+    liquidWaveFront.setAttribute('fill', hex);
+    liquidWaveBack.setAttribute('fill', hex);
+    swatchDot.style.backgroundColor = hex;
+  }
+
+  function triggerDropAnimation(onImpact) {
+    dropperGroup.classList.remove('squeezing');
+    fallingDrop.classList.remove('dropping');
+    splashRing.classList.remove('rippling');
+    void fallingDrop.getBoundingClientRect();
+
+    dropperGroup.classList.add('squeezing');
+    fallingDrop.classList.add('dropping');
+    setTimeout(() => {
+      dropperGroup.classList.remove('squeezing');
+    }, 320);
+    setTimeout(() => {
+      splashRing.classList.add('rippling');
+      audio.playPlop();
+      if (typeof onImpact === 'function') onImpact();
+    }, 450);
+  }
+
+  function triggerPourAnimation(reagentColor, onNeutralized) {
+    pourVialLiquid.setAttribute('fill', reagentColor || '#10B981');
+    pourStream.setAttribute('stroke', reagentColor || '#10B981');
+    pourVial.classList.add('pouring');
+    setTimeout(() => {
+      pourStream.classList.add('pouring');
+      audio.playFizz();
+      bubblesGroup.classList.remove('bubbles-active');
+      bubblesGroup.classList.remove('bubbles-fizz');
+      void bubblesGroup.getBoundingClientRect();
+      bubblesGroup.classList.add('bubbles-fizz');
+    }, 220);
+
+    setTimeout(() => {
+      setLiquidColor('#10B981');
+      if (typeof onNeutralized === 'function') onNeutralized();
+    }, 520);
+
+    setTimeout(() => {
+      pourStream.classList.remove('pouring');
+      pourVial.classList.remove('pouring');
+      bubblesGroup.classList.remove('bubbles-fizz');
+      bubblesGroup.classList.add('bubbles-active');
+    }, 1550);
+  }
+
+  function renderHud() {
+    const total = state.deck.length || (state.mode === 'measure' ? 12 : 8);
+    const current = Math.min(state.index + 1, total);
+    progressChip.textContent = `🧪 实验 ${current}/${total}`;
+
+    const hearts = heartsWrap.querySelectorAll('.heart');
+    hearts.forEach((h, i) => {
+      h.classList.toggle('lost', i >= state.hearts);
+    });
+
+    comboChip.textContent = `🔥 连击 ${state.combo}`;
+    scoreChip.textContent = `⭐ ${state.score} 分`;
+
+    pillMeasure.classList.toggle('active', state.mode === 'measure');
+    pillMeasure.setAttribute('aria-selected', state.mode === 'measure' ? 'true' : 'false');
+    pillNeutralize.classList.toggle('active', state.mode === 'neutralize');
+    pillNeutralize.setAttribute('aria-selected', state.mode === 'neutralize' ? 'true' : 'false');
+  }
+
+  function renderPins(activePin) {
+    pinsLayer.innerHTML = '';
+    // Draw history dots in Mode 1
+    if (state.mode === 'measure') {
+      state.history.forEach(item => {
+        const dot = document.createElement('span');
+        dot.className = 'history-dot';
+        dot.style.left = phToPercent(item.ph) + '%';
+        dot.style.borderColor = item.testedColor;
+        dot.title = `${item.name} (pH ${item.ph})`;
+        pinsLayer.appendChild(dot);
+      });
+    }
+    if (activePin) {
+      const pin = document.createElement('div');
+      pin.className = 'active-pin' + (activePin.neutralGlow ? ' neutral-glow' : '');
+      pin.id = 'liveActivePin';
+      pin.style.left = phToPercent(activePin.ph) + '%';
+      pin.textContent = activePin.text;
+      pinsLayer.appendChild(pin);
+    }
+  }
+
+  /* ==================== GAME FLOW ==================== */
+  function startSession(mode) {
+    state.mode = mode;
+    state.started = true;
+    state.deck = mode === 'measure' ? buildMeasureDeck() : buildNeutralizeDeck();
+    state.index = 0;
+    state.hearts = state.maxHearts;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.correctCount = 0;
+    state.attemptedCount = 0;
+    state.history = [];
+
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    loadCurrentQuestion();
+  }
+
+  function loadCurrentQuestion() {
+    state.indicatorDropped = false;
+    state.answered = false;
+    state.hadWrongAttempt = false;
+    nextBtn.style.display = 'none';
+    formulaPill.classList.remove('show');
+    pourVial.classList.remove('pouring');
+    pourStream.classList.remove('pouring');
+    feedbackBox.className = 'feedback-box';
+
+    renderHud();
+
+    if (state.mode === 'measure') {
+      loadMeasureRound();
+    } else {
+      loadNeutralizeRound();
+    }
+  }
+
+  function loadMeasureRound() {
+    const sample = state.deck[state.index];
+    dropperGroup.classList.remove('hidden-tool');
+    stageActions.style.display = 'flex';
+    measureGuideWrap.style.display = 'flex';
+    neutralizeChoicesWrap.style.display = 'none';
+    zonesRow.style.display = 'grid';
+    neutralGaugeNote.classList.remove('show');
+
+    dropIndicatorBtn.disabled = false;
+    dropIndicatorBtn.innerHTML = '<span>💧 滴入紫甘蓝/pH指示剂</span><span class="kbd">Space</span>';
+
+    stageBadge.className = 'stage-badge';
+    stageBadge.textContent = '🧪 待滴入指示剂';
+    phReadoutText.textContent = 'pH ?.?';
+    setLiquidColor(sample.rawColor);
+
+    sampleEmoji.textContent = sample.emoji;
+    sampleKicker.textContent = `模式一 · 测酸碱 pH（第 ${state.index + 1} / ${state.deck.length} 份样本）`;
+    sampleTitle.textContent = sample.name;
+    sampleClue.textContent = sample.clue;
+
+    step1Box.className = 'step-item active';
+    step2Box.className = 'step-item';
+
+    spectrumHint.textContent = '先滴入指示剂看变色，再点击对应 5 色区间（快捷键 1–5）';
+    renderPins(null);
+
+    zonesRow.querySelectorAll('.zone-btn').forEach(btn => {
+      btn.disabled = false;
+      btn.classList.remove('correct', 'wrong');
+    });
+
+    feedbackText.innerHTML = `
+      <div class="feedback-title">请为「${sample.name}」滴入紫甘蓝/pH指示剂</div>
+      观察烧杯变色后，点击下方对应的酸碱区间（也可直接按 1–5 挑战盲测）。
+    `;
+
+    speak(`实验${state.index + 1}，${sample.name}。请滴入指示剂观察变色。`);
+  }
+
+  function handleDropIndicator(callbackAfterDrop) {
+    if (state.mode !== 'measure' || state.indicatorDropped) {
+      if (typeof callbackAfterDrop === 'function') callbackAfterDrop();
+      return;
+    }
+    const sample = state.deck[state.index];
+    state.indicatorDropped = true;
+    dropIndicatorBtn.disabled = true;
+    dropIndicatorBtn.innerHTML = '<span>✨ 正在显色反应...</span>';
+
+    triggerDropAnimation(() => {
+      setLiquidColor(sample.testedColor);
+      stageBadge.className = 'stage-badge tested';
+      stageBadge.textContent = '✨ 指示剂已显色！请判定酸碱区间';
+      dropIndicatorBtn.innerHTML = '<span>✅ 已滴入指示剂</span>';
+      step1Box.className = 'step-item done';
+      step2Box.className = 'step-item active';
+
+      if (!state.answered) {
+        feedbackText.innerHTML = `
+          <div class="feedback-title">哇！烧杯里的「${sample.name}」已经变色啦！</div>
+          对照光谱颜色，快点击下方 5 个酸碱区间之一（快捷键 1–5）。
+        `;
+      }
+      if (typeof callbackAfterDrop === 'function') callbackAfterDrop();
+    });
+  }
+
+  function handleZoneGuess(zoneId) {
+    if (state.mode !== 'measure' || state.answered) return;
+    const sample = state.deck[state.index];
+
+    const evaluate = (usedDirectBlindGuess) => {
+      if (state.answered) return;
+      state.answered = true;
+      state.attemptedCount++;
+
+      const isCorrect = zoneId === sample.zone;
+      const correctZone = ZONE_MAP[sample.zone];
+
+      zonesRow.querySelectorAll('.zone-btn').forEach(btn => {
+        btn.disabled = true;
+        const bZone = btn.dataset.zone;
+        if (bZone === sample.zone) btn.classList.add('correct');
+        else if (bZone === zoneId && !isCorrect) btn.classList.add('wrong');
+      });
+
+      step1Box.className = 'step-item done';
+      step2Box.className = 'step-item done';
+
+      // Pin exact pH on rainbow ruler
+      state.history.push({
+        ...sample,
+        correct: isCorrect
+      });
+      renderPins({
+        ph: sample.ph,
+        text: `${sample.emoji} ${sample.name} · pH ${sample.ph}`,
+        neutralGlow: sample.zone === 'neutral'
+      });
+
+      phReadoutText.textContent = `pH ${sample.ph.toFixed(1)} · ${sample.label}`;
+      stageBadge.className = isCorrect ? 'stage-badge safe' : 'stage-badge emergency';
+      stageBadge.textContent = isCorrect ? `✅ 判定正确 · ${sample.label}` : `💡 正确答案：${correctZone.name}`;
+
+      if (isCorrect) {
+        state.correctCount++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+        const gain = 100 + (state.combo - 1) * 20 + (usedDirectBlindGuess ? 20 : 0);
+        state.score += gain;
+        audio.playRainbowChime();
+        feedbackBox.className = 'feedback-box ok';
+        feedbackText.innerHTML = `
+          <div class="feedback-title">🎉 正确！${sample.name} 是「${sample.label}」（pH ${sample.ph}） +${gain} 分${usedDirectBlindGuess ? '（含直觉加分）' : ''}</div>
+          ${sample.note}
+        `;
+        speak(`回答正确！${sample.name}，pH ${sample.ph}，属于${sample.label}。${sample.note}`);
+      } else {
+        state.combo = 0;
+        state.hearts = Math.max(0, state.hearts - 1);
+        audio.playGentleBuzzer();
+        beakerCard.classList.remove('shake');
+        void beakerCard.offsetWidth;
+        beakerCard.classList.add('shake');
+
+        feedbackBox.className = 'feedback-box err';
+        feedbackText.innerHTML = `
+          <div class="feedback-title">❌ 差一点！${sample.name} 的真实 pH 是 ${sample.ph}（${sample.label}）</div>
+          ${sample.note}
+        `;
+        speak(`答错了，${sample.name}的pH是${sample.ph}，属于${sample.label}。`);
+      }
+
+      renderHud();
+
+      if (state.hearts <= 0) {
+        nextBtn.textContent = '查看实验报告 →';
+      } else if (state.index >= state.deck.length - 1) {
+        nextBtn.textContent = '生成 pH 彩虹图谱 →';
+      } else {
+        nextBtn.textContent = '下一实验 →';
+      }
+      nextBtn.style.display = 'inline-block';
+    };
+
+    if (!state.indicatorDropped) {
+      // Allow direct testing: immediately drop indicator & evaluate upon impact
+      handleDropIndicator(() => evaluate(true));
+    } else {
+      evaluate(false);
+    }
+  }
+
+  /* ==================== MODE 2: NEUTRALIZATION EMERGENCY ==================== */
+  function loadNeutralizeRound() {
+    const item = state.deck[state.index];
+    dropperGroup.classList.add('hidden-tool');
+    stageActions.style.display = 'none';
+    measureGuideWrap.style.display = 'none';
+    neutralizeChoicesWrap.style.display = 'block';
+    zonesRow.style.display = 'none';
+    neutralGaugeNote.classList.add('show');
+
+    stageBadge.className = 'stage-badge emergency';
+    stageBadge.textContent = item.initialType === 'acid'
+      ? `🚨 强/酸性警报 · pH ${item.initialPh.toFixed(1)}`
+      : `🚨 碱性警报 · pH ${item.initialPh.toFixed(1)}`;
+    phReadoutText.textContent = `pH ${item.initialPh.toFixed(1)} (${item.initialType === 'acid' ? '偏酸' : '偏碱'})`;
+    setLiquidColor(item.initialColor);
+
+    sampleEmoji.textContent = item.emoji;
+    sampleKicker.textContent = `模式二 · 酸碱中和急救（第 ${state.index + 1} / ${state.deck.length} 起警情）`;
+    sampleTitle.textContent = item.title;
+    sampleClue.textContent = item.prompt;
+
+    spectrumHint.textContent = '选对温和中和试剂，将危险 pH 指针拉回 pH 7.0 翠绿安全区！';
+    renderPins({
+      ph: item.initialPh,
+      text: `${item.emoji} 当前 pH ${item.initialPh.toFixed(1)}`,
+      neutralGlow: false
+    });
+
+    reagentGrid.innerHTML = '';
+    item.shuffledOptions.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'reagent-btn';
+      btn.dataset.optId = opt.id;
+      btn.innerHTML = `
+        <span class="reagent-icon">${opt.icon}</span>
+        <span class="reagent-body">
+          <div class="reagent-name">${opt.name}</div>
+          <span class="reagent-tag">${opt.tag}</span>
+        </span>
+        <span class="reagent-key">${idx + 1}</span>
+      `;
+      btn.addEventListener('click', () => handleReagentChoice(opt, btn));
+      reagentGrid.appendChild(btn);
+    });
+
+    feedbackText.innerHTML = `
+      <div class="feedback-title">🚨 紧急情况：${item.title}</div>
+      请根据当前液体的酸碱性，选择既能中和又安全温和的试剂！
+    `;
+
+    speak(`中和急救${state.index + 1}。${item.prompt}`);
+  }
+
+  function handleReagentChoice(opt, btnEl) {
+    if (state.mode !== 'neutralize' || state.answered) return;
+    const item = state.deck[state.index];
+
+    if (opt.correct) {
+      state.answered = true;
+      state.attemptedCount++;
+      btnEl.classList.add('correct');
+      reagentGrid.querySelectorAll('.reagent-btn').forEach(b => { b.disabled = true; });
+
+      const firstTry = !state.hadWrongAttempt;
+      if (firstTry) {
+        state.correctCount++;
+        state.combo++;
+        if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      }
+      const gain = firstTry ? (120 + (state.combo - 1) * 25) : 60;
+      state.score += gain;
+
+      state.history.push({
+        id: item.id,
+        name: item.title,
+        emoji: item.emoji,
+        ph: item.initialPh,
+        testedColor: item.initialColor,
+        reagentName: opt.name,
+        formula: item.formula,
+        correct: firstTry
+      });
+
+      triggerPourAnimation(opt.reagentColor, () => {
+        audio.playRainbowChime();
+        stageBadge.className = 'stage-badge safe';
+        stageBadge.textContent = '✅ 已成功中和至中性安全区！';
+        phReadoutText.textContent = 'pH 7.0 · 中性安全';
+        formulaPill.textContent = `⚗️ 酸 + 碱 → 盐 + 水 ｜ ${item.formula}`;
+        formulaPill.classList.add('show');
+
+        // Smoothly glide the active pin along the rainbow bar to pH 7.0!
+        const livePin = document.getElementById('liveActivePin');
+        if (livePin) {
+          livePin.style.left = phToPercent(7.0) + '%';
+          livePin.classList.add('neutral-glow');
+          livePin.textContent = `✅ 已中和 · pH 7.0`;
+        }
+      });
+
+      feedbackBox.className = 'feedback-box ok';
+      feedbackText.innerHTML = `
+        <div class="feedback-title">🎉 中和成功！倒入「${opt.name}」回归翠绿 pH 7.0（+${gain} 分）</div>
+        ${item.successNote}
+      `;
+      speak(`中和成功！倒入${opt.name}，酸加碱生成盐和水，恢复中性 pH 7.0。`);
+
+      renderHud();
+      nextBtn.textContent = state.index >= state.deck.length - 1 ? '查看急救图谱 →' : '下一急救 →';
+      nextBtn.style.display = 'inline-block';
+    } else {
+      state.hadWrongAttempt = true;
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      btnEl.classList.add('wrong');
+      btnEl.disabled = true;
+
+      audio.playGentleBuzzer();
+      beakerCard.classList.remove('shake');
+      void beakerCard.offsetWidth;
+      beakerCard.classList.add('shake');
+
+      feedbackBox.className = 'feedback-box err';
+      feedbackText.innerHTML = `
+        <div class="feedback-title">⚠️ 试剂选错啦（${opt.name}）</div>
+        ${opt.wrongMsg}
+      `;
+      speak(opt.wrongMsg);
+      renderHud();
+
+      if (state.hearts <= 0) {
+        state.answered = true;
+        state.attemptedCount++;
+        reagentGrid.querySelectorAll('.reagent-btn').forEach(b => { b.disabled = true; });
+        const rightOpt = item.shuffledOptions.find(o => o.correct);
+        state.history.push({
+          id: item.id,
+          name: item.title,
+          emoji: item.emoji,
+          ph: item.initialPh,
+          testedColor: item.initialColor,
+          reagentName: rightOpt ? rightOpt.name : '',
+          formula: item.formula,
+          correct: false
+        });
+        nextBtn.textContent = '查看实验报告 →';
+        nextBtn.style.display = 'inline-block';
+      }
+    }
+  }
+
+  function advanceNext() {
+    audio.playClick();
+    if (state.hearts <= 0 || state.index >= state.deck.length - 1) {
+      showEndAtlas();
+    } else {
+      state.index++;
+      loadCurrentQuestion();
+    }
+  }
+
+  /* ==================== END SCREEN: COMPLETED pH RAINBOW ATLAS ==================== */
+  function showEndAtlas() {
+    const acc = state.attemptedCount > 0
+      ? Math.round((state.correctCount / state.attemptedCount) * 100)
+      : 0;
+
+    let rank = '🌱 见习化学研究员';
+    if (acc >= 90 && state.hearts >= 3) rank = '🏆 首席彩虹化学家';
+    else if (acc >= 70) rank = '🧪 资深酸碱实验师';
+
+    endRankBadge.textContent = state.hearts <= 0 ? '🛡️ 安全提示 · 机会已用完' : rank;
+    endTitle.textContent = state.mode === 'measure'
+      ? '实验完成 · pH 彩虹图谱'
+      : '急救完成 · 酸碱中和档案';
+    endScore.textContent = String(state.score);
+    endAccuracy.textContent = acc + '%';
+    endMaxCombo.textContent = String(state.maxCombo);
+
+    atlasHeading.textContent = state.mode === 'measure'
+      ? `🌈 已测物质 pH 0–14 彩虹图谱（共 ${state.history.length} 种）`
+      : `🩺 酸碱中和急救图谱（共 ${state.history.length} 项）`;
+    atlasSubNote.textContent = state.mode === 'measure'
+      ? '每个节点标出真实 pH 位置，从强酸红到强碱紫一目了然'
+      : '标出各项急救的初始危险 pH，均已用「酸 + 碱 → 盐 + 水」中和至 pH 7.0';
+
+    // Sort tested substances by pH ascending
+    const sorted = state.history.slice().sort((a, b) => a.ph - b.ph);
+
+    // Build visual 0–14 rainbow spectrum chart
+    atlasSpectrum.innerHTML = '<div class="atlas-bar"></div>';
+    for (let i = 0; i <= 14; i += 2) {
+      const tick = document.createElement('span');
+      tick.className = 'atlas-scale-num';
+      tick.style.left = phToPercent(i) + '%';
+      tick.textContent = String(i);
+      atlasSpectrum.appendChild(tick);
+    }
+    const tick7 = document.createElement('span');
+    tick7.className = 'atlas-scale-num';
+    tick7.style.left = '50%';
+    tick7.style.color = '#059669';
+    tick7.textContent = '7';
+    atlasSpectrum.appendChild(tick7);
+
+    // Stagger markers above & below the bar across 4 vertical tiers to prevent overlap
+    const upperTiers = [4, 34];
+    const lowerTiers = [122, 154];
+    sorted.forEach((item, idx) => {
+      const pct = Math.max(4, Math.min(96, phToPercent(item.ph)));
+      const isTop = idx % 2 === 0;
+      const tierIdx = Math.floor(idx / 2) % 2;
+
+      const node = document.createElement('div');
+      node.className = 'atlas-node';
+      node.style.left = pct + '%';
+      node.style.setProperty('--node-color', item.testedColor);
+
+      if (isTop) {
+        const topPx = upperTiers[tierIdx];
+        const stemHeight = Math.max(10, 90 - (topPx + 24));
+        node.style.top = topPx + 'px';
+        node.innerHTML = `
+          <span class="atlas-pill">${item.emoji} ${item.name} <strong>${item.ph}</strong></span>
+          <span class="atlas-stem" style="height:${stemHeight}px;"></span>
+        `;
+      } else {
+        const bottomTarget = lowerTiers[tierIdx];
+        const stemHeight = Math.max(10, bottomTarget - 106);
+        node.style.top = '106px';
+        node.innerHTML = `
+          <span class="atlas-stem" style="height:${stemHeight}px;"></span>
+          <span class="atlas-pill">${item.emoji} ${item.name} <strong>${item.ph}</strong></span>
+        `;
+      }
+      atlasSpectrum.appendChild(node);
+    });
+
+    // Build detailed compact card list below
+    atlasList.innerHTML = '';
+    sorted.forEach(item => {
+      const card = document.createElement('div');
+      card.className = 'atlas-item';
+      const extra = state.mode === 'measure'
+        ? `${item.label}${item.correct ? ' ✅' : ' 💡'}`
+        : `→ ${item.reagentName} (pH 7.0)`;
+      card.innerHTML = `
+        <span style="font-size:20px;line-height:1;">${item.emoji}</span>
+        <div style="flex:1;min-width:0;">
+          <div style="font-weight:800;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${item.name}</div>
+          <div style="font-size:11.5px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${extra}</div>
+        </div>
+        <span class="atlas-ph-badge" style="background:${item.testedColor};">pH ${item.ph}</span>
+      `;
+      atlasList.appendChild(card);
+    });
+
+    endSwitchModeBtn.textContent = state.mode === 'measure'
+      ? '🩺 切换：酸碱中和急救'
+      : '🌈 切换：测酸碱 pH';
+
+    endOverlay.classList.remove('hidden');
+    audio.playRainbowChime();
+    speak(`实验完成！你获得了${state.score}分，正确率百分之${acc}。`);
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  initRulerTicks();
+
+  startPickMeasure.addEventListener('click', () => {
+    audio.playClick();
+    state.selectedStartMode = 'measure';
+    startPickMeasure.classList.add('selected');
+    startPickNeutralize.classList.remove('selected');
+  });
+
+  startPickNeutralize.addEventListener('click', () => {
+    audio.playClick();
+    state.selectedStartMode = 'neutralize';
+    startPickNeutralize.classList.add('selected');
+    startPickMeasure.classList.remove('selected');
+  });
+
+  startGameBtn.addEventListener('click', () => {
+    audio.playClick();
+    startSession(state.selectedStartMode);
+  });
+
+  pillMeasure.addEventListener('click', () => {
+    audio.playClick();
+    startSession('measure');
+  });
+
+  pillNeutralize.addEventListener('click', () => {
+    audio.playClick();
+    startSession('neutralize');
+  });
+
+  dropIndicatorBtn.addEventListener('click', () => {
+    handleDropIndicator();
+  });
+
+  zonesRow.querySelectorAll('.zone-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      handleZoneGuess(btn.dataset.zone);
+    });
+  });
+
+  nextBtn.addEventListener('click', advanceNext);
+
+  endReplayBtn.addEventListener('click', () => {
+    audio.playClick();
+    startSession(state.mode);
+  });
+
+  endSwitchModeBtn.addEventListener('click', () => {
+    audio.playClick();
+    startSession(state.mode === 'measure' ? 'neutralize' : 'measure');
+  });
+
+  soundToggle.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    soundToggle.textContent = audio.enabled ? '🔊 音效' : '🔇 静音';
+    soundToggle.classList.toggle('off', !audio.enabled);
+    soundToggle.setAttribute('aria-pressed', String(audio.enabled));
+    if (audio.enabled) audio.playClick();
+  });
+
+  voiceToggle.addEventListener('click', () => {
+    voiceEnabled = !voiceEnabled;
+    voiceToggle.textContent = voiceEnabled ? '🗣️ 朗读' : '🤐 闭麦';
+    voiceToggle.classList.toggle('off', !voiceEnabled);
+    voiceToggle.setAttribute('aria-pressed', String(voiceEnabled));
+    if (!voiceEnabled && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    audio.playClick();
+  });
+
+  // Keyboard shortcuts: 1-5 for zones / 1-4 for reagents, Space/Enter for dropper or next
+  document.addEventListener('keydown', (e) => {
+    if (!startOverlay.classList.contains('hidden')) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startSession(state.selectedStartMode);
+      }
+      return;
+    }
+    if (!endOverlay.classList.contains('hidden')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startSession(state.mode);
+      }
+      return;
+    }
+
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (nextBtn.style.display !== 'none') {
+        e.preventDefault();
+        advanceNext();
+      } else if (state.mode === 'measure' && !state.indicatorDropped) {
+        e.preventDefault();
+        handleDropIndicator();
+      }
+      return;
+    }
+
+    if (state.mode === 'measure' && !state.answered && ['1', '2', '3', '4', '5'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      const z = ZONES[idx];
+      if (z) handleZoneGuess(z.id);
+    } else if (state.mode === 'neutralize' && !state.answered && ['1', '2', '3', '4'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      const btns = reagentGrid.querySelectorAll('.reagent-btn');
+      if (btns[idx] && !btns[idx].disabled) {
+        btns[idx].click();
+      }
+    }
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>人体器官急诊指挥部 · Body Guardian</title>
+<style>
+  :root {
+    --bg-void: #040b14;
+    --bg-deep: #071625;
+    --bg-mid: #0c2338;
+    --panel-bg: rgba(8, 23, 39, 0.88);
+    --panel-card: rgba(12, 32, 52, 0.92);
+    --panel-border: rgba(45, 212, 240, 0.24);
+    --panel-border-strong: rgba(56, 224, 255, 0.48);
+
+    --cyan: #22d3ee;
+    --cyan-bright: #67e8f9;
+    --cyan-soft: rgba(34, 211, 238, 0.14);
+    --coral: #ff5d73;
+    --coral-bright: #ff8596;
+    --coral-soft: rgba(255, 93, 115, 0.16);
+    --mint: #34d399;
+    --mint-soft: rgba(52, 211, 153, 0.16);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.16);
+    --violet: #a78bfa;
+
+    --text-main: #eef9ff;
+    --text-sub: #9cc1d9;
+    --text-dim: #6288a4;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    color: var(--text-main);
+    background:
+      radial-gradient(ellipse 80% 70% at 28% 25%, rgba(16, 68, 102, 0.55) 0%, transparent 65%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(255, 93, 115, 0.14) 0%, transparent 60%),
+      linear-gradient(160deg, #040c16 0%, #07192a 55%, #040d18 100%);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Subtle holographic grid backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+    background-size: 36px 36px;
+    z-index: 0;
+  }
+
+  /* ================= TOP HUD ================= */
+  .hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    min-height: 54px;
+    background: rgba(5, 16, 28, 0.92);
+    border-bottom: 1px solid var(--panel-border);
+    backdrop-filter: blur(12px);
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.1);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+    color: var(--cyan-bright);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    white-space: nowrap;
+  }
+  .hud-back:hover {
+    background: rgba(34, 211, 238, 0.22);
+    border-color: var(--cyan-bright);
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(12, 31, 50, 0.85);
+    border: 1px solid rgba(34, 211, 238, 0.22);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .hud-pill .lbl {
+    color: var(--text-sub);
+    font-weight: 500;
+    font-size: 12px;
+  }
+
+  .hud-pill .val {
+    font-family: var(--font-mono);
+    color: var(--cyan-bright);
+    font-weight: 700;
+  }
+
+  .hud-pill.system-pill {
+    border-color: rgba(52, 211, 153, 0.34);
+    background: rgba(16, 48, 52, 0.65);
+  }
+  .hud-pill.system-pill .sys-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .hud-pill.system-pill .sys-val {
+    color: #a7f3d0;
+    font-size: 12.5px;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .heart-icon {
+    transition: transform 0.2s ease, opacity 0.25s ease;
+  }
+  .heart-icon.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.85);
+  }
+
+  .combo-pill .val {
+    color: var(--amber);
+  }
+
+  .score-pill .val {
+    color: var(--mint);
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(12, 31, 50, 0.85);
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    font-family: var(--font-sans);
+    white-space: nowrap;
+  }
+  .hud-btn:hover {
+    border-color: var(--cyan);
+    color: var(--text-main);
+    background: rgba(20, 48, 74, 0.9);
+  }
+  .hud-btn.active {
+    background: rgba(34, 211, 238, 0.2);
+    border-color: var(--cyan-bright);
+    color: var(--cyan-bright);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.22);
+  }
+  .hud-btn.label-btn.active {
+    background: rgba(251, 191, 36, 0.2);
+    border-color: var(--amber);
+    color: #fde68a;
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
+  }
+
+  /* ================= MAIN STAGE ================= */
+  .stage {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    width: 100%;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 16px 14px;
+    display: grid;
+    grid-template-columns: minmax(460px, 1.18fr) minmax(360px, 0.92fr);
+    gap: 14px;
+    align-items: stretch;
+  }
+
+  /* ================= LEFT: HOLOGRAM SCANNER BAY ================= */
+  .scanner-bay {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background:
+      radial-gradient(circle at 38% 45%, rgba(20, 82, 118, 0.34) 0%, rgba(7, 20, 34, 0.92) 72%);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow:
+      0 14px 36px rgba(0, 0, 0, 0.45),
+      inset 0 0 40px rgba(34, 211, 238, 0.06);
+    min-height: 0;
+  }
+
+  .scanner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    border-bottom: 1px solid rgba(34, 211, 238, 0.14);
+    background: rgba(4, 15, 26, 0.55);
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .scanner-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    color: var(--cyan-bright);
+    letter-spacing: 0.4px;
+  }
+  .scan-led {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint);
+    box-shadow: 0 0 9px var(--mint);
+    animation: ledBlink 2.2s ease-in-out infinite;
+  }
+  @keyframes ledBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  .scanner-hover-readout {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--cyan-bright);
+    background: rgba(34, 211, 238, 0.1);
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.24);
+    min-width: 148px;
+    text-align: center;
+  }
+
+  .scanner-canvas-wrap {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px 4px;
+    overflow: hidden;
+    min-height: 460px;
+  }
+
+  /* Subtle holographic scan bar */
+  .scanline-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 5%, rgba(34, 211, 238, 0.45) 50%, transparent 95%);
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.4);
+    pointer-events: none;
+    animation: scanSweep 5.5s linear infinite;
+    z-index: 4;
+  }
+  @keyframes scanSweep {
+    0% { top: 4%; opacity: 0; }
+    8% { opacity: 0.65; }
+    90% { opacity: 0.65; }
+    100% { top: 96%; opacity: 0; }
+  }
+
+  #body-svg {
+    width: 100%;
+    height: 100%;
+    max-height: 620px;
+    max-width: 640px;
+    display: block;
+    user-select: none;
+    z-index: 2;
+  }
+
+  /* SVG Organ Interactive Styles */
+  .organ-node {
+    cursor: pointer;
+    outline: none;
+    transition: filter 0.18s ease, opacity 0.2s ease;
+  }
+  .organ-node:hover,
+  .organ-node:focus-visible {
+    filter: drop-shadow(0 0 10px rgba(103, 232, 249, 0.92)) brightness(1.16);
+  }
+  .organ-node.is-correct {
+    filter: drop-shadow(0 0 16px rgba(52, 211, 153, 1)) brightness(1.25);
+  }
+  .organ-node.is-wrong {
+    filter: drop-shadow(0 0 14px rgba(255, 93, 115, 0.95));
+  }
+  .organ-node.is-unlocked .unlocked-ring {
+    opacity: 0.72;
+  }
+
+  /* Gentle heart beat */
+  .heart-pulse-group {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: heartBeat 1.18s ease-in-out infinite;
+  }
+  @keyframes heartBeat {
+    0%, 100% { transform: scale(1); }
+    14% { transform: scale(1.08); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.06); }
+    58% { transform: scale(1); }
+  }
+
+  /* Gentle white blood cell subtle shimmer */
+  .wbc-breathe {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: cellFloat 3.6s ease-in-out infinite;
+  }
+  @keyframes cellFloat {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.045); }
+  }
+
+  /* Radar beacon ring */
+  .beacon-ring {
+    opacity: 0;
+    pointer-events: none;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .organ-node.radar-active .beacon-ring {
+    opacity: 1;
+    animation: radarPulse 1.25s ease-out infinite;
+  }
+  @keyframes radarPulse {
+    0% { transform: scale(0.78); opacity: 0.95; stroke-width: 3.2; }
+    100% { transform: scale(1.55); opacity: 0; stroke-width: 0.8; }
+  }
+
+  /* System pathways inside silhouette */
+  .sys-pathway {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.14;
+    transition: opacity 0.35s ease, filter 0.35s ease, stroke-width 0.35s ease;
+    pointer-events: none;
+  }
+  .sys-pathway.lit {
+    opacity: 0.9;
+    filter: drop-shadow(0 0 7px currentColor);
+  }
+
+  /* SVG Labels (hidden by default unless labels-on or organ revealed) */
+  .organ-label-tag {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  #body-svg.show-all-labels .organ-label-tag,
+  .organ-label-tag.revealed {
+    opacity: 1;
+  }
+
+  /* Scanner footer ECG strip */
+  .scanner-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 14px;
+    border-top: 1px solid rgba(34, 211, 238, 0.14);
+    background: rgba(4, 15, 26, 0.65);
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+  .ecg-strip {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ecg-svg {
+    width: 112px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+  .ecg-path {
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 1.8;
+    stroke-dasharray: 180;
+    stroke-dashoffset: 180;
+    animation: ecgTrace 2.4s linear infinite;
+  }
+  @keyframes ecgTrace {
+    0% { stroke-dashoffset: 180; opacity: 0.4; }
+    50% { opacity: 1; }
+    100% { stroke-dashoffset: 0; opacity: 0.7; }
+  }
+
+  /* ================= RIGHT: EMERGENCY COMMAND CONSOLE ================= */
+  .command-console {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(10px);
+  }
+
+  /* Emergency Call Card */
+  .alert-card {
+    border-color: rgba(255, 93, 115, 0.42);
+    background:
+      linear-gradient(155deg, rgba(46, 16, 30, 0.52) 0%, rgba(8, 23, 39, 0.94) 55%);
+    position: relative;
+    overflow: hidden;
+  }
+  .alert-card.shake {
+    animation: consoleShake 0.38s ease;
+  }
+  @keyframes consoleShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  .alert-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .alert-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 93, 115, 0.18);
+    border: 1px solid rgba(255, 93, 115, 0.55);
+    color: #ffa3b1;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+  .alert-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--coral);
+    box-shadow: 0 0 10px var(--coral);
+    animation: ledBlink 1.1s ease-in-out infinite;
+  }
+
+  .alert-speak-btn {
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+    color: var(--cyan-bright);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: background 0.15s ease;
+  }
+  .alert-speak-btn:hover {
+    background: rgba(34, 211, 238, 0.25);
+  }
+
+  .alert-text {
+    font-size: 18px;
+    line-height: 1.56;
+    font-weight: 700;
+    color: #f4fbff;
+    margin-bottom: 13px;
+    min-height: 82px;
+  }
+
+  .alert-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .radar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.55), rgba(34, 211, 238, 0.26));
+    border: 1px solid rgba(56, 224, 255, 0.55);
+    color: #e0fbff;
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.16s ease;
+    box-shadow: 0 4px 14px rgba(34, 211, 238, 0.18);
+  }
+  .radar-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.8), rgba(34, 211, 238, 0.42));
+    border-color: var(--cyan-bright);
+  }
+  .radar-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .radar-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(5, 16, 28, 0.72);
+    color: var(--cyan-bright);
+    font-family: var(--font-mono);
+    font-size: 12px;
+  }
+
+  .alert-instruction {
+    font-size: 12.5px;
+    color: var(--text-sub);
+  }
+
+  /* Feedback strip */
+  .diag-banner {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 13px;
+    border-radius: var(--radius-md);
+    background: rgba(11, 30, 48, 0.85);
+    border: 1px solid rgba(34, 211, 238, 0.22);
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-sub);
+    min-height: 44px;
+    transition: all 0.2s ease;
+  }
+  .diag-banner.is-radar {
+    background: rgba(12, 56, 74, 0.65);
+    border-color: rgba(56, 224, 255, 0.58);
+    color: #cffafe;
+  }
+  .diag-banner.is-warn {
+    background: rgba(74, 18, 32, 0.65);
+    border-color: rgba(255, 93, 115, 0.58);
+    color: #fecdd3;
+  }
+  .diag-banner.is-ok {
+    background: rgba(12, 62, 52, 0.65);
+    border-color: rgba(52, 211, 153, 0.58);
+    color: #d1fae5;
+  }
+
+  /* Physiological Systems Circuit Panel */
+  .section-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    letter-spacing: 0.4px;
+    margin-bottom: 9px;
+  }
+
+  .systems-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .sys-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    background: rgba(7, 21, 35, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    color: var(--text-dim);
+    font-size: 12px;
+    font-weight: 600;
+    transition: all 0.24s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .sys-chip .sys-led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.32);
+    flex-shrink: 0;
+  }
+  .sys-chip.lit {
+    background: rgba(15, 52, 74, 0.9);
+    border-color: var(--sys-color, var(--cyan));
+    color: #f0fdff;
+    box-shadow: 0 0 14px rgba(34, 211, 238, 0.28);
+  }
+  .sys-chip.lit .sys-led {
+    background: var(--sys-color, var(--cyan));
+    box-shadow: 0 0 8px var(--sys-color, var(--cyan));
+  }
+  .sys-chip.cleared {
+    border-color: rgba(52, 211, 153, 0.4);
+    color: #a7f3d0;
+  }
+  .sys-chip.cleared .sys-led {
+    background: var(--mint);
+  }
+
+  /* Quick-target pills / Organ Badge Tracker Card */
+  .targets-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .quick-pills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .quick-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    background: rgba(9, 27, 45, 0.88);
+    border: 1px solid rgba(34, 211, 238, 0.24);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: all 0.15s ease;
+    text-align: left;
+  }
+  .quick-pill:hover {
+    border-color: var(--cyan-bright);
+    background: rgba(18, 52, 78, 0.95);
+    transform: translateY(-1px);
+  }
+  .quick-pill .num-tag {
+    width: 21px;
+    height: 21px;
+    border-radius: 6px;
+    background: rgba(34, 211, 238, 0.18);
+    color: var(--cyan-bright);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .quick-pill.unlocked {
+    border-color: rgba(52, 211, 153, 0.42);
+    background: rgba(12, 46, 46, 0.72);
+  }
+  .quick-pill.unlocked .num-tag {
+    background: rgba(52, 211, 153, 0.24);
+    color: #6ee7b7;
+  }
+
+  /* Compact badge shelf shown when labels are OFF */
+  .blind-shelf {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+  .blind-tip {
+    font-size: 12.5px;
+    color: var(--text-sub);
+    line-height: 1.5;
+    background: rgba(6, 20, 34, 0.65);
+    border: 1px dashed rgba(34, 211, 238, 0.26);
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .badge-dots-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .mini-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+    border-radius: 10px;
+    background: rgba(7, 21, 35, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: center;
+    transition: all 0.25s ease;
+  }
+  .mini-badge .ico {
+    font-size: 18px;
+    opacity: 0.28;
+    filter: grayscale(1);
+  }
+  .mini-badge.unlocked {
+    background: rgba(12, 48, 52, 0.75);
+    border-color: rgba(52, 211, 153, 0.45);
+    color: #d1fae5;
+  }
+  .mini-badge.unlocked .ico {
+    opacity: 1;
+    filter: none;
+  }
+
+  /* ================= OVERLAYS (START / FACT CARD / END) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(3, 10, 19, 0.82);
+    backdrop-filter: blur(10px);
+    opacity: 1;
+    transition: opacity 0.24s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 560px;
+    background:
+      radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.14) 0%, transparent 55%),
+      linear-gradient(170deg, rgba(10, 29, 48, 0.98) 0%, rgba(5, 16, 29, 0.98) 100%);
+    border: 1px solid rgba(56, 224, 255, 0.42);
+    border-radius: 22px;
+    padding: 26px 26px 24px;
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.65),
+      0 0 40px rgba(34, 211, 238, 0.14);
+    text-align: center;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+
+  .start-emblem-wrap {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .start-kicker {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(34, 211, 238, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.36);
+    color: var(--cyan-bright);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  .modal-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    background: linear-gradient(90deg, #e0fbff 0%, #67e8f9 55%, #ff8fa0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .modal-sub {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--text-sub);
+    margin-bottom: 18px;
+  }
+
+  .start-highlights {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .hl-item {
+    background: rgba(6, 20, 35, 0.78);
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 12px;
+    padding: 10px 10px;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-sub);
+  }
+  .hl-item strong {
+    display: block;
+    color: var(--text-main);
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  /* STATIC primary button — NO bobbing/floating CSS transform animation */
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 32px;
+    border-radius: 999px;
+    border: 1px solid rgba(103, 232, 249, 0.72);
+    background: linear-gradient(135deg, #0ea5c6 0%, #22d3ee 52%, #ff5d73 100%);
+    color: #04131f;
+    font-size: 16.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    box-shadow: 0 8px 26px rgba(34, 211, 238, 0.34);
+    transition: filter 0.16s ease, box-shadow 0.16s ease;
+    animation: none;
+  }
+  .primary-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 30px rgba(34, 211, 238, 0.5);
+  }
+  .primary-btn:active {
+    filter: brightness(0.96);
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 22px;
+    border-radius: 999px;
+    border: 1px solid rgba(34, 211, 238, 0.36);
+    background: rgba(12, 34, 54, 0.85);
+    color: var(--cyan-bright);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .secondary-btn:hover {
+    background: rgba(20, 52, 80, 0.95);
+    border-color: var(--cyan-bright);
+  }
+
+  .best-score-note {
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: var(--amber);
+    font-weight: 600;
+  }
+
+  /* Fact Card Modal (Organ Badge Pop) */
+  .fact-modal {
+    max-width: 470px;
+    border-color: rgba(52, 211, 153, 0.55);
+  }
+  .fact-medal {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 10px;
+    border-radius: 20px;
+    background: radial-gradient(circle at 35% 30%, rgba(52, 211, 153, 0.34), rgba(14, 116, 144, 0.32));
+    border: 2px solid rgba(52, 211, 153, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 38px;
+    box-shadow: 0 0 26px rgba(52, 211, 153, 0.28);
+  }
+  .fact-tag-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .fact-chip {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(52, 211, 153, 0.18);
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    color: #a7f3d0;
+  }
+  .fact-chip.pts {
+    background: rgba(251, 191, 36, 0.18);
+    border-color: rgba(251, 191, 36, 0.45);
+    color: #fde68a;
+    font-family: var(--font-mono);
+  }
+  .fact-organ-name {
+    font-size: 24px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+  }
+  .fact-organ-role {
+    font-size: 13.5px;
+    color: var(--cyan-bright);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+  .fact-science-box {
+    background: rgba(5, 19, 33, 0.85);
+    border: 1px solid rgba(34, 211, 238, 0.26);
+    border-left: 4px solid var(--mint);
+    border-radius: 12px;
+    padding: 13px 15px;
+    text-align: left;
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: #e6f7ff;
+    margin-bottom: 18px;
+  }
+  .fact-science-box .kicker {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--mint);
+    letter-spacing: 0.6px;
+    margin-bottom: 4px;
+  }
+
+  /* End Screen Report Card */
+  .end-modal {
+    max-width: 760px;
+    text-align: left;
+  }
+  .end-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  .end-rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    color: #fde68a;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+  .end-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 16px;
+  }
+  .stat-tile {
+    background: rgba(6, 20, 35, 0.85);
+    border: 1px solid rgba(34, 211, 238, 0.24);
+    border-radius: 12px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-tile .num {
+    font-family: var(--font-mono);
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--cyan-bright);
+  }
+  .stat-tile .desc {
+    font-size: 11.5px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .report-systems {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+  .report-sys-group {
+    background: rgba(6, 20, 35, 0.8);
+    border: 1px solid rgba(34, 211, 238, 0.2);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  .report-sys-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan-bright);
+    margin-bottom: 7px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .report-organ-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .report-organ-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 9px;
+    background: rgba(11, 31, 50, 0.82);
+    border: 1px solid rgba(52, 211, 153, 0.34);
+    font-size: 12.5px;
+  }
+  .report-organ-row.locked {
+    opacity: 0.45;
+    border-color: rgba(148, 163, 184, 0.2);
+  }
+  .report-organ-row .o-ico {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .report-organ-row .o-name {
+    font-weight: 700;
+    color: #fff;
+  }
+  .report-organ-row .o-sub {
+    font-size: 11.5px;
+    color: var(--text-sub);
+  }
+  .report-organ-row .o-state {
+    margin-left: auto;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mint);
+    white-space: nowrap;
+  }
+  .report-organ-row.locked .o-state {
+    color: var(--text-dim);
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* Sparkle burst on SVG correct click */
+  .spark-dot {
+    pointer-events: none;
+    animation: sparkPop 0.65s ease-out forwards;
+  }
+  @keyframes sparkPop {
+    0% { opacity: 1; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(2.2); }
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 980px) {
+    .stage {
+      grid-template-columns: 1fr;
+      padding: 10px 12px 18px;
+    }
+    .command-console {
+      order: 1;
+    }
+    .scanner-bay {
+      order: 2;
+    }
+    .scanner-canvas-wrap {
+      min-height: 360px;
+    }
+    .alert-text {
+      font-size: 16.5px;
+      min-height: 0;
+    }
+    .systems-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    .hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .hud-pill, .hud-btn, .hud-back {
+      font-size: 11.5px;
+      padding: 4px 8px;
+    }
+    .systems-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .start-highlights,
+    .end-stats,
+    .report-systems {
+      grid-template-columns: 1fr;
+    }
+    .badge-dots-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .modal-box {
+      padding: 20px 16px;
+    }
+    .modal-title {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= TOP HUD ================= -->
+<header class="hud" aria-label="游戏状态栏">
+  <div class="hud-group">
+    <a class="hud-back" href="../../index.html">← 返回大厅</a>
+    <div class="hud-pill" aria-live="polite">
+      <span class="lbl">警报</span>
+      <span class="val" id="hud-progress">1/12</span>
+    </div>
+    <div class="hud-pill system-pill" id="hud-system-pill">
+      <span class="sys-dot" id="hud-sys-dot"></span>
+      <span class="lbl">系统</span>
+      <span class="sys-val" id="hud-system-text">全息待命</span>
+    </div>
+  </div>
+
+  <div class="hud-group">
+    <div class="hud-pill" title="生命值">
+      <span class="hearts-wrap" id="hud-hearts" aria-label="剩余生命"></span>
+    </div>
+    <div class="hud-pill combo-pill">
+      <span class="lbl">连击</span>
+      <span class="val" id="hud-combo">x0</span>
+    </div>
+    <div class="hud-pill score-pill">
+      <span class="lbl">得分</span>
+      <span class="val" id="hud-score">0</span>
+    </div>
+  </div>
+
+  <div class="hud-group">
+    <button type="button" class="hud-btn active" id="btn-sound" aria-pressed="true">🔊 音效</button>
+    <button type="button" class="hud-btn" id="btn-voice" aria-pressed="false">🗣️ 朗读</button>
+    <button type="button" class="hud-btn label-btn" id="btn-labels" aria-pressed="false">🏷️ 器官名称提示</button>
+  </div>
+</header>
+
+<!-- ================= MAIN STAGE ================= -->
+<main class="stage">
+  <!-- LEFT: HOLOGRAPHIC BODY SCANNER -->
+  <section class="scanner-bay" aria-label="全息人体扫描仪">
+    <div class="scanner-header">
+      <div class="scanner-title">
+        <span class="scan-led"></span>
+        <span>HOLO-SCANNER MK-VI · 人体全息扫描台</span>
+      </div>
+      <div class="scanner-hover-readout" id="hover-readout">扫描指针：待定位</div>
+    </div>
+
+    <div class="scanner-canvas-wrap">
+      <div class="scanline-bar"></div>
+
+      <!-- INTERACTIVE HOLOGRAPHIC HUMAN BODY + BLOOD MAGNIFIER SVG -->
+      <svg id="body-svg" viewBox="0 0 580 540" role="img" aria-label="人体器官与血液微观全息扫描图">
+        <defs>
+          <radialGradient id="holoBodyGrad" cx="50%" cy="38%" r="60%">
+            <stop offset="0%" stop-color="#1cb5e0" stop-opacity="0.28" />
+            <stop offset="65%" stop-color="#0d4a6b" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#07253b" stop-opacity="0.1" />
+          </radialGradient>
+          <radialGradient id="bloodWinBg" cx="50%" cy="45%" r="65%">
+            <stop offset="0%" stop-color="#451025" stop-opacity="0.92" />
+            <stop offset="70%" stop-color="#220917" stop-opacity="0.95" />
+            <stop offset="100%" stop-color="#110712" stop-opacity="0.98" />
+          </radialGradient>
+          <linearGradient id="brainGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f9a8d4" />
+            <stop offset="100%" stop-color="#c084fc" />
+          </linearGradient>
+          <linearGradient id="lungGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fda4af" />
+            <stop offset="100%" stop-color="#fb7185" />
+          </linearGradient>
+          <linearGradient id="heartGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#ff6b81" />
+            <stop offset="100%" stop-color="#e11d48" />
+          </linearGradient>
+          <linearGradient id="liverGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#f97316" />
+            <stop offset="100%" stop-color="#c2410c" />
+          </linearGradient>
+          <linearGradient id="stomachGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fcd34d" />
+            <stop offset="100%" stop-color="#f59e0b" />
+          </linearGradient>
+          <linearGradient id="pancreasGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fef08a" />
+            <stop offset="100%" stop-color="#eab308" />
+          </linearGradient>
+          <linearGradient id="kidneyGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#e879f9" />
+            <stop offset="100%" stop-color="#a21caf" />
+          </linearGradient>
+          <linearGradient id="intestineGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fdba74" />
+            <stop offset="100%" stop-color="#fb7185" />
+          </linearGradient>
+          <radialGradient id="wbcGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f0f9ff" />
+            <stop offset="65%" stop-color="#7dd3fc" />
+            <stop offset="100%" stop-color="#0284c7" />
+          </radialGradient>
+          <radialGradient id="plateletGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fef3c7" />
+            <stop offset="55%" stop-color="#fbbf24" />
+            <stop offset="100%" stop-color="#a855f7" />
+          </radialGradient>
+          <filter id="cyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <!-- Background holographic calibration rings -->
+        <g opacity="0.22" pointer-events="none">
+          <ellipse cx="196" cy="512" rx="115" ry="16" fill="none" stroke="#22d3ee" stroke-width="1.5" stroke-dasharray="6 5" />
+          <ellipse cx="196" cy="512" rx="76" ry="9" fill="rgba(34,211,238,0.14)" stroke="#67e8f9" stroke-width="1" />
+          <line x1="196" y1="22" x2="196" y2="516" stroke="#22d3ee" stroke-width="0.7" stroke-dasharray="4 6" />
+          <circle cx="196" cy="252" r="148" fill="none" stroke="#22d3ee" stroke-width="0.7" stroke-dasharray="3 8" />
+        </g>
+
+        <!-- STYLIZED TRANSLUCENT HUMAN SILHOUETTE -->
+        <g id="human-silhouette" pointer-events="none">
+          <!-- Head & Neck & Torso & Arms & Legs smooth cute medical outline -->
+          <path d="
+            M 196 34
+            C 224 34, 240 54, 238 82
+            C 237 98, 226 112, 214 117
+            L 214 130
+            C 245 133, 275 144, 286 168
+            L 310 258
+            C 314 274, 304 286, 292 284
+            C 282 282, 276 272, 273 258
+            L 260 198
+            L 262 315
+            C 264 352, 270 388, 266 420
+            L 252 502
+            C 250 512, 238 516, 228 513
+            C 218 510, 214 501, 215 490
+            L 212 426
+            C 206 430, 186 430, 180 426
+            L 177 490
+            C 178 501, 174 510, 164 513
+            C 154 516, 142 512, 140 502
+            L 126 420
+            C 122 388, 128 352, 130 315
+            L 132 198
+            L 119 258
+            C 116 272, 110 282, 100 284
+            C 88 286, 78 274, 82 258
+            L 106 168
+            C 117 144, 147 133, 178 130
+            L 178 117
+            C 166 112, 155 98, 154 82
+            C 152 54, 168 34, 196 34 Z"
+            fill="url(#holoBodyGrad)"
+            stroke="#38e0ff"
+            stroke-width="2.1"
+            filter="url(#cyanGlow)" />
+
+          <!-- Subtle holographic ribcage / sternum tech lines -->
+          <g stroke="#67e8f9" stroke-opacity="0.16" stroke-width="1.2" fill="none">
+            <path d="M 196 136 L 196 238" />
+            <path d="M 150 162 Q 196 150 242 162" />
+            <path d="M 145 184 Q 196 172 247 184" />
+            <path d="M 145 206 Q 196 196 247 206" />
+            <path d="M 152 226 Q 196 218 240 226" />
+          </g>
+        </g>
+
+        <!-- 7 PHYSIOLOGICAL SYSTEM MERIDIAN PATHWAYS (LIGHT UP ON RADAR / HIT) -->
+        <g id="system-pathways" pointer-events="none">
+          <!-- Nervous system -->
+          <path class="sys-pathway" data-sys="nervous" stroke="#c084fc" stroke-width="3.2"
+            d="M 196 92 L 196 365 M 196 148 L 116 184 L 98 258 M 196 148 L 276 184 L 294 258 M 196 356 L 160 475 M 196 356 L 232 475" />
+          <!-- Respiratory system -->
+          <path class="sys-pathway" data-sys="respiratory" stroke="#fda4af" stroke-width="3.6"
+            d="M 196 105 L 196 176 M 196 172 L 162 194 M 196 172 L 230 194 M 162 194 L 148 214 M 230 194 L 244 214" />
+          <!-- Circulatory system -->
+          <path class="sys-pathway" data-sys="circulatory" stroke="#ff5d73" stroke-width="3.2"
+            d="M 206 188 C 206 145, 192 128, 192 92 M 206 205 L 276 176 L 296 254 M 206 205 L 122 176 L 98 254 M 202 220 L 202 365 L 234 486 M 202 365 L 158 486" />
+          <!-- Digestive system -->
+          <path class="sys-pathway" data-sys="digestive" stroke="#fbbf24" stroke-width="3.4"
+            d="M 196 108 L 196 226 Q 214 246 228 264 Q 214 300 186 312 Q 170 335 196 382" />
+          <!-- Endocrine system -->
+          <path class="sys-pathway" data-sys="endocrine" stroke="#fde047" stroke-width="3"
+            d="M 196 76 L 196 132 M 196 132 Q 204 220 204 306 M 176 306 L 232 306" />
+          <!-- Urinary system -->
+          <path class="sys-pathway" data-sys="urinary" stroke="#e879f9" stroke-width="3.2"
+            d="M 136 332 Q 160 375 196 418 M 256 332 Q 232 375 196 418 M 184 420 Q 196 436 208 420" />
+          <!-- Immune system -->
+          <path class="sys-pathway" data-sys="immune" stroke="#38bdf8" stroke-width="3"
+            d="M 206 205 L 284 226 L 384 226 M 196 140 L 146 164 L 146 290 M 196 140 L 246 164 L 246 290" />
+        </g>
+
+        <!-- CONNECTION BEAM FROM RIGHT ARM VEIN TO BLOOD MAGNIFIER WINDOW -->
+        <g id="blood-connector" pointer-events="none">
+          <circle cx="295" cy="242" r="5" fill="#ff5d73" stroke="#fff" stroke-width="1.5" />
+          <circle cx="295" cy="242" r="10" fill="none" stroke="#ff5d73" stroke-width="1.2" opacity="0.65" />
+          <polygon points="300,238 386,120 386,422 300,246" fill="rgba(255, 93, 115, 0.08)" />
+          <line x1="300" y1="242" x2="386" y2="122" stroke="#ff8596" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />
+          <line x1="300" y1="242" x2="386" y2="422" stroke="#ff8596" stroke-width="1.2" stroke-dasharray="4 4" opacity="0.7" />
+        </g>
+
+        <!-- BLOOD MICROSCOPIC MAGNIFIER WINDOW (RIGHT PANEL) -->
+        <g id="blood-window-frame">
+          <rect x="386" y="106" width="180" height="328" rx="18"
+            fill="url(#bloodWinBg)" stroke="#ff6b81" stroke-width="2" />
+          <rect x="392" y="112" width="168" height="316" rx="14"
+            fill="none" stroke="rgba(255,133,150,0.28)" stroke-width="1" stroke-dasharray="5 4" />
+          <!-- Window title pill -->
+          <rect x="398" y="116" width="156" height="26" rx="13" fill="rgba(255, 93, 115, 0.22)" stroke="rgba(255,133,150,0.45)" stroke-width="1" />
+          <text x="476" y="133" text-anchor="middle" fill="#ffd1d9" font-size="12" font-weight="700">🩸 血液微观放大窗 ×400</text>
+
+          <!-- Decorative ambient background red blood cells (non-interactive) -->
+          <g pointer-events="none" opacity="0.46">
+            <ellipse cx="420" cy="176" rx="14" ry="9" fill="#e11d48" transform="rotate(-18 420 176)" />
+            <ellipse cx="420" cy="176" rx="7" ry="4" fill="#9f1239" transform="rotate(-18 420 176)" />
+            <ellipse cx="534" cy="196" rx="12" ry="8" fill="#e11d48" transform="rotate(24 534 196)" />
+            <ellipse cx="534" cy="196" rx="6" ry="3.5" fill="#9f1239" transform="rotate(24 534 196)" />
+            <ellipse cx="418" cy="292" rx="13" ry="8" fill="#be123c" transform="rotate(14 418 292)" />
+            <ellipse cx="418" cy="292" rx="6.5" ry="3.5" fill="#881337" transform="rotate(14 418 292)" />
+            <ellipse cx="536" cy="396" rx="14" ry="9" fill="#e11d48" transform="rotate(-22 536 396)" />
+            <ellipse cx="536" cy="396" rx="7" ry="4" fill="#9f1239" transform="rotate(-22 536 396)" />
+            <circle cx="432" cy="404" r="4" fill="#fda4af" opacity="0.5" />
+            <circle cx="526" cy="272" r="3.5" fill="#fda4af" opacity="0.45" />
+          </g>
+
+          <!-- Divider inside magnifier -->
+          <line x1="406" y1="278" x2="546" y2="278" stroke="rgba(255,133,150,0.22)" stroke-width="1" stroke-dasharray="4 4" pointer-events="none" />
+        </g>
+
+        <!-- ================= 10 CLICKABLE ORGAN & MICRO-DEFENDER NODES ================= -->
+
+        <!-- 1. BRAIN (大脑 · Head) -->
+        <g class="organ-node" data-organ="brain" tabindex="0" role="button" aria-label="器官节点 1">
+          <circle cx="196" cy="68" r="34" fill="transparent" />
+          <circle class="beacon-ring" cx="196" cy="68" r="32" fill="none" stroke="#67e8f9" />
+          <circle class="unlocked-ring" cx="196" cy="68" r="30" fill="none" stroke="#34d399" stroke-width="1.6" stroke-dasharray="4 3" opacity="0" />
+          <!-- Left & right brain hemispheres -->
+          <path d="M 195 45 C 180 42, 166 53, 167 68 C 168 82, 180 90, 195 88 Z" fill="url(#brainGrad)" stroke="#fdf4ff" stroke-width="1.4" />
+          <path d="M 197 45 C 212 42, 226 53, 225 68 C 224 82, 212 90, 197 88 Z" fill="url(#brainGrad)" stroke="#fdf4ff" stroke-width="1.4" />
+          <!-- Cute gyri folds -->
+          <path d="M 176 58 Q 184 54 189 60 M 174 70 Q 183 66 190 72 M 179 80 Q 186 78 192 82" fill="none" stroke="#7e22ce" stroke-width="1.5" stroke-linecap="round" opacity="0.65" />
+          <path d="M 216 58 Q 208 54 203 60 M 218 70 Q 209 66 202 72 M 213 80 Q 206 78 200 82" fill="none" stroke="#7e22ce" stroke-width="1.5" stroke-linecap="round" opacity="0.65" />
+        </g>
+
+        <!-- 2. LUNGS (肺 · Upper Chest Left & Right Lobes) -->
+        <g class="organ-node" data-organ="lungs" tabindex="0" role="button" aria-label="器官节点 2">
+          <!-- Invisible generous hit area for both lobes -->
+          <ellipse cx="163" cy="192" rx="30" ry="42" fill="transparent" />
+          <ellipse cx="229" cy="192" rx="30" ry="42" fill="transparent" />
+          <ellipse class="beacon-ring" cx="196" cy="190" rx="64" ry="44" fill="none" stroke="#67e8f9" />
+          <!-- Trachea -->
+          <path d="M 193 136 L 193 170 M 199 136 L 199 170" stroke="#bae6fd" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+          <!-- Viewer-left lung lobe -->
+          <path d="M 184 152 C 165 150, 144 166, 139 194 C 135 216, 144 232, 162 232 C 176 232, 184 222, 185 204 Z"
+            fill="url(#lungGrad)" stroke="#ffe4e6" stroke-width="1.4" opacity="0.92" />
+          <!-- Viewer-right lung lobe -->
+          <path d="M 208 152 C 227 150, 248 166, 253 194 C 257 216, 248 232, 230 232 C 216 232, 208 222, 207 204 Z"
+            fill="url(#lungGrad)" stroke="#ffe4e6" stroke-width="1.4" opacity="0.92" />
+          <!-- Bronchi details -->
+          <path d="M 193 170 L 166 184 M 166 184 L 154 202 M 166 184 L 172 206" stroke="#fff1f2" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+          <path d="M 199 170 L 226 184 M 226 184 L 238 202 M 226 184 L 220 206" stroke="#fff1f2" stroke-width="1.6" stroke-linecap="round" opacity="0.7" />
+        </g>
+
+        <!-- 3. HEART (心脏 · Center-left Chest, sits above lungs in z-order) -->
+        <g class="organ-node" data-organ="heart" tabindex="0" role="button" aria-label="器官节点 3">
+          <circle cx="204" cy="204" r="26" fill="transparent" />
+          <circle class="beacon-ring" cx="204" cy="204" r="26" fill="none" stroke="#ff8596" />
+          <g class="heart-pulse-group">
+            <!-- Aorta mini arch -->
+            <path d="M 200 185 C 198 175, 211 174, 211 185" fill="none" stroke="#fb7185" stroke-width="4" stroke-linecap="round" />
+            <!-- Heart body -->
+            <path d="M 204 224 C 194 216, 185 206, 187 195 C 189 186, 198 184, 204 191 C 210 184, 220 186, 221 196 C 222 207, 214 216, 204 224 Z"
+              fill="url(#heartGrad)" stroke="#ffe4e6" stroke-width="1.5" />
+            <!-- Cute specular shine -->
+            <ellipse cx="195" cy="196" rx="3.2" ry="5" fill="#fff" opacity="0.35" transform="rotate(-22 195 196)" />
+          </g>
+        </g>
+
+        <!-- 4. LIVER (肝脏 · Upper-right abdomen / viewer's left) -->
+        <g class="organ-node" data-organ="liver" tabindex="0" role="button" aria-label="器官节点 4">
+          <ellipse cx="164" cy="262" rx="33" ry="24" fill="transparent" />
+          <ellipse class="beacon-ring" cx="164" cy="262" rx="34" ry="24" fill="none" stroke="#fb923c" />
+          <path d="M 136 254 C 138 240, 166 238, 195 247 C 200 249, 199 258, 190 264 C 177 273, 158 286, 144 282 C 136 279, 134 266, 136 254 Z"
+            fill="url(#liverGrad)" stroke="#ffedd5" stroke-width="1.4" />
+          <path d="M 148 256 Q 168 250 186 254" fill="none" stroke="#fed7aa" stroke-width="1.4" stroke-linecap="round" opacity="0.55" />
+        </g>
+
+        <!-- 5. STOMACH (胃 · Upper-left abdomen / viewer's right) -->
+        <g class="organ-node" data-organ="stomach" tabindex="0" role="button" aria-label="器官节点 5">
+          <ellipse cx="228" cy="263" rx="30" ry="26" fill="transparent" />
+          <ellipse class="beacon-ring" cx="228" cy="263" rx="31" ry="26" fill="none" stroke="#fcd34d" />
+          <path d="M 212 241 C 228 238, 250 248, 252 267 C 253 282, 238 292, 219 287 C 207 284, 200 276, 205 268 C 210 262, 219 266, 223 260 C 226 254, 216 249, 209 248 Z"
+            fill="url(#stomachGrad)" stroke="#fef9c3" stroke-width="1.4" />
+          <path d="M 225 251 C 238 253, 243 266, 237 276" fill="none" stroke="#92400e" stroke-width="1.4" stroke-linecap="round" opacity="0.45" />
+        </g>
+
+        <!-- 6. PANCREAS (胰岛/胰腺 · Clearly below stomach) -->
+        <g class="organ-node" data-organ="pancreas" tabindex="0" role="button" aria-label="器官节点 6">
+          <rect x="172" y="290" width="68" height="32" rx="14" fill="transparent" />
+          <ellipse class="beacon-ring" cx="206" cy="306" rx="36" ry="16" fill="none" stroke="#fde047" />
+          <path d="M 180 307 C 179 298, 192 294, 206 297 C 219 299, 234 299, 238 304 C 240 308, 234 313, 222 314 C 206 316, 181 317, 180 307 Z"
+            fill="url(#pancreasGrad)" stroke="#fefce8" stroke-width="1.3" />
+          <!-- Islet dots + pancreatic duct -->
+          <path d="M 188 306 L 230 305" stroke="#a16207" stroke-width="1.3" stroke-linecap="round" opacity="0.65" />
+          <circle cx="195" cy="303" r="1.7" fill="#fffbeb" />
+          <circle cx="207" cy="309" r="1.7" fill="#fffbeb" />
+          <circle cx="220" cy="303" r="1.7" fill="#fffbeb" />
+        </g>
+
+        <!-- 7. KIDNEYS (肾脏 · Twin bean-shaped filters on flanks, zero overlap with pancreas/intestine) -->
+        <g class="organ-node" data-organ="kidneys" tabindex="0" role="button" aria-label="器官节点 7">
+          <ellipse cx="136" cy="332" rx="22" ry="28" fill="transparent" />
+          <ellipse cx="256" cy="332" rx="22" ry="28" fill="transparent" />
+          <circle class="beacon-ring" cx="136" cy="332" r="24" fill="none" stroke="#e879f9" />
+          <circle class="beacon-ring" cx="256" cy="332" r="24" fill="none" stroke="#e879f9" />
+          <!-- Left kidney bean -->
+          <path d="M 138 308 C 123 308, 118 322, 121 336 C 124 350, 134 358, 144 353 C 151 349, 148 339, 144 333 C 148 326, 150 310, 138 308 Z"
+            fill="url(#kidneyGrad)" stroke="#fae8ff" stroke-width="1.4" />
+          <!-- Right kidney bean -->
+          <path d="M 254 308 C 269 308, 274 322, 271 336 C 268 350, 258 358, 248 353 C 241 349, 244 339, 248 333 C 244 326, 242 310, 254 308 Z"
+            fill="url(#kidneyGrad)" stroke="#fae8ff" stroke-width="1.4" />
+          <!-- Subtle hilum shine -->
+          <path d="M 132 320 C 127 328, 127 338, 133 345" fill="none" stroke="#f5d0fe" stroke-width="1.4" stroke-linecap="round" opacity="0.65" />
+          <path d="M 260 320 C 265 328, 265 338, 259 345" fill="none" stroke="#f5d0fe" stroke-width="1.4" stroke-linecap="round" opacity="0.65" />
+        </g>
+
+        <!-- 8. SMALL INTESTINE (小肠 · Lower central abdomen, spaciously below pancreas) -->
+        <g class="organ-node" data-organ="small_intestine" tabindex="0" role="button" aria-label="器官节点 8">
+          <rect x="152" y="340" width="88" height="84" rx="22" fill="transparent" />
+          <ellipse class="beacon-ring" cx="196" cy="382" rx="46" ry="40" fill="none" stroke="#fb923c" />
+          <!-- Soft backing pill -->
+          <rect x="157" y="346" width="78" height="72" rx="24" fill="rgba(251, 146, 60, 0.22)" stroke="#fed7aa" stroke-width="1.1" stroke-dasharray="3 3" />
+          <!-- Coiled small intestine ribbon -->
+          <path d="
+            M 168 356
+            H 220
+            C 228 356, 228 369, 220 369
+            H 172
+            C 164 369, 164 382, 172 382
+            H 220
+            C 228 382, 228 395, 220 395
+            H 172
+            C 164 395, 164 408, 172 408
+            H 218"
+            fill="none" stroke="url(#intestineGrad)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Inner highlight along coil -->
+          <path d="
+            M 168 356
+            H 220
+            C 228 356, 228 369, 220 369
+            H 172
+            C 164 369, 164 382, 172 382
+            H 220
+            C 228 382, 228 395, 220 395
+            H 172
+            C 164 395, 164 408, 172 408
+            H 218"
+            fill="none" stroke="#fff7ed" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.55" />
+        </g>
+
+        <!-- 9. WHITE BLOOD CELL (白细胞 · Inside Blood Magnifier Window, Top Zone) -->
+        <g class="organ-node" data-organ="white_blood_cell" tabindex="0" role="button" aria-label="器官节点 9">
+          <circle cx="476" cy="206" r="44" fill="transparent" />
+          <circle class="beacon-ring" cx="476" cy="206" r="40" fill="none" stroke="#38bdf8" />
+          <g class="wbc-breathe">
+            <!-- Amoeba-like ruffled immune cell -->
+            <path d="
+              M 476 172
+              C 487 170, 494 178, 502 182
+              C 512 187, 513 198, 508 208
+              C 514 218, 507 231, 496 232
+              C 488 242, 473 243, 464 235
+              C 451 237, 442 225, 446 213
+              C 439 203, 444 188, 455 186
+              C 461 176, 468 173, 476 172 Z"
+              fill="url(#wbcGrad)" stroke="#e0f2fe" stroke-width="1.8" />
+            <!-- Multi-lobed violet-blue nucleus -->
+            <circle cx="468" cy="202" r="9" fill="#3b82f6" opacity="0.72" />
+            <circle cx="485" cy="200" r="8" fill="#6366f1" opacity="0.72" />
+            <circle cx="477" cy="214" r="8.5" fill="#4f46e5" opacity="0.72" />
+            <path d="M 468 202 L 485 200 L 477 214 Z" stroke="#312e81" stroke-width="3" opacity="0.45" />
+            <!-- Cute micro-shield glint -->
+            <circle cx="464" cy="188" r="3" fill="#ffffff" opacity="0.75" />
+          </g>
+        </g>
+
+        <!-- 10. PLATELET (血小板 · Inside Blood Magnifier Window, Bottom Zone) -->
+        <g class="organ-node" data-organ="platelet" tabindex="0" role="button" aria-label="器官节点 10">
+          <circle cx="476" cy="340" r="44" fill="transparent" />
+          <circle class="beacon-ring" cx="476" cy="340" r="40" fill="none" stroke="#fbbf24" />
+          <!-- Subtle fibrin clotting mesh lines -->
+          <g stroke="#fde68a" stroke-width="1.2" opacity="0.55" stroke-dasharray="3 3">
+            <line x1="442" y1="322" x2="510" y2="358" />
+            <line x1="444" y1="358" x2="508" y2="320" />
+            <line x1="476" y1="306" x2="476" y2="374" />
+          </g>
+          <!-- Main spiky platelet star fragment -->
+          <path d="
+            M 476 312 L 483 326 L 499 321 L 491 335 L 506 344
+            L 489 349 L 494 365 L 478 356 L 467 368 L 465 352
+            L 448 351 L 460 339 L 451 324 L 467 328 Z"
+            fill="url(#plateletGrad)" stroke="#fef9c3" stroke-width="1.6" stroke-linejoin="round" />
+          <!-- Companion mini platelets -->
+          <polygon points="444,330 450,335 446,343 438,339" fill="#fcd34d" stroke="#fff" stroke-width="1" />
+          <polygon points="510,331 517,336 512,344 505,339" fill="#fcd34d" stroke="#fff" stroke-width="1" />
+          <circle cx="476" cy="340" r="6" fill="#fffbeb" opacity="0.72" />
+        </g>
+
+        <!-- ================= NON-OVERLAPPING SVG LABEL PILLS (REVEALED ON CLICK OR HINT) ================= -->
+        <g id="svg-labels-layer">
+          <!-- 1. Brain label (above head) -->
+          <g class="organ-label-tag" data-label="brain">
+            <rect x="164" y="6" width="64" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#c084fc" stroke-width="1.2" />
+            <text x="196" y="20" text-anchor="middle" fill="#f5d0fe" font-size="11.5" font-weight="700">1 大脑</text>
+          </g>
+
+          <!-- 2. Lungs label (left margin) -->
+          <g class="organ-label-tag" data-label="lungs">
+            <line x1="94" y1="176" x2="140" y2="182" stroke="#fda4af" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="28" y="165" width="66" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#fb7185" stroke-width="1.2" />
+            <text x="61" y="179" text-anchor="middle" fill="#ffe4e6" font-size="11.5" font-weight="700">2 肺</text>
+          </g>
+
+          <!-- 3. Heart label (right chest margin) -->
+          <g class="organ-label-tag" data-label="heart">
+            <line x1="218" y1="198" x2="294" y2="164" stroke="#ff6b81" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="294" y="153" width="70" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#ff5d73" stroke-width="1.2" />
+            <text x="329" y="167" text-anchor="middle" fill="#ffd6dc" font-size="11.5" font-weight="700">3 心脏</text>
+          </g>
+
+          <!-- 4. Liver label (left abdomen margin) -->
+          <g class="organ-label-tag" data-label="liver">
+            <line x1="94" y1="258" x2="138" y2="260" stroke="#fb923c" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="28" y="247" width="66" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#f97316" stroke-width="1.2" />
+            <text x="61" y="261" text-anchor="middle" fill="#ffedd5" font-size="11.5" font-weight="700">4 肝脏</text>
+          </g>
+
+          <!-- 5. Stomach label (right abdomen margin) -->
+          <g class="organ-label-tag" data-label="stomach">
+            <line x1="252" y1="264" x2="298" y2="262" stroke="#fcd34d" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="298" y="251" width="68" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#f59e0b" stroke-width="1.2" />
+            <text x="332" y="265" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="700">5 胃</text>
+          </g>
+
+          <!-- 6. Pancreas label (right below stomach) -->
+          <g class="organ-label-tag" data-label="pancreas">
+            <line x1="238" y1="306" x2="288" y2="306" stroke="#fde047" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="288" y="295" width="88" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#eab308" stroke-width="1.2" />
+            <text x="332" y="309" text-anchor="middle" fill="#fef9c3" font-size="11" font-weight="700">6 胰岛/胰腺</text>
+          </g>
+
+          <!-- 7. Kidneys label (left flank) -->
+          <g class="organ-label-tag" data-label="kidneys">
+            <line x1="94" y1="336" x2="122" y2="334" stroke="#e879f9" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="28" y="325" width="66" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#d946ef" stroke-width="1.2" />
+            <text x="61" y="339" text-anchor="middle" fill="#fae8ff" font-size="11.5" font-weight="700">7 肾脏</text>
+          </g>
+
+          <!-- 8. Small Intestine label (bottom center below pelvis) -->
+          <g class="organ-label-tag" data-label="small_intestine">
+            <line x1="196" y1="418" x2="196" y2="444" stroke="#fb923c" stroke-width="1.1" stroke-dasharray="3 2" />
+            <rect x="160" y="444" width="72" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#fb923c" stroke-width="1.2" />
+            <text x="196" y="458" text-anchor="middle" fill="#ffedd5" font-size="11.5" font-weight="700">8 小肠</text>
+          </g>
+
+          <!-- 9. White Blood Cell label (Blood Window top) -->
+          <g class="organ-label-tag" data-label="white_blood_cell">
+            <rect x="434" y="246" width="84" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#38bdf8" stroke-width="1.2" />
+            <text x="476" y="260" text-anchor="middle" fill="#e0f2fe" font-size="11.5" font-weight="700">9 白细胞</text>
+          </g>
+
+          <!-- 10. Platelet label (Blood Window bottom) -->
+          <g class="organ-label-tag" data-label="platelet">
+            <rect x="430" y="382" width="92" height="21" rx="10.5" fill="rgba(7,22,37,0.92)" stroke="#fbbf24" stroke-width="1.2" />
+            <text x="476" y="396" text-anchor="middle" fill="#fef3c7" font-size="11.5" font-weight="700">10 血小板</text>
+          </g>
+        </g>
+
+        <!-- Dynamic particle sparkle layer -->
+        <g id="svg-fx-layer" pointer-events="none"></g>
+      </svg>
+    </div>
+
+    <div class="scanner-footer">
+      <div class="ecg-strip">
+        <svg class="ecg-svg" viewBox="0 0 120 24" aria-hidden="true">
+          <path class="ecg-path" d="M 2 14 L 22 14 L 28 14 L 33 4 L 39 22 L 45 8 L 50 14 L 74 14 L 80 14 L 85 4 L 91 22 L 97 8 L 102 14 L 118 14" />
+        </svg>
+        <span id="scanner-status-text">心率 72 BPM · 点击身体器官或血液放大窗响应</span>
+      </div>
+      <span id="unlocked-counter" style="font-family: var(--font-mono); color: var(--mint); font-weight: 700;">勋章 0/10</span>
+    </div>
+  </section>
+
+  <!-- RIGHT: EMERGENCY DISPATCH CONSOLE -->
+  <section class="command-console" aria-label="急诊呼叫指挥台">
+    <!-- Active Emergency Alert Card -->
+    <div class="card alert-card" id="alert-card">
+      <div class="alert-top-row">
+        <div class="alert-badge">
+          <span class="alert-dot"></span>
+          <span id="alert-code">急诊警报 #01 / 12</span>
+        </div>
+        <button type="button" class="alert-speak-btn" id="btn-replay-voice" title="朗读当前警报">🔊 播报</button>
+      </div>
+
+      <div class="alert-text" id="alert-prompt">准备启动人体急诊扫描仪…</div>
+
+      <div class="alert-actions">
+        <button type="button" class="radar-btn" id="btn-radar">
+          <span>📡 生物扫描提示</span>
+          <span class="radar-count" id="radar-count">3</span>
+        </button>
+        <span class="alert-instruction">在左侧人体图上点选目标器官</span>
+      </div>
+    </div>
+
+    <!-- Diagnostic Feedback Banner -->
+    <div class="diag-banner" id="diag-banner" aria-live="polite">
+      <span>🩺</span>
+      <span id="diag-text">等待调度指令：仔细阅读急诊呼叫，定位对应人体器官或血细胞。</span>
+    </div>
+
+    <!-- Body System Circuit Lights -->
+    <div class="card">
+      <div class="section-label">
+        <span>⚡ 人体系统脉络状态灯</span>
+        <span id="sys-light-note" style="color: var(--cyan-bright); font-weight: 600;">扫描亮灯追踪</span>
+      </div>
+      <div class="systems-grid" id="systems-grid"></div>
+    </div>
+
+    <!-- Organ Badge Progress OR Quick-Target Pills (when labels ON) -->
+    <div class="card targets-card">
+      <div class="section-label">
+        <span id="targets-title">🏅 器官守护勋章进度</span>
+        <span id="targets-sub" style="color: var(--text-dim);">开启顶部「器官名称提示」显示快捷定位键</span>
+      </div>
+
+      <!-- Shown when labels toggle is OFF -->
+      <div class="blind-shelf" id="blind-shelf">
+        <div class="badge-dots-grid" id="badge-dots-grid"></div>
+        <div class="blind-tip">
+          💡 <strong>挑战模式已开启</strong>：器官名称已隐藏，请根据解剖位置与形状在左侧扫描仪中直接点击；点击后将立即揭晓器官名称！
+        </div>
+      </div>
+
+      <!-- Shown when labels toggle is ON -->
+      <div class="quick-pills-grid" id="quick-pills-grid" style="display: none;"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ================= START OVERLAY ================= -->
+<div class="overlay" id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+  <div class="modal-box">
+    <div class="start-emblem-wrap" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="112" height="112">
+        <defs>
+          <linearGradient id="emblemGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#22d3ee" />
+            <stop offset="100%" stop-color="#ff5d73" />
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="54" fill="rgba(8,28,46,0.9)" stroke="url(#emblemGrad)" stroke-width="2.6" />
+        <circle cx="60" cy="60" r="44" fill="none" stroke="rgba(103,232,249,0.4)" stroke-width="1.3" stroke-dasharray="6 5" />
+        <!-- Medical cross -->
+        <rect x="49" y="28" width="22" height="64" rx="6" fill="rgba(34,211,238,0.22)" stroke="#67e8f9" stroke-width="2" />
+        <rect x="28" y="49" width="64" height="22" rx="6" fill="rgba(34,211,238,0.22)" stroke="#67e8f9" stroke-width="2" />
+        <!-- Coral heart-ECG center -->
+        <path d="M 32 60 L 47 60 L 53 45 L 61 75 L 68 53 L 73 60 L 88 60"
+          fill="none" stroke="#ff5d73" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div class="start-kicker">BIO HOLO-SCANNER · BODY GUARDIAN</div>
+    <h1 class="modal-title" id="start-title">人体器官急诊指挥部</h1>
+    <p class="modal-sub">
+      12 条突发身体生理警报正在接入！化身值班急诊官，在全息人体扫描仪与血液微观放大窗中精准定位 10 大器官与细胞守卫，点亮人体系统脉络！
+    </p>
+
+    <div class="start-highlights">
+      <div class="hl-item">
+        <strong>🫁 10 大立体器官</strong>
+        8 大身体器官 + 血液微观放大窗（白细胞、血小板）
+      </div>
+      <div class="hl-item">
+        <strong>📡 生物扫描雷达</strong>
+        3 次雷达机会，一键点亮目标生理系统脉络并闪烁定位信标
+      </div>
+      <div class="hl-item">
+        <strong>🏅 首席急诊官</strong>
+        解锁全部 10 枚器官科普勋章，生成系统分类体检报告
+      </div>
+    </div>
+
+    <button type="button" class="primary-btn" id="btn-start">启动扫描仪 ▶</button>
+    <div class="best-score-note" id="start-best-score" style="display: none;"></div>
+  </div>
+</div>
+
+<!-- ================= ORGAN BADGE FACT CARD MODAL ================= -->
+<div class="overlay hidden" id="fact-overlay" role="dialog" aria-modal="true" aria-labelledby="fact-organ-name">
+  <div class="modal-box fact-modal">
+    <div class="fact-medal" id="fact-icon">🫀</div>
+    <div class="fact-tag-row">
+      <span class="fact-chip" id="fact-system">循环系统</span>
+      <span class="fact-chip pts" id="fact-points">+100 分</span>
+    </div>
+    <h2 class="fact-organ-name" id="fact-organ-name">心脏</h2>
+    <div class="fact-organ-role" id="fact-organ-role">循环系统肌肉水泵</div>
+
+    <div class="fact-science-box">
+      <span class="kicker">🔬 急诊科普档案 · 器官勋章已点亮</span>
+      <div id="fact-science-text">左心室壁最厚，负责把动脉血一路泵向全身！</div>
+    </div>
+
+    <button type="button" class="primary-btn" id="btn-next-alert">下一条急诊警报 ▶</button>
+  </div>
+</div>
+
+<!-- ================= END SCREEN REPORT CARD ================= -->
+<div class="overlay hidden" id="end-overlay" role="dialog" aria-modal="true" aria-labelledby="end-title">
+  <div class="modal-box end-modal">
+    <div class="end-header">
+      <div class="end-rank-pill" id="end-rank-pill">🏆 人体首席急诊官</div>
+      <h2 class="modal-title" id="end-title">全息急诊值班总报告</h2>
+      <p class="modal-sub" id="end-subtitle" style="margin-bottom: 0;">所有身体紧急警报已处置完毕，以下是你的生理系统勋章图鉴！</p>
+    </div>
+
+    <div class="end-stats">
+      <div class="stat-tile">
+        <div class="num" id="end-score">0</div>
+        <div class="desc">总得分</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num" id="end-accuracy">100%</div>
+        <div class="desc">调度准确率</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num" id="end-max-combo">x0</div>
+        <div class="desc">最高连击</div>
+      </div>
+      <div class="stat-tile">
+        <div class="num" id="end-unlocked">10/10</div>
+        <div class="desc">解锁器官勋章</div>
+      </div>
+    </div>
+
+    <div class="report-systems" id="report-systems"></div>
+
+    <div class="end-actions">
+      <button type="button" class="primary-btn" id="btn-restart">再次值班扫描 🔄</button>
+      <a class="secondary-btn" href="../../index.html">← 返回游戏大厅</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== DATA DEFINITIONS ==================== */
+  const SYSTEMS = [
+    { id: 'nervous',     name: '神经系统', icon: '🧠', color: '#c084fc' },
+    { id: 'respiratory', name: '呼吸系统', icon: '🫁', color: '#fda4af' },
+    { id: 'circulatory', name: '循环系统', icon: '❤️', color: '#ff5d73' },
+    { id: 'digestive',   name: '消化系统', icon: '🍽️', color: '#fbbf24' },
+    { id: 'endocrine',   name: '内分泌系统', icon: '⚡', color: '#fde047' },
+    { id: 'urinary',     name: '泌尿系统', icon: '🧪', color: '#e879f9' },
+    { id: 'immune',      name: '免疫系统', icon: '🛡️', color: '#38bdf8' }
+  ];
+
+  const ORGANS = {
+    brain: {
+      id: 'brain',
+      num: 1,
+      name: '大脑',
+      role: '神经系统司令部',
+      systemId: 'nervous',
+      icon: '🧠',
+      cx: 196, cy: 68
+    },
+    lungs: {
+      id: 'lungs',
+      num: 2,
+      name: '肺',
+      role: '呼吸系统气体交换站',
+      systemId: 'respiratory',
+      icon: '🫁',
+      cx: 196, cy: 190
+    },
+    heart: {
+      id: 'heart',
+      num: 3,
+      name: '心脏',
+      role: '循环系统肌肉水泵',
+      systemId: 'circulatory',
+      icon: '❤️',
+      cx: 204, cy: 204
+    },
+    liver: {
+      id: 'liver',
+      num: 4,
+      name: '肝脏',
+      role: '解毒与分泌胆汁工厂',
+      systemId: 'digestive',
+      icon: '🛡️',
+      cx: 164, cy: 262
+    },
+    stomach: {
+      id: 'stomach',
+      num: 5,
+      name: '胃',
+      role: '初步消化与胃酸搅拌机',
+      systemId: 'digestive',
+      icon: '🥣',
+      cx: 228, cy: 263
+    },
+    pancreas: {
+      id: 'pancreas',
+      num: 6,
+      name: '胰岛/胰腺',
+      role: '调节血糖分泌胰岛素',
+      systemId: 'endocrine',
+      icon: '🧪',
+      cx: 206, cy: 306
+    },
+    kidneys: {
+      id: 'kidneys',
+      num: 7,
+      name: '肾脏',
+      role: '泌尿系统血液滤网',
+      systemId: 'urinary',
+      icon: '🫘',
+      cx: 136, cy: 332
+    },
+    small_intestine: {
+      id: 'small_intestine',
+      num: 8,
+      name: '小肠',
+      role: '营养吸收主战场',
+      systemId: 'digestive',
+      icon: '🌀',
+      cx: 196, cy: 382
+    },
+    white_blood_cell: {
+      id: 'white_blood_cell',
+      num: 9,
+      name: '白细胞',
+      role: '免疫特战队吞噬病菌',
+      systemId: 'immune',
+      icon: '🦠',
+      cx: 476, cy: 206
+    },
+    platelet: {
+      id: 'platelet',
+      num: 10,
+      name: '血小板',
+      role: '凝血止血创可贴',
+      systemId: 'circulatory',
+      icon: '🩹',
+      cx: 476, cy: 340
+    }
+  };
+
+  const ORGAN_ORDER = [
+    'brain', 'lungs', 'heart', 'liver', 'stomach',
+    'pancreas', 'kidneys', 'small_intestine', 'white_blood_cell', 'platelet'
+  ];
+
+  const ALERTS = [
+    {
+      id: 1,
+      target: 'small_intestine',
+      prompt: '🍔 刚吃下一块美味汉堡，蛋白质、糖类和脂肪最终主要在哪里被吸收进血液？',
+      fact: '消化吸收主战场，内壁密布小肠绒毛，总长5~6米！'
+    },
+    {
+      id: 2,
+      target: 'lungs',
+      prompt: '💨 跑完 800 米气喘吁吁，吸入的新鲜氧气和血液里的二氧化碳在哪里完成交换？',
+      fact: '肺泡表面积展开足有半个羽毛球场大！'
+    },
+    {
+      id: 3,
+      target: 'heart',
+      prompt: '❤️ 哪台永不停歇的肌肉水泵，每天跳动约 10 万次把血液泵向全身？',
+      fact: '左心室壁最厚，负责把动脉血一路泵向全身！'
+    },
+    {
+      id: 4,
+      target: 'platelet',
+      prompt: '🩸 骑车摔破膝盖渗血了！血液里的哪位“小补丁”第一时间冲过去凝血结痂？',
+      fact: '在伤口处释放凝血因子织成纤维蛋白网止血！'
+    },
+    {
+      id: 5,
+      target: 'white_blood_cell',
+      prompt: '🦠 感冒病毒和细菌入侵体内！血液中哪支免疫特战队负责变形吞噬消灭它们？',
+      fact: '生病验血时白细胞升高，说明它们正在奋力杀敌！'
+    },
+    {
+      id: 6,
+      target: 'kidneys',
+      prompt: '🧪 血液里积累了尿素等代谢废物和多余水分，由哪对“蚕豆形净水器”过滤形成尿液？',
+      fact: '左右各一个，每天过滤约 180 升原尿！'
+    },
+    {
+      id: 7,
+      target: 'brain',
+      prompt: '🧠 手不小心碰到烫杯子立刻缩回，随后感到“好烫”并记住下次小心——产生痛觉与记忆的中枢在哪？',
+      fact: '大脑皮层掌管感觉、运动、语言与思维记忆！'
+    },
+    {
+      id: 8,
+      target: 'stomach',
+      prompt: '🥩 吃下一口大肉块，谁分泌强酸性的胃液和胃蛋白酶先把它搅拌成食糜？',
+      fact: '自带厚实胃黏膜保护层防止被胃酸消化！'
+    },
+    {
+      id: 9,
+      target: 'liver',
+      prompt: '🛡️ 它是人体最大的消化腺，能分泌胆汁乳化脂肪，还能帮人体分解酒精与毒素！',
+      fact: '名副其实的“人体化工厂”，还能储存肝糖原！'
+    },
+    {
+      id: 10,
+      target: 'pancreas',
+      prompt: '🍬 刚喝完一杯奶茶血糖飙升，谁立刻分泌“胰岛素”帮细胞吸收血糖、稳住血糖平衡？',
+      fact: '胰岛素分泌不足是糖尿病的重要原因！'
+    },
+    {
+      id: 11,
+      target: 'lungs',
+      prompt: '🌬️ 它位于胸腔两侧，每次吸气时膈肌下降胸廓扩大，空气顺着气管涌入哪里？',
+      fact: '一吸一呼，每天呼吸约 2 万次！'
+    },
+    {
+      id: 12,
+      target: 'small_intestine',
+      prompt: '🥗 吃进去的食物残渣在进入大肠前，要经过一段盘曲 6 米长、布满绒毛的超级吸收管道——它是？',
+      fact: '消化和吸收营养物质的最主要场所！'
+    }
+  ];
+
+  const STORAGE_KEY = 'bio_body_guard_best_v1';
+
+  /* ==================== STATE ==================== */
+  const state = {
+    started: false,
+    ended: false,
+    lockedInput: false,
+    alertIndex: 0,
+    hearts: 4,
+    maxHearts: 4,
+    combo: 0,
+    maxCombo: 0,
+    score: 0,
+    radarCharges: 3,
+    radarUsedOnCurrent: false,
+    totalClicks: 0,
+    correctClicks: 0,
+    soundOn: true,
+    voiceOn: false,
+    labelsOn: false,
+    unlockedOrgans: new Set(),
+    revealedLabels: new Set(),
+    clearedSystems: new Set()
+  };
+
+  /* ==================== DOM REFS ==================== */
+  const $ = (id) => document.getElementById(id);
+  const hudProgress = $('hud-progress');
+  const hudSysDot = $('hud-sys-dot');
+  const hudSysText = $('hud-system-text');
+  const hudHearts = $('hud-hearts');
+  const hudCombo = $('hud-combo');
+  const hudScore = $('hud-score');
+  const btnSound = $('btn-sound');
+  const btnVoice = $('btn-voice');
+  const btnLabels = $('btn-labels');
+
+  const bodySvg = $('body-svg');
+  const hoverReadout = $('hover-readout');
+  const unlockedCounter = $('unlocked-counter');
+  const svgFxLayer = $('svg-fx-layer');
+
+  const alertCard = $('alert-card');
+  const alertCode = $('alert-code');
+  const alertPrompt = $('alert-prompt');
+  const btnRadar = $('btn-radar');
+  const radarCount = $('radar-count');
+  const btnReplayVoice = $('btn-replay-voice');
+  const diagBanner = $('diag-banner');
+  const diagText = $('diag-text');
+  const systemsGrid = $('systems-grid');
+  const blindShelf = $('blind-shelf');
+  const badgeDotsGrid = $('badge-dots-grid');
+  const quickPillsGrid = $('quick-pills-grid');
+  const targetsTitle = $('targets-title');
+  const targetsSub = $('targets-sub');
+
+  const startOverlay = $('start-overlay');
+  const startBestScore = $('start-best-score');
+  const btnStart = $('btn-start');
+
+  const factOverlay = $('fact-overlay');
+  const factIcon = $('fact-icon');
+  const factSystem = $('fact-system');
+  const factPoints = $('fact-points');
+  const factOrganName = $('fact-organ-name');
+  const factOrganRole = $('fact-organ-role');
+  const factScienceText = $('fact-science-text');
+  const btnNextAlert = $('btn-next-alert');
+
+  const endOverlay = $('end-overlay');
+  const endRankPill = $('end-rank-pill');
+  const endTitle = $('end-title');
+  const endSubtitle = $('end-subtitle');
+  const endScore = $('end-score');
+  const endAccuracy = $('end-accuracy');
+  const endMaxCombo = $('end-max-combo');
+  const endUnlocked = $('end-unlocked');
+  const reportSystems = $('report-systems');
+  const btnRestart = $('btn-restart');
+
+  const organNodeEls = Array.from(bodySvg.querySelectorAll('.organ-node'));
+  const pathwayEls = Array.from(bodySvg.querySelectorAll('.sys-pathway'));
+  const svgLabelEls = Array.from(bodySvg.querySelectorAll('.organ-label-tag'));
+
+  /* ==================== WEB AUDIO SYNTH ==================== */
+  let audioCtx = null;
+  function getAudio() {
+    if (!state.soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type, volume, delay = 0, freqEnd = null) {
+    const ctx = getAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type || 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    if (freqEnd !== null) {
+      osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume || 0.12, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playScanSuccess() {
+    playTone(587.33, 0.14, 'triangle', 0.13, 0, 783.99);
+    playTone(880, 0.18, 'sine', 0.12, 0.09, 1046.5);
+    playTone(1318.5, 0.28, 'sine', 0.1, 0.18);
+  }
+
+  function playRadarPing() {
+    playTone(420, 0.26, 'sine', 0.11, 0, 1280);
+    playTone(980, 0.22, 'triangle', 0.08, 0.18, 1480);
+  }
+
+  function playWrongBuzz() {
+    playTone(230, 0.16, 'sawtooth', 0.08, 0, 165);
+    playTone(175, 0.22, 'sawtooth', 0.07, 0.12, 130);
+  }
+
+  function playStartBoot() {
+    playTone(330, 0.12, 'sine', 0.1, 0, 440);
+    playTone(523.25, 0.14, 'sine', 0.1, 0.1);
+    playTone(659.25, 0.24, 'triangle', 0.11, 0.2);
+  }
+
+  function playVictoryFanfare() {
+    const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+    notes.forEach((n, idx) => {
+      playTone(n, 0.24, idx === notes.length - 1 ? 'triangle' : 'sine', 0.11, idx * 0.09);
+    });
+  }
+
+  /* ==================== SPEECH SYNTHESIS ==================== */
+  function speakText(text, force = false) {
+    if (!force && !state.voiceOn) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const cleaned = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+      if (!cleaned) return;
+      const utter = new SpeechSynthesisUtterance(cleaned);
+      utter.lang = 'zh-CN';
+      utter.rate = 1.04;
+      utter.pitch = 1.02;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  /* ==================== HELPERS ==================== */
+  function getSystemById(sysId) {
+    return SYSTEMS.find((s) => s.id === sysId) || SYSTEMS[0];
+  }
+
+  function getBestScore() {
+    try {
+      return Number(localStorage.getItem(STORAGE_KEY) || 0);
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  function saveBestScore(score) {
+    try {
+      const prev = getBestScore();
+      if (score > prev) {
+        localStorage.setItem(STORAGE_KEY, String(score));
+      }
+    } catch (_) {}
+  }
+
+  /* ==================== RENDER UI COMPONENTS ==================== */
+  function buildStaticPanels() {
+    // 7 System chips
+    systemsGrid.innerHTML = SYSTEMS.map((sys) => `
+      <div class="sys-chip" data-sys-chip="${sys.id}" style="--sys-color: ${sys.color}">
+        <span class="sys-led"></span>
+        <span>${sys.icon} ${sys.name}</span>
+      </div>
+    `).join('');
+
+    // 10 Quick-target pills (for when labels are ON)
+    quickPillsGrid.innerHTML = ORGAN_ORDER.map((organId) => {
+      const o = ORGANS[organId];
+      return `
+        <button type="button" class="quick-pill" data-pill-organ="${o.id}">
+          <span class="num-tag">${o.num}</span>
+          <span>${o.icon} ${o.name}</span>
+        </button>
+      `;
+    }).join('');
+
+    quickPillsGrid.querySelectorAll('.quick-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        handleOrganSelect(btn.getAttribute('data-pill-organ'));
+      });
+    });
+
+    // 10 Mini badge slots (for when labels are OFF)
+    badgeDotsGrid.innerHTML = ORGAN_ORDER.map((organId) => {
+      const o = ORGANS[organId];
+      return `
+        <div class="mini-badge" data-mini-badge="${o.id}">
+          <span class="ico">${o.icon}</span>
+          <span class="mini-name">待解锁</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderHUD() {
+    const shownIdx = Math.min(state.alertIndex + 1, ALERTS.length);
+    hudProgress.textContent = `${shownIdx}/${ALERTS.length}`;
+    hudCombo.textContent = `x${state.combo}`;
+    hudScore.textContent = String(state.score);
+    radarCount.textContent = String(state.radarCharges);
+    unlockedCounter.textContent = `勋章 ${state.unlockedOrgans.size}/10`;
+
+    // Hearts
+    let heartsHtml = '';
+    for (let i = 0; i < state.maxHearts; i++) {
+      const lost = i >= state.hearts;
+      heartsHtml += `<span class="heart-icon ${lost ? 'lost' : ''}">❤️</span>`;
+    }
+    hudHearts.innerHTML = heartsHtml;
+
+    // Radar button state
+    btnRadar.disabled = !state.started || state.ended || state.lockedInput || state.radarCharges <= 0 || state.radarUsedOnCurrent;
+
+    // Toggle states
+    btnSound.classList.toggle('active', state.soundOn);
+    btnSound.setAttribute('aria-pressed', String(state.soundOn));
+    btnSound.textContent = state.soundOn ? '🔊 音效' : '🔇 静音';
+
+    btnVoice.classList.toggle('active', state.voiceOn);
+    btnVoice.setAttribute('aria-pressed', String(state.voiceOn));
+
+    btnLabels.classList.toggle('active', state.labelsOn);
+    btnLabels.setAttribute('aria-pressed', String(state.labelsOn));
+
+    // Apply label visibility to SVG & right panel
+    bodySvg.classList.toggle('show-all-labels', state.labelsOn);
+    if (state.labelsOn) {
+      blindShelf.style.display = 'none';
+      quickPillsGrid.style.display = 'grid';
+      targetsTitle.textContent = '🎯 快捷器官定位键（已开启名称提示）';
+      targetsSub.textContent = '点击人体图或下方按钮均可调度';
+    } else {
+      blindShelf.style.display = 'flex';
+      quickPillsGrid.style.display = 'none';
+      targetsTitle.textContent = `🏅 器官守护勋章进度 (${state.unlockedOrgans.size}/10)`;
+      targetsSub.textContent = '开启顶部「器官名称提示」显示快捷定位键';
+    }
+
+    // Update unlocked visual state on mini badges, quick pills, and SVG nodes
+    ORGAN_ORDER.forEach((id) => {
+      const unlocked = state.unlockedOrgans.has(id);
+      const revealed = state.revealedLabels.has(id);
+      const o = ORGANS[id];
+
+      const mini = badgeDotsGrid.querySelector(`[data-mini-badge="${id}"]`);
+      if (mini) {
+        mini.classList.toggle('unlocked', unlocked);
+        mini.querySelector('.mini-name').textContent = unlocked ? o.name : '待解锁';
+      }
+
+      const pill = quickPillsGrid.querySelector(`[data-pill-organ="${id}"]`);
+      if (pill) {
+        pill.classList.toggle('unlocked', unlocked);
+      }
+
+      const svgNode = bodySvg.querySelector(`.organ-node[data-organ="${id}"]`);
+      if (svgNode) {
+        svgNode.classList.toggle('is-unlocked', unlocked);
+      }
+
+      const labelTag = bodySvg.querySelector(`.organ-label-tag[data-label="${id}"]`);
+      if (labelTag) {
+        labelTag.classList.toggle('revealed', revealed);
+      }
+    });
+
+    // Update cleared systems LEDs
+    systemsGrid.querySelectorAll('.sys-chip').forEach((chip) => {
+      const sid = chip.getAttribute('data-sys-chip');
+      chip.classList.toggle('cleared', state.clearedSystems.has(sid));
+    });
+  }
+
+  function setHudSystem(sysId, modeText) {
+    if (!sysId) {
+      hudSysDot.style.background = '#22d3ee';
+      hudSysDot.style.boxShadow = '0 0 8px #22d3ee';
+      hudSysText.textContent = modeText || '全息待命';
+      return;
+    }
+    const sys = getSystemById(sysId);
+    hudSysDot.style.background = sys.color;
+    hudSysDot.style.boxShadow = `0 0 10px ${sys.color}`;
+    hudSysText.textContent = `${sys.icon} ${sys.name}`;
+  }
+
+  function illuminateSystem(sysId) {
+    pathwayEls.forEach((p) => {
+      p.classList.toggle('lit', p.getAttribute('data-sys') === sysId);
+    });
+    systemsGrid.querySelectorAll('.sys-chip').forEach((chip) => {
+      chip.classList.toggle('lit', chip.getAttribute('data-sys-chip') === sysId);
+    });
+    setHudSystem(sysId);
+  }
+
+  function clearIlluminatedEffects() {
+    pathwayEls.forEach((p) => p.classList.remove('lit'));
+    systemsGrid.querySelectorAll('.sys-chip').forEach((c) => c.classList.remove('lit'));
+    organNodeEls.forEach((n) => {
+      n.classList.remove('radar-active', 'is-correct', 'is-wrong');
+    });
+    setHudSystem(null, '全息扫描中');
+  }
+
+  function setDiag(type, icon, msg) {
+    diagBanner.className = 'diag-banner' + (type ? ` is-${type}` : '');
+    diagBanner.firstElementChild.textContent = icon;
+    diagText.textContent = msg;
+  }
+
+  function spawnSvgSparks(cx, cy, color) {
+    const NS = bodySvg.namespaceURI;
+    for (let i = 0; i < 8; i++) {
+      const angle = (Math.PI * 2 * i) / 8;
+      const dist = 22 + Math.random() * 14;
+      const dot = document.createElementNS(NS, 'circle');
+      dot.setAttribute('cx', String(cx + Math.cos(angle) * dist));
+      dot.setAttribute('cy', String(cy + Math.sin(angle) * dist));
+      dot.setAttribute('r', '4');
+      dot.setAttribute('fill', color || '#34d399');
+      dot.setAttribute('class', 'spark-dot');
+      svgFxLayer.appendChild(dot);
+      setTimeout(() => {
+        if (dot.parentNode) dot.parentNode.removeChild(dot);
+      }, 680);
+    }
+  }
+
+  /* ==================== GAME FLOW ==================== */
+  function loadAlert(index) {
+    state.alertIndex = index;
+    state.radarUsedOnCurrent = false;
+    state.lockedInput = false;
+    clearIlluminatedEffects();
+
+    const alert = ALERTS[index];
+    const numStr = String(index + 1).padStart(2, '0');
+    alertCode.textContent = `急诊警报 #${numStr} / ${ALERTS.length}`;
+    alertPrompt.textContent = alert.prompt;
+
+    setDiag('', '🩺', '请根据生理线索，点击左侧全息人体或血液放大窗中的对应器官。');
+    renderHUD();
+
+    if (state.voiceOn) {
+      speakText(alert.prompt);
+    }
+  }
+
+  function startGame() {
+    state.started = true;
+    state.ended = false;
+    state.lockedInput = false;
+    state.alertIndex = 0;
+    state.hearts = state.maxHearts;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.score = 0;
+    state.radarCharges = 3;
+    state.radarUsedOnCurrent = false;
+    state.totalClicks = 0;
+    state.correctClicks = 0;
+    state.unlockedOrgans.clear();
+    state.revealedLabels.clear();
+    state.clearedSystems.clear();
+
+    startOverlay.classList.add('hidden');
+    factOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+
+    playStartBoot();
+    loadAlert(0);
+  }
+
+  function triggerRadarHint() {
+    if (!state.started || state.ended || state.lockedInput) return;
+    if (state.radarCharges <= 0 || state.radarUsedOnCurrent) return;
+
+    const alert = ALERTS[state.alertIndex];
+    const targetOrgan = ORGANS[alert.target];
+    const sys = getSystemById(targetOrgan.systemId);
+
+    state.radarCharges -= 1;
+    state.radarUsedOnCurrent = true;
+
+    illuminateSystem(sys.id);
+
+    const targetNode = bodySvg.querySelector(`.organ-node[data-organ="${targetOrgan.id}"]`);
+    if (targetNode) {
+      targetNode.classList.add('radar-active');
+    }
+
+    playRadarPing();
+    setDiag(
+      'radar',
+      '📡',
+      `生物雷达已锁定【${sys.name}】脉络！请观察全息扫描图上闪烁的定位信标。`
+    );
+    renderHUD();
+  }
+
+  function handleOrganSelect(organId) {
+    if (!state.started || state.ended || state.lockedInput) return;
+    const clickedOrgan = ORGANS[organId];
+    if (!clickedOrgan) return;
+
+    const currentAlert = ALERTS[state.alertIndex];
+    state.totalClicks += 1;
+
+    // Reveal the clicked organ's label so players learn immediately upon clicking
+    state.revealedLabels.add(organId);
+
+    const clickedNode = bodySvg.querySelector(`.organ-node[data-organ="${organId}"]`);
+
+    if (organId === currentAlert.target) {
+      // CORRECT!
+      state.lockedInput = true;
+      state.correctClicks += 1;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const basePts = 100;
+      const comboBonus = (state.combo - 1) * 20;
+      const noRadarBonus = state.radarUsedOnCurrent ? 0 : 20;
+      const earned = basePts + comboBonus + noRadarBonus;
+      state.score += earned;
+
+      state.unlockedOrgans.add(organId);
+      state.clearedSystems.add(clickedOrgan.systemId);
+
+      const sys = getSystemById(clickedOrgan.systemId);
+      illuminateSystem(sys.id);
+
+      if (clickedNode) {
+        clickedNode.classList.remove('radar-active', 'is-wrong');
+        clickedNode.classList.add('is-correct');
+      }
+
+      spawnSvgSparks(clickedOrgan.cx, clickedOrgan.cy, sys.color);
+      playScanSuccess();
+      setDiag('ok', '✅', `调度成功！定位到【${clickedOrgan.name}】（${clickedOrgan.role}），获得 +${earned} 分！`);
+      renderHUD();
+
+      // Pop Organ Badge Fact Card shortly after glow
+      setTimeout(() => {
+        showFactCard(clickedOrgan, sys, currentAlert.fact, earned);
+      }, 320);
+    } else {
+      // WRONG!
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+
+      if (clickedNode) {
+        clickedNode.classList.add('is-wrong');
+        setTimeout(() => clickedNode.classList.remove('is-wrong'), 520);
+      }
+
+      alertCard.classList.remove('shake');
+      void alertCard.offsetWidth;
+      alertCard.classList.add('shake');
+
+      playWrongBuzz();
+      setDiag(
+        'warn',
+        '⚠️',
+        `刚才点的是【${clickedOrgan.name}】（${clickedOrgan.role}），再仔细找找目标器官！`
+      );
+      renderHUD();
+
+      if (state.hearts <= 0) {
+        state.lockedInput = true;
+        setTimeout(() => {
+          finishGame(false);
+        }, 720);
+      }
+    }
+  }
+
+  function showFactCard(organ, sys, factText, earnedPts) {
+    factIcon.textContent = organ.icon;
+    factSystem.textContent = `${sys.icon} ${sys.name}`;
+    factSystem.style.borderColor = sys.color;
+    factPoints.textContent = `+${earnedPts} 分`;
+    factOrganName.textContent = organ.name;
+    factOrganRole.textContent = organ.role;
+    factScienceText.textContent = factText;
+
+    const isLast = state.alertIndex >= ALERTS.length - 1;
+    btnNextAlert.textContent = isLast ? '查看急诊总报告 🏆' : '下一条急诊警报 ▶';
+
+    factOverlay.classList.remove('hidden');
+
+    if (state.voiceOn) {
+      speakText(`${organ.name}，${organ.role}。${factText}`);
+    }
+  }
+
+  function advanceFromFactCard() {
+    factOverlay.classList.add('hidden');
+    if (state.alertIndex >= ALERTS.length - 1) {
+      finishGame(true);
+    } else {
+      loadAlert(state.alertIndex + 1);
+    }
+  }
+
+  function finishGame(completedAll) {
+    state.ended = true;
+    state.lockedInput = true;
+    clearIlluminatedEffects();
+
+    // Light up all cleared systems on final screen backdrop
+    state.clearedSystems.forEach((sid) => {
+      const p = bodySvg.querySelector(`.sys-pathway[data-sys="${sid}"]`);
+      if (p) p.classList.add('lit');
+    });
+
+    const acc = state.totalClicks > 0
+      ? Math.round((state.correctClicks / state.totalClicks) * 100)
+      : 0;
+
+    saveBestScore(state.score);
+    const best = getBestScore();
+
+    if (completedAll && state.hearts >= 3) {
+      endRankPill.textContent = '🏆 人体首席急诊官 · S 级认证';
+      endTitle.textContent = '人体首席急诊官报告卡';
+      endSubtitle.textContent = `太棒了！全部 12 条身体警报精准处置，历史最高分 ${best} 分！`;
+    } else if (completedAll) {
+      endRankPill.textContent = '🩺 资深急诊指挥官 · A 级认证';
+      endTitle.textContent = '人体首席急诊官报告卡';
+      endSubtitle.textContent = `成功解除全部 12 条身体危机！历史最高分 ${best} 分。`;
+    } else {
+      endRankPill.textContent = '🔬 见习急诊队员 · 紧急休整';
+      endTitle.textContent = '急诊室阶段报告卡';
+      endSubtitle.textContent = '生命值耗尽，先复习一下各生理系统器官位置，随时再次值班！';
+    }
+
+    endScore.textContent = String(state.score);
+    endAccuracy.textContent = `${acc}%`;
+    endMaxCombo.textContent = `x${state.maxCombo}`;
+    endUnlocked.textContent = `${state.unlockedOrgans.size}/10`;
+
+    // Build all 10 organ badges grouped by physiological system
+    reportSystems.innerHTML = SYSTEMS.map((sys) => {
+      const sysOrgans = ORGAN_ORDER
+        .map((id) => ORGANS[id])
+        .filter((o) => o.systemId === sys.id);
+      const rows = sysOrgans.map((o) => {
+        const isUnlocked = state.unlockedOrgans.has(o.id);
+        return `
+          <div class="report-organ-row ${isUnlocked ? '' : 'locked'}">
+            <span class="o-ico">${o.icon}</span>
+            <div>
+              <div class="o-name">${o.name}</div>
+              <div class="o-sub">${o.role}</div>
+            </div>
+            <span class="o-state">${isUnlocked ? '🏅 已解锁' : '未解锁'}</span>
+          </div>
+        `;
+      }).join('');
+      return `
+        <div class="report-sys-group">
+          <div class="report-sys-title" style="color: ${sys.color}">${sys.icon} ${sys.name}</div>
+          <div class="report-organ-list">${rows}</div>
+        </div>
+      `;
+    }).join('');
+
+    if (completedAll) {
+      playVictoryFanfare();
+    }
+
+    endOverlay.classList.remove('hidden');
+    renderHUD();
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  organNodeEls.forEach((node) => {
+    const id = node.getAttribute('data-organ');
+    const organ = ORGANS[id];
+
+    node.addEventListener('click', () => handleOrganSelect(id));
+    node.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        handleOrganSelect(id);
+      }
+    });
+
+    node.addEventListener('mouseenter', () => {
+      if (!organ) return;
+      const showName = state.labelsOn || state.revealedLabels.has(id);
+      hoverReadout.textContent = showName
+        ? `锁定：${organ.name}`
+        : `扫描区域 #${organ.num} · 点击响应`;
+    });
+    node.addEventListener('mouseleave', () => {
+      hoverReadout.textContent = '扫描指针：待定位';
+    });
+  });
+
+  btnStart.addEventListener('click', startGame);
+  btnRestart.addEventListener('click', startGame);
+  btnNextAlert.addEventListener('click', advanceFromFactCard);
+  btnRadar.addEventListener('click', triggerRadarHint);
+
+  btnReplayVoice.addEventListener('click', () => {
+    if (!state.started || state.ended) return;
+    speakText(ALERTS[state.alertIndex].prompt, true);
+  });
+
+  btnSound.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    if (state.soundOn) playTone(660, 0.09, 'sine', 0.08);
+    renderHUD();
+  });
+
+  btnVoice.addEventListener('click', () => {
+    state.voiceOn = !state.voiceOn;
+    if (!state.voiceOn && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    } else if (state.voiceOn && state.started && !state.ended) {
+      speakText(ALERTS[state.alertIndex].prompt, true);
+    }
+    renderHUD();
+  });
+
+  btnLabels.addEventListener('click', () => {
+    state.labelsOn = !state.labelsOn;
+    if (state.soundOn) playTone(state.labelsOn ? 740 : 520, 0.08, 'triangle', 0.07);
+    renderHUD();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!factOverlay.classList.contains('hidden')) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        advanceFromFactCard();
+      }
+      return;
+    }
+    if (!state.started || state.ended || state.lockedInput) return;
+
+    if (e.key === 'h' || e.key === 'H') {
+      triggerRadarHint();
+      return;
+    }
+
+    if (state.labelsOn) {
+      if (e.key >= '1' && e.key <= '9') {
+        const idx = Number(e.key) - 1;
+        if (ORGAN_ORDER[idx]) handleOrganSelect(ORGAN_ORDER[idx]);
+      } else if (e.key === '0') {
+        handleOrganSelect(ORGAN_ORDER[9]);
+      }
+    }
+  });
+
+  /* ==================== INIT ==================== */
+  buildStaticPanels();
+  const best = getBestScore();
+  if (best > 0) {
+    startBestScore.style.display = 'block';
+    startBestScore.textContent = `🏅 历史最高急诊得分：${best} 分`;
+  }
+  renderHUD();
+})();
+</script>
+</body>
+</html>

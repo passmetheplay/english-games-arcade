@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>电路接通大师 · Circuit Lab</title>
+<style>
+  :root {
+    --bg-deep: #071120;
+    --bg-board: #0b192e;
+    --bg-panel: #0f213b;
+    --bg-card: #142a4a;
+    --border-pcb: #1f3d68;
+    --border-bright: #2e5d9e;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.16);
+    --gold: #fbbf24;
+    --gold-bright: #fde047;
+    --amber: #f59e0b;
+    --copper: #b87344;
+    --green: #34d399;
+    --red: #f87171;
+    --red-strong: #ef4444;
+    --text-main: #f1f5f9;
+    --text-sub: #94a3b8;
+    --text-dim: #64748b;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-mono: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(10, 22, 40, 0.94);
+    border-bottom: 1px solid var(--border-pcb);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .btn-hud {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border-pcb);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+
+  .btn-hud:hover {
+    background: #1b365d;
+    border-color: var(--cyan);
+  }
+
+  .btn-hud:active {
+    transform: scale(0.97);
+  }
+
+  .btn-hud.muted {
+    color: var(--text-sub);
+    border-color: #263752;
+  }
+
+  .hud-title-mini {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .level-pill {
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.13);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .chapter-badge {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    border: 1px solid transparent;
+  }
+
+  .chapter-basic { background: rgba(56, 189, 248, 0.15); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.38); }
+  .chapter-conductor { background: rgba(52, 211, 153, 0.15); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.38); }
+  .chapter-series { background: rgba(251, 191, 36, 0.15); color: #fcd34d; border-color: rgba(251, 191, 36, 0.4); }
+  .chapter-short { background: rgba(248, 113, 113, 0.16); color: #fca5a5; border-color: rgba(248, 113, 113, 0.42); }
+
+  .score-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.32);
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+
+  /* ==================== MAIN WORKSPACE ==================== */
+  .workspace {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 16px;
+    padding: 14px 18px 16px;
+    max-width: 1320px;
+    width: 100%;
+    margin: 0 auto;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  .board-column {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Mission header above board */
+  .mission-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 15px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-pcb);
+    border-radius: 12px;
+    flex-shrink: 0;
+  }
+
+  .mission-text h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .mission-text p {
+    font-size: 13px;
+    color: var(--text-sub);
+    margin-top: 2px;
+  }
+
+  .level-dots {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .lvl-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    border: 1px solid var(--border-pcb);
+    background: var(--bg-board);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .lvl-dot:hover {
+    border-color: var(--cyan);
+    color: var(--text-main);
+  }
+
+  .lvl-dot.active {
+    background: rgba(56, 189, 248, 0.22);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 8px rgba(56, 189, 248, 0.35);
+  }
+
+  .lvl-dot.cleared {
+    background: rgba(52, 211, 153, 0.18);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  /* Board container */
+  .board-frame {
+    position: relative;
+    flex: 1;
+    min-height: 360px;
+    background: var(--bg-board);
+    border: 1.5px solid var(--border-pcb);
+    border-radius: 14px;
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.45), 0 10px 28px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .board-frame.short-alarm {
+    border-color: var(--red-strong);
+    box-shadow: inset 0 0 40px rgba(239, 68, 68, 0.25), 0 0 22px rgba(239, 68, 68, 0.35);
+  }
+
+  #circuitCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* Short circuit alert banner */
+  .alarm-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 28px);
+    max-width: 680px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: rgba(127, 29, 29, 0.94);
+    border: 1.5px solid #f87171;
+    color: #fef2f2;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(239, 68, 68, 0.4);
+    z-index: 10;
+    display: none;
+    animation: alarmPulse 0.9s ease-in-out infinite alternate;
+  }
+
+  .alarm-banner.visible {
+    display: block;
+  }
+
+  @keyframes alarmPulse {
+    from { box-shadow: 0 4px 16px rgba(239, 68, 68, 0.35); }
+    to { box-shadow: 0 4px 26px rgba(239, 68, 68, 0.72); }
+  }
+
+  /* Toast message inside board */
+  .board-toast {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(15, 33, 59, 0.96);
+    border: 1px solid var(--cyan);
+    color: #e0f2fe;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 12;
+    max-width: 90%;
+    text-align: center;
+  }
+
+  .board-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .board-toast.warn {
+    border-color: var(--amber);
+    color: #fef3c7;
+    background: rgba(69, 26, 3, 0.94);
+  }
+
+  /* ==================== SIDE TELEMETRY & TRAY ==================== */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .panel-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-pcb);
+    border-radius: 12px;
+    padding: 13px 14px;
+  }
+
+  .panel-heading {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Status indicator */
+  .status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: rgba(15, 23, 42, 0.7);
+    border: 1px solid var(--border-pcb);
+    margin-bottom: 10px;
+  }
+
+  .status-label {
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .status-value {
+    font-size: 15px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .status-value.open { color: #94a3b8; }
+  .status-value.closed { color: var(--green); }
+  .status-value.short { color: var(--red); }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .metric-box {
+    background: rgba(7, 17, 32, 0.65);
+    border: 1px solid rgba(31, 61, 104, 0.75);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+
+  .metric-name {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .metric-val {
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-top: 2px;
+  }
+
+  /* Bulb brightness bars */
+  .bulb-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .bulb-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+  }
+
+  .bulb-tag {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    color: var(--text-main);
+    width: 58px;
+    flex-shrink: 0;
+  }
+
+  .bulb-bar-bg {
+    flex: 1;
+    height: 9px;
+    border-radius: 99px;
+    background: #0a1526;
+    border: 1px solid #1e375a;
+    overflow: hidden;
+  }
+
+  .bulb-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #f59e0b, #fde047);
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.6);
+    transition: width 0.25s ease;
+    width: 0%;
+  }
+
+  .bulb-pct {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-sub);
+    width: 44px;
+    text-align: right;
+  }
+
+  /* Objectives checklist */
+  .goal-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .goal-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: rgba(7, 17, 32, 0.5);
+    border: 1px solid rgba(31, 61, 104, 0.6);
+    color: var(--text-sub);
+    transition: all 0.2s;
+  }
+
+  .goal-item.done {
+    color: #d1fae5;
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+
+  .goal-item.fail {
+    color: #fecaca;
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.45);
+  }
+
+  /* Material tray */
+  .material-tray {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .mat-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 9px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border-pcb);
+    background: var(--bg-card);
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    text-align: left;
+    position: relative;
+  }
+
+  .mat-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: #1a355b;
+  }
+
+  .mat-btn.selected {
+    border-color: var(--gold);
+    background: rgba(251, 191, 36, 0.14);
+    box-shadow: 0 0 12px rgba(251, 191, 36, 0.25);
+  }
+
+  .mat-btn.in-use {
+    opacity: 0.55;
+    border-style: dashed;
+  }
+
+  .mat-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .mat-sub {
+    font-size: 11px;
+    color: var(--text-sub);
+  }
+
+  .mat-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-top: 2px;
+  }
+
+  .mat-tag.cond { background: rgba(52, 211, 153, 0.18); color: #6ee7b7; }
+  .mat-tag.insu { background: rgba(148, 163, 184, 0.18); color: #cbd5e1; }
+  .mat-tag.unk { background: rgba(56, 189, 248, 0.14); color: #7dd3fc; }
+
+  .tray-tip {
+    font-size: 12px;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+
+  /* Legend card when no material tray */
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    font-size: 12px;
+    color: var(--text-sub);
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(7, 17, 32, 0.5);
+    padding: 6px 8px;
+    border-radius: 7px;
+    border: 1px solid rgba(31, 61, 104, 0.5);
+  }
+
+  /* Hint & tools */
+  .tool-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn-hint {
+    flex: 1;
+    padding: 10px 12px;
+    border-radius: 9px;
+    border: 1.5px solid rgba(251, 191, 36, 0.5);
+    background: rgba(251, 191, 36, 0.12);
+    color: var(--gold-bright);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+
+  .btn-hint:hover:not(:disabled) {
+    background: rgba(251, 191, 36, 0.22);
+    border-color: var(--gold-bright);
+  }
+
+  .btn-hint:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ==================== OVERLAYS (START / CLEAR / END) ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 12, 24, 0.88);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 100;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 540px;
+    background: linear-gradient(165deg, #0f223d 0%, #091527 100%);
+    border: 1.5px solid var(--border-bright);
+    border-radius: 18px;
+    padding: 28px 28px 26px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 40px rgba(56, 189, 248, 0.12);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .modal-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+
+  .modal-inner {
+    position: relative;
+    z-index: 1;
+  }
+
+  .emblem-wrap {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+
+  .modal-subtitle {
+    font-size: 13px;
+    font-family: var(--font-mono);
+    color: var(--cyan);
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .modal-desc {
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.65;
+    margin-bottom: 18px;
+  }
+
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .pill-tag {
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    color: #bae6fd;
+  }
+
+  /* STATIC primary button - NO bobbing or floating CSS transform animation */
+  .btn-primary-static {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 210px;
+    padding: 13px 28px;
+    border-radius: 12px;
+    border: 1.5px solid #fde047;
+    background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    color: #091322;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    transition: background 0.15s, box-shadow 0.15s;
+  }
+
+  .btn-primary-static:hover {
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    box-shadow: 0 8px 26px rgba(251, 191, 36, 0.5);
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--border-bright);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn-secondary:hover {
+    background: #1d3c68;
+    border-color: var(--cyan);
+  }
+
+  /* Level Clear Card */
+  .stars-row {
+    font-size: 34px;
+    letter-spacing: 6px;
+    margin: 6px 0 12px;
+    color: var(--gold-bright);
+    text-shadow: 0 0 18px rgba(251, 191, 36, 0.6);
+  }
+
+  .principle-card {
+    text-align: left;
+    background: rgba(7, 17, 32, 0.78);
+    border: 1.5px solid rgba(56, 189, 248, 0.42);
+    border-left: 4px solid var(--gold);
+    border-radius: 11px;
+    padding: 13px 15px;
+    margin: 14px 0 20px;
+  }
+
+  .principle-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--gold);
+    letter-spacing: 0.6px;
+    margin-bottom: 5px;
+  }
+
+  .principle-body {
+    font-size: 14px;
+    color: #e2e8f0;
+    line-height: 1.6;
+  }
+
+  .clear-stats {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin-bottom: 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--cyan);
+  }
+
+  /* End Certificate */
+  .cert-card {
+    max-width: 610px;
+  }
+
+  .cert-badge {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: var(--gold-bright);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .principles-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    text-align: left;
+    margin: 16px 0 22px;
+  }
+
+  .p-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    background: rgba(7, 17, 32, 0.72);
+    border: 1px solid rgba(52, 211, 153, 0.3);
+    font-size: 13px;
+    line-height: 1.45;
+  }
+
+  .p-check {
+    color: var(--green);
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .p-name {
+    color: var(--gold-bright);
+    font-weight: 700;
+  }
+
+  .modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 10px 12px 18px;
+    }
+    .board-frame {
+      min-height: 310px;
+      aspect-ratio: 7 / 5;
+    }
+    .level-dots {
+      display: none;
+    }
+    .hud-title-mini {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .btn-hud {
+      padding: 6px 9px;
+      font-size: 12px;
+    }
+    .modal-card {
+      padding: 20px 18px;
+    }
+    .modal-title {
+      font-size: 22px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP HUD -->
+<header class="hud">
+  <div class="hud-left">
+    <a class="btn-hud" href="../../index.html">← 返回大厅</a>
+    <span class="hud-title-mini">⚡ 电路接通大师</span>
+  </div>
+  <div class="hud-center">
+    <span class="level-pill" id="hudLevel">实验 1/10</span>
+    <span class="chapter-badge chapter-basic" id="hudChapter">基础回路</span>
+    <span class="score-box" id="hudScore">★ 0 · 0 分</span>
+  </div>
+  <div class="hud-right">
+    <button class="btn-hud" id="btnReset" type="button">↺ 重置</button>
+    <button class="btn-hud" id="btnSound" type="button">🔊 音效</button>
+  </div>
+</header>
+
+<!-- MAIN WORKSPACE -->
+<main class="workspace">
+  <section class="board-column">
+    <div class="mission-bar">
+      <div class="mission-text">
+        <h2 id="levelTitle">实验 1：点亮第一盏灯</h2>
+        <p id="levelDesc">点击旋转发光导线，组成完整的闭合回路点亮小灯泡。</p>
+      </div>
+      <div class="level-dots" id="levelDots" aria-label="实验关卡导航"></div>
+    </div>
+
+    <div class="board-frame" id="boardFrame">
+      <div class="alarm-banner" id="alarmBanner">
+        ⚠️ 短路警报！电流走捷径绕过了灯泡，电池会发烫危险！请断开捷径导线！
+      </div>
+      <canvas id="circuitCanvas"></canvas>
+      <div class="board-toast" id="boardToast"></div>
+    </div>
+  </section>
+
+  <aside class="side-panel">
+    <!-- Live Circuit Status -->
+    <div class="panel-card">
+      <div class="panel-heading">
+        <span>⚡ 实时电路监测</span>
+        <span id="movesCount" style="font-family:var(--font-mono);color:var(--text-sub);font-size:11px;">操作: 0 次</span>
+      </div>
+
+      <div class="status-banner">
+        <span class="status-label">电路状态</span>
+        <span class="status-value open" id="circuitStateText">
+          <span class="status-dot"></span> 断路
+        </span>
+      </div>
+
+      <div class="telemetry-grid">
+        <div class="metric-box">
+          <div class="metric-name">电源电压</div>
+          <div class="metric-val" id="metricVolt">3.0 V</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-name">干路电流</div>
+          <div class="metric-val" id="metricAmp">0.00 A</div>
+        </div>
+      </div>
+
+      <div class="bulb-list" id="bulbList"></div>
+    </div>
+
+    <!-- Objectives -->
+    <div class="panel-card">
+      <div class="panel-heading"><span>🎯 实验目标</span></div>
+      <div class="goal-list" id="goalList"></div>
+    </div>
+
+    <!-- Material Tray (Conductor/Insulator levels) -->
+    <div class="panel-card" id="materialCard" style="display:none;">
+      <div class="panel-heading">
+        <span>📦 实验材料托盘</span>
+        <span id="slotFocusBadge" style="font-size:11px;color:var(--gold);">点击放入测试槽</span>
+      </div>
+      <p class="tray-tip" id="trayTip">点击下方材料放入电路测试槽；点击已装填的测试槽可取出更换。</p>
+      <div class="material-tray" id="materialTray"></div>
+    </div>
+
+    <!-- Quick Legend (Non-material levels) -->
+    <div class="panel-card" id="legendCard">
+      <div class="panel-heading"><span>🔧 元件操作说明</span></div>
+      <div class="legend-grid">
+        <div class="legend-item">🔄 亮边导线：点击旋转90°</div>
+        <div class="legend-item">⏻ 闸刀开关：点击开/合</div>
+        <div class="legend-item">💡 白炽灯泡：通电发光</div>
+        <div class="legend-item">🔩 铆钉导线：固定骨架</div>
+      </div>
+    </div>
+
+    <!-- Tools -->
+    <div class="panel-card">
+      <div class="tool-row">
+        <button class="btn-hint" id="btnHint" type="button">💡 工程提示 (3)</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<!-- START OVERLAY -->
+<div class="overlay" id="startOverlay">
+  <div class="modal-card">
+    <div class="modal-inner">
+      <div class="emblem-wrap">
+        <svg viewBox="0 0 120 120" width="112" height="112" aria-hidden="true">
+          <defs>
+            <radialGradient id="bulbGlow" cx="50%" cy="44%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+              <stop offset="48%" stop-color="#f59e0b" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="pcbBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#132c52"/>
+              <stop offset="100%" stop-color="#09162b"/>
+            </linearGradient>
+          </defs>
+          <!-- PCB Emblem Base -->
+          <rect x="6" y="6" width="108" height="108" rx="22" fill="url(#pcbBg)" stroke="#38bdf8" stroke-width="2"/>
+          <!-- PCB Traces -->
+          <path d="M18 60 H32 M88 60 H102 M26 30 L38 42 M94 30 L82 42 M26 90 L38 78 M94 90 L82 78" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.45" stroke-linecap="round"/>
+          <circle cx="18" cy="60" r="3" fill="#fbbf24"/>
+          <circle cx="102" cy="60" r="3" fill="#fbbf24"/>
+          <circle cx="26" cy="30" r="2.5" fill="#38bdf8"/>
+          <circle cx="94" cy="30" r="2.5" fill="#38bdf8"/>
+          <circle cx="26" cy="90" r="2.5" fill="#38bdf8"/>
+          <circle cx="94" cy="90" r="2.5" fill="#38bdf8"/>
+          <!-- Warm Bulb Halo -->
+          <circle cx="60" cy="52" r="40" fill="url(#bulbGlow)"/>
+          <!-- Glass Bulb -->
+          <path d="M44 68 C36 60 36 34 60 34 C84 34 84 60 76 68 C72 72 71 76 70 80 H50 C49 76 48 72 44 68 Z" fill="rgba(254, 240, 138, 0.28)" stroke="#fde047" stroke-width="2.4"/>
+          <!-- Filament -->
+          <path d="M53 78 L53 58 L57 52 L60 58 L63 52 L67 58 L67 78" fill="none" stroke="#fffbeb" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+          <!-- Edison Screw Base -->
+          <rect x="49" y="80" width="22" height="5" rx="2" fill="#d97706" stroke="#fde047" stroke-width="1"/>
+          <rect x="51" y="86" width="18" height="4.5" rx="2" fill="#b45309"/>
+          <path d="M55 91 H65 L62 96 H58 Z" fill="#94a3b8"/>
+        </svg>
+      </div>
+      <div class="modal-subtitle">CIRCUIT LAB · 互动电学实验室</div>
+      <h1 class="modal-title">电路接通大师</h1>
+      <p class="modal-desc">
+        在精密深海蓝工程面包板上旋转铜导线、拨动开关、甄别导体与绝缘体、设计串并联电路并排除致命短路，亲眼见证金色电子流点亮每一盏灯泡！
+      </p>
+      <div class="pill-row">
+        <span class="pill-tag">① 基础回路</span>
+        <span class="pill-tag">② 导体测试</span>
+        <span class="pill-tag">③ 串联并联</span>
+        <span class="pill-tag">④ 短路排雷</span>
+      </div>
+      <button class="btn-primary-static" id="btnStartGame" type="button">闭合开关 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- LEVEL CLEAR OVERLAY -->
+<div class="overlay hidden" id="clearOverlay">
+  <div class="modal-card">
+    <div class="modal-inner">
+      <div class="cert-badge" id="clearBadge">实验 1 通关成功</div>
+      <h2 class="modal-title" id="clearTitle">点亮第一盏灯！</h2>
+      <div class="stars-row" id="clearStars">★★★</div>
+      <div class="clear-stats" id="clearStats">操作 2 次 · 本关得分 +300</div>
+      <div class="principle-card">
+        <div class="principle-title">⚡ 物理原理卡片</div>
+        <div class="principle-body" id="clearPrinciple"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="btnReplayLevel" type="button">↺ 重做本关</button>
+        <button class="btn-primary-static" id="btnNextLevel" type="button">下一实验 ▶</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- END CERTIFICATE OVERLAY -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal-card cert-card">
+    <div class="modal-inner">
+      <div class="emblem-wrap" style="width:86px;height:86px;margin-bottom:8px;">
+        <svg viewBox="0 0 100 100" width="86" height="86" aria-hidden="true">
+          <circle cx="50" cy="50" r="44" fill="#102544" stroke="#fbbf24" stroke-width="3"/>
+          <circle cx="50" cy="50" r="36" fill="none" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <polygon points="50,18 57,36 77,36 61,48 67,67 50,55 33,67 39,48 23,36 43,36" fill="#fde047" stroke="#f59e0b" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="cert-badge">CIRCUIT LAB · 荣誉认证</div>
+      <h2 class="modal-title">首席电路工程师</h2>
+      <div class="clear-stats" id="finalStats">总星数：30 / 30 ★ · 总得分：3000</div>
+
+      <div class="principles-list">
+        <div class="p-item"><span class="p-check">✓</span><div><span class="p-name">闭合回路：</span>电流必须从电源正极出发、经由闭合开关和用电器回到负极，形成完整回路。</div></div>
+        <div class="p-item"><span class="p-check">✓</span><div><span class="p-name">导体与绝缘体：</span>铜片、铁钉、石墨铅笔芯是导体；橡皮擦、干木条、塑料尺、玻璃棒是绝缘体。</div></div>
+        <div class="p-item"><span class="p-check">✓</span><div><span class="p-name">串联分压：</span>串联电路只有一条电流路径，多盏灯泡共同平分电池电压，亮度降低。</div></div>
+        <div class="p-item"><span class="p-check">✓</span><div><span class="p-name">并联独立：</span>并联各支路独立获得完整电池电压，灯泡满载发光且支路开关互不干扰。</div></div>
+        <div class="p-item"><span class="p-check">✓</span><div><span class="p-name">短路防护：</span>无用电器捷径直连电源正负极会导致极大电流与过热危险，必须及时断开。</div></div>
+      </div>
+
+      <div class="modal-actions">
+        <a class="btn-secondary" href="../../index.html">← 返回游戏大厅</a>
+        <button class="btn-primary-static" id="btnRestartAll" type="button">重新挑战 ↺</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ==================== CONSTANTS & DIRECTIONS ====================
+  // Directions: 0 = N (0,-1), 1 = E (+1,0), 2 = S (0,+1), 3 = W (-1,0)
+  const COLS = 7;
+  const ROWS = 5;
+  const DX = [0, 1, 0, -1];
+  const DY = [-1, 0, 1, 0];
+  const OPP = [2, 3, 0, 1];
+
+  const WIRE_BASE_PORTS = {
+    straight: [0, 2],
+    elbow: [0, 1],
+    tee: [0, 1, 2],
+    cross: [0, 1, 2, 3]
+  };
+
+  const MATERIALS = {
+    copper:   { id: 'copper',   name: '铜片',       icon: '🪙', conductive: true,  desc: '金属良导体' },
+    iron:     { id: 'iron',     name: '铁钉',       icon: '🔩', conductive: true,  desc: '金属导体' },
+    graphite: { id: 'graphite', name: '石墨铅笔芯', icon: '✏️', conductive: true,  desc: '非金属导体' },
+    eraser:   { id: 'eraser',   name: '橡皮擦',     icon: '🧽', conductive: false, desc: '橡胶绝缘体' },
+    wood:     { id: 'wood',     name: '干木条',     icon: '🪵', conductive: false, desc: '干燥木质绝缘体' },
+    plastic:  { id: 'plastic',  name: '塑料尺',     icon: '🥤', conductive: false, desc: '塑料绝缘体' },
+    glass:    { id: 'glass',    name: '玻璃棒',     icon: '🧪', conductive: false, desc: '玻璃绝缘体' }
+  };
+
+  const CHAPTER_META = {
+    basic:     { label: '基础回路', cls: 'chapter-basic' },
+    conductor: { label: '导体测试', cls: 'chapter-conductor' },
+    series:    { label: '串联并联', cls: 'chapter-series' },
+    short:     { label: '短路排雷', cls: 'chapter-short' }
+  };
+
+  // ==================== 10 CURATED LEVELS ====================
+  // Helper constructors for readable level definitions
+  const bat = (c, r, posDir = 0, negDir = 2) => ({ c, r, type: 'battery', posDir, negDir, locked: true });
+  const w   = (c, r, shape, rot, locked = true) => ({ c, r, type: 'wire', shape, rot, locked });
+  const sw  = (c, r, rot, closed, label = 'S') => ({ c, r, type: 'switch', rot, closed, label, locked: false });
+  const blb = (c, r, rot, id) => ({ c, r, type: 'bulb', rot, id, locked: true });
+  const slt = (c, r, rot, id) => ({ c, r, type: 'slot', rot, id, materialId: null, locked: false });
+
+  const LEVELS = [
+    // Level 1: 点亮第一盏灯
+    {
+      id: 1,
+      title: '点亮第一盏灯',
+      chapter: 'basic',
+      desc: '点击旋转 2 处弯头导线，把电池正负极与灯泡连成一条完整的闭合回路。',
+      parMoves: 3,
+      principle: '只有当电流从电池正极（+）出发，经导线和灯泡回到负极（-）形成「闭合回路」时，灯泡才会发光。',
+      materials: [],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '点亮灯泡 L1（满载亮度）' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 2, 0, 2),
+        w(1, 1, 'elbow', 0, false),   // solution: rot 1 (E-S)
+        w(2, 1, 'straight', 1, true),
+        blb(3, 1, 1, 'L1'),
+        w(4, 1, 'straight', 1, true),
+        w(5, 1, 'elbow', 1, false),   // solution: rot 2 (S-W)
+        w(5, 2, 'straight', 0, true),
+        w(5, 3, 'elbow', 3, true),
+        w(4, 3, 'straight', 1, true),
+        w(3, 3, 'straight', 1, true),
+        w(2, 3, 'straight', 1, true),
+        w(1, 3, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 1, r: 1, rot: 1 },
+        { c: 5, r: 1, rot: 2 }
+      ]
+    },
+
+    // Level 2: 开关控制回路
+    {
+      id: 2,
+      title: '开关控制回路',
+      chapter: 'basic',
+      desc: '修复断开的导线并点击闭合闸刀开关，用开关控制灯泡通断。',
+      parMoves: 4,
+      principle: '开关串联在电路中负责控制通断：断开时形成「断路」切断电流，闭合后电路立即导通。',
+      materials: [],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '闭合开关并点亮灯泡 L1' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 2, 0, 2),
+        w(1, 1, 'elbow', 1, true),
+        sw(2, 1, 1, false, 'S1'),     // solution: closed = true
+        w(3, 1, 'straight', 1, true),
+        w(4, 1, 'straight', 0, false),// solution: rot 1
+        w(5, 1, 'elbow', 2, true),
+        blb(5, 2, 0, 'L1'),
+        w(5, 3, 'elbow', 3, true),
+        w(4, 3, 'straight', 1, true),
+        w(3, 3, 'straight', 0, false),// solution: rot 1
+        w(2, 3, 'straight', 1, true),
+        w(1, 3, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 2, r: 1, closed: true },
+        { c: 4, r: 1, rot: 1 },
+        { c: 3, r: 3, rot: 1 }
+      ]
+    },
+
+    // Level 3: 导体大测试 ①
+    {
+      id: 3,
+      title: '导体大测试 ①',
+      chapter: 'conductor',
+      desc: '电路中间留有测试缺口！从右侧托盘挑选能导电的材料放入测试槽，点亮灯泡。',
+      parMoves: 2,
+      principle: '像铜片、铁钉这样的金属内部富含自由电子，是优良「导体」；橡皮擦、塑料和干木头则是「绝缘体」。',
+      materials: ['copper', 'eraser', 'plastic', 'wood'],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '放入导体材料点亮灯泡 L1' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 2, 0, 2),
+        w(1, 1, 'elbow', 1, true),
+        w(2, 1, 'straight', 1, true),
+        slt(3, 1, 1, 'SLOT1'),        // solution: copper
+        w(4, 1, 'straight', 1, true),
+        w(5, 1, 'elbow', 2, true),
+        blb(5, 2, 0, 'L1'),
+        w(5, 3, 'elbow', 3, true),
+        w(4, 3, 'straight', 1, true),
+        sw(3, 3, 1, true, 'S1'),
+        w(2, 3, 'straight', 1, true),
+        w(1, 3, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 3, r: 1, materialId: 'copper' }
+      ]
+    },
+
+    // Level 4: 铅笔芯也能导电？
+    {
+      id: 4,
+      title: '铅笔芯也能导电？',
+      chapter: 'conductor',
+      desc: '托盘里没有金属！接好导线并找出隐藏的「非金属导体」放入测试槽。',
+      parMoves: 3,
+      principle: '并非只有金属才能导电！铅笔芯的主要成分是石墨，石墨具有层状自由电子结构，是常见的非金属导体。',
+      materials: ['wood', 'glass', 'graphite', 'eraser'],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '找出非金属导体点亮 L1' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 2, 0, 2),
+        w(1, 1, 'elbow', 1, true),
+        w(2, 1, 'straight', 0, false),// solution: rot 1
+        blb(3, 1, 1, 'L1'),
+        w(4, 1, 'straight', 1, true),
+        w(5, 1, 'elbow', 2, true),
+        w(5, 2, 'straight', 0, true),
+        w(5, 3, 'elbow', 3, true),
+        w(4, 3, 'straight', 1, true),
+        slt(3, 3, 1, 'SLOT1'),        // solution: graphite
+        w(2, 3, 'straight', 1, true),
+        w(1, 3, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 2, r: 1, rot: 1 },
+        { c: 3, r: 3, materialId: 'graphite' }
+      ]
+    },
+
+    // Level 5: 双灯串联电路
+    {
+      id: 5,
+      title: '双灯串联电路',
+      chapter: 'series',
+      desc: '把 L1 和 L2 首尾相连接入同一条回路，闭合开关观察两盏灯的亮度变化！',
+      parMoves: 6,
+      principle: '串联电路只有一条电流路径，两盏相同灯泡平分 3V 电池电压（各得 1.5V），因此每盏灯呈约 65% 暖黄微光。',
+      materials: [],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.5, label: '点亮串联灯泡 L1（分压 65%）' },
+        { type: 'bulbOn', id: 'L2', minBrightness: 0.5, label: '点亮串联灯泡 L2（分压 65%）' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 2, 0, 2),
+        w(1, 1, 'elbow', 0, false),   // solution: rot 1
+        blb(2, 1, 1, 'L1'),
+        w(3, 1, 'straight', 0, false),// solution: rot 1
+        blb(4, 1, 1, 'L2'),
+        w(5, 1, 'elbow', 1, false),   // solution: rot 2
+        w(5, 2, 'straight', 0, true),
+        w(5, 3, 'elbow', 3, true),
+        w(4, 3, 'straight', 1, true),
+        sw(3, 3, 1, false, 'S1'),     // solution: closed = true
+        w(2, 3, 'straight', 1, true),
+        w(1, 3, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 1, r: 1, rot: 1 },
+        { c: 3, r: 1, rot: 1 },
+        { c: 5, r: 1, rot: 2 },
+        { c: 3, r: 3, closed: true }
+      ]
+    },
+
+    // Level 6: 并联双支路
+    {
+      id: 6,
+      title: '并联双支路',
+      chapter: 'series',
+      desc: '旋转 T 型三通接头与支路导线，将 L1、L2 组成并联电路，让两盏灯都达到 100% 满载亮度！',
+      parMoves: 6,
+      principle: '并联电路有两条独立支路，每条支路两端都直接承受完整的 3V 电池电压，所以两盏灯都能 100% 满载发光！',
+      materials: [],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '上支路 L1 达到 100% 满载亮度' },
+        { type: 'bulbOn', id: 'L2', minBrightness: 0.9, label: '下支路 L2 达到 100% 满载亮度' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 3, 0, 2),
+        w(1, 2, 'tee', 3, false),     // solution: rot 0 (N-E-S)
+        w(1, 1, 'straight', 0, true),
+        w(1, 0, 'elbow', 1, true),
+        w(2, 0, 'straight', 1, true),
+        blb(3, 0, 1, 'L1'),
+        w(4, 0, 'straight', 1, true),
+        w(5, 0, 'elbow', 2, true),
+        w(5, 1, 'straight', 0, true),
+        w(2, 2, 'straight', 0, false),// solution: rot 1
+        blb(3, 2, 1, 'L2'),
+        w(4, 2, 'straight', 1, true),
+        w(5, 2, 'tee', 1, false),     // solution: rot 2 (S-W-N)
+        w(5, 3, 'straight', 0, true),
+        w(5, 4, 'elbow', 3, true),
+        w(4, 4, 'straight', 1, true),
+        w(3, 4, 'straight', 1, true),
+        w(2, 4, 'straight', 1, true),
+        w(1, 4, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 1, r: 2, rot: 0 },
+        { c: 2, r: 2, rot: 1 },
+        { c: 5, r: 2, rot: 2 }
+      ]
+    },
+
+    // Level 7: 独立支路开关
+    {
+      id: 7,
+      title: '独立支路开关',
+      chapter: 'series',
+      desc: '利用并联支路互不影响的特性：只点亮上方灯泡 L1，并保持下方灯泡 L2 熄灭！',
+      parMoves: 4,
+      principle: '并联电路中各支路互不干扰，支路开关只控制自己所在的支路——家里客厅灯和卧室灯就是这样并联的。',
+      materials: [],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '点亮上方灯泡 L1（100%）' },
+        { type: 'bulbOff', id: 'L2', label: '关闭下方灯泡 L2（保持熄灭）' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 3, 0, 2),
+        w(1, 2, 'tee', 0, true),
+        w(1, 1, 'straight', 0, true),
+        w(1, 0, 'elbow', 1, true),
+        sw(2, 0, 1, false, 'S1'),     // solution: closed = true
+        blb(3, 0, 1, 'L1'),
+        w(4, 0, 'straight', 0, false),// solution: rot 1
+        w(5, 0, 'elbow', 2, true),
+        w(5, 1, 'straight', 0, true),
+        sw(2, 2, 1, true, 'S2'),      // solution: closed = false
+        blb(3, 2, 1, 'L2'),
+        w(4, 2, 'straight', 1, true),
+        w(5, 2, 'tee', 2, true),
+        w(5, 3, 'straight', 0, true),
+        w(5, 4, 'elbow', 3, true),
+        w(4, 4, 'straight', 1, true),
+        w(3, 4, 'straight', 1, true),
+        w(2, 4, 'straight', 1, true),
+        w(1, 4, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 2, r: 0, closed: true },
+        { c: 4, r: 0, rot: 1 },
+        { c: 2, r: 2, closed: false }
+      ]
+    },
+
+    // Level 8: 排除致命短路！
+    {
+      id: 8,
+      title: '排除致命短路！',
+      chapter: 'short',
+      desc: '警报！中间有一条导线直接连通了电池正负极导致严重短路！点击旋转断开捷径导线，拯救电路！',
+      parMoves: 2,
+      principle: '短路是指电流不经过用电器直接从正极流回负极，电阻极小会导致电流剧增、电池发烫烧毁，必须立刻断开捷径！',
+      materials: [],
+      goals: [
+        { type: 'noShort', label: '切断短路捷径，消除警报' },
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '让电流安全流过并点亮 L1' }
+      ],
+      tiles: [
+        bat(1, 3, 0, 2),
+        w(1, 2, 'tee', 0, true),
+        w(1, 1, 'straight', 0, true),
+        w(1, 0, 'elbow', 1, true),
+        w(2, 0, 'straight', 1, true),
+        blb(3, 0, 1, 'L1'),
+        w(4, 0, 'straight', 1, true),
+        w(5, 0, 'elbow', 2, true),
+        w(5, 1, 'straight', 0, true),
+        w(2, 2, 'straight', 1, true),
+        w(3, 2, 'straight', 1, false),// solution: rot 0 (breaks bypass!)
+        w(4, 2, 'straight', 1, true),
+        w(5, 2, 'tee', 2, true),
+        w(5, 3, 'straight', 0, true),
+        w(5, 4, 'elbow', 3, true),
+        w(4, 4, 'straight', 1, true),
+        w(3, 4, 'straight', 1, true),
+        w(2, 4, 'straight', 1, true),
+        w(1, 4, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 3, r: 2, rot: 0 }
+      ]
+    },
+
+    // Level 9: 双路导体配对
+    {
+      id: 9,
+      title: '双路导体配对',
+      chapter: 'conductor',
+      desc: '这条串联电路中有 2 个材料测试槽！必须「两个槽都放入导体」并接通底线，灯泡才会亮。',
+      parMoves: 4,
+      principle: '串联路径中只要有一处是绝缘体，整个回路就会成为断路；只有全路径均为导体时电流才能持续流动。',
+      materials: ['iron', 'copper', 'graphite', 'eraser', 'wood', 'plastic'],
+      goals: [
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '两处测试槽均接入导体并点亮 L1' },
+        { type: 'noShort', label: '回路安全无短路' }
+      ],
+      tiles: [
+        bat(1, 2, 0, 2),
+        w(1, 1, 'elbow', 1, true),
+        slt(2, 1, 1, 'SLOT1'),        // solution: iron (or any conductor)
+        w(3, 1, 'straight', 1, true),
+        slt(4, 1, 1, 'SLOT2'),        // solution: copper (or another conductor)
+        w(5, 1, 'elbow', 2, true),
+        blb(5, 2, 0, 'L1'),
+        w(5, 3, 'elbow', 3, true),
+        w(4, 3, 'straight', 1, true),
+        w(3, 3, 'straight', 0, false),// solution: rot 1
+        w(2, 3, 'straight', 1, true),
+        w(1, 3, 'elbow', 0, true)
+      ],
+      solution: [
+        { c: 2, r: 1, materialId: 'iron' },
+        { c: 4, r: 1, materialId: 'copper' },
+        { c: 3, r: 3, rot: 1 }
+      ]
+    },
+
+    // Level 10: 总控终极回路
+    {
+      id: 10,
+      title: '总控终极回路',
+      chapter: 'short',
+      desc: '终极综合挑战！先排查隐藏的短路捷径，再连接总控开关、三通并联支路与导体桥，满载点亮两盏灯！',
+      parMoves: 7,
+      principle: '大型工程电路需要同时兼顾「干路总开关控制 + 导体可靠连接 + 并联满载供电 + 短路安全隔离」四大原则！',
+      materials: ['copper', 'iron', 'graphite', 'eraser', 'wood', 'plastic'],
+      goals: [
+        { type: 'noShort', label: '断开底部隐藏的短路捷径' },
+        { type: 'bulbOn', id: 'L1', minBrightness: 0.9, label: '点亮上支路灯泡 L1（100%）' },
+        { type: 'bulbOn', id: 'L2', minBrightness: 0.9, label: '通过导体桥点亮下支路 L2（100%）' }
+      ],
+      tiles: [
+        bat(0, 2, 0, 2),
+        w(0, 1, 'straight', 0, true),
+        w(0, 0, 'elbow', 1, true),
+        sw(1, 0, 1, false, '总控'),   // solution: closed = true
+        w(2, 0, 'tee', 3, false),     // solution: rot 1 (E-S-W)
+        w(3, 0, 'straight', 1, true),
+        blb(4, 0, 1, 'L1'),
+        w(5, 0, 'straight', 1, true),
+        w(6, 0, 'elbow', 2, true),
+        w(6, 1, 'straight', 0, true),
+
+        w(2, 1, 'straight', 0, true),
+        w(2, 2, 'tee', 0, true),      // N-E-S
+        slt(3, 2, 1, 'SLOT1'),        // solution: copper (or conductor)
+        blb(4, 2, 1, 'L2'),
+        w(5, 2, 'straight', 0, false),// solution: rot 1
+        w(6, 2, 'tee', 2, true),      // S-W-N
+
+        w(2, 3, 'elbow', 0, true),    // N-E
+        w(3, 3, 'straight', 1, false),// solution: rot 0 (breaks bypass!)
+        w(4, 3, 'straight', 1, true),
+        w(5, 3, 'straight', 1, true),
+        w(6, 3, 'tee', 2, true),      // S-W-N
+
+        w(6, 4, 'elbow', 3, true),
+        w(5, 4, 'straight', 1, true),
+        w(4, 4, 'straight', 1, true),
+        w(3, 4, 'straight', 1, true),
+        w(2, 4, 'straight', 1, true),
+        w(1, 4, 'straight', 1, true),
+        w(0, 4, 'elbow', 0, true),
+        w(0, 3, 'straight', 0, true)
+      ],
+      solution: [
+        { c: 3, r: 3, rot: 0 },
+        { c: 2, r: 0, rot: 1 },
+        { c: 5, r: 2, rot: 1 },
+        { c: 3, r: 2, materialId: 'copper' },
+        { c: 1, r: 0, closed: true }
+      ]
+    }
+  ];
+
+  // ==================== CIRCUIT PHYSICS ENGINE ====================
+  function getTilePorts(tile) {
+    if (!tile) return [];
+    if (tile.type === 'battery') {
+      return [tile.posDir, tile.negDir];
+    }
+    if (tile.type === 'wire') {
+      const base = WIRE_BASE_PORTS[tile.shape] || [];
+      return base.map(d => (d + tile.rot) % 4);
+    }
+    if (tile.type === 'switch' || tile.type === 'bulb' || tile.type === 'slot') {
+      return tile.rot % 2 === 0 ? [0, 2] : [1, 3];
+    }
+    return [];
+  }
+
+  function isTileConductingZeroR(tile) {
+    if (!tile) return false;
+    if (tile.type === 'wire') return true;
+    if (tile.type === 'switch') return !!tile.closed;
+    if (tile.type === 'slot') {
+      return !!(tile.materialId && MATERIALS[tile.materialId] && MATERIALS[tile.materialId].conductive);
+    }
+    return false;
+  }
+
+  function solveLinearSystem(A, b) {
+    const n = b.length;
+    if (n === 0) return [];
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let pivot = col;
+      let maxVal = Math.abs(M[col][col]);
+      for (let row = col + 1; row < n; row++) {
+        const v = Math.abs(M[row][col]);
+        if (v > maxVal) {
+          maxVal = v;
+          pivot = row;
+        }
+      }
+      if (maxVal < 1e-12) continue;
+      if (pivot !== col) {
+        const tmp = M[col];
+        M[col] = M[pivot];
+        M[pivot] = tmp;
+      }
+      const diag = M[col][col];
+      for (let row = col + 1; row < n; row++) {
+        const factor = M[row][col] / diag;
+        if (Math.abs(factor) < 1e-15) continue;
+        for (let k = col; k <= n; k++) {
+          M[row][k] -= factor * M[col][k];
+        }
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let i = n - 1; i >= 0; i--) {
+      let sum = M[i][n];
+      for (let j = i + 1; j < n; j++) {
+        sum -= M[i][j] * x[j];
+      }
+      x[i] = Math.abs(M[i][i]) > 1e-12 ? sum / M[i][i] : 0;
+    }
+    return x;
+  }
+
+  /**
+   * Evaluates a grid of tiles (Map or 2D array via helper) using:
+   * 1) Zero-resistance BFS for exact Short Circuit detection & short-path highlighting
+   * 2) Exact Nodal Analysis (KCL) for bulb voltages, brightness, and directional wire currents
+   */
+  function evaluateCircuit(grid) {
+    const key = (c, r) => `${c},${r}`;
+    const getTile = (c, r) => (c >= 0 && c < COLS && r >= 0 && r < ROWS) ? grid[r][c] : null;
+
+    let battery = null;
+    const bulbs = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = grid[r][c];
+        if (!t) continue;
+        if (t.type === 'battery') battery = t;
+        if (t.type === 'bulb') bulbs.push(t);
+      }
+    }
+
+    const result = {
+      status: 'open', // 'open' | 'closed' | 'short'
+      shortCircuit: false,
+      shortSegments: [], // { c1, r1, c2, r2 }
+      shortTiles: new Set(),
+      bulbs: {}, // id -> { powered, brightness, voltage }
+      activeSegments: [], // { c1, r1, c2, r2, dir, current }
+      activeTiles: new Set(),
+      totalCurrent: 0,
+      batteryVoltage: 3.0
+    };
+
+    for (const b of bulbs) {
+      result.bulbs[b.id] = { powered: false, brightness: 0, voltage: 0 };
+    }
+    if (!battery) return result;
+
+    // Helper: check if two adjacent tiles share a physically mated port pair
+    const arePortsMated = (t1, d1, t2) => {
+      if (!t1 || !t2) return false;
+      const p1 = getTilePorts(t1);
+      const p2 = getTilePorts(t2);
+      return p1.includes(d1) && p2.includes(OPP[d1]);
+    };
+
+    // ---- STEP 1: Short-Circuit Check (Zero-resistance path from + to - bypassing ALL bulbs) ----
+    const posC = battery.c + DX[battery.posDir];
+    const posR = battery.r + DY[battery.posDir];
+    const negC = battery.c + DX[battery.negDir];
+    const negR = battery.r + DY[battery.negDir];
+
+    const posStart = getTile(posC, posR);
+    const negEnd = getTile(negC, negR);
+
+    const posConnected = posStart && getTilePorts(posStart).includes(OPP[battery.posDir]);
+    const negConnected = negEnd && getTilePorts(negEnd).includes(OPP[battery.negDir]);
+
+    if (posConnected && negConnected && isTileConductingZeroR(posStart) && isTileConductingZeroR(negEnd)) {
+      // BFS over zero-R tiles only
+      const visited = new Map(); // key -> parentKey
+      const startK = key(posC, posR);
+      const targetK = key(negC, negR);
+      visited.set(startK, null);
+      const queue = [{ c: posC, r: posR }];
+      let foundShort = false;
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        const curK = key(cur.c, cur.r);
+        if (curK === targetK) {
+          foundShort = true;
+          break;
+        }
+        const curTile = getTile(cur.c, cur.r);
+        const ports = getTilePorts(curTile);
+        for (const d of ports) {
+          const nc = cur.c + DX[d];
+          const nr = cur.r + DY[d];
+          const nt = getTile(nc, nr);
+          if (!nt || !isTileConductingZeroR(nt)) continue;
+          if (!arePortsMated(curTile, d, nt)) continue;
+          const nk = key(nc, nr);
+          if (!visited.has(nk)) {
+            visited.set(nk, curK);
+            queue.push({ c: nc, r: nr });
+          }
+        }
+      }
+
+      if (foundShort) {
+        result.shortCircuit = true;
+        result.status = 'short';
+        result.totalCurrent = 9.99; // Overload indicator!
+        // Reconstruct short path segments for red spark animation
+        const path = [];
+        let ck = targetK;
+        while (ck) {
+          const [cc, rr] = ck.split(',').map(Number);
+          path.push({ c: cc, r: rr });
+          result.shortTiles.add(ck);
+          ck = visited.get(ck);
+        }
+        path.reverse();
+        // Add battery + -> start, path steps, end -> battery -
+        result.shortSegments.push({ c1: battery.c, r1: battery.r, c2: path[0].c, r2: path[0].r });
+        for (let i = 0; i < path.length - 1; i++) {
+          result.shortSegments.push({ c1: path[i].c, r1: path[i].r, c2: path[i + 1].c, r2: path[i + 1].r });
+        }
+        const last = path[path.length - 1];
+        result.shortSegments.push({ c1: last.c, r1: last.r, c2: battery.c, r2: battery.r });
+        return result;
+      }
+    }
+
+    // ---- STEP 2: Exact Nodal Analysis (KCL) ----
+    // Nodes:
+    // - 'POS' (fixed 3.0V), 'NEG' (fixed 0.0V)
+    // - Each conducting zero-R tile has center node `C:c,r`
+    // - Each bulb has two terminal nodes `B:c,r:0` and `B:c,r:1` connected by R_BULB = 10.0 ohm
+    const R_WIRE = 0.01;
+    const R_BULB = 10.0;
+    const edges = []; // { u, v, r, meta }
+
+    const getPortNode = (tile, dir) => {
+      if (!tile) return null;
+      if (tile.type === 'battery') {
+        if (dir === tile.posDir) return 'POS';
+        if (dir === tile.negDir) return 'NEG';
+        return null;
+      }
+      if (isTileConductingZeroR(tile)) {
+        if (getTilePorts(tile).includes(dir)) return `C:${tile.c},${tile.r}`;
+        return null;
+      }
+      if (tile.type === 'bulb') {
+        const ports = getTilePorts(tile);
+        const idx = ports.indexOf(dir);
+        if (idx !== -1) return `B:${tile.c},${tile.r}:${idx}`;
+        return null;
+      }
+      return null;
+    };
+
+    // Add internal bulb resistors
+    for (const b of bulbs) {
+      edges.push({
+        u: `B:${b.c},${b.r}:0`,
+        v: `B:${b.c},${b.r}:1`,
+        r: R_BULB,
+        meta: { type: 'bulb', tile: b }
+      });
+    }
+
+    // Add tile-to-tile mated port connections (check E and S neighbors to avoid duplicates)
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t1 = getTile(c, r);
+        if (!t1) continue;
+        for (const d of [1, 2]) {
+          const nc = c + DX[d];
+          const nr = r + DY[d];
+          const t2 = getTile(nc, nr);
+          if (!t2) continue;
+          const n1 = getPortNode(t1, d);
+          const n2 = getPortNode(t2, OPP[d]);
+          if (n1 && n2) {
+            edges.push({
+              u: n1,
+              v: n2,
+              r: R_WIRE,
+              meta: { type: 'link', c1: c, r1: r, c2: nc, r2: nr }
+            });
+          }
+        }
+      }
+    }
+
+    // Build adjacency list to find connected component containing BOTH POS and NEG
+    const adj = new Map();
+    const addAdj = (a, b) => {
+      if (!adj.has(a)) adj.set(a, []);
+      adj.get(a).push(b);
+    };
+    for (const e of edges) {
+      addAdj(e.u, e.v);
+      addAdj(e.v, e.u);
+    }
+
+    if (!adj.has('POS') || !adj.has('NEG')) {
+      return result;
+    }
+
+    const reachableFromPos = new Set(['POS']);
+    const q = ['POS'];
+    while (q.length > 0) {
+      const cur = q.shift();
+      for (const nxt of (adj.get(cur) || [])) {
+        if (!reachableFromPos.has(nxt)) {
+          reachableFromPos.add(nxt);
+          q.push(nxt);
+        }
+      }
+    }
+
+    if (!reachableFromPos.has('NEG')) {
+      return result; // Open circuit
+    }
+
+    // Assign matrix indices to all free nodes in reachableFromPos (excluding POS & NEG)
+    const freeNodes = [];
+    const nodeIdx = new Map();
+    for (const node of reachableFromPos) {
+      if (node === 'POS' || node === 'NEG') continue;
+      nodeIdx.set(node, freeNodes.length);
+      freeNodes.push(node);
+    }
+
+    const n = freeNodes.length;
+    const G = Array.from({ length: n }, () => new Array(n).fill(0));
+    const Ivec = new Array(n).fill(0);
+
+    for (const e of edges) {
+      if (!reachableFromPos.has(e.u) || !reachableFromPos.has(e.v)) continue;
+      const g = 1.0 / e.r;
+      const iu = nodeIdx.has(e.u) ? nodeIdx.get(e.u) : -1;
+      const iv = nodeIdx.has(e.v) ? nodeIdx.get(e.v) : -1;
+
+      if (iu >= 0) G[iu][iu] += g;
+      if (iv >= 0) G[iv][iv] += g;
+      if (iu >= 0 && iv >= 0) {
+        G[iu][iv] -= g;
+        G[iv][iu] -= g;
+      } else if (iu >= 0 && e.v === 'POS') {
+        Ivec[iu] += g * 3.0;
+      } else if (iv >= 0 && e.u === 'POS') {
+        Ivec[iv] += g * 3.0;
+      }
+    }
+
+    const solved = solveLinearSystem(G, Ivec);
+    const V = new Map();
+    V.set('POS', 3.0);
+    V.set('NEG', 0.0);
+    for (let i = 0; i < n; i++) {
+      V.set(freeNodes[i], solved[i]);
+    }
+
+    // Compute bulb brightness & active current segments
+    let anyBulbLit = false;
+    let totalPosCurrent = 0;
+
+    for (const e of edges) {
+      if (!V.has(e.u) || !V.has(e.v)) continue;
+      const vu = V.get(e.u);
+      const vv = V.get(e.v);
+      const current = (vu - vv) / e.r; // positive = conventional current u -> v
+
+      if (e.u === 'POS') totalPosCurrent += current;
+      if (e.v === 'POS') totalPosCurrent -= current;
+
+      if (e.meta.type === 'bulb') {
+        const dv = Math.abs(vu - vv);
+        const bId = e.meta.tile.id;
+        let brightness = 0;
+        let powered = false;
+        if (dv >= 2.2) {
+          powered = true;
+          brightness = 1.0;
+        } else if (dv >= 1.0) {
+          powered = true;
+          brightness = 0.65;
+        } else if (dv >= 0.35) {
+          powered = true;
+          brightness = 0.4;
+        }
+        result.bulbs[bId] = { powered, brightness, voltage: dv };
+        if (powered) {
+          anyBulbLit = true;
+          result.activeTiles.add(key(e.meta.tile.c, e.meta.tile.r));
+        }
+      } else if (e.meta.type === 'link') {
+        if (Math.abs(current) > 0.015) {
+          // Electrons flow opposite to conventional current: from lower V to higher V (- -> +)
+          const electronFromUtoV = current < 0;
+          result.activeSegments.push({
+            c1: electronFromUtoV ? e.meta.c1 : e.meta.c2,
+            r1: electronFromUtoV ? e.meta.r1 : e.meta.r2,
+            c2: electronFromUtoV ? e.meta.c2 : e.meta.c1,
+            r2: electronFromUtoV ? e.meta.r2 : e.meta.r1,
+            current: Math.abs(current)
+          });
+          result.activeTiles.add(key(e.meta.c1, e.meta.r1));
+          result.activeTiles.add(key(e.meta.c2, e.meta.r2));
+        }
+      }
+    }
+
+    result.totalCurrent = Math.max(0, totalPosCurrent);
+    result.status = anyBulbLit ? 'closed' : 'open';
+    return result;
+  }
+
+  function checkLevelGoals(level, evalRes) {
+    const details = level.goals.map(g => {
+      let met = false;
+      let failed = false;
+      if (g.type === 'noShort') {
+        met = !evalRes.shortCircuit;
+        failed = evalRes.shortCircuit;
+      } else if (g.type === 'bulbOn') {
+        const b = evalRes.bulbs[g.id];
+        met = !!(b && b.powered && b.brightness >= (g.minBrightness || 0.4) && !evalRes.shortCircuit);
+      } else if (g.type === 'bulbOff') {
+        const b = evalRes.bulbs[g.id];
+        met = !!(b && !b.powered && !evalRes.shortCircuit);
+      }
+      return { ...g, met, failed };
+    });
+    const allMet = details.every(d => d.met);
+    return { allMet, details };
+  }
+
+  // ==================== WEB AUDIO SFX ====================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.lastAlarmAt = 0;
+    }
+
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    wireRotate() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(190, now + 0.055);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    }
+
+    switchToggle(closed) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(closed ? 320 : 460, now);
+      osc.frequency.exponentialRampToValueAtTime(closed ? 680 : 210, now + 0.07);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.085);
+    }
+
+    materialPlace(conductive) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = conductive ? 'sine' : 'triangle';
+      osc.frequency.setValueAtTime(conductive ? 640 : 180, now);
+      osc.frequency.exponentialRampToValueAtTime(conductive ? 880 : 120, now + 0.11);
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.13);
+    }
+
+    lightUp() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = [523.25, 659.25, 783.99];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.045);
+        gain.gain.setValueAtTime(0.001, now + idx * 0.045);
+        gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.045 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.32);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.045);
+        osc.stop(now + idx * 0.045 + 0.34);
+      });
+    }
+
+    shortAlarm() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t = performance.now();
+      if (t - this.lastAlarmAt < 500) return;
+      this.lastAlarmAt = t;
+      const now = ctx.currentTime;
+      for (let i = 0; i < 2; i++) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now + i * 0.14);
+        osc.frequency.linearRampToValueAtTime(92, now + i * 0.14 + 0.11);
+        gain.gain.setValueAtTime(0.14, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.12);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.13);
+      }
+    }
+
+    hintPing() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(740, now);
+      osc.frequency.exponentialRampToValueAtTime(1046, now + 0.15);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    levelWin() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.085);
+        gain.gain.setValueAtTime(0.14, now + idx * 0.085);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.085 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.085);
+        osc.stop(now + idx * 0.085 + 0.38);
+      });
+    }
+  }
+
+  // ==================== GAME STATE ====================
+  const sfx = new SoundEngine();
+
+  const state = {
+    started: false,
+    levelIdx: 0,
+    grid: [],
+    evalRes: null,
+    goalRes: null,
+    moves: 0,
+    hintsLeft: 3,
+    hintsUsedThisLevel: 0,
+    hintTarget: null, // { c, r, until }
+    selectedSlotKey: null,
+    discoveredMaterials: new Set(),
+    clearedLevels: new Map(), // levelIdx -> { stars, score }
+    winPendingTimer: null,
+    levelSolved: false,
+    hoverCell: null,
+    rotAnims: new Map(), // "c,r" -> { fromDeg, toDeg, startTime, duration }
+    toastTimer: null
+  };
+
+  // ==================== DOM ELEMENTS ====================
+  const canvas = document.getElementById('circuitCanvas');
+  const ctx = canvas.getContext('2d');
+  const boardFrame = document.getElementById('boardFrame');
+  const alarmBanner = document.getElementById('alarmBanner');
+  const boardToast = document.getElementById('boardToast');
+
+  const hudLevel = document.getElementById('hudLevel');
+  const hudChapter = document.getElementById('hudChapter');
+  const hudScore = document.getElementById('hudScore');
+  const levelTitle = document.getElementById('levelTitle');
+  const levelDesc = document.getElementById('levelDesc');
+  const levelDots = document.getElementById('levelDots');
+  const movesCount = document.getElementById('movesCount');
+  const circuitStateText = document.getElementById('circuitStateText');
+  const metricVolt = document.getElementById('metricVolt');
+  const metricAmp = document.getElementById('metricAmp');
+  const bulbList = document.getElementById('bulbList');
+  const goalList = document.getElementById('goalList');
+  const materialCard = document.getElementById('materialCard');
+  const materialTray = document.getElementById('materialTray');
+  const legendCard = document.getElementById('legendCard');
+  const btnHint = document.getElementById('btnHint');
+  const btnReset = document.getElementById('btnReset');
+  const btnSound = document.getElementById('btnSound');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const clearOverlay = document.getElementById('clearOverlay');
+  const endOverlay = document.getElementById('endOverlay');
+
+  // ==================== BOARD LAYOUT METRICS ====================
+  let layout = { cellSize: 80, offsetX: 20, offsetY: 20, width: 640, height: 460 };
+
+  function resizeCanvas() {
+    const rect = boardFrame.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(300, Math.floor(rect.width));
+    const h = Math.max(260, Math.floor(rect.height));
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const padX = 34;
+    const padY = 34;
+    const cellSize = Math.floor(Math.min((w - padX * 2) / COLS, (h - padY * 2) / ROWS));
+    const boardW = cellSize * COLS;
+    const boardH = cellSize * ROWS;
+    layout = {
+      cellSize,
+      offsetX: Math.floor((w - boardW) / 2),
+      offsetY: Math.floor((h - boardH) / 2),
+      width: w,
+      height: h
+    };
+  }
+
+  // ==================== LEVEL LOADING ====================
+  function showToast(msg, isWarn = false) {
+    boardToast.textContent = msg;
+    boardToast.className = 'board-toast show' + (isWarn ? ' warn' : '');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(() => {
+      boardToast.classList.remove('show');
+    }, 2800);
+  }
+
+  function loadLevel(idx) {
+    clearTimeout(state.winPendingTimer);
+    state.winPendingTimer = null;
+    state.levelIdx = idx;
+    state.moves = 0;
+    state.hintsUsedThisLevel = 0;
+    state.hintTarget = null;
+    state.levelSolved = false;
+    state.rotAnims.clear();
+
+    const lvl = LEVELS[idx];
+    const grid = Array.from({ length: ROWS }, () => new Array(COLS).fill(null));
+    let firstSlotKey = null;
+
+    for (const raw of lvl.tiles) {
+      const tile = { ...raw };
+      grid[tile.r][tile.c] = tile;
+      if (tile.type === 'slot' && !firstSlotKey) {
+        firstSlotKey = `${tile.c},${tile.r}`;
+      }
+    }
+    state.grid = grid;
+    state.selectedSlotKey = firstSlotKey;
+
+    clearOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+
+    recomputeCircuit(false);
+    renderUI();
+
+    if (state.evalRes.shortCircuit && state.started) {
+      sfx.shortAlarm();
+    }
+  }
+
+  function getTotalStats() {
+    let stars = 0;
+    let score = 0;
+    for (const v of state.clearedLevels.values()) {
+      stars += v.stars;
+      score += v.score;
+    }
+    return { stars, score };
+  }
+
+  function recomputeCircuit(playAudio = true) {
+    const prevEval = state.evalRes;
+    const evalRes = evaluateCircuit(state.grid);
+    const lvl = LEVELS[state.levelIdx];
+    const goalRes = checkLevelGoals(lvl, evalRes);
+
+    state.evalRes = evalRes;
+    state.goalRes = goalRes;
+
+    // Audio reactions
+    if (playAudio) {
+      if (evalRes.shortCircuit) {
+        sfx.shortAlarm();
+      } else {
+        // Check if any bulb newly turned on
+        let newlyLit = false;
+        for (const id of Object.keys(evalRes.bulbs)) {
+          const nowOn = evalRes.bulbs[id].powered;
+          const prevOn = prevEval && prevEval.bulbs && prevEval.bulbs[id] && prevEval.bulbs[id].powered;
+          if (nowOn && !prevOn) newlyLit = true;
+        }
+        if (newlyLit) sfx.lightUp();
+      }
+    }
+
+    // Check victory
+    if (goalRes.allMet && !state.levelSolved) {
+      state.levelSolved = true;
+      clearTimeout(state.winPendingTimer);
+      state.winPendingTimer = setTimeout(() => {
+        onLevelCleared();
+      }, 680);
+    }
+  }
+
+  function onLevelCleared() {
+    const lvl = LEVELS[state.levelIdx];
+    let stars = 3;
+    if (state.hintsUsedThisLevel > 0 || state.moves > lvl.parMoves + 4) stars = 2;
+    if (state.hintsUsedThisLevel >= 2 || state.moves > lvl.parMoves + 9) stars = 1;
+    const levelScore = stars * 100 + Math.max(0, 50 - Math.max(0, state.moves - lvl.parMoves) * 10);
+
+    const prev = state.clearedLevels.get(state.levelIdx);
+    if (!prev || stars > prev.stars || levelScore > prev.score) {
+      state.clearedLevels.set(state.levelIdx, {
+        stars: prev ? Math.max(prev.stars, stars) : stars,
+        score: prev ? Math.max(prev.score, levelScore) : levelScore
+      });
+    }
+
+    sfx.levelWin();
+    renderHUD();
+    renderLevelDots();
+
+    document.getElementById('clearBadge').textContent = `实验 ${lvl.id} / ${LEVELS.length} 通关成功`;
+    document.getElementById('clearTitle').textContent = lvl.title;
+    document.getElementById('clearStars').textContent = '★'.repeat(stars) + '☆'.repeat(3 - stars);
+    document.getElementById('clearStats').textContent = `操作 ${state.moves} 次 · 本关得分 +${levelScore}`;
+    document.getElementById('clearPrinciple').textContent = lvl.principle;
+
+    const btnNext = document.getElementById('btnNextLevel');
+    btnNext.textContent = state.levelIdx < LEVELS.length - 1 ? '下一实验 ▶' : '领取工程师证书 🏆';
+    clearOverlay.classList.remove('hidden');
+  }
+
+  function showEndCertificate() {
+    clearOverlay.classList.add('hidden');
+    const { stars, score } = getTotalStats();
+    document.getElementById('finalStats').textContent = `总星数：${stars} / ${LEVELS.length * 3} ★ · 总得分：${score}`;
+    endOverlay.classList.remove('hidden');
+  }
+
+  // ==================== UI RENDERING ====================
+  function renderHUD() {
+    const lvl = LEVELS[state.levelIdx];
+    const chap = CHAPTER_META[lvl.chapter];
+    const { stars, score } = getTotalStats();
+    hudLevel.textContent = `实验 ${lvl.id}/${LEVELS.length}`;
+    hudChapter.textContent = chap.label;
+    hudChapter.className = `chapter-badge ${chap.cls}`;
+    hudScore.textContent = `★ ${stars} · ${score} 分`;
+  }
+
+  function renderLevelDots() {
+    levelDots.innerHTML = '';
+    LEVELS.forEach((l, i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lvl-dot';
+      if (i === state.levelIdx) btn.classList.add('active');
+      else if (state.clearedLevels.has(i)) btn.classList.add('cleared');
+      btn.textContent = String(l.id);
+      btn.title = `实验 ${l.id}：${l.title}`;
+      btn.addEventListener('click', () => loadLevel(i));
+      levelDots.appendChild(btn);
+    });
+  }
+
+  function renderMaterialTray() {
+    const lvl = LEVELS[state.levelIdx];
+    if (!lvl.materials || lvl.materials.length === 0) {
+      materialCard.style.display = 'none';
+      legendCard.style.display = 'block';
+      return;
+    }
+    materialCard.style.display = 'block';
+    legendCard.style.display = 'none';
+
+    // Find materials currently placed in slots
+    const usedIds = new Set();
+    const slots = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = state.grid[r][c];
+        if (t && t.type === 'slot') {
+          slots.push(t);
+          if (t.materialId) usedIds.add(t.materialId);
+        }
+      }
+    }
+
+    const focusBadge = document.getElementById('slotFocusBadge');
+    if (slots.length > 1) {
+      const activeSlot = slots.find(s => `${s.c},${s.r}` === state.selectedSlotKey) || slots[0];
+      const idxLabel = activeSlot === slots[0] ? '槽 A' : '槽 B';
+      focusBadge.textContent = `当前选中：${idxLabel}`;
+    } else {
+      focusBadge.textContent = '点击材料装入测试槽';
+    }
+
+    materialTray.innerHTML = '';
+    lvl.materials.forEach(matId => {
+      const m = MATERIALS[matId];
+      const inUse = usedIds.has(matId);
+      const discovered = state.discoveredMaterials.has(matId);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mat-btn' + (inUse ? ' in-use' : '');
+      const tagHtml = discovered
+        ? `<span class="mat-tag ${m.conductive ? 'cond' : 'insu'}">${m.conductive ? '导体 ✓' : '绝缘体 ✕'}</span>`
+        : `<span class="mat-tag unk">待测试</span>`;
+
+      btn.innerHTML = `
+        <div class="mat-top"><span>${m.icon}</span><span>${m.name}</span></div>
+        ${tagHtml}
+      `;
+      btn.addEventListener('click', () => handleMaterialPick(matId));
+      materialTray.appendChild(btn);
+    });
+  }
+
+  function renderUI() {
+    const lvl = LEVELS[state.levelIdx];
+    renderHUD();
+    renderLevelDots();
+
+    levelTitle.textContent = `实验 ${lvl.id}：${lvl.title}`;
+    levelDesc.textContent = lvl.desc;
+    movesCount.textContent = `操作: ${state.moves} 次`;
+
+    // Circuit status & alarm
+    const ev = state.evalRes;
+    if (ev.shortCircuit) {
+      circuitStateText.className = 'status-value short';
+      circuitStateText.innerHTML = '<span class="status-dot"></span> 短路！';
+      alarmBanner.classList.add('visible');
+      boardFrame.classList.add('short-alarm');
+      metricVolt.textContent = '3.0 V';
+      metricAmp.textContent = '过载 !!';
+      metricAmp.style.color = '#f87171';
+    } else if (ev.status === 'closed') {
+      circuitStateText.className = 'status-value closed';
+      circuitStateText.innerHTML = '<span class="status-dot"></span> 通路';
+      alarmBanner.classList.remove('visible');
+      boardFrame.classList.remove('short-alarm');
+      metricVolt.textContent = '3.0 V';
+      metricAmp.textContent = `${ev.totalCurrent.toFixed(2)} A`;
+      metricAmp.style.color = '#34d399';
+    } else {
+      circuitStateText.className = 'status-value open';
+      circuitStateText.innerHTML = '<span class="status-dot"></span> 断路';
+      alarmBanner.classList.remove('visible');
+      boardFrame.classList.remove('short-alarm');
+      metricVolt.textContent = '3.0 V';
+      metricAmp.textContent = '0.00 A';
+      metricAmp.style.color = '#94a3b8';
+    }
+
+    // Bulb meters
+    bulbList.innerHTML = '';
+    const bulbIds = Object.keys(ev.bulbs).sort();
+    for (const id of bulbIds) {
+      const b = ev.bulbs[id];
+      const pct = Math.round(b.brightness * 100);
+      const row = document.createElement('div');
+      row.className = 'bulb-row';
+      row.innerHTML = `
+        <span class="bulb-tag">💡 ${id}</span>
+        <div class="bulb-bar-bg"><div class="bulb-bar-fill" style="width:${pct}%"></div></div>
+        <span class="bulb-pct" style="color:${pct >= 90 ? '#fde047' : pct > 0 ? '#fbbf24' : '#64748b'}">${pct}%</span>
+      `;
+      bulbList.appendChild(row);
+    }
+
+    // Goal checklist
+    goalList.innerHTML = '';
+    for (const g of state.goalRes.details) {
+      const div = document.createElement('div');
+      div.className = 'goal-item' + (g.failed ? ' fail' : g.met ? ' done' : '');
+      const icon = g.failed ? '⚠️' : g.met ? '✓' : '○';
+      div.innerHTML = `<span style="font-weight:800;">${icon}</span><span>${g.label}</span>`;
+      goalList.appendChild(div);
+    }
+
+    // Hint button
+    btnHint.textContent = `💡 工程提示 (${state.hintsLeft})`;
+    btnHint.disabled = state.hintsLeft <= 0 || state.levelSolved;
+
+    renderMaterialTray();
+  }
+
+  // ==================== INTERACTIONS ====================
+  function getSlots() {
+    const slots = [];
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const t = state.grid[r][c];
+        if (t && t.type === 'slot') slots.push(t);
+      }
+    }
+    return slots;
+  }
+
+  function handleMaterialPick(matId) {
+    if (state.levelSolved) return;
+    const slots = getSlots();
+    if (slots.length === 0) return;
+
+    // If this material is already placed in a slot, remove it from that slot
+    const existing = slots.find(s => s.materialId === matId);
+    if (existing) {
+      existing.materialId = null;
+      state.selectedSlotKey = `${existing.c},${existing.r}`;
+      state.moves++;
+      sfx.wireRotate();
+      recomputeCircuit(true);
+      renderUI();
+      return;
+    }
+
+    // Pick target slot: currently selected empty slot, else any empty slot, else selected slot
+    let target = slots.find(s => `${s.c},${s.r}` === state.selectedSlotKey && !s.materialId);
+    if (!target) target = slots.find(s => !s.materialId);
+    if (!target) target = slots.find(s => `${s.c},${s.r}` === state.selectedSlotKey) || slots[0];
+
+    target.materialId = matId;
+    state.discoveredMaterials.add(matId);
+    state.moves++;
+
+    // Advance selectedSlotKey to next empty slot if any
+    const nextEmpty = slots.find(s => !s.materialId);
+    state.selectedSlotKey = nextEmpty ? `${nextEmpty.c},${nextEmpty.r}` : `${target.c},${target.r}`;
+
+    const mat = MATERIALS[matId];
+    sfx.materialPlace(mat.conductive);
+    recomputeCircuit(true);
+    renderUI();
+
+    if (!mat.conductive) {
+      showToast(`${mat.icon} ${mat.name}是绝缘体，电流无法通过！换一种导体材料试试。`, true);
+    } else if (!state.levelSolved) {
+      showToast(`${mat.icon} ${mat.name}是导体，已接通该段电路！`, false);
+    }
+  }
+
+  function handleBoardClick(clientX, clientY) {
+    if (!state.started || state.levelSolved) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const c = Math.floor((x - layout.offsetX) / layout.cellSize);
+    const r = Math.floor((y - layout.offsetY) / layout.cellSize);
+    if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return;
+
+    const tile = state.grid[r][c];
+    if (!tile) return;
+
+    if (tile.type === 'wire') {
+      if (tile.locked) {
+        showToast('这是带铆钉的固定骨架导线，请点击亮青边框的可调导线！', false);
+        return;
+      }
+      const prevRot = tile.rot;
+      tile.rot = (tile.rot + 1) % 4;
+      state.moves++;
+      state.hintTarget = null;
+      state.rotAnims.set(`${c},${r}`, {
+        fromDeg: prevRot * 90,
+        toDeg: (prevRot + 1) * 90,
+        startTime: performance.now(),
+        duration: 135
+      });
+      sfx.wireRotate();
+      recomputeCircuit(true);
+      renderUI();
+    } else if (tile.type === 'switch') {
+      tile.closed = !tile.closed;
+      state.moves++;
+      state.hintTarget = null;
+      sfx.switchToggle(tile.closed);
+      recomputeCircuit(true);
+      renderUI();
+    } else if (tile.type === 'slot') {
+      state.selectedSlotKey = `${c},${r}`;
+      if (tile.materialId) {
+        const oldMat = MATERIALS[tile.materialId];
+        tile.materialId = null;
+        state.moves++;
+        sfx.wireRotate();
+        recomputeCircuit(true);
+        showToast(`已取出 ${oldMat.icon} ${oldMat.name}，请从右侧托盘选择新材料。`, false);
+      } else {
+        showToast('已选中该测试槽，请点击右侧托盘中的材料放入！', false);
+      }
+      renderUI();
+    }
+  }
+
+  function useHint() {
+    if (state.hintsLeft <= 0 || state.levelSolved) return;
+    const lvl = LEVELS[state.levelIdx];
+    let targetStep = null;
+
+    for (const step of lvl.solution) {
+      const tile = state.grid[step.r][step.c];
+      if (!tile) continue;
+      if (step.rot !== undefined) {
+        // Straight wires are symmetric mod 2
+        const match = tile.shape === 'straight'
+          ? (tile.rot % 2 === step.rot % 2)
+          : (tile.rot === step.rot);
+        if (!match) { targetStep = step; break; }
+      } else if (step.closed !== undefined) {
+        if (tile.closed !== step.closed) { targetStep = step; break; }
+      } else if (step.materialId !== undefined) {
+        const curMat = tile.materialId ? MATERIALS[tile.materialId] : null;
+        if (!curMat || !curMat.conductive) { targetStep = step; break; }
+      }
+    }
+
+    if (!targetStep) return;
+
+    state.hintsLeft--;
+    state.hintsUsedThisLevel++;
+    state.hintTarget = { c: targetStep.c, r: targetStep.r, until: performance.now() + 5500 };
+    sfx.hintPing();
+
+    const tile = state.grid[targetStep.r][targetStep.c];
+    let msg = '💡 请观察板上闪烁高亮的元件！';
+    if (tile.type === 'wire') {
+      msg = state.evalRes.shortCircuit
+        ? '💡 提示：点击闪烁的捷径导线旋转断开，即可消除短路！'
+        : '💡 提示：点击闪烁高亮的导线旋转对齐接口！';
+    } else if (tile.type === 'switch') {
+      msg = targetStep.closed
+        ? '💡 提示：点击闪烁的开关将其「闭合」通电！'
+        : '💡 提示：点击闪烁的开关将其「断开」熄灭该支路！';
+    } else if (tile.type === 'slot') {
+      state.selectedSlotKey = `${tile.c},${tile.r}`;
+      const sug = MATERIALS[targetStep.materialId];
+      msg = `💡 提示：试试把右侧托盘里的「${sug.icon} ${sug.name}」放入闪烁测试槽！`;
+    }
+    showToast(msg, false);
+    renderUI();
+  }
+
+  // ==================== CANVAS RENDERER ====================
+  function getVisualAngleRad(tile, now) {
+    const k = `${tile.c},${tile.r}`;
+    const anim = state.rotAnims.get(k);
+    if (!anim) return tile.rot * (Math.PI / 2);
+    const t = Math.min(1, (now - anim.startTime) / anim.duration);
+    // Ease out cubic
+    const ease = 1 - Math.pow(1 - t, 3);
+    const deg = anim.fromDeg + (anim.toDeg - anim.fromDeg) * ease;
+    if (t >= 1) state.rotAnims.delete(k);
+    return deg * (Math.PI / 180);
+  }
+
+  function drawRoundedRect(c2d, x, y, w, h, r) {
+    c2d.beginPath();
+    c2d.moveTo(x + r, y);
+    c2d.lineTo(x + w - r, y);
+    c2d.quadraticCurveTo(x + w, y, x + w, y + r);
+    c2d.lineTo(x + w, y + h - r);
+    c2d.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c2d.lineTo(x + r, y + h);
+    c2d.quadraticCurveTo(x, y + h, x, y + h - r);
+    c2d.lineTo(x, y + r);
+    c2d.quadraticCurveTo(x, y, x + r, y);
+    c2d.closePath();
+  }
+
+  function renderFrame(now) {
+    const { cellSize: cs, offsetX: ox, offsetY: oy, width, height } = layout;
+    const ev = state.evalRes;
+
+    // 1. Background PCB substrate
+    ctx.clearRect(0, 0, width, height);
+    const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.45, 40, width * 0.5, height * 0.5, Math.max(width, height) * 0.72);
+    bgGrad.addColorStop(0, '#0f2342');
+    bgGrad.addColorStop(1, '#071324');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Fine blueprint grid
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.065)';
+    ctx.lineWidth = 1;
+    const subStep = Math.max(12, cs / 4);
+    ctx.beginPath();
+    for (let x = ox % subStep; x < width; x += subStep) {
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+    }
+    for (let y = oy % subStep; y < height; y += subStep) {
+      ctx.moveTo(0, y);
+      ctx.lineTo(width, y);
+    }
+    ctx.stroke();
+
+    // Board outer silkscreen border
+    const bw = cs * COLS;
+    const bh = cs * ROWS;
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(ctx, ox - 8, oy - 8, bw + 16, bh + 16, 12);
+    ctx.stroke();
+
+    // Coordinate labels
+    ctx.fillStyle = 'rgba(148, 163, 184, 0.42)';
+    ctx.font = '600 10px "SF Mono", Menlo, monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (let c = 0; c < COLS; c++) {
+      ctx.fillText(String.fromCharCode(65 + c), ox + c * cs + cs / 2, oy - 16);
+    }
+    for (let r = 0; r < ROWS; r++) {
+      ctx.fillText(String(r + 1), ox - 16, oy + r * cs + cs / 2);
+    }
+
+    // 2. Empty grid solder pads
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const cx = ox + c * cs + cs / 2;
+        const cy = oy + r * cs + cs / 2;
+        if (!state.grid[r] || !state.grid[r][c]) {
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    // 3. Draw tiles
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const tile = state.grid[r] && state.grid[r][c];
+        if (!tile) continue;
+        drawTile(tile, now);
+      }
+    }
+
+    // 4. Draw animated golden electrons along active wire segments
+    if (ev && !ev.shortCircuit && ev.activeSegments.length > 0) {
+      drawElectrons(ev.activeSegments, now);
+    }
+
+    // 5. Draw red electric overload sparks during Short Circuit
+    if (ev && ev.shortCircuit && ev.shortSegments.length > 0) {
+      drawShortSparks(ev.shortSegments, now);
+    }
+
+    // 6. Hint pulse ring
+    if (state.hintTarget && now < state.hintTarget.until) {
+      const { c, r } = state.hintTarget;
+      const hx = ox + c * cs;
+      const hy = oy + r * cs;
+      const pulse = 0.5 + 0.5 * Math.sin(now * 0.011);
+      ctx.save();
+      ctx.strokeStyle = `rgba(253, 224, 71, ${0.55 + 0.45 * pulse})`;
+      ctx.lineWidth = 3 + pulse * 2;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 16;
+      drawRoundedRect(ctx, hx + 3, hy + 3, cs - 6, cs - 6, 10);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  function drawTile(tile, now) {
+    const { cellSize: cs, offsetX: ox, offsetY: oy } = layout;
+    const x = ox + tile.c * cs;
+    const y = oy + tile.r * cs;
+    const cx = x + cs / 2;
+    const cy = y + cs / 2;
+    const k = `${tile.c},${tile.r}`;
+    const ev = state.evalRes;
+
+    const isActive = ev && ev.activeTiles.has(k);
+    const isShort = ev && ev.shortTiles.has(k);
+    const isHover = state.hoverCell && state.hoverCell.c === tile.c && state.hoverCell.r === tile.r;
+    const isInteractive = !tile.locked || tile.type === 'switch' || tile.type === 'slot';
+    const isSelectedSlot = tile.type === 'slot' && state.selectedSlotKey === k;
+
+    // Tile base card
+    const pad = Math.max(3, Math.floor(cs * 0.055));
+    drawRoundedRect(ctx, x + pad, y + pad, cs - pad * 2, cs - pad * 2, 9);
+
+    if (tile.type === 'battery') {
+      ctx.fillStyle = isShort ? 'rgba(127, 29, 29, 0.55)' : 'rgba(17, 36, 66, 0.92)';
+    } else if (isSelectedSlot) {
+      ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
+    } else if (isInteractive) {
+      ctx.fillStyle = isHover ? 'rgba(30, 64, 114, 0.95)' : 'rgba(20, 44, 80, 0.9)';
+    } else {
+      ctx.fillStyle = 'rgba(12, 27, 50, 0.78)';
+    }
+    ctx.fill();
+
+    // Tile border
+    ctx.lineWidth = isSelectedSlot ? 2 : isInteractive ? 1.5 : 1;
+    if (isShort && tile.type === 'battery') {
+      ctx.strokeStyle = '#ef4444';
+    } else if (isSelectedSlot) {
+      ctx.strokeStyle = '#fbbf24';
+    } else if (isInteractive) {
+      ctx.strokeStyle = isHover ? '#7dd3fc' : 'rgba(56, 189, 248, 0.6)';
+    } else {
+      ctx.strokeStyle = 'rgba(38, 72, 118, 0.75)';
+    }
+    ctx.stroke();
+
+    // Corner indicator: rivets for locked wires, small cyan rotate dot for rotatable wires
+    if (tile.type === 'wire') {
+      if (tile.locked) {
+        ctx.fillStyle = 'rgba(100, 116, 139, 0.55)';
+        const rv = pad + 5;
+        [[x + rv, y + rv], [x + cs - rv, y + rv], [x + rv, y + cs - rv], [x + cs - rv, y + cs - rv]].forEach(([rx, ry]) => {
+          ctx.beginPath();
+          ctx.arc(rx, ry, 1.6, 0, Math.PI * 2);
+          ctx.fill();
+        });
+      } else {
+        // Subtle rotatable badge icon at top-right corner
+        ctx.save();
+        ctx.strokeStyle = isHover ? '#fde047' : 'rgba(56, 189, 248, 0.85)';
+        ctx.lineWidth = 1.4;
+        const rx = x + cs - pad - 8;
+        const ry = y + pad + 8;
+        ctx.beginPath();
+        ctx.arc(rx, ry, 4.2, -Math.PI * 0.75, Math.PI * 0.65);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Component graphics
+    if (tile.type === 'wire') {
+      drawWireGraphic(tile, cx, cy, cs, isActive, isShort, now);
+    } else if (tile.type === 'battery') {
+      drawBatteryGraphic(tile, cx, cy, cs, isShort, now);
+    } else if (tile.type === 'bulb') {
+      const bInfo = (ev && ev.bulbs[tile.id]) || { powered: false, brightness: 0 };
+      drawBulbGraphic(tile, cx, cy, cs, bInfo, now);
+    } else if (tile.type === 'switch') {
+      drawSwitchGraphic(tile, cx, cy, cs, isActive, isShort);
+    } else if (tile.type === 'slot') {
+      drawSlotGraphic(tile, cx, cy, cs, isActive, isShort, isSelectedSlot, now);
+    }
+  }
+
+  function strokeCopperTrace(isActive, isShort, baseWidth) {
+    if (isShort) {
+      ctx.strokeStyle = '#f87171';
+      ctx.shadowColor = '#ef4444';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = baseWidth + 1;
+    } else if (isActive) {
+      ctx.strokeStyle = '#fbbf24';
+      ctx.shadowColor = '#f59e0b';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = baseWidth + 1;
+    } else {
+      ctx.strokeStyle = '#b47449';
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = baseWidth;
+    }
+  }
+
+  function drawWireGraphic(tile, cx, cy, cs, isActive, isShort, now) {
+    const half = cs / 2;
+    const basePorts = WIRE_BASE_PORTS[tile.shape];
+    const angle = getVisualAngleRad(tile, now);
+    const traceW = Math.max(5, cs * 0.11);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle);
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    // Dark casing outline
+    ctx.strokeStyle = '#071120';
+    ctx.lineWidth = traceW + 4;
+    ctx.beginPath();
+    for (const d of basePorts) {
+      ctx.moveTo(0, 0);
+      ctx.lineTo(DX[d] * half, DY[d] * half);
+    }
+    ctx.stroke();
+
+    // Main copper/gold trace
+    strokeCopperTrace(isActive, isShort, traceW);
+    ctx.beginPath();
+    for (const d of basePorts) {
+      ctx.moveTo(0, 0);
+      ctx.lineTo(DX[d] * half, DY[d] * half);
+    }
+    ctx.stroke();
+
+    // Inner bright core
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = isShort ? '#fecaca' : isActive ? '#fef08a' : '#d89b6e';
+    ctx.lineWidth = Math.max(1.8, traceW * 0.3);
+    ctx.beginPath();
+    for (const d of basePorts) {
+      ctx.moveTo(0, 0);
+      ctx.lineTo(DX[d] * half, DY[d] * half);
+    }
+    ctx.stroke();
+
+    // Center solder joint node
+    ctx.fillStyle = isShort ? '#fca5a5' : isActive ? '#fde047' : '#c9885b';
+    ctx.beginPath();
+    ctx.arc(0, 0, traceW * 0.58, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawBatteryGraphic(tile, cx, cy, cs, isShort, now) {
+    const half = cs / 2;
+    const shakeX = isShort ? Math.sin(now * 0.09) * 2.5 : 0;
+    const shakeY = isShort ? Math.cos(now * 0.11) * 1.8 : 0;
+
+    ctx.save();
+    ctx.translate(cx + shakeX, cy + shakeY);
+
+    // Terminal leads to posDir and negDir
+    const traceW = Math.max(5, cs * 0.11);
+    ctx.lineCap = 'round';
+    strokeCopperTrace(!isShort && state.evalRes.status === 'closed', isShort, traceW);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(DX[tile.posDir] * half, DY[tile.posDir] * half);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(DX[tile.negDir] * half, DY[tile.negDir] * half);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Battery body (vertical by default since posDir=0, negDir=2)
+    const bw = cs * 0.56;
+    const bh = cs * 0.62;
+
+    // Positive brass cap
+    ctx.fillStyle = '#fbbf24';
+    drawRoundedRect(ctx, -bw * 0.28, -bh / 2 - 5, bw * 0.56, 7, 2);
+    ctx.fill();
+
+    // Main cylinder body
+    const bodyGrad = ctx.createLinearGradient(-bw / 2, 0, bw / 2, 0);
+    bodyGrad.addColorStop(0, '#1e293b');
+    bodyGrad.addColorStop(0.4, '#334155');
+    bodyGrad.addColorStop(1, '#0f172a');
+    ctx.fillStyle = bodyGrad;
+    drawRoundedRect(ctx, -bw / 2, -bh / 2, bw, bh, 6);
+    ctx.fill();
+
+    // Top red (+) band
+    ctx.fillStyle = isShort ? '#ef4444' : '#dc2626';
+    drawRoundedRect(ctx, -bw / 2, -bh / 2, bw, bh * 0.34, 5);
+    ctx.fill();
+
+    // Outline
+    ctx.strokeStyle = isShort ? '#fca5a5' : '#64748b';
+    ctx.lineWidth = 1.6;
+    drawRoundedRect(ctx, -bw / 2, -bh / 2, bw, bh, 6);
+    ctx.stroke();
+
+    // Labels: + , 3V , -
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 ${Math.max(11, Math.floor(cs * 0.16))}px "SF Mono", Menlo, Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('+', 0, -bh * 0.32);
+
+    ctx.fillStyle = '#fde047';
+    ctx.font = `800 ${Math.max(10, Math.floor(cs * 0.15))}px "SF Mono", Menlo, Consolas, monospace`;
+    ctx.fillText('3V', 0, bh * 0.06);
+
+    ctx.fillStyle = '#93c5fd';
+    ctx.font = `800 ${Math.max(12, Math.floor(cs * 0.18))}px "SF Mono", Menlo, Consolas, monospace`;
+    ctx.fillText('−', 0, bh * 0.34);
+
+    // Sparks around battery if shorted
+    if (isShort) {
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 4; i++) {
+        const ang = (now * 0.008 + i * 1.57) % (Math.PI * 2);
+        const r1 = bw * 0.55;
+        const r2 = bw * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(ang) * r1, Math.sin(ang) * r1);
+        ctx.lineTo(Math.cos(ang + 0.18) * ((r1 + r2) / 2), Math.sin(ang + 0.18) * ((r1 + r2) / 2));
+        ctx.lineTo(Math.cos(ang) * r2, Math.sin(ang) * r2);
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+  }
+
+  function drawBulbGraphic(tile, cx, cy, cs, bInfo, now) {
+    const half = cs / 2;
+    const ports = getTilePorts(tile);
+    const traceW = Math.max(5, cs * 0.11);
+    const lit = bInfo.powered && bInfo.brightness > 0;
+    const br = bInfo.brightness;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Terminal leads
+    ctx.lineCap = 'round';
+    strokeCopperTrace(lit, false, traceW);
+    ctx.beginPath();
+    for (const d of ports) {
+      ctx.moveTo(0, 0);
+      ctx.lineTo(DX[d] * half, DY[d] * half);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Warm golden halo when lit
+    if (lit) {
+      const pulse = 1 + 0.05 * Math.sin(now * 0.006);
+      const haloR = cs * (0.48 + 0.36 * br) * pulse;
+      const glow = ctx.createRadialGradient(0, -cs * 0.04, 4, 0, -cs * 0.04, haloR);
+      glow.addColorStop(0, `rgba(254, 240, 138, ${0.75 * br})`);
+      glow.addColorStop(0.45, `rgba(251, 191, 36, ${0.42 * br})`);
+      glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, -cs * 0.04, haloR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Bulb housing socket
+    const rGlass = cs * 0.24;
+    ctx.fillStyle = '#334155';
+    drawRoundedRect(ctx, -rGlass * 0.56, rGlass * 0.52, rGlass * 1.12, rGlass * 0.56, 3);
+    ctx.fill();
+    ctx.strokeStyle = '#94a3b8';
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+
+    // Glass dome
+    ctx.beginPath();
+    ctx.arc(0, -rGlass * 0.12, rGlass, 0, Math.PI * 2);
+    if (lit) {
+      const glassGrad = ctx.createRadialGradient(-3, -rGlass * 0.3, 2, 0, -rGlass * 0.12, rGlass);
+      glassGrad.addColorStop(0, br >= 0.9 ? '#ffffff' : '#fef3c7');
+      glassGrad.addColorStop(0.6, br >= 0.9 ? '#fde047' : '#f59e0b');
+      glassGrad.addColorStop(1, 'rgba(245, 158, 11, 0.65)');
+      ctx.fillStyle = glassGrad;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 18 * br;
+    } else {
+      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+    }
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = lit ? '#fef08a' : '#64748b';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // Tungsten filament inside
+    ctx.strokeStyle = lit ? '#ffffff' : '#64748b';
+    ctx.lineWidth = lit ? 2.2 : 1.4;
+    ctx.beginPath();
+    ctx.moveTo(-rGlass * 0.32, rGlass * 0.5);
+    ctx.lineTo(-rGlass * 0.25, -rGlass * 0.15);
+    ctx.lineTo(-rGlass * 0.08, -rGlass * 0.32);
+    ctx.lineTo(0, -rGlass * 0.08);
+    ctx.lineTo(rGlass * 0.12, -rGlass * 0.32);
+    ctx.lineTo(rGlass * 0.26, -rGlass * 0.15);
+    ctx.lineTo(rGlass * 0.32, rGlass * 0.5);
+    ctx.stroke();
+
+    // Bulb ID & Brightness pill
+    ctx.fillStyle = lit ? '#fef08a' : '#cbd5e1';
+    ctx.font = `800 ${Math.max(9, Math.floor(cs * 0.13))}px "SF Mono", Menlo, Consolas, monospace`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const tagText = lit ? `${tile.id} ${Math.round(br * 100)}%` : tile.id;
+    ctx.fillText(tagText, 0, cs * 0.37);
+
+    ctx.restore();
+  }
+
+  function drawSwitchGraphic(tile, cx, cy, cs, isActive, isShort) {
+    const half = cs / 2;
+    const isHoriz = tile.rot % 2 === 1;
+    const traceW = Math.max(5, cs * 0.11);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (!isHoriz) ctx.rotate(Math.PI / 2);
+
+    const gap = cs * 0.22;
+
+    // Left and right wire stubs
+    ctx.lineCap = 'round';
+    strokeCopperTrace(tile.closed && isActive, tile.closed && isShort, traceW);
+    ctx.beginPath();
+    ctx.moveTo(-half, 0);
+    ctx.lineTo(-gap, 0);
+    ctx.moveTo(gap, 0);
+    ctx.lineTo(half, 0);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Brass contact terminals
+    ctx.fillStyle = '#fbbf24';
+    ctx.beginPath();
+    ctx.arc(-gap, 0, 4.5, 0, Math.PI * 2);
+    ctx.arc(gap, 0, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Knife switch blade
+    ctx.save();
+    ctx.translate(-gap, 0);
+    ctx.rotate(tile.closed ? 0 : -0.62);
+    ctx.strokeStyle = tile.closed ? (isActive ? '#fde047' : '#34d399') : '#94a3b8';
+    ctx.lineWidth = Math.max(4, cs * 0.075);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(gap * 2, 0);
+    ctx.stroke();
+
+    // Insulated handle knob
+    ctx.fillStyle = tile.closed ? '#10b981' : '#ef4444';
+    ctx.beginPath();
+    ctx.arc(gap * 1.4, -2, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Status label (keep upright)
+    if (!isHoriz) ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = tile.closed ? '#6ee7b7' : '#fca5a5';
+    ctx.font = `700 ${Math.max(9, Math.floor(cs * 0.135))}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const lbl = tile.label ? `${tile.label}:${tile.closed ? '合' : '断'}` : (tile.closed ? '闭合' : '断开');
+    ctx.fillText(lbl, 0, cs * 0.33);
+
+    ctx.restore();
+  }
+
+  function drawSlotGraphic(tile, cx, cy, cs, isActive, isShort, isSelected, now) {
+    const half = cs / 2;
+    const isHoriz = tile.rot % 2 === 1;
+    const traceW = Math.max(5, cs * 0.11);
+    const mat = tile.materialId ? MATERIALS[tile.materialId] : null;
+    const cond = !!(mat && mat.conductive);
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (!isHoriz) ctx.rotate(Math.PI / 2);
+
+    const clampX = cs * 0.30;
+    ctx.lineCap = 'round';
+    strokeCopperTrace(cond && isActive, cond && isShort, traceW);
+    ctx.beginPath();
+    ctx.moveTo(-half, 0);
+    ctx.lineTo(-clampX, 0);
+    ctx.moveTo(clampX, 0);
+    ctx.lineTo(half, 0);
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Clamps
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(-clampX - 2, -6, 6, 12);
+    ctx.fillRect(clampX - 4, -6, 6, 12);
+
+    // Slot chamber box
+    const boxW = cs * 0.56;
+    const boxH = cs * 0.44;
+    ctx.save();
+    if (!isHoriz) ctx.rotate(-Math.PI / 2);
+    drawRoundedRect(ctx, -boxW / 2, -boxH / 2, boxW, boxH, 7);
+    if (mat) {
+      ctx.fillStyle = cond ? 'rgba(16, 185, 129, 0.24)' : 'rgba(100, 116, 139, 0.28)';
+      ctx.strokeStyle = cond ? '#34d399' : '#94a3b8';
+      ctx.lineWidth = 1.6;
+    } else {
+      const p = 0.5 + 0.5 * Math.sin(now * 0.006);
+      ctx.fillStyle = 'rgba(7, 17, 32, 0.72)';
+      ctx.strokeStyle = isSelected ? `rgba(251, 191, 36, ${0.65 + 0.35 * p})` : 'rgba(56, 189, 248, 0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+    }
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    if (mat) {
+      ctx.font = `${Math.max(15, Math.floor(cs * 0.24))}px sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(mat.icon, 0, -2);
+
+      ctx.fillStyle = cond ? '#6ee7b7' : '#cbd5e1';
+      ctx.font = `700 ${Math.max(9, Math.floor(cs * 0.125))}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.fillText(mat.name.slice(0, 4), 0, cs * 0.34);
+    } else {
+      ctx.fillStyle = isSelected ? '#fde047' : '#7dd3fc';
+      ctx.font = `700 ${Math.max(9, Math.floor(cs * 0.13))}px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('放入材料', 0, 0);
+    }
+
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawElectrons(segments, now) {
+    const { cellSize: cs, offsetX: ox, offsetY: oy } = layout;
+    ctx.save();
+    for (const seg of segments) {
+      const x1 = ox + seg.c1 * cs + cs / 2;
+      const y1 = oy + seg.r1 * cs + cs / 2;
+      const x2 = ox + seg.c2 * cs + cs / 2;
+      const y2 = oy + seg.r2 * cs + cs / 2;
+
+      // Speed proportional to current magnitude (faster on full branch, calmer on series)
+      const speed = 0.00095 + Math.min(0.0014, seg.current * 0.0032);
+      const count = 2;
+      for (let i = 0; i < count; i++) {
+        const t = ((now * speed) + i / count) % 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+
+        ctx.fillStyle = '#fffbeb';
+        ctx.shadowColor = '#fde047';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(2.8, cs * 0.044), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawShortSparks(segments, now) {
+    const { cellSize: cs, offsetX: ox, offsetY: oy } = layout;
+    ctx.save();
+    for (const seg of segments) {
+      const x1 = ox + seg.c1 * cs + cs / 2;
+      const y1 = oy + seg.r1 * cs + cs / 2;
+      const x2 = ox + seg.c2 * cs + cs / 2;
+      const y2 = oy + seg.r2 * cs + cs / 2;
+      for (let i = 0; i < 3; i++) {
+        const t = ((now * 0.0034) + i / 3) % 1;
+        const px = x1 + (x2 - x1) * t;
+        const py = y1 + (y2 - y1) * t;
+        ctx.fillStyle = '#fef08a';
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(px, py, Math.max(3.2, cs * 0.05), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  // ==================== EVENT BINDINGS ====================
+  canvas.addEventListener('click', e => {
+    handleBoardClick(e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener('mousemove', e => {
+    const rect = canvas.getBoundingClientRect();
+    const c = Math.floor((e.clientX - rect.left - layout.offsetX) / layout.cellSize);
+    const r = Math.floor((e.clientY - rect.top - layout.offsetY) / layout.cellSize);
+    if (c >= 0 && c < COLS && r >= 0 && r < ROWS && state.grid[r] && state.grid[r][c]) {
+      const tile = state.grid[r][c];
+      state.hoverCell = { c, r };
+      canvas.style.cursor = (!tile.locked || tile.type === 'switch' || tile.type === 'slot') ? 'pointer' : 'default';
+    } else {
+      state.hoverCell = null;
+      canvas.style.cursor = 'default';
+    }
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    state.hoverCell = null;
+  });
+
+  btnReset.addEventListener('click', () => {
+    sfx.wireRotate();
+    loadLevel(state.levelIdx);
+    showToast('已重置当前实验面包板。', false);
+  });
+
+  btnSound.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    btnSound.textContent = sfx.enabled ? '🔊 音效' : '🔇 静音';
+    btnSound.classList.toggle('muted', !sfx.enabled);
+    if (sfx.enabled) sfx.wireRotate();
+  });
+
+  btnHint.addEventListener('click', useHint);
+
+  document.getElementById('btnStartGame').addEventListener('click', () => {
+    state.started = true;
+    startOverlay.classList.add('hidden');
+    sfx.switchToggle(true);
+    resizeCanvas();
+  });
+
+  document.getElementById('btnReplayLevel').addEventListener('click', () => {
+    loadLevel(state.levelIdx);
+  });
+
+  document.getElementById('btnNextLevel').addEventListener('click', () => {
+    if (state.levelIdx < LEVELS.length - 1) {
+      loadLevel(state.levelIdx + 1);
+    } else {
+      showEndCertificate();
+    }
+  });
+
+  document.getElementById('btnRestartAll').addEventListener('click', () => {
+    state.clearedLevels.clear();
+    state.hintsLeft = 3;
+    state.discoveredMaterials.clear();
+    loadLevel(0);
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Expose engine hooks cleanly for automated Node verification (no side effects in browser)
+  window.__CIRCUIT_LAB_TEST__ = {
+    COLS,
+    ROWS,
+    LEVELS,
+    MATERIALS,
+    evaluateCircuit,
+    checkLevelGoals
+  };
+
+  // ==================== BOOTSTRAP ====================
+  resizeCanvas();
+  loadLevel(0);
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
