@@ -1,0 +1,3102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>英语海关审护照 · Border English</title>
+<style>
+  :root {
+    --bg-deep: #11151c;
+    --bg-slate: #1a202b;
+    --bg-desk: #202734;
+    --bg-desk-mat: #171d27;
+    --brass-light: #f2d488;
+    --brass: #cfa246;
+    --brass-dark: #87631f;
+    --paper: #f7f1e3;
+    --paper-alt: #fbf8f1;
+    --paper-ink: #1e2430;
+    --paper-muted: #5b6475;
+    --paper-border: #d6cbb4;
+    --emerald: #10b981;
+    --emerald-deep: #15803d;
+    --crimson: #ef4444;
+    --crimson-deep: #b91c1c;
+    --amber: #f59e0b;
+    --sky: #38bdf8;
+    --text-main: #f3f0e8;
+    --text-dim: #9aa5b8;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Monaco, Consolas, "Courier New", monospace;
+    --font-serif: Georgia, "Times New Roman", "Songti SC", serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Warm Banker's Lamp Ambient Background */
+  body {
+    background-image:
+      radial-gradient(ellipse 70% 55% at 62% 18%, rgba(242, 198, 108, 0.13) 0%, rgba(242, 198, 108, 0.03) 45%, transparent 72%),
+      radial-gradient(circle at 18% 85%, rgba(45, 72, 110, 0.18) 0%, transparent 55%),
+      linear-gradient(180deg, #12161e 0%, #171d27 100%);
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(180deg, #1b222e 0%, #131822 100%);
+    border-bottom: 1.5px solid rgba(207, 162, 70, 0.35);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+    z-index: 20;
+    gap: 10px;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--brass-light);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 7px;
+    background: rgba(207, 162, 70, 0.1);
+    border: 1px solid rgba(207, 162, 70, 0.3);
+    transition: background 0.15s, border-color 0.15s;
+    white-space: nowrap;
+  }
+  .back-btn:hover {
+    background: rgba(207, 162, 70, 0.2);
+    border-color: var(--brass-light);
+  }
+
+  .brand-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 4px;
+  }
+  .brand-title {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: var(--brass-light);
+  }
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    letter-spacing: 1px;
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .hud-chip.brass {
+    border-color: rgba(207, 162, 70, 0.32);
+    color: var(--brass-light);
+    background: rgba(207, 162, 70, 0.08);
+  }
+
+  .progress-dots {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: 4px;
+  }
+  .p-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    transition: all 0.25s;
+  }
+  .p-dot.active {
+    background: var(--brass-light);
+    box-shadow: 0 0 8px rgba(242, 212, 136, 0.7);
+    transform: scale(1.18);
+  }
+  .p-dot.ok { background: var(--emerald); }
+  .p-dot.err { background: var(--crimson); }
+
+  .stars-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px 9px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+  }
+  .star-icon {
+    font-size: 15px;
+    color: #fbbf24;
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.45);
+    transition: all 0.3s;
+  }
+  .star-icon.lost {
+    color: #3a4252;
+    text-shadow: none;
+    transform: scale(0.85);
+  }
+
+  .score-val {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .combo-pill {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 99px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: #6ee7b7;
+  }
+  .combo-pill.hot {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(245, 158, 11, 0.6);
+    color: #fde68a;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 32px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: var(--text-main);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .icon-btn:hover {
+    background: rgba(255, 255, 255, 0.11);
+    border-color: rgba(207, 162, 70, 0.45);
+  }
+  .icon-btn.muted {
+    opacity: 0.5;
+    color: var(--text-dim);
+  }
+
+  /* ==================== MAIN STAGE ==================== */
+  .stage {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 12px 16px 14px;
+    display: grid;
+    grid-template-columns: 335px 1fr;
+    gap: 14px;
+  }
+
+  /* ==================== LEFT COLUMN: CALENDAR + RULES + BOOTH ==================== */
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  /* Brass Desk Calendar + Rules Memo */
+  .desk-reference {
+    background: linear-gradient(145deg, #212836 0%, #171c26 100%);
+    border: 1.5px solid rgba(207, 162, 70, 0.42);
+    border-radius: 12px;
+    padding: 10px 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(242, 212, 136, 0.14);
+    flex-shrink: 0;
+  }
+
+  .calendar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 9px;
+    margin-bottom: 8px;
+    border-bottom: 1px dashed rgba(207, 162, 70, 0.28);
+  }
+
+  .brass-calendar {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .cal-plaque {
+    background: linear-gradient(180deg, #e7c26e 0%, #b7882c 100%);
+    color: #1a1408;
+    border-radius: 7px;
+    padding: 4px 10px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 245, 210, 0.65);
+    text-align: center;
+    line-height: 1.1;
+  }
+  .cal-plaque .cal-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.78;
+  }
+  .cal-plaque .cal-date {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+  }
+
+  .booth-loc {
+    text-align: right;
+  }
+  .booth-loc .loc-airport {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--brass-light);
+    letter-spacing: 0.5px;
+  }
+  .booth-loc .loc-sub {
+    font-size: 10.5px;
+    color: var(--text-dim);
+  }
+
+  .rules-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--brass-light);
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .rules-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .rules-list li {
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: #dbe2ee;
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .rules-list li .r-num {
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
+    border-radius: 4px;
+    background: rgba(207, 162, 70, 0.2);
+    color: var(--brass-light);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 1px;
+  }
+  .rules-list li .r-zh {
+    color: var(--text-dim);
+    font-size: 11px;
+  }
+  .rules-list li.shift2-rule {
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    border-radius: 6px;
+    padding: 3px 6px;
+    margin-top: 2px;
+  }
+
+  /* Glass Booth Window */
+  .booth-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, #1b2432 0%, #141a24 100%);
+    border: 1.5px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+    position: relative;
+  }
+
+  .booth-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 12px;
+    background: rgba(0, 0, 0, 0.35);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-dim);
+  }
+  .booth-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    color: #6ee7b7;
+    font-weight: 700;
+  }
+  .booth-live::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #10b981;
+    box-shadow: 0 0 8px #10b981;
+  }
+
+  .glass-window {
+    position: relative;
+    flex: 1;
+    min-height: 175px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background:
+      radial-gradient(circle at 50% 35%, #2c3d54 0%, #1a2433 65%, #121822 100%);
+    overflow: hidden;
+    padding-top: 10px;
+  }
+
+  /* Subtle frosted terminal background stripes */
+  .glass-window::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.015) 0px,
+        rgba(255, 255, 255, 0.015) 18px,
+        transparent 18px,
+        transparent 36px
+      );
+    pointer-events: none;
+  }
+  /* Diagonal security glass reflection */
+  .glass-window::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(122deg, transparent 36%, rgba(255, 255, 255, 0.055) 45%, transparent 52%);
+    pointer-events: none;
+  }
+
+  .portrait-holder {
+    position: relative;
+    z-index: 2;
+    width: 176px;
+    height: 184px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    animation: travelerEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes travelerEnter {
+    from { opacity: 0; transform: translateX(-28px) scale(0.96); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+  }
+
+  .portrait-svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+    animation: gentleBreath 3.8s ease-in-out infinite;
+  }
+  @keyframes gentleBreath {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-2.5px); }
+  }
+
+  .intercom-bar {
+    height: 12px;
+    background: linear-gradient(180deg, #2b3444 0%, #171d27 100%);
+    border-top: 1px solid rgba(207, 162, 70, 0.35);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+  .intercom-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: rgba(207, 162, 70, 0.45);
+  }
+
+  /* Speech Bubble Area */
+  .speech-area {
+    padding: 12px 13px 13px;
+    background: #151b26;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .speaker-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .speaker-name {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brass-light);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .speaker-flag {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #cbd5e1;
+  }
+
+  .replay-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 99px;
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .replay-btn:hover {
+    background: rgba(56, 189, 248, 0.24);
+    color: #fff;
+  }
+  .replay-btn.speaking {
+    border-color: #38bdf8;
+    background: rgba(56, 189, 248, 0.3);
+    box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: #f8f4ea;
+    color: #1b2230;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 500;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+    border-left: 3.5px solid var(--brass);
+  }
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 22px;
+    width: 12px;
+    height: 12px;
+    background: #f8f4ea;
+    transform: rotate(45deg);
+  }
+
+  /* ==================== RIGHT COLUMN: INSPECTION DESK ==================== */
+  .right-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background:
+      radial-gradient(ellipse 85% 65% at 50% 18%, rgba(255, 212, 130, 0.085) 0%, transparent 65%),
+      linear-gradient(180deg, #212835 0%, #191f2a 100%);
+    border: 1.5px solid rgba(207, 162, 70, 0.28);
+    border-radius: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Subtle leather desk mat texture */
+  .desk-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 14px;
+    background: rgba(12, 16, 23, 0.55);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .desk-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brass-light);
+    letter-spacing: 0.5px;
+  }
+  .desk-tip {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    font-weight: 500;
+  }
+
+  .hint-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    background: linear-gradient(180deg, rgba(245, 158, 11, 0.2) 0%, rgba(245, 158, 11, 0.1) 100%);
+    color: #fde68a;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .hint-btn:hover:not(:disabled) {
+    background: rgba(245, 158, 11, 0.3);
+    border-color: #fbbf24;
+  }
+  .hint-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .hint-count {
+    font-family: var(--font-mono);
+    background: rgba(0, 0, 0, 0.35);
+    padding: 1px 6px;
+    border-radius: 99px;
+    font-size: 11px;
+  }
+
+  /* Hint Banner inside desk */
+  .hint-toast {
+    display: none;
+    margin: 8px 14px 0;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.15);
+    border: 1px solid rgba(245, 158, 11, 0.48);
+    color: #fef3c7;
+    font-size: 12.5px;
+    line-height: 1.4;
+    align-items: center;
+    gap: 8px;
+    animation: fadeSlideDown 0.25s ease;
+  }
+  .hint-toast.show { display: flex; }
+  .hint-toast.clean {
+    background: rgba(16, 185, 129, 0.14);
+    border-color: rgba(16, 185, 129, 0.48);
+    color: #d1fae5;
+  }
+  @keyframes fadeSlideDown {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ==================== PHYSICAL DOCUMENTS WORKSPACE ==================== */
+  .docs-workspace {
+    flex: 1;
+    min-height: 0;
+    padding: 12px 14px;
+    display: grid;
+    gap: 12px;
+    align-items: stretch;
+    overflow-y: auto;
+  }
+  .docs-workspace.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .docs-workspace.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* Shared Paper Document Styling */
+  .doc-card {
+    position: relative;
+    background: var(--paper);
+    color: var(--paper-ink);
+    border-radius: 9px;
+    border: 1px solid var(--paper-border);
+    box-shadow:
+      0 10px 22px rgba(0, 0, 0, 0.36),
+      0 2px 4px rgba(0, 0, 0, 0.22),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s, border-color 0.2s;
+    animation: paperSlideIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  .doc-card:nth-child(2) { animation-delay: 0.08s; }
+  .doc-card:nth-child(3) { animation-delay: 0.16s; }
+  @keyframes paperSlideIn {
+    from { opacity: 0; transform: translateY(22px) rotate(-1deg); }
+    to { opacity: 1; transform: translateY(0) rotate(0); }
+  }
+  .doc-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(207, 162, 70, 0.45);
+  }
+  .doc-card.focused {
+    box-shadow: 0 16px 30px rgba(0, 0, 0, 0.5), 0 0 0 2.5px var(--brass);
+  }
+  .doc-card.clean-glow {
+    box-shadow: 0 0 0 2.5px var(--emerald), 0 12px 24px rgba(16, 185, 129, 0.25);
+  }
+
+  /* Security Guilloche Watermark */
+  .doc-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(
+        -35deg,
+        rgba(135, 99, 31, 0.032) 0px,
+        rgba(135, 99, 31, 0.032) 2px,
+        transparent 2px,
+        transparent 10px
+      );
+    pointer-events: none;
+  }
+
+  /* Document Header Strips */
+  .doc-header {
+    padding: 8px 11px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+  .doc-card.passport .doc-header {
+    background: linear-gradient(90deg, #1b3252 0%, #26456e 100%);
+    color: #f3dfb0;
+    border-bottom: 2px solid #c99c3e;
+  }
+  .doc-card.ticket .doc-header {
+    background: linear-gradient(90deg, #0f4c64 0%, #196b88 100%);
+    color: #e6f6fc;
+    border-bottom: 2px dashed rgba(255, 255, 255, 0.45);
+  }
+  .doc-card.voucher .doc-header {
+    background: linear-gradient(90deg, #4b2b3d 0%, #6b3b54 100%);
+    color: #fae8f0;
+    border-bottom: 2px solid #d4a373;
+  }
+
+  .doc-type {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+  }
+  .doc-code {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.85;
+  }
+
+  .doc-body {
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Passport Top Photo + Identity Grid */
+  .passport-top {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    gap: 9px;
+    align-items: start;
+  }
+  .passport-photo {
+    width: 64px;
+    height: 78px;
+    border-radius: 4px;
+    border: 1.5px solid #b5a78e;
+    background: linear-gradient(180deg, #dce4ee 0%, #c4d0df 100%);
+    overflow: hidden;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    position: relative;
+    box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.14);
+  }
+  .passport-photo svg {
+    width: 62px;
+    height: 70px;
+    filter: saturate(0.78) contrast(1.04);
+  }
+  .passport-photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 75% 22%, rgba(207, 162, 70, 0.18), transparent 55%);
+    pointer-events: none;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .field-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .doc-field {
+    padding: 4px 6px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.56);
+    border: 1px solid rgba(130, 116, 92, 0.18);
+    transition: all 0.2s;
+  }
+  .doc-field.pinned {
+    background: rgba(254, 243, 199, 0.9);
+    border-color: #d97706;
+  }
+  .doc-field.hint-highlight {
+    background: #fef3c7 !important;
+    border: 2px solid #d97706 !important;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35);
+    animation: hintPulse 1.1s ease-in-out infinite;
+  }
+  .doc-field.verdict-error {
+    background: #fee2e2 !important;
+    border: 2px solid #dc2626 !important;
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.28);
+  }
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35); }
+    50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.55); }
+  }
+
+  .f-label {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--paper-muted);
+    margin-bottom: 1px;
+  }
+  .f-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: #161d29;
+    line-height: 1.25;
+    word-break: break-word;
+  }
+  .f-val.serif {
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* MRZ Zone on Passport */
+  .mrz-box {
+    margin-top: auto;
+    padding: 6px 8px;
+    background: rgba(30, 41, 59, 0.06);
+    border-top: 1px solid rgba(130, 116, 92, 0.28);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    letter-spacing: 1px;
+    color: #475569;
+    line-height: 1.35;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  /* Flight Route Banner on Boarding Pass */
+  .flight-route {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 9px;
+    border-radius: 6px;
+    background: rgba(15, 76, 100, 0.08);
+    border: 1px dashed rgba(15, 76, 100, 0.28);
+  }
+  .airport-code {
+    font-family: var(--font-mono);
+    font-size: 17px;
+    font-weight: 900;
+    color: #0f4c64;
+    line-height: 1;
+  }
+  .airport-city {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--paper-muted);
+    margin-top: 2px;
+  }
+  .plane-mid {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: #196b88;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .plane-mid span {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--paper-muted);
+  }
+
+  .barcode-strip {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(130, 116, 92, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .barcode-bars {
+    height: 20px;
+    flex: 1;
+    background: repeating-linear-gradient(
+      90deg,
+      #1e293b 0px, #1e293b 2px,
+      transparent 2px, transparent 4px,
+      #1e293b 4px, #1e293b 5px,
+      transparent 5px, transparent 8px,
+      #1e293b 8px, #1e293b 11px,
+      transparent 11px, transparent 13px
+    );
+    opacity: 0.72;
+  }
+  .barcode-ref {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--paper-muted);
+    font-weight: 700;
+  }
+
+  /* Official Seal on Voucher / Invite */
+  .voucher-seal-row {
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid rgba(130, 116, 92, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--paper-muted);
+  }
+  .seal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 99px;
+    border: 1px solid rgba(107, 59, 84, 0.38);
+    color: #5d2b44;
+    font-weight: 800;
+    font-size: 9.5px;
+    background: rgba(107, 59, 84, 0.08);
+  }
+
+  /* ==================== ANIMATED RUBBER STAMP IMPRESSION ==================== */
+  .stamp-impression {
+    position: absolute;
+    top: 46%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(2.2);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 10;
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 4px double currentColor;
+    text-align: center;
+    font-family: var(--font-mono);
+    mix-blend-mode: multiply;
+    backdrop-filter: blur(0px);
+  }
+  .stamp-impression.approved {
+    color: #15803d;
+    background: rgba(16, 185, 129, 0.09);
+    box-shadow: inset 0 0 0 1.5px rgba(21, 128, 61, 0.4);
+  }
+  .stamp-impression.denied {
+    color: #b91c1c;
+    background: rgba(220, 38, 38, 0.09);
+    box-shadow: inset 0 0 0 1.5px rgba(185, 28, 28, 0.4);
+  }
+  .stamp-impression.slammed {
+    animation: stampSlam 0.28s cubic-bezier(0.2, 0.9, 0.25, 1.15) forwards;
+  }
+  @keyframes stampSlam {
+    0% { opacity: 0; transform: translate(-50%, -75%) rotate(-18deg) scale(2.4); }
+    65% { opacity: 0.95; transform: translate(-50%, -48%) rotate(-11deg) scale(0.95); }
+    100% { opacity: 0.9; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+  }
+  .stamp-word {
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 2.2px;
+    line-height: 1;
+  }
+  .stamp-meta {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    margin-top: 3px;
+    border-top: 1px solid currentColor;
+    padding-top: 2px;
+  }
+  .ink-splatter {
+    position: absolute;
+    inset: -14px;
+    pointer-events: none;
+  }
+
+  /* Desk Shake on Stamp Impact */
+  .desk-shake {
+    animation: deskThud 0.24s ease-out;
+  }
+  @keyframes deskThud {
+    0% { transform: translate(0, 0); }
+    25% { transform: translate(0, 4px); }
+    55% { transform: translate(-2px, -1px); }
+    80% { transform: translate(1px, 1px); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* ==================== STAMP ACTION BAR & VERDICT BANNER ==================== */
+  .action-bar {
+    padding: 10px 14px 12px;
+    background: rgba(12, 16, 23, 0.72);
+    border-top: 1.5px solid rgba(207, 162, 70, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 78px;
+    position: relative;
+  }
+
+  .stamp-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .stamp-btn {
+    flex: 1;
+    height: 54px;
+    border-radius: 11px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+  .stamp-btn:active:not(:disabled) {
+    transform: translateY(3px) scale(0.985);
+  }
+  .stamp-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .stamp-btn.approve {
+    background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+    border-color: #4ade80;
+    color: #f0fdf4;
+    box-shadow: 0 5px 0 #0d4f25, 0 10px 20px rgba(21, 128, 61, 0.35);
+  }
+  .stamp-btn.approve:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .stamp-btn.deny {
+    background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+    border-color: #fca5a5;
+    color: #fef2f2;
+    box-shadow: 0 5px 0 #7f1d1d, 0 10px 20px rgba(185, 28, 28, 0.35);
+  }
+  .stamp-btn.deny:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  .stamp-btn-main {
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .stamp-btn-sub {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.85;
+    font-family: var(--font-mono);
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.24);
+  }
+
+  /* Verdict / Citation Banner */
+  .verdict-panel {
+    display: none;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    animation: verdictPop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .verdict-panel.show { display: flex; }
+  @keyframes verdictPop {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .verdict-panel.correct {
+    background: linear-gradient(90deg, rgba(16, 185, 129, 0.18) 0%, rgba(16, 185, 129, 0.08) 100%);
+    border: 1.5px solid rgba(16, 185, 129, 0.55);
+  }
+  .verdict-panel.citation {
+    background: linear-gradient(90deg, #fff1f2 0%, #ffe4e6 100%);
+    color: #881337;
+    border: 2px dashed #e11d48;
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.28);
+  }
+
+  .verdict-copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .verdict-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 2px;
+  }
+  .verdict-panel.correct .verdict-title { color: #6ee7b7; }
+  .verdict-panel.citation .verdict-title {
+    color: #be123c;
+    font-family: var(--font-mono);
+    letter-spacing: 0.4px;
+  }
+
+  .verdict-detail {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+  .verdict-panel.correct .verdict-detail { color: #e2e8f0; }
+  .verdict-panel.citation .verdict-detail { color: #4c0519; font-weight: 600; }
+
+  .next-btn {
+    flex-shrink: 0;
+    padding: 11px 18px;
+    border-radius: 9px;
+    border: 1.5px solid var(--brass-light);
+    background: linear-gradient(180deg, #e5be67 0%, #ba8a2d 100%);
+    color: #1c1507;
+    font-size: 13.5px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+    transition: filter 0.15s, transform 0.12s;
+    white-space: nowrap;
+  }
+  .next-btn:hover { filter: brightness(1.07); }
+  .next-btn:active { transform: translateY(1px); }
+
+  /* ==================== OVERLAYS (START / SHIFT / PAUSE / REPORT) ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10, 13, 19, 0.84);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .overlay.hidden { display: none; }
+
+  .modal {
+    width: 100%;
+    max-width: 640px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #1d2431 0%, #141923 100%);
+    border: 2px solid rgba(207, 162, 70, 0.55);
+    border-radius: 18px;
+    padding: 26px 28px;
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(242, 212, 136, 0.2);
+    text-align: center;
+  }
+  .modal.wide {
+    max-width: 780px;
+    text-align: left;
+  }
+
+  .crest-wrap {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(242, 212, 136, 0.22) 0%, rgba(207, 162, 70, 0.06) 70%);
+    border: 2px solid rgba(207, 162, 70, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 28px rgba(207, 162, 70, 0.2);
+  }
+
+  .modal-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: var(--brass);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .modal-title {
+    font-size: 27px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 0.4px;
+    margin-bottom: 6px;
+  }
+  .modal-desc {
+    font-size: 13.5px;
+    color: var(--text-dim);
+    line-height: 1.55;
+    margin-bottom: 18px;
+  }
+
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .step-card {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(207, 162, 70, 0.25);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .step-icon {
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .step-h {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brass-light);
+    margin-bottom: 4px;
+  }
+  .step-p {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    line-height: 1.45;
+  }
+
+  .date-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 99px;
+    background: rgba(207, 162, 70, 0.14);
+    border: 1px solid rgba(207, 162, 70, 0.4);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--brass-light);
+    margin-bottom: 18px;
+  }
+
+  /* Rock-steady CTA button (NO bounce or pulse) */
+  .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 210px;
+    padding: 13px 28px;
+    border-radius: 11px;
+    border: 1.5px solid #f7df9d;
+    background: linear-gradient(180deg, #e7c067 0%, #b9892a 100%);
+    color: #1b1305;
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(185, 137, 42, 0.35);
+    transition: filter 0.15s, background 0.15s;
+  }
+  .cta-btn:hover {
+    filter: brightness(1.07);
+  }
+  .cta-btn.secondary {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #f3f0e8;
+    box-shadow: none;
+    min-width: 140px;
+    font-size: 14px;
+    padding: 11px 20px;
+  }
+  .cta-btn.secondary:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  /* Report Styles */
+  .report-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid rgba(207, 162, 70, 0.3);
+    flex-wrap: wrap;
+  }
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 99px;
+    background: rgba(207, 162, 70, 0.18);
+    border: 1px solid rgba(207, 162, 70, 0.5);
+    color: var(--brass-light);
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-family: var(--font-mono);
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--brass-light);
+  }
+  .stat-lbl {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .section-h {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    color: var(--brass-light);
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .case-log {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+  .case-row {
+    display: grid;
+    grid-template-columns: 28px 132px 92px 1fr;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.035);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    font-size: 12px;
+  }
+  .case-row.ok { border-left: 3px solid var(--emerald); }
+  .case-row.bad { border-left: 3px solid var(--crimson); }
+  .case-tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-align: center;
+  }
+  .case-tag.app { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+  .case-tag.den { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
+
+  .vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .vocab-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: rgba(56, 189, 248, 0.08);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    color: var(--text-main);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.15s;
+  }
+  .vocab-chip:hover {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: #7dd3fc;
+  }
+  .vocab-en {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #7dd3fc;
+  }
+  .vocab-zh {
+    font-size: 11.5px;
+    color: #cbd5e1;
+    margin-top: 1px;
+  }
+  .vocab-speak {
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .report-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 1100px) {
+    .stage {
+      grid-template-columns: 295px 1fr;
+      padding: 10px 12px;
+      gap: 10px;
+    }
+    .docs-workspace.cols-3 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 880px) {
+    body { height: auto; min-height: 100%; }
+    .hud {
+      height: auto;
+      padding: 8px 10px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .brand-sub, .progress-dots { display: none; }
+    .stage {
+      grid-template-columns: 1fr;
+      flex: none;
+    }
+    .glass-window { min-height: 150px; }
+    .portrait-holder { width: 148px; height: 154px; }
+    .docs-workspace.cols-2,
+    .docs-workspace.cols-3 {
+      grid-template-columns: 1fr;
+    }
+    .steps-grid { grid-template-columns: 1fr; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .vocab-grid { grid-template-columns: 1fr; }
+    .case-row {
+      grid-template-columns: 24px 1fr;
+      gap: 4px 8px;
+    }
+    .action-bar {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+    }
+    .verdict-panel {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .stamp-btn-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+      <div class="brand-pill">
+        <div>
+          <div class="brand-title">英语海关审护照</div>
+          <div class="brand-sub">BORDER ENGLISH · LHR #04</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-chip brass" id="hudShift">班次 1/2</div>
+      <div class="hud-chip">
+        <span id="hudTraveler">旅客 1/8</span>
+        <span class="progress-dots" id="progressDots"></span>
+      </div>
+      <div class="stars-wrap" id="hudStars" title="海关官星级（失误扣1星）">
+        <span class="star-icon">★</span>
+        <span class="star-icon">★</span>
+        <span class="star-icon">★</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="hud-chip">
+        <span style="color:var(--text-dim);font-size:11px;">积分</span>
+        <span class="score-val" id="hudScore">0</span>
+      </div>
+      <span class="combo-pill" id="hudCombo">x0</span>
+      <button class="icon-btn" id="btnVoice" title="切换英文语音朗读">🗣️ 语音</button>
+      <button class="icon-btn" id="btnSfx" title="切换音效">🔊 音效</button>
+      <button class="icon-btn" id="btnPause" title="暂停">⏸</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN STAGE ==================== -->
+  <main class="stage">
+
+    <!-- LEFT COLUMN: CALENDAR + RULES + BOOTH -->
+    <section class="left-col">
+      <!-- Brass Calendar & Entry Rules -->
+      <div class="desk-reference">
+        <div class="calendar-row">
+          <div class="brass-calendar">
+            <div class="cal-plaque">
+              <div class="cal-label">TODAY'S DATE</div>
+              <div class="cal-date">DEC 09, 2026</div>
+            </div>
+          </div>
+          <div class="booth-loc">
+            <div class="loc-airport">LONDON (LHR)</div>
+            <div class="loc-sub">UK Border · Booth #04</div>
+          </div>
+        </div>
+
+        <div class="rules-title">
+          <span>📋 今日入境核查规则 (ENTRY RULES)</span>
+        </div>
+        <ul class="rules-list" id="rulesList">
+          <li><span class="r-num">1</span><span><b>Passport valid</b> after DEC 09, 2026 <span class="r-zh">护照未过期</span></span></li>
+          <li><span class="r-num">2</span><span><b>Name &amp; Destination</b> match all docs <span class="r-zh">姓名与目的地一致</span></span></li>
+          <li><span class="r-num">3</span><span><b>Purpose &amp; Days</b> match spoken claim <span class="r-zh">口述目的与停留天数一致</span></span></li>
+        </ul>
+      </div>
+
+      <!-- Immigration Glass Booth -->
+      <div class="booth-card">
+        <div class="booth-header">
+          <span class="booth-live">BOOTH WINDOW LIVE</span>
+          <span id="boothQueue">QUEUE #01</span>
+        </div>
+
+        <div class="glass-window">
+          <div class="portrait-holder" id="portraitHolder"></div>
+        </div>
+
+        <div class="intercom-bar">
+          <span class="intercom-dot"></span><span class="intercom-dot"></span><span class="intercom-dot"></span>
+          <span class="intercom-dot"></span><span class="intercom-dot"></span><span class="intercom-dot"></span>
+          <span class="intercom-dot"></span><span class="intercom-dot"></span><span class="intercom-dot"></span>
+        </div>
+
+        <div class="speech-area">
+          <div class="speaker-meta">
+            <div class="speaker-name">
+              <span id="speakerName">Elena Park</span>
+              <span class="speaker-flag" id="speakerCode">KOR</span>
+            </div>
+            <button class="replay-btn" id="btnReplay" title="重听旅客英文陈述 [R]">🔊 重听 [R]</button>
+          </div>
+          <div class="speech-bubble" id="speechBubble">
+            "Good morning, officer..."
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN: INSPECTION DESK -->
+    <section class="right-col" id="inspectionDesk">
+      <div class="desk-toolbar">
+        <div class="desk-label">
+          <span>🗂️ 审查桌面 · INSPECTION DESK</span>
+          <span class="desk-tip">点击证件字段可做标记 · 核对所有英文信息后盖章</span>
+        </div>
+        <button class="hint-btn" id="btnHint" title="使用放大镜提示可疑项 [H]">
+          🔍 核对放大镜
+          <span class="hint-count" id="hintCount">3</span>
+        </button>
+      </div>
+
+      <div class="hint-toast" id="hintToast"></div>
+
+      <div class="docs-workspace cols-2" id="docsWorkspace"></div>
+
+      <!-- Bottom Stamp Console / Verdict Area -->
+      <div class="action-bar">
+        <div class="stamp-controls" id="stampControls">
+          <button class="stamp-btn approve" id="btnApprove">
+            <span class="stamp-btn-main">✅ APPROVED · 放行</span>
+            <span class="stamp-btn-sub">快捷键 A</span>
+          </button>
+          <button class="stamp-btn deny" id="btnDeny">
+            <span class="stamp-btn-main">❌ DENIED · 拒签</span>
+            <span class="stamp-btn-sub">快捷键 D</span>
+          </button>
+        </div>
+
+        <div class="verdict-panel" id="verdictPanel">
+          <div class="verdict-copy">
+            <div class="verdict-title" id="verdictTitle"></div>
+            <div class="verdict-detail" id="verdictDetail"></div>
+          </div>
+          <button class="next-btn" id="btnNext">下一位旅客 ▶</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== START OVERLAY ==================== -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal">
+      <div class="crest-wrap">
+        <svg width="46" height="46" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="27" stroke="#e7c26e" stroke-width="2.5" stroke-dasharray="4 2"/>
+          <path d="M32 10L48 17V31C48 42.5 41 51.2 32 55C23 51.2 16 42.5 16 31V17L32 10Z" fill="rgba(231,194,110,0.18)" stroke="#f2d488" stroke-width="2.5"/>
+          <circle cx="32" cy="30" r="9" stroke="#f2d488" stroke-width="2"/>
+          <path d="M23 30H41M32 21C35 24.5 35 35.5 32 39M32 21C29 24.5 29 35.5 32 39" stroke="#f2d488" stroke-width="1.6"/>
+        </svg>
+      </div>
+      <div class="modal-kicker">LONDON HEATHROW · IMMIGRATION BOOTH #04</div>
+      <h1 class="modal-title">英语海关审护照 · Border English</h1>
+      <p class="modal-desc">
+        欢迎上岗！你将在伦敦希思罗机场 4 号边检柜台值班，通过快速浏览与扫描真实英文护照、机票与酒店/邀请函，甄别合法旅客与信息造假者。
+      </p>
+
+      <div class="date-banner">📅 今日值班日期：DEC 09, 2026 · 共 2 个班次 / 8 位旅客</div>
+
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-icon">🗣️</div>
+          <div class="step-h">1. 听旅客英文陈述</div>
+          <div class="step-p">注意旅客口述的姓名、入境目的（旅游/商务）、停留天数与城市。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-icon">🛂</div>
+          <div class="step-h">2. 核对桌面英文证件</div>
+          <div class="step-p">对照今日日期 <b>DEC 09, 2026</b>，扫描护照有效期、返程机票与邀请函细则。</div>
+        </div>
+        <div class="step-card">
+          <div class="step-icon">🔏</div>
+          <div class="step-h">3. 盖章放行或拒签</div>
+          <div class="step-p">信息完全一致盖 <b>APPROVED</b>，发现任何一处矛盾果断盖 <b>DENIED</b>！</div>
+        </div>
+      </div>
+
+      <button class="cta-btn" id="btnStart">开始值班 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== SHIFT 1 COMPLETE OVERLAY ==================== -->
+  <div class="overlay hidden" id="shiftOverlay">
+    <div class="modal">
+      <div class="crest-wrap">
+        <svg width="42" height="42" viewBox="0 0 64 64" fill="none">
+          <circle cx="32" cy="32" r="24" fill="rgba(16,185,129,0.18)" stroke="#6ee7b7" stroke-width="3"/>
+          <path d="M20 33L28 41L45 23" stroke="#6ee7b7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="modal-kicker">SHIFT 1 COMPLETE · 午间换班简报</div>
+      <h2 class="modal-title">早班检查完成！</h2>
+      <p class="modal-desc" id="shiftSummaryText">
+        你在早班表现稳健。下午高峰期（班次 2）即将开始：旅客将携带<b>酒店确认单与官方接待函</b>，英文措辞更隐蔽——请重点留意<b>姓氏拼写、目的地城市与隐藏工作目的</b>！
+      </p>
+      <div class="date-banner">✨ 新规则解锁：核查 Hotel Voucher / Host Letter 细则</div>
+      <div>
+        <button class="cta-btn" id="btnStartShift2">进入班次 2 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== PAUSE OVERLAY ==================== -->
+  <div class="overlay hidden" id="pauseOverlay">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-kicker">BOOTH TEMPORARILY CLOSED</div>
+      <h2 class="modal-title">值班已暂停</h2>
+      <p class="modal-desc">4 号边检通道已暂时挂出暂停牌，随时可恢复审查。</p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="cta-btn" id="btnResume">继续值班 ▶</button>
+        <button class="cta-btn secondary" id="btnRestartPause">重新开始 ↻</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FINAL REPORT OVERLAY ==================== -->
+  <div class="overlay hidden" id="reportOverlay">
+    <div class="modal wide">
+      <div class="report-header">
+        <div>
+          <div class="modal-kicker" id="reportKicker">END OF SHIFT PERFORMANCE REPORT</div>
+          <h2 class="modal-title" id="reportTitle" style="margin-bottom:0;">值班审查总结报告</h2>
+        </div>
+        <div class="rank-badge" id="reportRank">🏅 首席海关官</div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num" id="statScore">0</div>
+          <div class="stat-lbl">总积分 Score</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statAcc">100%</div>
+          <div class="stat-lbl">准确率 Accuracy</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statCombo">0</div>
+          <div class="stat-lbl">最高连击 Max Combo</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="statStars">3/3</div>
+          <div class="stat-lbl">剩余星级 Stars</div>
+        </div>
+      </div>
+
+      <div class="section-h">
+        <span>📑 旅客审查档案 (CASE REVIEW)</span>
+        <span style="font-size:11px;color:var(--text-dim);font-weight:500;">回顾每起核查细节</span>
+      </div>
+      <div class="case-log" id="reportCases"></div>
+
+      <div class="section-h">
+        <span>📘 英文海关高频词汇 (VOCABULARY TAKEAWAYS)</span>
+        <span style="font-size:11px;color:#7dd3fc;font-weight:600;">🔊 点击任意词卡听标准发音</span>
+      </div>
+      <div class="vocab-grid" id="reportVocab"></div>
+
+      <div class="report-actions">
+        <a class="cta-btn secondary" href="../../index.html" style="text-decoration:none;">← 返回大厅</a>
+        <button class="cta-btn" id="btnReplayGame">重新值班 ↻</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ==================== TRAVELER CASE DATA (8 RICH CASES · 2 SHIFTS) ==================== */
+  const TODAY_STR = "DEC 09, 2026";
+
+  const CASES = [
+    // ---------- SHIFT 1 (Travelers 1-4) ----------
+    {
+      id: 1,
+      shift: 1,
+      name: "Elena Park",
+      code: "KOR",
+      nationality: "REPUBLIC OF KOREA",
+      speech: "Good morning, officer. I'm Elena Park. I'm here in London for a 4-day design summit.",
+      voiceRate: 0.98,
+      voicePitch: 1.12,
+      valid: false,
+      discrepancyDoc: "passport",
+      discrepancyField: "expiry",
+      hintText: "放大镜提示：请仔细核对护照上的 Expiry Date（有效期）与今日日期 DEC 09, 2026！",
+      citationShort: "Missed expired passport — EXP: 14 AUG 2025!",
+      reasonEn: "Passport expired on 14 AUG 2025 (today is DEC 09, 2026).",
+      reasonZh: "护照已于 2025 年 8 月 14 日过期（今日为 2026 年 12 月 9 日），必须拒签。",
+      portrait: {
+        skin: "#f3cfb3", hair: "#1f2430", hairStyle: "bob",
+        shirt: "#2d4b73", accent: "#e2e8f0", glasses: true, accessory: "none"
+      },
+      passport: {
+        countryTitle: "REPUBLIC OF KOREA · PASSPORT",
+        no: "M8421093",
+        fullName: "ELENA PARK",
+        nationality: "KOREAN",
+        dob: "19 APR 1994",
+        issued: "15 AUG 2015",
+        expiry: "14 AUG 2025",
+        mrz1: "P<KORPARK<<ELENA<<<<<<<<<<<<<<<<<<<<<<<",
+        mrz2: "M8421093<4KOR9404192F2508149<<<<<<<<<02"
+      },
+      ticket: {
+        airline: "KOREAN AIR · KE907",
+        fromCode: "ICN", fromCity: "SEOUL",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "ELENA PARK",
+        arrival: "09 DEC 2026",
+        returnDate: "13 DEC 2026",
+        stay: "4 DAYS · RETURN",
+        note: "London Design Summit",
+        ref: "REF: KE-4482D"
+      },
+      voucher: null
+    },
+    {
+      id: 2,
+      shift: 1,
+      name: "Marcus Vance",
+      code: "CAN",
+      nationality: "CANADA",
+      speech: "Hi there! Marcus Vance from Toronto. I'm visiting London for a 5-day holiday to see the museums.",
+      voiceRate: 0.95,
+      voicePitch: 0.88,
+      valid: true,
+      discrepancyDoc: null,
+      discrepancyField: null,
+      hintText: "All documents look consistent! 护照有效至 2032 年，返程机票正好 5 天且目的地为伦敦。",
+      citationShort: "Wrongly denied a valid traveler — all documents matched!",
+      reasonEn: "Valid passport (EXP 2032), matching name, London arrival, and 5-day return flight.",
+      reasonZh: "护照有效至 2032 年，姓名、目的地伦敦及 5 天返程机票（12月9日—14日）全部一致，应当放行。",
+      portrait: {
+        skin: "#d8a37c", hair: "#3d2b1f", hairStyle: "short",
+        shirt: "#2c5f4e", accent: "#f0cc75", glasses: false, accessory: "scarf"
+      },
+      passport: {
+        countryTitle: "CANADA · PASSEPORT / PASSPORT",
+        no: "CA590318",
+        fullName: "MARCUS VANCE",
+        nationality: "CANADIAN",
+        dob: "07 NOV 1989",
+        issued: "10 MAY 2022",
+        expiry: "10 MAY 2032",
+        mrz1: "P<CANVANCE<<MARCUS<<<<<<<<<<<<<<<<<<<<<",
+        mrz2: "CA590318<9CAN8911074M3205101<<<<<<<<<06"
+      },
+      ticket: {
+        airline: "AIR CANADA · AC854",
+        fromCode: "YYZ", fromCity: "TORONTO",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "MARCUS VANCE",
+        arrival: "09 DEC 2026",
+        returnDate: "14 DEC 2026",
+        stay: "5 DAYS · TOURIST",
+        note: "Round-Trip Economy",
+        ref: "REF: AC-9103M"
+      },
+      voucher: null
+    },
+    {
+      id: 3,
+      shift: 1,
+      name: "Sofia Rossi",
+      code: "ITA",
+      nationality: "ITALY",
+      speech: "Hello officer. My name is Sofia Rossi. I'm attending a 3-day fintech conference in London.",
+      voiceRate: 1.0,
+      voicePitch: 1.08,
+      valid: false,
+      discrepancyDoc: "ticket",
+      discrepancyField: "returnDate",
+      hintText: "放大镜提示：旅客自称只待 3 天，请核对 Return Ticket 上的返程日期与停留天数！",
+      citationShort: "Missed stay duration mismatch — claimed 3 days, ticket is 45 days!",
+      reasonEn: "Claimed a 3-day conference, but return flight is booked for 23 JAN 2027 (45 days later).",
+      reasonZh: "旅客口述参加 3 天金融科技会议，邀请函也是 3 天，但返程机票却是 45 天后（2027年1月23日），行程严重矛盾。",
+      portrait: {
+        skin: "#ebc0a0", hair: "#4a2518", hairStyle: "wavy",
+        shirt: "#7c2d43", accent: "#f8e4c8", glasses: false, accessory: "earrings"
+      },
+      passport: {
+        countryTitle: "REPUBBLICA ITALIANA · PASSPORT",
+        no: "YA412890",
+        fullName: "SOFIA ROSSI",
+        nationality: "ITALIAN",
+        dob: "24 JUN 1992",
+        issued: "20 MAR 2023",
+        expiry: "20 MAR 2033",
+        mrz1: "P<ITAROSSI<<SOFIA<<<<<<<<<<<<<<<<<<<<<<",
+        mrz2: "YA412890<2ITA9206247F3303205<<<<<<<<<04"
+      },
+      ticket: {
+        airline: "BRITISH AIRWAYS · BA565",
+        fromCode: "MXP", fromCity: "MILAN",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "SOFIA ROSSI",
+        arrival: "09 DEC 2026",
+        returnDate: "23 JAN 2027 (45 DAYS)",
+        stay: "45 DAYS · RETURN",
+        note: "Return Ticket Confirmed",
+        ref: "REF: BA-7712S"
+      },
+      voucher: {
+        headerTitle: "CONFERENCE INVITATION",
+        docCode: "INV-2026-88",
+        guest: "SOFIA ROSSI",
+        org: "London FinTech Forum, Canary Wharf",
+        dates: "09 DEC – 12 DEC 2026 (3 Days)",
+        purpose: "Business Conference Delegate",
+        seal: "VERIFIED HOST"
+      }
+    },
+    {
+      id: 4,
+      shift: 1,
+      name: "Kenji Takahashi",
+      code: "JPN",
+      nationality: "JAPAN",
+      speech: "Good morning. Kenji Takahashi. I'm in London for a 6-day architecture exhibition and partner meetings.",
+      voiceRate: 0.94,
+      voicePitch: 0.92,
+      valid: true,
+      discrepancyDoc: null,
+      discrepancyField: null,
+      hintText: "All documents look consistent! 护照、6天返程机票与伦敦建筑展邀请函完全匹配。",
+      citationShort: "Wrongly denied a valid business visitor — all 3 docs aligned!",
+      reasonEn: "All 3 documents match: valid passport (2031), 6-day return (15 DEC), and official exhibition invite.",
+      reasonZh: "护照有效至 2031 年，姓名拼写完全一致，12月9日至15日正好 6 天，建筑展邀请函信息吻合，应当放行。",
+      portrait: {
+        skin: "#efd0b4", hair: "#161922", hairStyle: "parted",
+        shirt: "#334155", accent: "#cbd5e1", glasses: true, accessory: "tie"
+      },
+      passport: {
+        countryTitle: "JAPAN · PASSPORT",
+        no: "TK773412",
+        fullName: "KENJI TAKAHASHI",
+        nationality: "JAPANESE",
+        dob: "03 SEP 1986",
+        issued: "01 NOV 2021",
+        expiry: "01 NOV 2031",
+        mrz1: "P<JPNTAKAHASHI<<KENJI<<<<<<<<<<<<<<<<<<",
+        mrz2: "TK773412<6JPN8609031M3111018<<<<<<<<<08"
+      },
+      ticket: {
+        airline: "JAPAN AIRLINES · JL043",
+        fromCode: "HND", fromCity: "TOKYO",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "KENJI TAKAHASHI",
+        arrival: "09 DEC 2026",
+        returnDate: "15 DEC 2026",
+        stay: "6 DAYS · BUSINESS",
+        note: "Direct Return Flight",
+        ref: "REF: JL-5092K"
+      },
+      voucher: {
+        headerTitle: "OFFICIAL INVITATION",
+        docCode: "TAS-LDN-402",
+        guest: "KENJI TAKAHASHI",
+        org: "Thames Architecture Studio, London",
+        dates: "09 DEC – 15 DEC 2026 (6 Days)",
+        purpose: "Exhibition & Partner Meetings",
+        seal: "UK SPONSOR"
+      }
+    },
+
+    // ---------- SHIFT 2 (Travelers 5-8: Hotel Vouchers & Trickier Wording) ----------
+    {
+      id: 5,
+      shift: 2,
+      name: "Liam O'Connor",
+      code: "AUS",
+      nationality: "AUSTRALIA",
+      speech: "G'day officer! I'm Liam O'Connor. I'm just here in London for a 10-day sightseeing holiday — strictly tourism.",
+      voiceRate: 1.0,
+      voicePitch: 0.9,
+      valid: false,
+      discrepancyDoc: "voucher",
+      discrepancyField: "purpose",
+      hintText: "放大镜提示：旅客自称“strictly tourism（纯旅游）”，请细读右侧 Host Letter 的 Purpose（访问目的）！",
+      citationShort: "Missed purpose fraud — claimed tourism, voucher says unpaid work!",
+      reasonEn: "Claimed 'strictly tourism', but host letter states 'Unpaid Work Placement (Kitchen Shift)'.",
+      reasonZh: "旅客口称纯观光旅游，但接待函写明是「无薪厨房顶岗实习（Unpaid Work Placement）」，目的不符且无工作许可！",
+      portrait: {
+        skin: "#f2c6a6", hair: "#9a5b2c", hairStyle: "messy",
+        shirt: "#3f6212", accent: "#ecfccb", glasses: false, accessory: "none"
+      },
+      passport: {
+        countryTitle: "AUSTRALIA · PASSPORT",
+        no: "PA908211",
+        fullName: "LIAM O'CONNOR",
+        nationality: "AUSTRALIAN",
+        dob: "14 FEB 1998",
+        issued: "18 JUN 2024",
+        expiry: "18 JUN 2034",
+        mrz1: "P<AUSOCONNOR<<LIAM<<<<<<<<<<<<<<<<<<<<<",
+        mrz2: "PA908211<3AUS9802145M3406182<<<<<<<<<01"
+      },
+      ticket: {
+        airline: "QANTAS · QF001",
+        fromCode: "SYD", fromCity: "SYDNEY",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "LIAM O'CONNOR",
+        arrival: "09 DEC 2026",
+        returnDate: "19 DEC 2026",
+        stay: "10 DAYS · ECONOMY",
+        note: "Return Booking Paid",
+        ref: "REF: QF-2198L"
+      },
+      voucher: {
+        headerTitle: "ACCOMMODATION & HOST LETTER",
+        docCode: "SHB-119",
+        guest: "LIAM O'CONNOR",
+        org: "Soho Bistro Ltd. (Staff Dormitory, London)",
+        dates: "09 DEC – 19 DEC 2026 (10 Nights)",
+        purpose: "Unpaid Work Placement (Kitchen Shift)",
+        seal: "EMPLOYER NOTE"
+      }
+    },
+    {
+      id: 6,
+      shift: 2,
+      name: "Clara Lindqvist",
+      code: "SWE",
+      nationality: "SWEDEN",
+      speech: "Hello, I'm Clara Lindqvist. I have a 4-day academic workshop in London and a hotel near King's Cross.",
+      voiceRate: 0.96,
+      voicePitch: 1.09,
+      valid: false,
+      discrepancyDoc: "ticket",
+      discrepancyField: "passenger",
+      hintText: "放大镜提示：逐字母核对旅客姓氏（Surname）——看看机票上的 Passenger Name 是否拼错了！",
+      citationShort: "Missed name mismatch — Ticket says LINDGREN, Passport says LINDQVIST!",
+      reasonEn: "Boarding pass is issued to 'CLARA LINDGREN', which does not match passport surname 'LINDQVIST'.",
+      reasonZh: "登机牌/返程机票上的姓氏为 LINDGREN，与护照及酒店单上的 LINDQVIST 拼写不一致！",
+      portrait: {
+        skin: "#f6d8c3", hair: "#d4a957", hairStyle: "bun",
+        shirt: "#1e3a5f", accent: "#fde68a", glasses: true, accessory: "none"
+      },
+      passport: {
+        countryTitle: "SVERIGE / SWEDEN · PASSPORT",
+        no: "SE331049",
+        fullName: "CLARA LINDQVIST",
+        nationality: "SWEDISH",
+        dob: "29 OCT 1991",
+        issued: "05 FEB 2022",
+        expiry: "05 FEB 2027",
+        mrz1: "P<SWELINDQVIST<<CLARA<<<<<<<<<<<<<<<<<<",
+        mrz2: "SE331049<8SWE9110293F2702059<<<<<<<<<07"
+      },
+      ticket: {
+        airline: "SAS · SK525",
+        fromCode: "ARN", fromCity: "STOCKHOLM",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "CLARA LINDGREN",
+        arrival: "09 DEC 2026",
+        returnDate: "13 DEC 2026",
+        stay: "4 DAYS · RETURN",
+        note: "Academic Fare",
+        ref: "REF: SK-8840C"
+      },
+      voucher: {
+        headerTitle: "HOTEL BOOKING VOUCHER",
+        docCode: "HTL-KC-704",
+        guest: "CLARA LINDQVIST",
+        org: "St. Pancras Courtyard Hotel, London",
+        dates: "09 DEC – 13 DEC 2026 (4 Nights)",
+        purpose: "Academic Workshop · Confirmed",
+        seal: "PREPAID"
+      }
+    },
+    {
+      id: 7,
+      shift: 2,
+      name: "Mateo Silva",
+      code: "BRA",
+      nationality: "BRAZIL",
+      speech: "Good afternoon, officer. I'm Mateo Silva. I'm visiting London for one week to attend my sister's graduation ceremony.",
+      voiceRate: 0.96,
+      voicePitch: 0.91,
+      valid: true,
+      discrepancyDoc: null,
+      discrepancyField: null,
+      hintText: "All documents look consistent! “One week” 就是 7 天（12月9日—16日），三份证件毫无破绽。",
+      citationShort: "Wrongly denied a valid family visitor — 1 week = 7 days (09–16 DEC)!",
+      reasonEn: "Valid passport (2030), 'one week' equals 7 days (09–16 DEC), and hotel voucher confirms London graduation visit.",
+      reasonZh: "护照有效至 2030 年，口述「one week（一周）」与 7 天返程机票/酒店（12月9日—16日）吻合，伦敦参加毕业典礼无异常，应当放行。",
+      portrait: {
+        skin: "#c6895c", hair: "#1e1a18", hairStyle: "curly",
+        shirt: "#9a3412", accent: "#fed7aa", glasses: false, accessory: "none"
+      },
+      passport: {
+        countryTitle: "BRASIL / BRAZIL · PASSPORT",
+        no: "BR618204",
+        fullName: "MATEO SILVA",
+        nationality: "BRAZILIAN",
+        dob: "11 JUL 1995",
+        issued: "12 JAN 2020",
+        expiry: "12 JAN 2030",
+        mrz1: "P<BRASILVA<<MATEO<<<<<<<<<<<<<<<<<<<<<<",
+        mrz2: "BR618204<1BRA9507119M3001124<<<<<<<<<03"
+      },
+      ticket: {
+        airline: "LATAM · LA8084",
+        fromCode: "GRU", fromCity: "SAO PAULO",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "MATEO SILVA",
+        arrival: "09 DEC 2026",
+        returnDate: "16 DEC 2026",
+        stay: "7 DAYS · RETURN",
+        note: "Family Visit Ticket",
+        ref: "REF: LA-3029M"
+      },
+      voucher: {
+        headerTitle: "HOTEL BOOKING VOUCHER",
+        docCode: "BGI-2026-55",
+        guest: "MATEO SILVA",
+        org: "Bloomsbury Garden Inn, London",
+        dates: "09 DEC – 16 DEC 2026 (7 Nights)",
+        purpose: "Family Visit — University Graduation",
+        seal: "CONFIRMED"
+      }
+    },
+    {
+      id: 8,
+      shift: 2,
+      name: "Nadia Al-Mansoor",
+      code: "ARE",
+      nationality: "UNITED ARAB EMIRATES",
+      speech: "Good afternoon. Nadia Al-Mansoor. I'm staying in London for 5 days for a medical robotics symposium.",
+      voiceRate: 0.96,
+      voicePitch: 1.04,
+      valid: false,
+      discrepancyDoc: "voucher",
+      discrepancyField: "org",
+      hintText: "放大镜提示：旅客称自己在伦敦（London）参会住宿，请检查酒店与会场凭证上的城市地址！",
+      citationShort: "Missed wrong city — Hotel & venue booked in DUBLIN, IRELAND, not London!",
+      reasonEn: "Traveler landed in London claiming to stay here, but Hotel & Event Voucher is in DUBLIN, IRELAND.",
+      reasonZh: "旅客在伦敦入境并口称在伦敦住 5 天，但其酒店与会议凭证的地址却是爱尔兰都柏林（DUBLIN, IRELAND）！",
+      portrait: {
+        skin: "#d8a47f", hair: "#1f2937", hairStyle: "hijab",
+        shirt: "#1f4e5f", accent: "#e7c26e", glasses: false, accessory: "none"
+      },
+      passport: {
+        countryTitle: "UNITED ARAB EMIRATES · PASSPORT",
+        no: "AE904517",
+        fullName: "NADIA AL-MANSOOR",
+        nationality: "EMIRATI",
+        dob: "08 DEC 1988",
+        issued: "22 SEP 2023",
+        expiry: "22 SEP 2033",
+        mrz1: "P<AREAL<MANSOOR<<NADIA<<<<<<<<<<<<<<<<<",
+        mrz2: "AE904517<5ARE8812084F3309226<<<<<<<<<09"
+      },
+      ticket: {
+        airline: "EMIRATES · EK003",
+        fromCode: "DXB", fromCity: "DUBAI",
+        toCode: "LHR", toCity: "LONDON",
+        passenger: "NADIA AL-MANSOOR",
+        arrival: "09 DEC 2026",
+        returnDate: "14 DEC 2026",
+        stay: "5 DAYS · BUSINESS",
+        note: "Direct Return Flight",
+        ref: "REF: EK-6610N"
+      },
+      voucher: {
+        headerTitle: "HOTEL & EVENT VOUCHER",
+        docCode: "MRS-IE-909",
+        guest: "NADIA AL-MANSOOR",
+        org: "Grand Canal Hotel, DUBLIN, IRELAND",
+        dates: "09 DEC – 14 DEC 2026 (5 Nights)",
+        purpose: "Medical Robotics Symposium",
+        seal: "BOOKING CONFIRMED"
+      }
+    }
+  ];
+
+  const VOCABULARY = [
+    { en: "expiry date", zh: "有效期 / 到期日（护照核心核查项）" },
+    { en: "itinerary", zh: "行程单 / 预定旅行计划" },
+    { en: "purpose of visit", zh: "访问目的（旅游/商务/探亲等）" },
+    { en: "return flight", zh: "返程航班 / 回程机票" },
+    { en: "accommodation", zh: "住宿安排（酒店/宿舍等）" },
+    { en: "surname", zh: "姓氏（务必与机票逐字母一致）" },
+    { en: "discrepancy", zh: "不一致 / 证件出入与矛盾" },
+    { en: "work placement", zh: "顶岗实习 / 工作安排（旅游签不可从事）" },
+    { en: "destination", zh: "目的地（需核对入境国家与城市）" },
+    { en: "voucher", zh: "确认单 / 预订凭证" }
+  ];
+
+  /* ==================== GAME STATE ==================== */
+  const state = {
+    started: false,
+    paused: false,
+    idx: 0,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    stars: 3,
+    hintsLeft: 3,
+    hintUsedThisCase: false,
+    stamped: false,
+    voiceOn: true,
+    sfxOn: true,
+    history: [] // { caseData, userApproved, isCorrect }
+  };
+
+  /* ==================== DOM REFERENCES ==================== */
+  const $ = (id) => document.getElementById(id);
+  const dom = {
+    hudShift: $("hudShift"),
+    hudTraveler: $("hudTraveler"),
+    progressDots: $("progressDots"),
+    hudStars: $("hudStars"),
+    hudScore: $("hudScore"),
+    hudCombo: $("hudCombo"),
+    btnVoice: $("btnVoice"),
+    btnSfx: $("btnSfx"),
+    btnPause: $("btnPause"),
+    rulesList: $("rulesList"),
+    boothQueue: $("boothQueue"),
+    portraitHolder: $("portraitHolder"),
+    speakerName: $("speakerName"),
+    speakerCode: $("speakerCode"),
+    speechBubble: $("speechBubble"),
+    btnReplay: $("btnReplay"),
+    inspectionDesk: $("inspectionDesk"),
+    btnHint: $("btnHint"),
+    hintCount: $("hintCount"),
+    hintToast: $("hintToast"),
+    docsWorkspace: $("docsWorkspace"),
+    stampControls: $("stampControls"),
+    btnApprove: $("btnApprove"),
+    btnDeny: $("btnDeny"),
+    verdictPanel: $("verdictPanel"),
+    verdictTitle: $("verdictTitle"),
+    verdictDetail: $("verdictDetail"),
+    btnNext: $("btnNext"),
+    startOverlay: $("startOverlay"),
+    btnStart: $("btnStart"),
+    shiftOverlay: $("shiftOverlay"),
+    shiftSummaryText: $("shiftSummaryText"),
+    btnStartShift2: $("btnStartShift2"),
+    pauseOverlay: $("pauseOverlay"),
+    btnResume: $("btnResume"),
+    btnRestartPause: $("btnRestartPause"),
+    reportOverlay: $("reportOverlay"),
+    reportKicker: $("reportKicker"),
+    reportTitle: $("reportTitle"),
+    reportRank: $("reportRank"),
+    statScore: $("statScore"),
+    statAcc: $("statAcc"),
+    statCombo: $("statCombo"),
+    statStars: $("statStars"),
+    reportCases: $("reportCases"),
+    reportVocab: $("reportVocab"),
+    btnReplayGame: $("btnReplayGame")
+  };
+
+  /* ==================== PROCEDURAL WEB AUDIO ENGINE ==================== */
+  let audioCtx = null;
+
+  function ensureAudio() {
+    if (!state.sfxOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playNoiseBurst(duration, filterFreq, gainVal, delay = 0) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const bufferSize = Math.floor(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.35));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(filterFreq, now);
+    filter.Q.setValueAtTime(1.1, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function playStampThud() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // Deep physical rubber-on-desk thump
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(145, now);
+    osc.frequency.exponentialRampToValueAtTime(36, now + 0.14);
+    gain.gain.setValueAtTime(0.55, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.18);
+
+    // Crisp mechanical stamp clack
+    playNoiseBurst(0.07, 920, 0.32, 0);
+  }
+
+  function playCorrectChime(combo) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.14;
+    const base = 523.25 * Math.pow(1.045, Math.min(combo - 1, 6));
+    const notes = [base, base * 1.25, base * 1.5];
+    notes.forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.065);
+      gain.gain.setValueAtTime(0.001, now + i * 0.065);
+      gain.gain.linearRampToValueAtTime(0.16, now + i * 0.065 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.065 + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.065);
+      osc.stop(now + i * 0.065 + 0.3);
+    });
+  }
+
+  function playCitationPrinter() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime + 0.12;
+    // Dot-matrix bursts + low buzz
+    for (let i = 0; i < 4; i++) {
+      playNoiseBurst(0.045, 2200 + i * 120, 0.16, 0.12 + i * 0.065);
+    }
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(195, now);
+    osc.frequency.linearRampToValueAtTime(145, now + 0.28);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.33);
+  }
+
+  function playPaperRustle() {
+    playNoiseBurst(0.09, 2600, 0.08, 0);
+  }
+
+  function playIntercomChime() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [659.25, 523.25].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now + i * 0.12);
+      gain.gain.setValueAtTime(0.08, now + i * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.12 + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.12);
+      osc.stop(now + i * 0.12 + 0.26);
+    });
+  }
+
+  function playHintPing() {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, now);
+    osc.frequency.exponentialRampToValueAtTime(1318.5, now + 0.12);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.26);
+  }
+
+  /* ==================== WEB SPEECH API (TTS) ==================== */
+  let cachedVoices = [];
+  function loadVoices() {
+    if (!("speechSynthesis" in window)) return;
+    cachedVoices = window.speechSynthesis.getVoices() || [];
+  }
+  if ("speechSynthesis" in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  function stopSpeech() {
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    dom.btnReplay.classList.remove("speaking");
+  }
+
+  function speakEnglish(text, rate = 0.96, pitch = 1.0, force = false) {
+    if (!("speechSynthesis" in window)) return;
+    if (!state.voiceOn && !force) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-GB";
+    utter.rate = rate;
+    utter.pitch = pitch;
+
+    const enVoices = cachedVoices.filter((v) => /^en(-|_)/i.test(v.lang));
+    if (enVoices.length) {
+      const preferred = enVoices.find((v) => /GB|UK|US/i.test(v.lang)) || enVoices[0];
+      utter.voice = preferred;
+    }
+
+    utter.onstart = () => dom.btnReplay.classList.add("speaking");
+    utter.onend = () => dom.btnReplay.classList.remove("speaking");
+    utter.onerror = () => dom.btnReplay.classList.remove("speaking");
+    window.speechSynthesis.speak(utter);
+  }
+
+  /* ==================== CUSTOM ILLUSTRATED SVG PORTRAIT ENGINE ==================== */
+  function buildPortraitSVG(p, mood = "neutral") {
+    const hairBack = {
+      bob: `<path d="M40 72 C38 40, 56 26, 80 26 C104 26, 122 40, 120 72 L123 114 C112 118, 108 112, 105 104 L55 104 C52 112, 48 118, 37 114 Z" fill="${p.hair}"/>`,
+      wavy: `<path d="M35 76 C34 38, 54 24, 80 24 C106 24, 126 38, 125 76 C128 96, 122 118, 114 128 L46 128 C38 118, 32 96, 35 76 Z" fill="${p.hair}"/>`,
+      short: `<path d="M45 64 C44 36, 58 26, 80 26 C102 26, 116 36, 115 64 Z" fill="${p.hair}"/>`,
+      parted: `<path d="M44 66 C42 36, 58 26, 80 26 C102 26, 118 36, 116 66 Z" fill="${p.hair}"/>`,
+      messy: `<path d="M42 66 C39 36, 54 23, 80 23 C106 23, 121 36, 118 66 L114 55 L46 55 Z" fill="${p.hair}"/>`,
+      bun: `<circle cx="80" cy="20" r="14" fill="${p.hair}"/><path d="M44 68 C44 36, 58 25, 80 25 C102 25, 116 36, 116 68 Z" fill="${p.hair}"/>`,
+      curly: `<g fill="${p.hair}"><circle cx="52" cy="44" r="16"/><circle cx="68" cy="34" r="17"/><circle cx="92" cy="34" r="17"/><circle cx="108" cy="44" r="16"/><circle cx="46" cy="60" r="13"/><circle cx="114" cy="60" r="13"/></g>`,
+      hijab: `<path d="M34 84 C34 36, 54 22, 80 22 C106 22, 126 36, 126 84 L132 146 L28 146 Z" fill="${p.shirt}" stroke="${p.accent}" stroke-width="2"/>`
+    }[p.hairStyle] || "";
+
+    const hairFront = {
+      bob: `<path d="M47 58 C53 40, 68 34, 86 35 C100 36, 110 44, 113 58 C104 49, 92 46, 80 47 C66 47, 56 50, 47 58 Z" fill="${p.hair}"/>`,
+      wavy: `<path d="M46 60 C50 38, 66 32, 80 34 C96 32, 110 38, 114 60 C104 48, 92 44, 80 46 C68 44, 56 48, 46 60 Z" fill="${p.hair}"/>`,
+      short: `<path d="M47 56 C50 38, 64 32, 80 32 C96 32, 110 38, 113 56 C104 46, 94 42, 80 42 C66 42, 56 46, 47 56 Z" fill="${p.hair}"/>`,
+      parted: `<path d="M46 58 C48 36, 64 30, 82 31 C100 31, 112 38, 114 58 C100 45, 76 42, 62 48 C54 50, 50 54, 46 58 Z" fill="${p.hair}"/>`,
+      messy: `<path d="M45 58 C48 36, 62 29, 80 30 C98 30, 112 37, 115 58 L104 47 L96 52 L84 44 L72 51 L60 45 Z" fill="${p.hair}"/>`,
+      bun: `<path d="M47 58 C52 39, 66 34, 80 34 C94 34, 108 39, 113 58 C102 48, 90 45, 80 45 C70 45, 58 48, 47 58 Z" fill="${p.hair}"/>`,
+      curly: `<path d="M48 56 C54 44, 68 40, 80 41 C92 40, 106 44, 112 56 C104 50, 94 48, 80 49 C66 48, 56 50, 48 56 Z" fill="${p.hair}"/>`,
+      hijab: `<path d="M45 64 C47 39, 62 32, 80 32 C98 32, 113 39, 115 64 C112 46, 97 38, 80 38 C63 38, 48 46, 45 64 Z" fill="${p.accent}" opacity="0.88"/>`
+    }[p.hairStyle] || "";
+
+    const mouth = mood === "happy"
+      ? `<path d="M69 91 Q80 101 91 91" stroke="#6b2f2f" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+      : mood === "upset"
+        ? `<path d="M70 96 Q80 88 90 96" stroke="#6b2f2f" stroke-width="2.6" fill="none" stroke-linecap="round"/>`
+        : `<path d="M71 92 Q80 96 89 92" stroke="#7c3d38" stroke-width="2.3" fill="none" stroke-linecap="round"/>`;
+
+    const brows = mood === "upset"
+      ? `<path d="M59 68 L71 71" stroke="#2c2420" stroke-width="2.4" stroke-linecap="round"/><path d="M101 68 L89 71" stroke="#2c2420" stroke-width="2.4" stroke-linecap="round"/>`
+      : `<path d="M59 69 Q66 66 72 68" stroke="#2c2420" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M88 68 Q94 66 101 69" stroke="#2c2420" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+    const glassesSvg = p.glasses
+      ? `<g stroke="#243042" stroke-width="2.1" fill="rgba(255,255,255,0.16)">
+          <rect x="55" y="71" width="19" height="12" rx="4"/>
+          <rect x="86" y="71" width="19" height="12" rx="4"/>
+          <line x1="74" y1="76" x2="86" y2="76"/>
+        </g>`
+      : "";
+
+    const accessorySvg = p.accessory === "scarf"
+      ? `<path d="M53 116 Q80 128 107 116 L112 132 Q80 144 48 132 Z" fill="${p.accent}" opacity="0.92"/>`
+      : p.accessory === "tie"
+        ? `<polygon points="80,118 74,126 78,154 82,154 86,126" fill="#9f2b36"/>`
+        : p.accessory === "earrings"
+          ? `<circle cx="47" cy="87" r="2.6" fill="#f2d488"/><circle cx="113" cy="87" r="2.6" fill="#f2d488"/>`
+          : "";
+
+    return `
+      <svg class="portrait-svg" viewBox="0 0 160 166" xmlns="http://www.w3.org/2000/svg">
+        <!-- Shoulders / Coat -->
+        <path d="M22 166 C24 132, 46 118, 80 118 C114 118, 136 132, 138 166 Z" fill="${p.shirt}"/>
+        <path d="M62 119 L80 138 L98 119" fill="${p.accent}" opacity="0.9"/>
+        ${hairBack}
+        <!-- Neck -->
+        <rect x="70" y="102" width="20" height="22" rx="8" fill="${p.skin}"/>
+        <path d="M70 107 Q80 113 90 107" fill="rgba(0,0,0,0.12)"/>
+        <!-- Ears -->
+        ${p.hairStyle === "hijab" ? "" : `<circle cx="48" cy="79" r="6.5" fill="${p.skin}"/><circle cx="112" cy="79" r="6.5" fill="${p.skin}"/>`}
+        <!-- Head -->
+        <rect x="49" y="38" width="62" height="72" rx="29" fill="${p.skin}"/>
+        <!-- Subtle Cheeks -->
+        <ellipse cx="60" cy="86" rx="5.5" ry="3" fill="#e57373" opacity="0.22"/>
+        <ellipse cx="100" cy="86" rx="5.5" ry="3" fill="#e57373" opacity="0.22"/>
+        <!-- Eyes -->
+        <circle cx="65" cy="77" r="3.2" fill="#1a202c"/>
+        <circle cx="95" cy="77" r="3.2" fill="#1a202c"/>
+        <circle cx="66.2" cy="75.8" r="1.1" fill="#fff"/>
+        <circle cx="96.2" cy="75.8" r="1.1" fill="#fff"/>
+        ${brows}
+        <!-- Nose -->
+        <path d="M80 77 L78 85 L82 86" stroke="rgba(90,50,35,0.36)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        ${mouth}
+        ${glassesSvg}
+        ${hairFront}
+        ${accessorySvg}
+      </svg>
+    `;
+  }
+
+  /* ==================== RENDER HUD & RULES ==================== */
+  function renderHUD() {
+    const c = CASES[Math.min(state.idx, CASES.length - 1)];
+    dom.hudShift.textContent = `班次 ${c.shift}/2`;
+    dom.hudTraveler.textContent = `旅客 ${Math.min(state.idx + 1, CASES.length)}/${CASES.length}`;
+    dom.hudScore.textContent = state.score;
+    dom.hudCombo.textContent = `x${state.combo}`;
+    dom.hudCombo.classList.toggle("hot", state.combo >= 3);
+    dom.hintCount.textContent = state.hintsLeft;
+    dom.btnHint.disabled = state.hintsLeft <= 0 || state.stamped || state.hintUsedThisCase;
+
+    // Progress dots
+    dom.progressDots.innerHTML = CASES.map((_, i) => {
+      const h = state.history[i];
+      let cls = "p-dot";
+      if (h) cls += h.isCorrect ? " ok" : " err";
+      else if (i === state.idx && state.started) cls += " active";
+      return `<span class="${cls}"></span>`;
+    }).join("");
+
+    // Stars
+    dom.hudStars.innerHTML = [0, 1, 2].map((i) =>
+      `<span class="star-icon ${i >= state.stars ? "lost" : ""}">★</span>`
+    ).join("");
+
+    // Shift 2 extra rule
+    const hasShift2Rule = dom.rulesList.querySelector(".shift2-rule");
+    if (c.shift === 2 && !hasShift2Rule) {
+      const li = document.createElement("li");
+      li.className = "shift2-rule";
+      li.innerHTML = `<span class="r-num">4</span><span><b>Check Hotel / Host Voucher</b> fine print <span class="r-zh">核查住宿单与接待函细则</span></span>`;
+      dom.rulesList.appendChild(li);
+    } else if (c.shift === 1 && hasShift2Rule) {
+      hasShift2Rule.remove();
+    }
+  }
+
+  /* ==================== RENDER CURRENT TRAVELER & DOCUMENTS ==================== */
+  function renderCase() {
+    const c = CASES[state.idx];
+    state.stamped = false;
+    state.hintUsedThisCase = false;
+
+    dom.boothQueue.textContent = `QUEUE #0${c.id}`;
+    dom.speakerName.textContent = c.name;
+    dom.speakerCode.textContent = c.code;
+    dom.speechBubble.textContent = `"${c.speech}"`;
+    dom.portraitHolder.innerHTML = buildPortraitSVG(c.portrait, "neutral");
+
+    // Reset hint toast & verdict panel
+    dom.hintToast.className = "hint-toast";
+    dom.hintToast.textContent = "";
+    dom.verdictPanel.className = "verdict-panel";
+    dom.stampControls.style.display = "flex";
+    dom.btnApprove.disabled = false;
+    dom.btnDeny.disabled = false;
+
+    // Build documents
+    const docCount = c.voucher ? 3 : 2;
+    dom.docsWorkspace.className = `docs-workspace cols-${docCount}`;
+
+    const passportHTML = `
+      <article class="doc-card passport" data-doc="passport">
+        <div class="doc-header">
+          <span class="doc-type">PASSPORT · 护照</span>
+          <span class="doc-code">${c.code}</span>
+        </div>
+        <div class="doc-body">
+          <div style="font-size:9.5px;font-weight:800;letter-spacing:0.6px;color:#1b3252;border-bottom:1px solid rgba(27,50,82,0.16);padding-bottom:3px;">
+            ${c.passport.countryTitle}
+          </div>
+          <div class="passport-top">
+            <div class="passport-photo">${buildPortraitSVG(c.portrait, "neutral")}</div>
+            <div class="field-group">
+              <div class="doc-field" data-doc="passport" data-field="fullName">
+                <div class="f-label">Full Name</div>
+                <div class="f-val">${c.passport.fullName}</div>
+              </div>
+              <div class="doc-field" data-doc="passport" data-field="no">
+                <div class="f-label">Passport No.</div>
+                <div class="f-val">${c.passport.no}</div>
+              </div>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="doc-field" data-doc="passport" data-field="nationality">
+              <div class="f-label">Nationality</div>
+              <div class="f-val">${c.passport.nationality}</div>
+            </div>
+            <div class="doc-field" data-doc="passport" data-field="dob">
+              <div class="f-label">Date of Birth</div>
+              <div class="f-val">${c.passport.dob}</div>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div class="doc-field" data-doc="passport" data-field="issued">
+              <div class="f-label">Date of Issue</div>
+              <div class="f-val">${c.passport.issued}</div>
+            </div>
+            <div class="doc-field" data-doc="passport" data-field="expiry">
+              <div class="f-label">Expiry Date (EXP)</div>
+              <div class="f-val">${c.passport.expiry}</div>
+            </div>
+          </div>
+          <div class="mrz-box">
+            <div>${c.passport.mrz1}</div>
+            <div>${c.passport.mrz2}</div>
+          </div>
+        </div>
+        <div class="stamp-impression" id="passportStamp">
+          <div class="stamp-word" id="stampWord">APPROVED</div>
+          <div class="stamp-meta">09 DEC 2026 · LHR BOOTH #04</div>
+          <svg class="ink-splatter" viewBox="0 0 200 100" fill="currentColor">
+            <circle cx="14" cy="18" r="2.2" opacity="0.65"/>
+            <circle cx="188" cy="22" r="1.8" opacity="0.55"/>
+            <circle cx="176" cy="86" r="2.4" opacity="0.5"/>
+            <circle cx="24" cy="82" r="1.6" opacity="0.6"/>
+            <circle cx="102" cy="8" r="1.5" opacity="0.45"/>
+          </svg>
+        </div>
+      </article>
+    `;
+
+    const ticketHTML = `
+      <article class="doc-card ticket" data-doc="ticket">
+        <div class="doc-header">
+          <span class="doc-type">RETURN TICKET · 机票</span>
+          <span class="doc-code">${c.ticket.airline}</span>
+        </div>
+        <div class="doc-body">
+          <div class="flight-route">
+            <div>
+              <div class="airport-code">${c.ticket.fromCode}</div>
+              <div class="airport-city">${c.ticket.fromCity}</div>
+            </div>
+            <div class="plane-mid">
+              ✈
+              <span>RETURN</span>
+            </div>
+            <div style="text-align:right;">
+              <div class="airport-code">${c.ticket.toCode}</div>
+              <div class="airport-city">${c.ticket.toCity}</div>
+            </div>
+          </div>
+
+          <div class="doc-field" data-doc="ticket" data-field="passenger">
+            <div class="f-label">Passenger Name</div>
+            <div class="f-val">${c.ticket.passenger}</div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="doc-field" data-doc="ticket" data-field="arrival">
+              <div class="f-label">Arrival Date</div>
+              <div class="f-val">${c.ticket.arrival}</div>
+            </div>
+            <div class="doc-field" data-doc="ticket" data-field="returnDate">
+              <div class="f-label">Return Flight</div>
+              <div class="f-val">${c.ticket.returnDate}</div>
+            </div>
+          </div>
+
+          <div class="field-row-2">
+            <div class="doc-field" data-doc="ticket" data-field="stay">
+              <div class="f-label">Length of Stay</div>
+              <div class="f-val">${c.ticket.stay}</div>
+            </div>
+            <div class="doc-field" data-doc="ticket" data-field="note">
+              <div class="f-label">Itinerary / Fare</div>
+              <div class="f-val serif">${c.ticket.note}</div>
+            </div>
+          </div>
+
+          <div class="barcode-strip">
+            <div class="barcode-bars"></div>
+            <span class="barcode-ref">${c.ticket.ref}</span>
+          </div>
+        </div>
+      </article>
+    `;
+
+    const voucherHTML = c.voucher ? `
+      <article class="doc-card voucher" data-doc="voucher">
+        <div class="doc-header">
+          <span class="doc-type">${c.voucher.headerTitle}</span>
+          <span class="doc-code">${c.voucher.docCode}</span>
+        </div>
+        <div class="doc-body">
+          <div class="doc-field" data-doc="voucher" data-field="guest">
+            <div class="f-label">Guest / Delegate Name</div>
+            <div class="f-val">${c.voucher.guest}</div>
+          </div>
+          <div class="doc-field" data-doc="voucher" data-field="org">
+            <div class="f-label">Hotel / Host &amp; Location</div>
+            <div class="f-val serif">${c.voucher.org}</div>
+          </div>
+          <div class="doc-field" data-doc="voucher" data-field="dates">
+            <div class="f-label">Check-in / Check-out Dates</div>
+            <div class="f-val">${c.voucher.dates}</div>
+          </div>
+          <div class="doc-field" data-doc="voucher" data-field="purpose">
+            <div class="f-label">Declared Purpose / Status</div>
+            <div class="f-val serif">${c.voucher.purpose}</div>
+          </div>
+          <div class="voucher-seal-row">
+            <span>UK Border Supporting Doc</span>
+            <span class="seal-badge">✦ ${c.voucher.seal}</span>
+          </div>
+        </div>
+      </article>
+    ` : "";
+
+    dom.docsWorkspace.innerHTML = passportHTML + ticketHTML + voucherHTML;
+
+    // Bind tactile document focus & field pin
+    dom.docsWorkspace.querySelectorAll(".doc-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        dom.docsWorkspace.querySelectorAll(".doc-card").forEach((x) => x.classList.remove("focused"));
+        card.classList.add("focused");
+        playPaperRustle();
+      });
+    });
+
+    dom.docsWorkspace.querySelectorAll(".doc-field").forEach((field) => {
+      field.addEventListener("click", (e) => {
+        e.stopPropagation();
+        field.classList.toggle("pinned");
+        playPaperRustle();
+      });
+    });
+
+    renderHUD();
+    playIntercomChime();
+    setTimeout(() => {
+      if (state.started && !state.paused && CASES[state.idx] === c) {
+        speakEnglish(c.speech, c.voiceRate, c.voicePitch);
+      }
+    }, 320);
+  }
+
+  /* ==================== HINT (MAGNIFYING GLASS) ==================== */
+  function useHint() {
+    if (state.stamped || state.hintsLeft <= 0 || state.hintUsedThisCase) return;
+    const c = CASES[state.idx];
+    state.hintsLeft -= 1;
+    state.hintUsedThisCase = true;
+    playHintPing();
+
+    if (!c.valid && c.discrepancyDoc && c.discrepancyField) {
+      const target = dom.docsWorkspace.querySelector(
+        `.doc-field[data-doc="${c.discrepancyDoc}"][data-field="${c.discrepancyField}"]`
+      );
+      if (target) {
+        target.classList.add("hint-highlight");
+        target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      dom.hintToast.className = "hint-toast show";
+      dom.hintToast.textContent = `🔍 ${c.hintText}`;
+    } else {
+      dom.docsWorkspace.querySelectorAll(".doc-card").forEach((card) => card.classList.add("clean-glow"));
+      dom.hintToast.className = "hint-toast show clean";
+      dom.hintToast.textContent = `🔍 ${c.hintText}`;
+    }
+    renderHUD();
+  }
+
+  /* ==================== STAMPING & VERDICT ==================== */
+  function handleStamp(userApproved) {
+    if (!state.started || state.paused || state.stamped) return;
+    const c = CASES[state.idx];
+    state.stamped = true;
+    stopSpeech();
+
+    // Animate rubber stamp onto passport
+    const stampEl = $("passportStamp");
+    const stampWord = $("stampWord");
+    if (stampEl && stampWord) {
+      stampWord.textContent = userApproved ? "APPROVED" : "DENIED";
+      stampEl.className = `stamp-impression ${userApproved ? "approved" : "denied"} slammed`;
+    }
+
+    // Physical desk thud + shake
+    playStampThud();
+    dom.inspectionDesk.classList.remove("desk-shake");
+    void dom.inspectionDesk.offsetWidth;
+    dom.inspectionDesk.classList.add("desk-shake");
+
+    // Update traveler facial expression
+    dom.portraitHolder.innerHTML = buildPortraitSVG(c.portrait, userApproved ? "happy" : "upset");
+
+    // Evaluate decision
+    const isCorrect = (userApproved === c.valid);
+    state.history.push({ caseData: c, userApproved, isCorrect });
+
+    // Highlight real discrepancy if any
+    if (!c.valid && c.discrepancyDoc && c.discrepancyField) {
+      const errField = dom.docsWorkspace.querySelector(
+        `.doc-field[data-doc="${c.discrepancyDoc}"][data-field="${c.discrepancyField}"]`
+      );
+      if (errField) {
+        errField.classList.remove("hint-highlight");
+        errField.classList.add("verdict-error");
+      }
+    }
+
+    if (isCorrect) {
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      const bonus = state.combo >= 2 ? (state.combo - 1) * 25 : 0;
+      const earned = 150 + bonus;
+      state.score += earned;
+      playCorrectChime(state.combo);
+
+      dom.verdictPanel.className = "verdict-panel show correct";
+      dom.verdictTitle.innerHTML = `✅ 审查正确！+${earned} pts ${bonus > 0 ? `(含连击奖励 +${bonus})` : ""}`;
+      dom.verdictDetail.innerHTML = `<b>${c.reasonEn}</b><br/>${c.reasonZh}`;
+    } else {
+      state.combo = 0;
+      state.stars = Math.max(0, state.stars - 1);
+      playCitationPrinter();
+
+      dom.verdictPanel.className = "verdict-panel show citation";
+      dom.verdictTitle.textContent = `🖨️ CITATION: ${c.citationShort} (-1 ★)`;
+      dom.verdictDetail.innerHTML = `${c.reasonZh}`;
+    }
+
+    dom.stampControls.style.display = "none";
+    dom.btnApprove.disabled = true;
+    dom.btnDeny.disabled = true;
+
+    // Button label for next step
+    if (state.stars <= 0) {
+      dom.btnNext.textContent = "查看执勤报告 ▶";
+    } else if (state.idx === 3) {
+      dom.btnNext.textContent = "完成班次 1 ▶";
+    } else if (state.idx === CASES.length - 1) {
+      dom.btnNext.textContent = "查看最终报告 ▶";
+    } else {
+      dom.btnNext.textContent = "下一位旅客 ▶";
+    }
+
+    renderHUD();
+  }
+
+  /* ==================== ADVANCE / SHIFT / FINAL REPORT ==================== */
+  function advanceFlow() {
+    if (!state.stamped) return;
+    stopSpeech();
+
+    if (state.stars <= 0) {
+      showFinalReport(true);
+      return;
+    }
+
+    if (state.idx === 3) {
+      // Shift 1 complete intermission
+      const s1Correct = state.history.slice(0, 4).filter((h) => h.isCorrect).length;
+      dom.shiftSummaryText.innerHTML =
+        `早班 4 位旅客已审查完毕（准确 <b>${s1Correct}/4</b>，当前积分 <b>${state.score}</b>）。<br/>` +
+        `下午高峰期（<b>班次 2</b>）将新增<b>酒店确认单与接待函</b>，措辞更具迷惑性——请特别留意<b>姓氏拼写、目的地城市与隐藏工作目的</b>！`;
+      dom.shiftOverlay.classList.remove("hidden");
+      return;
+    }
+
+    if (state.idx >= CASES.length - 1) {
+      showFinalReport(false);
+      return;
+    }
+
+    state.idx += 1;
+    renderCase();
+  }
+
+  function showFinalReport(outOfStars) {
+    const total = state.history.length;
+    const correctCount = state.history.filter((h) => h.isCorrect).length;
+    const acc = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+    if (outOfStars) {
+      dom.reportKicker.textContent = "SHIFT TERMINATED · 3 CITATIONS RECEIVED";
+      dom.reportTitle.textContent = "星级耗尽 · 暂停执勤复盘";
+      dom.reportRank.textContent = "📋 见习边检员 Trainee";
+    } else if (acc === 100) {
+      dom.reportKicker.textContent = "PERFECT SHIFT · ZERO CITATIONS";
+      dom.reportTitle.textContent = "全勤完美通关！";
+      dom.reportRank.textContent = "👑 首席海关官 Chief Inspector";
+    } else if (acc >= 75) {
+      dom.reportKicker.textContent = "SHIFT 2 COMPLETE · EXCELLENT DUTY";
+      dom.reportTitle.textContent = "圆满完成全天值班！";
+      dom.reportRank.textContent = "🏅 资深边检官 Senior Officer";
+    } else {
+      dom.reportKicker.textContent = "SHIFT 2 COMPLETE · DUTY REPORT";
+      dom.reportTitle.textContent = "值班完成 · 审查复盘";
+      dom.reportRank.textContent = "🛂 助理边检员 Junior Officer";
+    }
+
+    dom.statScore.textContent = state.score;
+    dom.statAcc.textContent = `${acc}%`;
+    dom.statCombo.textContent = `x${state.maxCombo}`;
+    dom.statStars.textContent = `${state.stars}/3`;
+
+    // Case-by-case review list
+    dom.reportCases.innerHTML = state.history.map((h, i) => {
+      const c = h.caseData;
+      const shouldTag = c.valid
+        ? `<span class="case-tag app">APPROVED</span>`
+        : `<span class="case-tag den">DENIED</span>`;
+      return `
+        <div class="case-row ${h.isCorrect ? "ok" : "bad"}">
+          <div style="font-size:14px;">${h.isCorrect ? "✅" : "❌"}</div>
+          <div><b>#${i + 1} ${c.name}</b> <span style="color:var(--text-dim);font-size:10.5px;">(${c.code})</span></div>
+          <div>${shouldTag}</div>
+          <div style="color:#dbe2ee;line-height:1.35;">${c.reasonZh}</div>
+        </div>
+      `;
+    }).join("");
+
+    // Interactive TTS Vocabulary cards
+    dom.reportVocab.innerHTML = VOCABULARY.map((v) => `
+      <button class="vocab-chip" type="button" data-word="${v.en}">
+        <div>
+          <div class="vocab-en">${v.en}</div>
+          <div class="vocab-zh">${v.zh}</div>
+        </div>
+        <span class="vocab-speak">🔊</span>
+      </button>
+    `).join("");
+
+    dom.reportVocab.querySelectorAll(".vocab-chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        speakEnglish(btn.dataset.word, 0.9, 1.0, true);
+      });
+    });
+
+    dom.reportOverlay.classList.remove("hidden");
+  }
+
+  /* ==================== START / RESET ==================== */
+  function startNewGame() {
+    stopSpeech();
+    state.started = true;
+    state.paused = false;
+    state.idx = 0;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.stars = 3;
+    state.hintsLeft = 3;
+    state.hintUsedThisCase = false;
+    state.stamped = false;
+    state.history = [];
+
+    dom.startOverlay.classList.add("hidden");
+    dom.shiftOverlay.classList.add("hidden");
+    dom.pauseOverlay.classList.add("hidden");
+    dom.reportOverlay.classList.add("hidden");
+
+    ensureAudio();
+    renderCase();
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  dom.btnStart.addEventListener("click", startNewGame);
+  dom.btnReplayGame.addEventListener("click", startNewGame);
+  dom.btnRestartPause.addEventListener("click", startNewGame);
+
+  dom.btnStartShift2.addEventListener("click", () => {
+    dom.shiftOverlay.classList.add("hidden");
+    state.idx = 4;
+    renderCase();
+  });
+
+  dom.btnApprove.addEventListener("click", () => handleStamp(true));
+  dom.btnDeny.addEventListener("click", () => handleStamp(false));
+  dom.btnNext.addEventListener("click", advanceFlow);
+  dom.btnHint.addEventListener("click", useHint);
+
+  dom.btnReplay.addEventListener("click", () => {
+    const c = CASES[state.idx];
+    if (c) speakEnglish(c.speech, c.voiceRate, c.voicePitch, true);
+  });
+
+  dom.btnVoice.addEventListener("click", () => {
+    state.voiceOn = !state.voiceOn;
+    dom.btnVoice.classList.toggle("muted", !state.voiceOn);
+    dom.btnVoice.textContent = state.voiceOn ? "🗣️ 语音" : "🔇 语音关";
+    if (!state.voiceOn) stopSpeech();
+  });
+
+  dom.btnSfx.addEventListener("click", () => {
+    state.sfxOn = !state.sfxOn;
+    dom.btnSfx.classList.toggle("muted", !state.sfxOn);
+    dom.btnSfx.textContent = state.sfxOn ? "🔊 音效" : "🔇 静音";
+  });
+
+  dom.btnPause.addEventListener("click", () => {
+    if (!state.started) return;
+    if (!dom.reportOverlay.classList.contains("hidden") || !dom.shiftOverlay.classList.contains("hidden")) return;
+    state.paused = !state.paused;
+    if (state.paused) {
+      stopSpeech();
+      dom.pauseOverlay.classList.remove("hidden");
+    } else {
+      dom.pauseOverlay.classList.add("hidden");
+    }
+  });
+
+  dom.btnResume.addEventListener("click", () => {
+    state.paused = false;
+    dom.pauseOverlay.classList.add("hidden");
+  });
+
+  // Keyboard shortcuts
+  document.addEventListener("keydown", (e) => {
+    if (!state.started || state.paused) return;
+    if (!dom.reportOverlay.classList.contains("hidden")) return;
+
+    if (!dom.shiftOverlay.classList.contains("hidden")) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        dom.btnStartShift2.click();
+      }
+      return;
+    }
+
+    const k = e.key.toLowerCase();
+    if (state.stamped) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        advanceFlow();
+      }
+      return;
+    }
+
+    if (k === "a") handleStamp(true);
+    else if (k === "d") handleStamp(false);
+    else if (k === "h") useHint();
+    else if (k === "r") {
+      const c = CASES[state.idx];
+      if (c) speakEnglish(c.speech, c.voiceRate, c.voicePitch, true);
+    }
+  });
+
+  // Initial HUD preview behind start overlay
+  renderHUD();
+})();
+</script>
+</body>
+</html>

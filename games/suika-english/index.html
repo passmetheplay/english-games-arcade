@@ -1,0 +1,3126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>英语合成大西瓜 · Suika English</title>
+<style>
+  :root {
+    --bg-top: #E6F4FF;
+    --bg-mid: #FFF6E5;
+    --bg-bot: #FFE6C7;
+    --card-bg: rgba(255, 252, 245, 0.90);
+    --card-border: #E8CFAF;
+    --wood-light: #DF9E5E;
+    --wood-mid: #C47E3E;
+    --wood-dark: #8F5422;
+    --ink: #3D2B1F;
+    --ink-soft: #7A5E4B;
+    --accent: #FF7A45;
+    --accent-2: #FFB347;
+    --good: #2BB673;
+    --danger: #EF476F;
+    --shadow-soft: 0 10px 28px rgba(125, 78, 36, 0.14);
+    --shadow-sm: 0 4px 12px rgba(125, 78, 36, 0.10);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+  }
+
+  body.theme-water {
+    --bg-top: #DAF1FF;
+    --bg-mid: #EEFAFF;
+    --bg-bot: #D6F5ED;
+    --card-bg: rgba(250, 254, 255, 0.90);
+    --card-border: #B5DFEE;
+    --accent: #0096C7;
+    --accent-2: #48CAE4;
+  }
+
+  body.theme-cosmos {
+    --bg-top: #EAE4FF;
+    --bg-mid: #F6F0FF;
+    --bg-bot: #FFEAD8;
+    --card-bg: rgba(253, 250, 255, 0.92);
+    --card-border: #D4C5F2;
+    --accent: #7B5CFA;
+    --accent-2: #B388FF;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: linear-gradient(170deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+    overflow-x: hidden;
+    transition: background 0.45s ease;
+  }
+
+  /* Subtle sunlit ambient background shapes */
+  .sky-decor {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .sun-glow {
+    position: absolute;
+    top: -110px;
+    right: -80px;
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 130, 0.45) 0%, rgba(255, 224, 130, 0) 70%);
+  }
+  .soft-cloud {
+    position: absolute;
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    filter: blur(1px);
+  }
+  .soft-cloud.c1 { width: 170px; height: 48px; top: 82px; left: 4%; }
+  .soft-cloud.c2 { width: 130px; height: 38px; top: 150px; right: 6%; }
+  .soft-cloud.c3 { width: 110px; height: 34px; bottom: 90px; left: 12%; opacity: 0.45; }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 10px 16px 14px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Top HUD */
+  .top-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: 18px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    flex-wrap: wrap;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1.5px solid var(--card-border);
+    transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+  }
+  .back-btn:hover {
+    background: #fff;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .brand-title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .brand-title h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .brand-sub {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent);
+    background: rgba(255, 122, 69, 0.12);
+    padding: 2px 7px;
+    border-radius: 999px;
+    letter-spacing: 0.03em;
+  }
+  body.theme-water .brand-sub { background: rgba(0, 150, 199, 0.12); }
+  body.theme-cosmos .brand-sub { background: rgba(123, 92, 250, 0.12); }
+
+  /* Theme Tabs */
+  .theme-tabs {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(125, 78, 36, 0.07);
+    padding: 4px;
+    border-radius: 13px;
+  }
+  .theme-tab {
+    border: none;
+    background: transparent;
+    color: var(--ink-soft);
+    font-weight: 800;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .theme-tab:hover {
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.55);
+  }
+  .theme-tab.active {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 2px 8px rgba(61, 43, 31, 0.12);
+  }
+
+  /* Right HUD metrics & actions */
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 1.5px solid var(--card-border);
+    border-radius: 12px;
+    padding: 4px 10px;
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+  .stat-val {
+    font-size: 16px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .stat-pill.best .stat-val { color: #D97706; }
+
+  .icon-btn {
+    border: 1.5px solid var(--card-border);
+    background: #fff;
+    color: var(--ink);
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .icon-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .icon-btn.off {
+    opacity: 0.5;
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  /* Main Arena 3-Column Grid */
+  .main-stage {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 245px minmax(360px, 470px) 275px;
+    justify-content: center;
+    align-items: start;
+    gap: 16px;
+    min-height: 0;
+  }
+
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    border-radius: var(--radius-lg);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-soft);
+    backdrop-filter: blur(8px);
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Next Sphere Preview */
+  .next-preview-wrap {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .next-canvas-box {
+    width: 78px;
+    height: 78px;
+    border-radius: 18px;
+    background: radial-gradient(circle at 50% 45%, #FFFDF8 0%, #F7EAD6 100%);
+    border: 2px dashed var(--card-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  #nextCanvas {
+    width: 74px;
+    height: 74px;
+    display: block;
+  }
+  .next-meta {
+    min-width: 0;
+  }
+  .next-word {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+  .next-cn {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .next-tier-tag {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 122, 69, 0.14);
+    color: var(--accent);
+  }
+
+  /* Helper Powerups */
+  .tools-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tool-btn {
+    width: 100%;
+    border: 2px solid var(--card-border);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFF7EA 100%);
+    border-radius: 14px;
+    padding: 9px 11px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    color: var(--ink);
+  }
+  .tool-btn:hover:not(:disabled) {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(125, 78, 36, 0.12);
+  }
+  .tool-btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .tool-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .tool-info {
+    display: flex;
+    flex-direction: column;
+  }
+  .tool-name {
+    font-size: 13px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tool-desc {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .tool-charge {
+    min-width: 28px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 900;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    flex-shrink: 0;
+  }
+  .tool-btn:disabled .tool-charge {
+    background: #BBA796;
+  }
+
+  /* Word Spotlight Card */
+  .spotlight-card {
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 246, 232, 0.92) 100%);
+  }
+  .spot-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .spot-word-row {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .spot-word {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .spot-cn {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .spot-ipa {
+    font-size: 12px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+  .spot-speak-btn {
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.12);
+    transition: transform 0.14s ease;
+  }
+  .spot-speak-btn:hover { transform: scale(1.08); }
+  .spot-sentence {
+    margin: 9px 0 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.72);
+    border-left: 3px solid var(--accent);
+    padding: 7px 9px;
+    border-radius: 0 10px 10px 0;
+  }
+  .controls-hint {
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--card-border);
+  }
+
+  /* Center Physics Box */
+  .arena-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .canvas-frame {
+    position: relative;
+    width: 100%;
+    max-width: 452px;
+    aspect-ratio: 440 / 600;
+    max-height: calc(100vh - 92px);
+    border-radius: 26px;
+    padding: 6px;
+    background: linear-gradient(145deg, #F0C28D 0%, #CE8A47 48%, #A8642B 100%);
+    box-shadow:
+      0 18px 40px rgba(105, 62, 24, 0.22),
+      inset 0 2px 3px rgba(255, 245, 224, 0.65);
+    transition: transform 0.08s linear;
+  }
+
+  .canvas-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(255, 253, 248, 0.94) 0%, rgba(255, 244, 226, 0.92) 100%);
+    touch-action: none;
+    cursor: crosshair;
+  }
+
+  #gameCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .toast-banner {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    background: rgba(61, 43, 31, 0.90);
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    z-index: 6;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+  }
+  .toast-banner.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Evolution Ring / Chart Sidebar */
+  .evo-panel {
+    padding: 12px 13px;
+  }
+  .evo-progress-pill {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--good);
+    background: rgba(43, 182, 115, 0.13);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .evo-ring-wrap {
+    position: relative;
+    width: 240px;
+    height: 224px;
+    margin: 2px auto 8px;
+  }
+  #evoRingCanvas {
+    width: 240px;
+    height: 224px;
+    display: block;
+    cursor: pointer;
+  }
+
+  .evo-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .evo-item {
+    border: 1.5px solid var(--card-border);
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    padding: 5px 7px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.16s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .evo-item.locked {
+    opacity: 0.56;
+    border-style: dashed;
+    background: rgba(255, 255, 255, 0.38);
+    cursor: default;
+  }
+  .evo-item.unlocked {
+    background: #FFFFFF;
+    border-color: var(--card-border);
+    box-shadow: 0 2px 6px rgba(125, 78, 36, 0.08);
+  }
+  .evo-item.unlocked:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .evo-item.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 122, 69, 0.22);
+  }
+  .evo-item.just-unlocked {
+    animation: unlockGlow 0.9s ease;
+  }
+  @keyframes unlockGlow {
+    0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(255, 179, 71, 0.75); }
+    45% { transform: scale(1.06); box-shadow: 0 0 0 8px rgba(255, 179, 71, 0); }
+    100% { transform: scale(1); }
+  }
+
+  .evo-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    box-shadow: inset -2px -2px 4px rgba(0,0,0,0.18), inset 2px 2px 4px rgba(255,255,255,0.45);
+  }
+  .evo-item.locked .evo-dot {
+    filter: grayscale(0.75) brightness(1.08);
+  }
+  .evo-text {
+    min-width: 0;
+    line-height: 1.15;
+  }
+  .evo-en {
+    font-size: 12px;
+    font-weight: 900;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .evo-cn {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 1px;
+  }
+  .evo-hint {
+    font-size: 11px;
+    color: var(--ink-soft);
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  /* Overlays (Start & Game Over) */
+  .overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(54, 36, 22, 0.48);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+  .overlay-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 660px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #FFFDF8 0%, #FFF3E0 100%);
+    border: 3px solid #E4BA86;
+    border-radius: 28px;
+    padding: 24px 26px 22px;
+    box-shadow: 0 26px 60px rgba(48, 28, 12, 0.34);
+    text-align: center;
+  }
+
+  .modal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 122, 69, 0.14);
+    color: #D9531E;
+    font-weight: 900;
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .modal-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .modal-sub {
+    margin: 8px auto 18px;
+    max-width: 520px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+  }
+
+  .theme-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  .theme-card {
+    border: 2.5px solid #E8CFAF;
+    background: #FFFFFF;
+    border-radius: 18px;
+    padding: 13px 12px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .theme-card:hover {
+    transform: translateY(-2px);
+    border-color: #FF9A62;
+  }
+  .theme-card.selected {
+    border-color: #FF7A45;
+    background: #FFF9F2;
+    box-shadow: 0 0 0 3px rgba(255, 122, 69, 0.20), 0 8px 18px rgba(125, 78, 36, 0.12);
+  }
+  .tc-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .tc-icon {
+    font-size: 24px;
+  }
+  .tc-best {
+    font-size: 11px;
+    font-weight: 800;
+    color: #B45309;
+    background: #FEF3C7;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+  .tc-name {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .tc-en {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .tc-chain {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-soft);
+    margin-top: 2px;
+    background: rgba(247, 234, 214, 0.45);
+    padding: 6px 8px;
+    border-radius: 10px;
+  }
+  .tc-dots {
+    display: flex;
+    gap: 3px;
+    margin-top: 3px;
+  }
+  .tc-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+  }
+
+  .primary-btn {
+    border: none;
+    background: linear-gradient(180deg, #FF8E4F 0%, #F25C2A 100%);
+    color: #fff;
+    font-size: 17px;
+    font-weight: 900;
+    padding: 13px 38px;
+    border-radius: 16px;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(242, 92, 42, 0.34), inset 0 1px 0 rgba(255,255,255,0.45);
+    transition: transform 0.14s ease, filter 0.14s ease;
+    letter-spacing: 0.02em;
+  }
+  .primary-btn:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+  .primary-btn:active {
+    transform: translateY(1px);
+  }
+
+  .secondary-btn {
+    border: 2px solid var(--card-border);
+    background: #fff;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 800;
+    padding: 11px 22px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .secondary-btn:hover {
+    border-color: var(--accent);
+  }
+
+  /* Game Over Summary */
+  .go-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+  .go-stat {
+    background: #fff;
+    border: 1.5px solid #E8CFAF;
+    border-radius: 15px;
+    padding: 10px 8px;
+  }
+  .go-stat-k {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .go-stat-v {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .go-vocab-title {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 0 0 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .go-vocab-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .go-vocab-chip {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #fff;
+    border: 1.5px solid #E8CFAF;
+    border-radius: 13px;
+    padding: 7px 10px;
+    cursor: pointer;
+    transition: border-color 0.14s ease, transform 0.14s ease;
+  }
+  .go-vocab-chip:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+  .go-vocab-chip.missed {
+    opacity: 0.45;
+    border-style: dashed;
+    cursor: default;
+  }
+  .go-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Responsive */
+  @media (max-width: 1020px) {
+    .main-stage {
+      grid-template-columns: 220px minmax(340px, 430px) 240px;
+      gap: 12px;
+    }
+    .evo-ring-wrap, #evoRingCanvas {
+      width: 210px;
+      height: 196px;
+    }
+  }
+
+  @media (max-width: 860px) {
+    .app-shell {
+      padding: 8px 10px 18px;
+    }
+    .top-hud {
+      padding: 8px 10px;
+      justify-content: center;
+    }
+    .main-stage {
+      grid-template-columns: 1fr;
+      max-width: 470px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .arena-wrap {
+      order: 1;
+    }
+    .canvas-frame {
+      max-height: 74vh;
+    }
+    .left-col {
+      order: 2;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .spotlight-card {
+      grid-column: 1 / -1;
+    }
+    .right-col {
+      order: 3;
+    }
+    .theme-cards-grid {
+      grid-template-columns: 1fr;
+    }
+    .go-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .go-vocab-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body class="theme-time">
+  <div class="sky-decor" aria-hidden="true">
+    <div class="sun-glow"></div>
+    <div class="soft-cloud c1"></div>
+    <div class="soft-cloud c2"></div>
+    <div class="soft-cloud c3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="hud-left">
+        <a class="back-btn" href="../../index.html">← 返回大厅</a>
+        <div class="brand-title">
+          <h1>🍉 英语合成大西瓜</h1>
+          <span class="brand-sub">SUIKA ENGLISH</span>
+        </div>
+      </div>
+
+      <div class="theme-tabs" role="tablist" aria-label="概念演化主题">
+        <button class="theme-tab active" data-theme="time" role="tab" aria-selected="true">⏱️ 时间</button>
+        <button class="theme-tab" data-theme="water" role="tab" aria-selected="false">💧 水域</button>
+        <button class="theme-tab" data-theme="cosmos" role="tab" aria-selected="false">🌌 宇宙</button>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill">
+          <span class="stat-label">得分</span>
+          <span class="stat-val" id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill best">
+          <span class="stat-label">最高</span>
+          <span class="stat-val" id="bestVal">0</span>
+        </div>
+        <button class="icon-btn" id="soundToggle" title="音效开关">🔊 音效</button>
+        <button class="icon-btn" id="ttsToggle" title="合成自动朗读英语开关">🗣️ 朗读</button>
+        <button class="icon-btn" id="restartBtn" title="重新开始">↻ 重玩</button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Stage -->
+    <main class="main-stage">
+      <!-- Left Sidebar -->
+      <aside class="side-col left-col">
+        <section class="panel-card">
+          <h2 class="panel-title">
+            <span>下一个掉落 · NEXT</span>
+            <span id="dropCountTag" style="color:var(--accent)">#1</span>
+          </h2>
+          <div class="next-preview-wrap">
+            <div class="next-canvas-box">
+              <canvas id="nextCanvas" width="148" height="148"></canvas>
+            </div>
+            <div class="next-meta">
+              <div class="next-word" id="nextWord">second</div>
+              <div class="next-cn" id="nextCn">秒</div>
+              <span class="next-tier-tag" id="nextTierTag">Lv.1 / 10</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel-card">
+          <h2 class="panel-title"><span>救援道具 · TOOLS</span></h2>
+          <div class="tools-grid">
+            <button class="tool-btn" id="shakeBtn">
+              <div class="tool-info">
+                <span class="tool-name">💨 摇晃盒子</span>
+                <span class="tool-desc">震动木箱，促使相邻同词合成</span>
+              </div>
+              <span class="tool-charge" id="shakeCharges">2</span>
+            </button>
+            <button class="tool-btn" id="popBtn">
+              <div class="tool-info">
+                <span class="tool-name">🎯 消除最小球</span>
+                <span class="tool-desc">精准消去箱内最小级别词球</span>
+              </div>
+              <span class="tool-charge" id="popCharges">2</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel-card spotlight-card">
+          <h2 class="panel-title">
+            <span>词卡详解 · WORD CARD</span>
+            <span id="spotTierLabel">Lv.1</span>
+          </h2>
+          <div class="spot-head">
+            <div>
+              <div class="spot-word-row">
+                <span class="spot-word" id="spotWord">second</span>
+                <span class="spot-cn" id="spotCn">秒</span>
+              </div>
+              <div class="spot-ipa" id="spotIpa">/ˈsekənd/</div>
+            </div>
+            <button class="spot-speak-btn" id="spotSpeakBtn" title="朗读单词与例句">🔊</button>
+          </div>
+          <p class="spot-sentence" id="spotSentence">Wait a second, I'm almost ready.</p>
+          <div class="controls-hint">
+            🖱️ 移动鼠标 / 触屏拖动瞄准，点击或松手掉落<br>
+            ⌨️ <strong>← / →</strong> 移动 · <strong>Space</strong> 掉落 · 点击右侧已解锁词球可发音
+          </div>
+        </section>
+      </aside>
+
+      <!-- Center Physics Arena -->
+      <section class="arena-wrap">
+        <div class="canvas-frame" id="canvasFrame">
+          <div class="canvas-inner" id="canvasInner">
+            <canvas id="gameCanvas"></canvas>
+            <div class="toast-banner" id="toastBanner"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Evolution Ring & Chart -->
+      <aside class="side-col right-col">
+        <section class="panel-card evo-panel">
+          <h2 class="panel-title">
+            <span id="evoThemeTitle">⏱️ 时间演化环</span>
+            <span class="evo-progress-pill" id="evoProgress">1 / 10</span>
+          </h2>
+          <div class="evo-ring-wrap">
+            <canvas id="evoRingCanvas" width="480" height="448"></canvas>
+          </div>
+          <div class="evo-list" id="evoList"></div>
+          <div class="evo-hint">💡 点击任意已点亮的词球，听发音看例句</div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Start Overlay -->
+  <div class="overlay-backdrop open" id="startOverlay">
+    <div class="modal-card">
+      <div class="modal-badge">🍉 物理合成 × 英语概念阶梯</div>
+      <h2 class="modal-title">英语合成大西瓜</h2>
+      <p class="modal-sub">
+        控制云朵投放英语词球，让两个相同的单词碰撞合成更大一级的概念！
+        连续合成触发 <strong>CHAIN 连击加分</strong>，一路点亮全部 10 级词汇演化环。
+      </p>
+
+      <div class="theme-cards-grid" id="startThemeCards"></div>
+
+      <button class="primary-btn" id="startPlayBtn">开始掉落 ▶</button>
+    </div>
+  </div>
+
+  <!-- Game Over Overlay -->
+  <div class="overlay-backdrop" id="gameOverOverlay">
+    <div class="modal-card">
+      <div class="modal-badge" style="background:rgba(239,71,111,0.14);color:#D92B55;">📦 箱子已满 · GAME OVER</div>
+      <h2 class="modal-title" id="goHeadline">收获满满的词库！</h2>
+      <p class="modal-sub" id="goSub">点击下方任意已解锁的词球，温习它的英语发音与例句。</p>
+
+      <div class="go-stats">
+        <div class="go-stat">
+          <div class="go-stat-k">本局得分</div>
+          <div class="go-stat-v" id="goScore">0</div>
+        </div>
+        <div class="go-stat">
+          <div class="go-stat-k">历史最高</div>
+          <div class="go-stat-v" id="goBest" style="color:#D97706;">0</div>
+        </div>
+        <div class="go-stat">
+          <div class="go-stat-k">最高演化</div>
+          <div class="go-stat-v" id="goMaxTier">-</div>
+        </div>
+        <div class="go-stat">
+          <div class="go-stat-k">最大连击</div>
+          <div class="go-stat-v" id="goMaxChain">x1</div>
+        </div>
+      </div>
+
+      <div class="go-vocab-title">
+        <span>本局词汇演化回顾</span>
+        <span id="goUnlockedCount" style="color:var(--good);font-size:12px;">0 / 10 已解锁</span>
+      </div>
+      <div class="go-vocab-grid" id="goVocabGrid"></div>
+
+      <div class="go-actions">
+        <button class="primary-btn" id="goRetryBtn">再来一局 ▶</button>
+        <button class="secondary-btn" id="goSwitchThemeBtn">切换主题</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. VOCABULARY & THEME DEFINITIONS (3 Themes × 10 Tiers)
+     ========================================================= */
+  const TIER_RADII = [22, 28, 35, 43, 52, 62, 73, 85, 97, 112];
+  const TIER_POINTS = [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+
+  const THEMES = {
+    time: {
+      id: 'time',
+      bodyClass: 'theme-time',
+      icon: '⏱️',
+      name: '时间演化',
+      enName: 'Time Scale',
+      tagline: '从一秒嘀嗒到百年世纪',
+      bgTop: '#FFFDF7',
+      bgBot: '#FDECD2',
+      tiers: [
+        { en: 'second',  cn: '秒',   ipa: '/ˈsekənd/',   ex: "Wait a second, I'm almost ready.",                         c1: '#FF9AA2', c2: '#FF5C77', rim: '#C93250' },
+        { en: 'minute',  cn: '分',   ipa: '/ˈmɪnɪt/',    ex: 'The train arrives in five minutes.',                       c1: '#FFB385', c2: '#FF7B3B', rim: '#C84B14' },
+        { en: 'hour',    cn: '时',   ipa: '/ˈaʊər/',     ex: 'We walked along the beach for an hour.',                   c1: '#FFE066', c2: '#F7B500', rim: '#B87B00' },
+        { en: 'day',     cn: '天',   ipa: '/deɪ/',       ex: 'Every day is a chance to learn something new.',            c1: '#B5E48C', c2: '#6CC551', rim: '#3D8A2B' },
+        { en: 'week',    cn: '周',   ipa: '/wiːk/',      ex: 'She practices piano three times a week.',                  c1: '#72EFDD', c2: '#20BFA9', rim: '#0F7E6F' },
+        { en: 'month',   cn: '月',   ipa: '/mʌnθ/',      ex: 'Autumn begins in the ninth month of the year.',            c1: '#74C0FC', c2: '#339AF0', rim: '#1966B3' },
+        { en: 'season',  cn: '季',   ipa: '/ˈsiːzn/',    ex: 'Spring is my favorite season for hiking.',                 c1: '#A594F9', c2: '#735CDD', rim: '#4834A8' },
+        { en: 'year',    cn: '年',   ipa: '/jɪər/',      ex: 'They traveled to three countries last year.',              c1: '#F783AC', c2: '#D63384', rim: '#991B5A' },
+        { en: 'decade',  cn: '十年', ipa: '/ˈdekeɪd/',   ex: 'Technology transformed daily life over the past decade.',  c1: '#FF922B', c2: '#E8590C', rim: '#A33400' },
+        { en: 'century', cn: '世纪', ipa: '/ˈsentʃəri/', ex: 'This stone bridge has stood for over a century.',          c1: '#69DB7C', c2: '#2B8A3E', rim: '#1B5E2A', watermelon: true }
+      ]
+    },
+    water: {
+      id: 'water',
+      bodyClass: 'theme-water',
+      icon: '💧',
+      name: '水域演化',
+      enName: 'Water World',
+      tagline: '从小小水滴汇聚成无垠大洋',
+      bgTop: '#F4FCFF',
+      bgBot: '#D8F3F7',
+      tiers: [
+        { en: 'drop',   cn: '水滴', ipa: '/drɒp/',   ex: 'A single drop of rain landed on the leaf.',              c1: '#A5F3FC', c2: '#22D3EE', rim: '#0E8DA3' },
+        { en: 'puddle', cn: '水洼', ipa: '/ˈpʌdl/',  ex: 'The kids jumped happily into a rain puddle.',            c1: '#93C5FD', c2: '#3B82F6', rim: '#1D56B8' },
+        { en: 'brook',  cn: '小溪', ipa: '/brʊk/',   ex: 'A clear brook babbles behind the wooden cabin.',         c1: '#6EE7B7', c2: '#10B981', rim: '#0B7A54' },
+        { en: 'stream', cn: '溪流', ipa: '/striːm/', ex: 'Cool mountain water flows down the rocky stream.',       c1: '#5EEAD4', c2: '#14B8A6', rim: '#0D7D71' },
+        { en: 'pond',   cn: '池塘', ipa: '/pɒnd/',   ex: 'Golden koi fish swim lazily in the garden pond.',        c1: '#BEF264', c2: '#65A30D', rim: '#3F6B06' },
+        { en: 'river',  cn: '河流', ipa: '/ˈrɪvər/', ex: 'The wide river winds through the green valley.',         c1: '#7DD3FC', c2: '#0284C7', rim: '#035785' },
+        { en: 'lake',   cn: '湖泊', ipa: '/leɪk/',   ex: 'Morning mist drifted gently across the quiet lake.',     c1: '#818CF8', c2: '#4F46E5', rim: '#322BA3' },
+        { en: 'bay',    cn: '海湾', ipa: '/beɪ/',    ex: 'Sailboats rested calmly inside the sheltered bay.',      c1: '#FDBA74', c2: '#F97316', rim: '#B84B06' },
+        { en: 'sea',    cn: '大海', ipa: '/siː/',    ex: 'Warm breezes blew softly across the sunlit sea.',        c1: '#38BDF8', c2: '#0369A1', rim: '#06456B' },
+        { en: 'ocean',  cn: '大洋', ipa: '/ˈoʊʃn/',  ex: 'Blue whales migrate thousands of miles across the ocean.', c1: '#2DD4BF', c2: '#0F4C81', rim: '#082E52', watermelon: true }
+      ]
+    },
+    cosmos: {
+      id: 'cosmos',
+      bodyClass: 'theme-cosmos',
+      icon: '🌌',
+      name: '宇宙演化',
+      enName: 'Cosmos Scale',
+      tagline: '从微观原子跃升至璀璨星系',
+      bgTop: '#FAF7FF',
+      bgBot: '#EFE6FF',
+      tiers: [
+        { en: 'atom',   cn: '原子', ipa: '/ˈætəm/',   ex: 'Everything around us is made of tiny atoms.',           c1: '#F9A8D4', c2: '#EC4899', rim: '#B01E68' },
+        { en: 'dust',   cn: '微尘', ipa: '/dʌst/',    ex: 'Sunlight lit up golden specks of floating dust.',       c1: '#FDE68A', c2: '#F59E0B', rim: '#B46905' },
+        { en: 'pebble', cn: '卵石', ipa: '/ˈpebl/',   ex: 'She skipped a smooth pebble across the water.',         c1: '#CBD5E1', c2: '#64748B', rim: '#3B4759' },
+        { en: 'rock',   cn: '岩石', ipa: '/rɒk/',     ex: 'Moss grew softly over the ancient forest rock.',        c1: '#D6B99B', c2: '#9C6B43', rim: '#694426' },
+        { en: 'hill',   cn: '小丘', ipa: '/hɪl/',     ex: 'We watched the sunset from the top of the green hill.', c1: '#86EFAC', c2: '#22C55E', rim: '#15803D' },
+        { en: 'island', cn: '岛屿', ipa: '/ˈaɪlənd/', ex: 'A small lighthouse stood on the peaceful island.',      c1: '#67E8F9', c2: '#06B6D4', rim: '#0B7B91' },
+        { en: 'moon',   cn: '月球', ipa: '/muːn/',    ex: 'The silver moon shone brightly in the clear sky.',      c1: '#FEF08A', c2: '#EAB308', rim: '#A17404' },
+        { en: 'planet', cn: '行星', ipa: '/ˈplænɪt/', ex: 'Earth is the third planet from the Sun.',               c1: '#93C5FD', c2: '#2563EB', rim: '#17409E' },
+        { en: 'star',   cn: '恒星', ipa: '/stɑːr/',   ex: 'A distant star twinkled above the dark horizon.',       c1: '#FCA5A5', c2: '#EF4444', rim: '#A81C1C' },
+        { en: 'galaxy', cn: '星系', ipa: '/ˈɡæləksi/',ex: 'Billions of stars swirl together inside our galaxy.',   c1: '#C4B5FD', c2: '#6D28D9', rim: '#431496', watermelon: true }
+      ]
+    }
+  };
+
+  /* =========================================================
+     2. WEB AUDIO SYNTH (Marimba Pop Chimes + Soft SFX)
+     ========================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.ttsEnabled = true;
+      this.lastBumpTime = 0;
+      this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+    }
+
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    playDrop() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(360, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.085);
+      gain.gain.setValueAtTime(0.11, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    playBump(speed) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      if (now - this.lastBumpTime < 0.055 || speed < 140) return;
+      this.lastBumpTime = now;
+      const vol = Math.min(0.075, (speed - 120) / 3600);
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(165 + Math.random() * 45, now);
+      osc.frequency.exponentialRampToValueAtTime(85, now + 0.055);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.065);
+    }
+
+    playMerge(newTier, chainCount) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const idx = Math.min(this.scale.length - 1, newTier + Math.min(chainCount - 1, 3));
+      const baseFreq = this.scale[idx];
+
+      // 1) Crisp bubble pop transient
+      const pop = ctx.createOscillator();
+      const popGain = ctx.createGain();
+      pop.type = 'sine';
+      pop.frequency.setValueAtTime(baseFreq * 0.62, now);
+      pop.frequency.exponentialRampToValueAtTime(baseFreq * 1.45, now + 0.065);
+      popGain.gain.setValueAtTime(0.18, now);
+      popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      pop.connect(popGain);
+      popGain.connect(ctx.destination);
+      pop.start(now);
+      pop.stop(now + 0.085);
+
+      // 2) Warm marimba fundamental + wooden overtone
+      const freqs = [baseFreq, baseFreq * 2];
+      const amps = [0.22, 0.065];
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = i === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(f, now + 0.015);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(amps[i], now + 0.025);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + (i === 0 ? 0.34 : 0.16));
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now + 0.01);
+        osc.stop(now + 0.36);
+      });
+
+      // 3) Extra sparkle fifth on chain >= 2
+      if (chainCount >= 2) {
+        const osc2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(baseFreq * 1.5, now + 0.075);
+        g2.gain.setValueAtTime(0.13, now + 0.075);
+        g2.gain.exponentialRampToValueAtTime(0.0008, now + 0.34);
+        osc2.connect(g2);
+        g2.connect(ctx.destination);
+        osc2.start(now + 0.075);
+        osc2.stop(now + 0.35);
+      }
+    }
+
+    playDiscovery() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.065;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.13, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.30);
+      });
+    }
+
+    playShake() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      for (let i = 0; i < 4; i++) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        const t = now + i * 0.055;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(140 + (i % 2) * 55, t);
+        osc.frequency.exponentialRampToValueAtTime(70, t + 0.05);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.055);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.06);
+      }
+    }
+
+    playLaserPop() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(880, now);
+      osc.frequency.exponentialRampToValueAtTime(320, now + 0.14);
+      g.gain.setValueAtTime(0.17, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    }
+
+    playWarningTick() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(720, now);
+      g.gain.setValueAtTime(0.07, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+    }
+
+    playGameOver() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [440, 392, 349.23, 293.66].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.12;
+        osc.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.14, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.34);
+      });
+    }
+
+    speak(text, force = false) {
+      if (!force && !this.ttsEnabled) return;
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'en-US';
+        utter.rate = 0.94;
+        utter.pitch = 1.04;
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice = voices.find(v => /^en[-_]US/i.test(v.lang) && /Samantha|Alex|Google|Natural|Aria/i.test(v.name))
+          || voices.find(v => /^en[-_]US/i.test(v.lang))
+          || voices.find(v => /^en/i.test(v.lang));
+        if (enVoice) utter.voice = enVoice;
+        window.speechSynthesis.speak(utter);
+      } catch (err) {
+        // Ignore TTS errors in restricted browsers
+      }
+    }
+  }
+
+  const sfx = new SoundEngine();
+
+  /* =========================================================
+     3. PHYSICS CONSTANTS & STATE
+     ========================================================= */
+  const WORLD_W = 440;
+  const WORLD_H = 600;
+  const WALL_T = 18;
+  const FLOOR_T = 20;
+  const LEFT_X = WALL_T;
+  const RIGHT_X = WORLD_W - WALL_T;
+  const FLOOR_Y = WORLD_H - FLOOR_T;
+  const DROP_Y = 52;
+  const DANGER_Y = 116;
+
+  const GRAVITY = 1320;
+  const FIXED_DT = 1 / 60;
+  const SUBSTEPS = 8;
+  const DROP_COOLDOWN = 0.42;
+  const DANGER_LIMIT = 2.5;
+  const CHAIN_WINDOW = 1.3;
+
+  const STORAGE_KEY = 'suika_english_best_v1';
+
+  let bestScores = loadBestScores();
+  let currentThemeId = 'time';
+  let gameState = 'start'; // 'start' | 'playing' | 'gameover'
+
+  let bodies = [];
+  let nextBodyId = 1;
+  let particles = [];
+  let rings = [];
+  let floatTexts = [];
+
+  let score = 0;
+  let dropCount = 0;
+  let mergeCount = 0;
+  let maxTierReached = 0;
+  let chainCount = 0;
+  let maxChain = 1;
+  let lastMergeTime = -10;
+
+  let currentTier = 0;
+  let nextTier = 1;
+  let dropperX = WORLD_W / 2;
+  let targetDropperX = WORLD_W / 2;
+  let dropCooldown = 0;
+  let dropperAppearAnim = 1;
+  let isPointerDown = false;
+
+  let shakeCharges = 2;
+  let popCharges = 2;
+  let boxShakeTimer = 0;
+
+  let overflowTimer = 0;
+  let lastWarnSec = 3;
+  let simTime = 0;
+  let lastFrameTime = 0;
+  let accumulator = 0;
+
+  let unlockedTiers = new Set([0]);
+  let selectedTier = 0;
+  let newlyUnlockedFlash = -1;
+  let keys = { left: false, right: false };
+
+  /* DOM refs */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  const nextCanvas = document.getElementById('nextCanvas');
+  const nextCtx = nextCanvas.getContext('2d');
+  const evoRingCanvas = document.getElementById('evoRingCanvas');
+  const evoRingCtx = evoRingCanvas.getContext('2d');
+
+  const canvasFrame = document.getElementById('canvasFrame');
+  const canvasInner = document.getElementById('canvasInner');
+  const toastBanner = document.getElementById('toastBanner');
+
+  const scoreValEl = document.getElementById('scoreVal');
+  const bestValEl = document.getElementById('bestVal');
+  const dropCountTagEl = document.getElementById('dropCountTag');
+  const nextWordEl = document.getElementById('nextWord');
+  const nextCnEl = document.getElementById('nextCn');
+  const nextTierTagEl = document.getElementById('nextTierTag');
+
+  const shakeBtn = document.getElementById('shakeBtn');
+  const popBtn = document.getElementById('popBtn');
+  const shakeChargesEl = document.getElementById('shakeCharges');
+  const popChargesEl = document.getElementById('popCharges');
+
+  const spotTierLabel = document.getElementById('spotTierLabel');
+  const spotWordEl = document.getElementById('spotWord');
+  const spotCnEl = document.getElementById('spotCn');
+  const spotIpaEl = document.getElementById('spotIpa');
+  const spotSentenceEl = document.getElementById('spotSentence');
+  const spotSpeakBtn = document.getElementById('spotSpeakBtn');
+
+  const evoThemeTitleEl = document.getElementById('evoThemeTitle');
+  const evoProgressEl = document.getElementById('evoProgress');
+  const evoListEl = document.getElementById('evoList');
+
+  const startOverlay = document.getElementById('startOverlay');
+  const startThemeCards = document.getElementById('startThemeCards');
+  const startPlayBtn = document.getElementById('startPlayBtn');
+
+  const gameOverOverlay = document.getElementById('gameOverOverlay');
+  const goHeadline = document.getElementById('goHeadline');
+  const goScore = document.getElementById('goScore');
+  const goBest = document.getElementById('goBest');
+  const goMaxTier = document.getElementById('goMaxTier');
+  const goMaxChain = document.getElementById('goMaxChain');
+  const goUnlockedCount = document.getElementById('goUnlockedCount');
+  const goVocabGrid = document.getElementById('goVocabGrid');
+  const goRetryBtn = document.getElementById('goRetryBtn');
+  const goSwitchThemeBtn = document.getElementById('goSwitchThemeBtn');
+
+  const soundToggleBtn = document.getElementById('soundToggle');
+  const ttsToggleBtn = document.getElementById('ttsToggle');
+  const restartBtn = document.getElementById('restartBtn');
+  const themeTabs = Array.from(document.querySelectorAll('.theme-tab'));
+
+  function loadBestScores() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return {
+          time: Number(parsed.time) || 0,
+          water: Number(parsed.water) || 0,
+          cosmos: Number(parsed.cosmos) || 0
+        };
+      }
+    } catch (_) {}
+    return { time: 0, water: 0, cosmos: 0 };
+  }
+
+  function saveBestScores() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(bestScores));
+    } catch (_) {}
+  }
+
+  function getTheme() {
+    return THEMES[currentThemeId];
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastBanner.textContent = msg;
+    toastBanner.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastBanner.classList.remove('show'), 1800);
+  }
+
+  /* =========================================================
+     4. CANVAS HIGH-DPI SIZING
+     ========================================================= */
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resizeCanvas() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(WORLD_W * dpr);
+    canvas.height = Math.round(WORLD_H * dpr);
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+     5. GAME INITIALIZATION & THEME SWITCHING
+     ========================================================= */
+  function pickSpawnTier() {
+    // Weighted tiers 0..4 (slightly favoring smaller spheres early on)
+    const maxSpawn = dropCount < 2 ? 2 : (dropCount < 5 ? 3 : 4);
+    const weights = [34, 28, 20, 12, 6];
+    let total = 0;
+    for (let i = 0; i <= maxSpawn; i++) total += weights[i];
+    let r = Math.random() * total;
+    for (let i = 0; i <= maxSpawn; i++) {
+      r -= weights[i];
+      if (r <= 0) return i;
+    }
+    return 0;
+  }
+
+  function applyThemeVisuals(themeId) {
+    currentThemeId = themeId;
+    document.body.className = THEMES[themeId].bodyClass;
+    themeTabs.forEach(btn => {
+      const active = btn.dataset.theme === themeId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    renderStartThemeCards();
+    evoThemeTitleEl.textContent = `${THEMES[themeId].icon} ${THEMES[themeId].name}环`;
+    updateHUD();
+  }
+
+  function resetGame(keepState = 'playing') {
+    bodies = [];
+    particles = [];
+    rings = [];
+    floatTexts = [];
+    score = 0;
+    dropCount = 0;
+    mergeCount = 0;
+    maxTierReached = 0;
+    chainCount = 0;
+    maxChain = 1;
+    lastMergeTime = -10;
+    overflowTimer = 0;
+    lastWarnSec = 3;
+    shakeCharges = 2;
+    popCharges = 2;
+    boxShakeTimer = 0;
+    dropCooldown = 0;
+    dropperAppearAnim = 1;
+    dropperX = WORLD_W / 2;
+    targetDropperX = WORLD_W / 2;
+
+    currentTier = 0;
+    nextTier = 1;
+    unlockedTiers = new Set([0]);
+    selectedTier = 0;
+    newlyUnlockedFlash = -1;
+
+    gameState = keepState;
+    gameOverOverlay.classList.remove('open');
+    if (keepState === 'playing') {
+      startOverlay.classList.remove('open');
+    }
+
+    updateHUD();
+    updateNextPreview();
+    updateSpotlight(0);
+    renderEvoSidebar();
+    drawEvoRing();
+  }
+
+  function createBody(tier, x, y, vx = 0, vy = 0, isMerged = false) {
+    const r = TIER_RADII[tier];
+    const mass = r * r;
+    const inertia = 0.5 * mass * r * r;
+    return {
+      id: nextBodyId++,
+      tier,
+      x,
+      y,
+      vx,
+      vy,
+      r,
+      mass,
+      invMass: 1 / mass,
+      inertia,
+      invInertia: 1 / inertia,
+      angle: (Math.random() - 0.5) * 0.4,
+      omega: (Math.random() - 0.5) * 0.6,
+      bornAt: simTime,
+      scaleAnim: isMerged ? 0.42 : 0.85,
+      scaleVel: isMerged ? 7.5 : 3.2,
+      emotion: isMerged ? 'happy' : 'fall',
+      emotionTimer: isMerged ? 1.1 : 0.45,
+      blinkTimer: 1.5 + Math.random() * 3.5,
+      blinking: 0,
+      inDanger: false,
+      merged: false
+    };
+  }
+
+  function unlockTier(tier, announce = false) {
+    if (tier > maxTierReached) maxTierReached = tier;
+    const wasNew = !unlockedTiers.has(tier);
+    unlockedTiers.add(tier);
+    if (wasNew) {
+      newlyUnlockedFlash = tier;
+      if (announce) {
+        const item = getTheme().tiers[tier];
+        showToast(`✨ 解锁新层级 Lv.${tier + 1}：${item.en} (${item.cn})`);
+        sfx.playDiscovery();
+      }
+      renderEvoSidebar();
+      drawEvoRing();
+    }
+  }
+
+  function dropCurrentSphere() {
+    if (gameState !== 'playing' || dropCooldown > 0) return;
+    const r = TIER_RADII[currentTier];
+    const clampedX = Math.max(LEFT_X + r + 1, Math.min(RIGHT_X - r - 1, dropperX));
+    const body = createBody(currentTier, clampedX, DROP_Y, (Math.random() - 0.5) * 8, 20, false);
+    bodies.push(body);
+    dropCount++;
+    unlockTier(currentTier, false);
+    sfx.playDrop();
+
+    currentTier = nextTier;
+    nextTier = pickSpawnTier();
+    dropCooldown = DROP_COOLDOWN;
+    dropperAppearAnim = 0;
+
+    // Clamp dropperX for potentially wider next sphere
+    const nextR = TIER_RADII[currentTier];
+    targetDropperX = Math.max(LEFT_X + nextR + 1, Math.min(RIGHT_X - nextR - 1, targetDropperX));
+
+    updateNextPreview();
+    updateHUD();
+  }
+
+  /* =========================================================
+     6. HELPER TOOLS: SHAKE BOX & POP SMALLEST
+     ========================================================= */
+  function useShakeTool() {
+    if (gameState !== 'playing' || shakeCharges <= 0) return;
+    if (bodies.length === 0) {
+      showToast('箱子里还没有词球哦');
+      return;
+    }
+    shakeCharges--;
+    boxShakeTimer = 0.46;
+    sfx.playShake();
+    for (const b of bodies) {
+      const dir = (Math.random() < 0.5 ? -1 : 1);
+      b.vx += dir * (130 + Math.random() * 140);
+      b.vy -= 170 + Math.random() * 150;
+      b.omega += (Math.random() - 0.5) * 5;
+      b.emotion = 'fall';
+      b.emotionTimer = 0.65;
+    }
+    showToast('💨 摇晃盒子！词球重新洗牌');
+    updateHUD();
+  }
+
+  function usePopSmallestTool() {
+    if (gameState !== 'playing' || popCharges <= 0) return;
+    if (bodies.length === 0) {
+      showToast('箱子里还没有词球可消除');
+      return;
+    }
+    let minTier = 99;
+    for (const b of bodies) {
+      if (b.tier < minTier) minTier = b.tier;
+    }
+    // Prefer the highest-positioned sphere of the lowest tier (most helpful rescue!)
+    let target = null;
+    for (const b of bodies) {
+      if (b.tier === minTier) {
+        if (!target || b.y < target.y) target = b;
+      }
+    }
+    if (!target) return;
+
+    popCharges--;
+    bodies = bodies.filter(b => b.id !== target.id);
+    const info = getTheme().tiers[target.tier];
+    spawnMergeBurst(target.x, target.y, target.r, info.c1, info.c2, 18);
+    floatTexts.push({
+      x: target.x,
+      y: target.y - 8,
+      vy: -65,
+      text: `🎯 消除 ${info.en}`,
+      color: '#EF476F',
+      size: 16,
+      life: 1.05,
+      maxLife: 1.05
+    });
+    sfx.playLaserPop();
+    showToast(`🎯 已精准消除最小球：${info.en} (${info.cn})`);
+    updateHUD();
+  }
+
+  /* =========================================================
+     7. ROCK-SOLID 2D CIRCLE PHYSICS ENGINE
+     ========================================================= */
+  function stepPhysics(dt) {
+    simTime += dt;
+
+    // Keyboard movement
+    const moveSpeed = 320;
+    if (keys.left) targetDropperX -= moveSpeed * dt;
+    if (keys.right) targetDropperX += moveSpeed * dt;
+
+    const curR = TIER_RADII[currentTier];
+    targetDropperX = Math.max(LEFT_X + curR + 1, Math.min(RIGHT_X - curR - 1, targetDropperX));
+    dropperX += (targetDropperX - dropperX) * Math.min(1, dt * 24);
+
+    if (dropCooldown > 0) {
+      dropCooldown = Math.max(0, dropCooldown - dt);
+    }
+    if (dropperAppearAnim < 1) {
+      dropperAppearAnim = Math.min(1, dropperAppearAnim + dt * 5.5);
+    }
+
+    if (boxShakeTimer > 0) {
+      boxShakeTimer = Math.max(0, boxShakeTimer - dt);
+      const mag = (boxShakeTimer / 0.46) * 7;
+      const ox = Math.sin(simTime * 55) * mag;
+      const oy = Math.cos(simTime * 48) * mag * 0.5;
+      canvasFrame.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`;
+    } else if (canvasFrame.style.transform) {
+      canvasFrame.style.transform = '';
+    }
+
+    // Substep physics
+    const subDt = dt / SUBSTEPS;
+    const mergeQueue = [];
+
+    for (let step = 0; step < SUBSTEPS; step++) {
+      // 1. Integrate gravity & velocities
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        if (b.merged) continue;
+        b.vy += GRAVITY * subDt;
+        b.vx *= 0.9992;
+        b.vy *= 0.9992;
+        b.omega *= 0.992;
+
+        // Clamp max speed for stability
+        const maxSpeed = 1250;
+        const spSq = b.vx * b.vx + b.vy * b.vy;
+        if (spSq > maxSpeed * maxSpeed) {
+          const sp = Math.sqrt(spSq);
+          b.vx = (b.vx / sp) * maxSpeed;
+          b.vy = (b.vy / sp) * maxSpeed;
+        }
+
+        b.x += b.vx * subDt;
+        b.y += b.vy * subDt;
+        b.angle += b.omega * subDt;
+      }
+
+      // 2. Circle-circle collisions & merges
+      const n = bodies.length;
+      for (let i = 0; i < n; i++) {
+        const a = bodies[i];
+        if (a.merged) continue;
+        for (let j = i + 1; j < n; j++) {
+          const b = bodies[j];
+          if (b.merged) continue;
+
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const minDist = a.r + b.r;
+          const distSq = dx * dx + dy * dy;
+
+          // Identical tier touch -> MERGE!
+          if (a.tier === b.tier) {
+            const mergeDist = minDist * 1.025;
+            if (distSq <= mergeDist * mergeDist) {
+              a.merged = true;
+              b.merged = true;
+              mergeQueue.push([a, b]);
+              continue;
+            }
+          }
+
+          if (distSq >= minDist * minDist) continue;
+
+          const dist = Math.sqrt(distSq) || 0.0001;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          const overlap = minDist - dist;
+
+          // Positional separation weighted by inverse mass
+          const invSum = a.invMass + b.invMass;
+          const slop = 0.08;
+          if (overlap > slop) {
+            const corr = ((overlap - slop) * 0.84) / invSum;
+            a.x -= nx * corr * a.invMass;
+            a.y -= ny * corr * a.invMass;
+            b.x += nx * corr * b.invMass;
+            b.y += ny * corr * b.invMass;
+          }
+
+          // Relative velocity along normal
+          const rvx = b.vx - a.vx;
+          const rvy = b.vy - a.vy;
+          const velNormal = rvx * nx + rvy * ny;
+
+          if (velNormal < 0) {
+            if (step === 0 && -velNormal > 160) {
+              sfx.playBump(-velNormal);
+            }
+            const restitution = Math.abs(velNormal) < 55 ? 0 : 0.16;
+            const jImp = -(1 + restitution) * velNormal / invSum;
+            const ix = jImp * nx;
+            const iy = jImp * ny;
+
+            a.vx -= ix * a.invMass;
+            a.vy -= iy * a.invMass;
+            b.vx += ix * b.invMass;
+            b.vy += iy * b.invMass;
+
+            // Tangential friction & rolling torque
+            const tx = -ny;
+            const ty = nx;
+            const vt = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty - (a.omega * a.r + b.omega * b.r);
+            const denom = invSum + (a.r * a.r) * a.invInertia + (b.r * b.r) * b.invInertia;
+            let jt = -vt * 0.34 / denom;
+            const mu = 0.28;
+            const maxJt = jImp * mu;
+            if (jt > maxJt) jt = maxJt;
+            if (jt < -maxJt) jt = -maxJt;
+
+            a.vx -= jt * tx * a.invMass;
+            a.vy -= jt * ty * a.invMass;
+            b.vx += jt * tx * b.invMass;
+            b.vy += jt * ty * b.invMass;
+
+            a.omega += (jt * a.r) * a.invInertia;
+            b.omega += (jt * b.r) * b.invInertia;
+          }
+        }
+      }
+
+      // 3. Wall & Floor collisions
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies[i];
+        if (b.merged) continue;
+
+        // Left wall
+        if (b.x - b.r < LEFT_X) {
+          b.x = LEFT_X + b.r;
+          if (b.vx < 0) {
+            const e = Math.abs(b.vx) < 45 ? 0 : 0.22;
+            b.vx = -b.vx * e;
+            b.vy *= 0.94;
+            b.omega = b.vy / b.r;
+          }
+        }
+        // Right wall
+        if (b.x + b.r > RIGHT_X) {
+          b.x = RIGHT_X - b.r;
+          if (b.vx > 0) {
+            const e = Math.abs(b.vx) < 45 ? 0 : 0.22;
+            b.vx = -b.vx * e;
+            b.vy *= 0.94;
+            b.omega = -b.vy / b.r;
+          }
+        }
+        // Floor
+        if (b.y + b.r > FLOOR_Y) {
+          b.y = FLOOR_Y - b.r;
+          if (b.vy > 0) {
+            if (step === 0 && b.vy > 180) sfx.playBump(b.vy);
+            const e = b.vy < 65 ? 0 : 0.18;
+            b.vy = -b.vy * e;
+            // Floor rolling friction
+            const slip = b.vx - b.omega * b.r;
+            b.vx -= slip * 0.16;
+            b.omega += (slip * 0.26) / b.r;
+            if (Math.abs(b.vx) < 2.2) b.vx *= 0.8;
+          }
+        }
+      }
+    }
+
+    // 4. Process Merges outside substep loop
+    if (mergeQueue.length > 0) {
+      bodies = bodies.filter(b => !b.merged);
+      for (const [a, b] of mergeQueue) {
+        handleMerge(a, b);
+      }
+    }
+
+    // 5. Update sphere spring animations, blinks & danger detection
+    let anyAboveDanger = false;
+    for (const b of bodies) {
+      // Springy pop-in scale
+      const springForce = (1 - b.scaleAnim) * 165;
+      b.scaleVel = (b.scaleVel + springForce * dt) * Math.pow(0.06, dt);
+      b.scaleAnim += b.scaleVel * dt;
+
+      if (b.emotionTimer > 0) {
+        b.emotionTimer -= dt;
+        if (b.emotionTimer <= 0) b.emotion = 'normal';
+      } else if (b.vy > 260) {
+        b.emotion = 'fall';
+      } else if (b.emotion === 'fall' && Math.abs(b.vy) < 80) {
+        b.emotion = 'normal';
+      }
+
+      // Cute blinking
+      b.blinkTimer -= dt;
+      if (b.blinkTimer <= 0) {
+        b.blinking = 0.13;
+        b.blinkTimer = 2.4 + Math.random() * 3.8;
+      }
+      if (b.blinking > 0) b.blinking -= dt;
+
+      // Danger check (ignore freshly dropped spheres for 0.85s)
+      const age = simTime - b.bornAt;
+      const above = age > 0.85 && (b.y - b.r) < DANGER_Y && b.vy > -180;
+      b.inDanger = above;
+      if (above) {
+        anyAboveDanger = true;
+        b.emotion = 'worry';
+      }
+    }
+
+    if (gameState === 'playing') {
+      if (anyAboveDanger) {
+        overflowTimer += dt;
+        const remainSec = Math.ceil(DANGER_LIMIT - overflowTimer);
+        if (remainSec < lastWarnSec && remainSec > 0 && overflowTimer > 0.8) {
+          lastWarnSec = remainSec;
+          sfx.playWarningTick();
+        }
+        if (overflowTimer >= DANGER_LIMIT) {
+          triggerGameOver();
+        }
+      } else {
+        overflowTimer = Math.max(0, overflowTimer - dt * 2.2);
+        lastWarnSec = 3;
+      }
+    }
+
+    // 6. Update particles, shockwave rings & floating score texts
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      p.vy += 420 * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vrot * dt;
+    }
+
+    for (let i = rings.length - 1; i >= 0; i--) {
+      const r = rings[i];
+      r.life -= dt;
+      if (r.life <= 0) {
+        rings.splice(i, 1);
+        continue;
+      }
+      const t = 1 - r.life / r.maxLife;
+      r.r = r.startR + (r.endR - r.startR) * (1 - Math.pow(1 - t, 3));
+    }
+
+    for (let i = floatTexts.length - 1; i >= 0; i--) {
+      const f = floatTexts[i];
+      f.life -= dt;
+      if (f.life <= 0) {
+        floatTexts.splice(i, 1);
+        continue;
+      }
+      f.y += f.vy * dt;
+      f.vy *= 0.96;
+    }
+  }
+
+  function handleMerge(a, b) {
+    const mx = (a.x + b.x) * 0.5;
+    const my = (a.y + b.y) * 0.5;
+    const theme = getTheme();
+
+    // Chain detection
+    if (simTime - lastMergeTime <= CHAIN_WINDOW) {
+      chainCount++;
+    } else {
+      chainCount = 1;
+    }
+    lastMergeTime = simTime;
+    if (chainCount > maxChain) maxChain = chainCount;
+    mergeCount++;
+
+    // Tier 9 + Tier 9 => Colossal Double-Supernova Clear!
+    if (a.tier >= 9) {
+      const bonus = 1000 * chainCount;
+      score += bonus;
+      const topInfo = theme.tiers[9];
+      spawnMergeBurst(mx, my, 120, '#FFE066', topInfo.c1, 38);
+      rings.push({ x: mx, y: my, startR: 40, endR: 210, color: '#FFD43B', lineWidth: 9, life: 0.65, maxLife: 0.65 });
+      floatTexts.push({
+        x: mx, y: my - 10, vy: -70,
+        text: `🌟 终极双合成 +${bonus}!`,
+        color: '#D97706', size: 22, life: 1.5, maxLife: 1.5
+      });
+      sfx.playDiscovery();
+      sfx.speak(topInfo.en);
+      showToast(`🌟 终极 ${topInfo.en} 双合成！+${bonus} 分！`);
+      updateBestAndHUD();
+      return;
+    }
+
+    const newTier = a.tier + 1;
+    const newR = TIER_RADII[newTier];
+    const clampedX = Math.max(LEFT_X + newR + 1, Math.min(RIGHT_X - newR - 1, mx));
+    const clampedY = Math.min(FLOOR_Y - newR - 1, my);
+
+    const newBody = createBody(
+      newTier,
+      clampedX,
+      clampedY,
+      (a.vx + b.vx) * 0.35,
+      -165,
+      true
+    );
+    bodies.push(newBody);
+
+    // Gentle radial shockwave impulse to neighbors so stacks settle & chain organically
+    for (const other of bodies) {
+      if (other.id === newBody.id) continue;
+      const dx = other.x - clampedX;
+      const dy = other.y - clampedY;
+      const dist = Math.hypot(dx, dy);
+      const reach = newR + other.r + 56;
+      if (dist > 0.1 && dist < reach) {
+        const push = (1 - dist / reach) * 115;
+        other.vx += (dx / dist) * push;
+        other.vy += (dy / dist) * push - 28;
+      }
+    }
+
+    // Score & Chain feedback
+    const pts = TIER_POINTS[newTier] * chainCount;
+    score += pts;
+    const info = theme.tiers[newTier];
+
+    spawnMergeBurst(clampedX, clampedY, newR, info.c1, info.c2, 14 + newTier * 2);
+
+    floatTexts.push({
+      x: clampedX,
+      y: clampedY - newR * 0.45,
+      vy: -68,
+      text: `+${pts}`,
+      color: info.rim,
+      size: 16 + Math.min(newTier, 6),
+      life: 0.95,
+      maxLife: 0.95
+    });
+
+    if (chainCount >= 2) {
+      floatTexts.push({
+        x: clampedX,
+        y: clampedY - newR * 0.45 - 24,
+        vy: -85,
+        text: `🔥 CHAIN ×${chainCount}!`,
+        color: '#FF5A1F',
+        size: 18 + Math.min(chainCount * 2, 8),
+        life: 1.2,
+        maxLife: 1.2
+      });
+    }
+
+    sfx.playMerge(newTier, chainCount);
+    unlockTier(newTier, true);
+    updateSpotlight(newTier);
+    sfx.speak(info.en);
+    updateBestAndHUD();
+  }
+
+  function spawnMergeBurst(x, y, radius, c1, c2, count) {
+    rings.push({
+      x, y,
+      startR: radius * 0.45,
+      endR: radius * 1.85,
+      color: c1,
+      lineWidth: 6,
+      life: 0.42,
+      maxLife: 0.42
+    });
+    rings.push({
+      x, y,
+      startR: radius * 0.25,
+      endR: radius * 1.35,
+      color: '#FFFFFF',
+      lineWidth: 3.5,
+      life: 0.30,
+      maxLife: 0.30
+    });
+
+    const palette = [c1, c2, '#FFF3B0', '#FFFFFF'];
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = 110 + Math.random() * 230;
+      particles.push({
+        x: x + Math.cos(ang) * radius * 0.35,
+        y: y + Math.sin(ang) * radius * 0.35,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 65,
+        size: 3.5 + Math.random() * 5,
+        color: palette[i % palette.length],
+        shape: i % 3 === 0 ? 'star' : 'circle',
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 10,
+        life: 0.42 + Math.random() * 0.35,
+        maxLife: 0.77
+      });
+    }
+  }
+
+  function updateBestAndHUD() {
+    if (score > bestScores[currentThemeId]) {
+      bestScores[currentThemeId] = score;
+      saveBestScores();
+    }
+    updateHUD();
+  }
+
+  function triggerGameOver() {
+    gameState = 'gameover';
+    sfx.playGameOver();
+    updateBestAndHUD();
+
+    const theme = getTheme();
+    const topItem = theme.tiers[maxTierReached];
+    goScore.textContent = score.toLocaleString();
+    goBest.textContent = bestScores[currentThemeId].toLocaleString();
+    goMaxTier.textContent = topItem.en;
+    goMaxChain.textContent = `×${maxChain}`;
+    goUnlockedCount.textContent = `${unlockedTiers.size} / 10 已解锁`;
+
+    if (maxTierReached >= 9) {
+      goHeadline.textContent = `🏆 合成终极 ${topItem.en}！大师级！`;
+    } else if (maxTierReached >= 6) {
+      goHeadline.textContent = `🌟 演化至 ${topItem.en} (${topItem.cn})！`;
+    } else {
+      goHeadline.textContent = '📦 盒满结算 · 再来挑战吧！';
+    }
+
+    goVocabGrid.innerHTML = '';
+    theme.tiers.forEach((t, idx) => {
+      const unlocked = unlockedTiers.has(idx);
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = `go-vocab-chip ${unlocked ? '' : 'missed'}`;
+      chip.innerHTML = `
+        <span class="evo-dot" style="background:radial-gradient(circle at 32% 30%, ${t.c1}, ${t.c2});">${idx + 1}</span>
+        <span style="min-width:0;flex:1;">
+          <div style="font-size:13px;font-weight:900;color:var(--ink);">${t.en} <span style="font-weight:700;color:var(--ink-soft);">· ${t.cn}</span></div>
+          <div style="font-size:11px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${unlocked ? t.ex : '本局尚未合成解锁'}</div>
+        </span>
+        ${unlocked ? '<span style="font-size:14px;">🔊</span>' : ''}
+      `;
+      if (unlocked) {
+        chip.addEventListener('click', () => {
+          sfx.speak(t.en, true);
+          updateSpotlight(idx);
+        });
+      }
+      goVocabGrid.appendChild(chip);
+    });
+
+    gameOverOverlay.classList.add('open');
+  }
+
+  /* =========================================================
+     8. CANVAS RENDERING (Sunlit Crate, Kawaii Spheres, FX)
+     ========================================================= */
+  function drawSphere(targetCtx, x, y, r, tier, opts = {}) {
+    const theme = getTheme();
+    const info = theme.tiers[tier];
+    const scale = opts.scale !== undefined ? opts.scale : 1;
+    const angle = opts.angle || 0;
+    const emotion = opts.emotion || 'normal';
+    const blinking = opts.blinking || false;
+    const inDanger = opts.inDanger || false;
+    const drawR = r * scale;
+    if (drawR <= 1) return;
+
+    targetCtx.save();
+    targetCtx.translate(x, y);
+
+    // Subtle soft drop shadow
+    if (!opts.noShadow) {
+      targetCtx.beginPath();
+      targetCtx.arc(2, 4, drawR, 0, Math.PI * 2);
+      targetCtx.fillStyle = 'rgba(92, 54, 24, 0.14)';
+      targetCtx.fill();
+    }
+
+    // Main candy-shaded body
+    const grad = targetCtx.createRadialGradient(-drawR * 0.34, -drawR * 0.36, drawR * 0.08, 0, 0, drawR);
+    grad.addColorStop(0, '#FFFFFF');
+    grad.addColorStop(0.18, info.c1);
+    grad.addColorStop(0.78, info.c2);
+    grad.addColorStop(1, info.rim);
+
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, drawR, 0, Math.PI * 2);
+    targetCtx.fillStyle = grad;
+    targetCtx.fill();
+
+    // Watermelon / Ultimate Tier 9 decorative stripes (rotates with physics angle!)
+    if (info.watermelon) {
+      targetCtx.save();
+      targetCtx.beginPath();
+      targetCtx.arc(0, 0, drawR, 0, Math.PI * 2);
+      targetCtx.clip();
+      targetCtx.rotate(angle);
+      targetCtx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      targetCtx.lineWidth = Math.max(4, drawR * 0.085);
+      for (let s = -2; s <= 2; s++) {
+        targetCtx.beginPath();
+        targetCtx.arc(s * drawR * 0.36, 0, drawR * 0.92, -1.1, 1.1);
+        targetCtx.stroke();
+      }
+      targetCtx.restore();
+    }
+
+    // Subtle rolling indicator dots around rim so angular spin feels tangible without flipping text
+    if (!opts.noSpinMark) {
+      targetCtx.save();
+      targetCtx.rotate(angle);
+      targetCtx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+      for (let k = 0; k < 4; k++) {
+        const a = (Math.PI / 2) * k;
+        targetCtx.beginPath();
+        targetCtx.arc(Math.cos(a) * (drawR * 0.84), Math.sin(a) * (drawR * 0.84), Math.max(1.8, drawR * 0.055), 0, Math.PI * 2);
+        targetCtx.fill();
+      }
+      targetCtx.restore();
+    }
+
+    // Crisp rim outline (flashes coral-red if over danger line)
+    targetCtx.lineWidth = inDanger ? 3.5 : Math.max(1.8, drawR * 0.055);
+    targetCtx.strokeStyle = inDanger
+      ? `rgba(239, 71, 111, ${0.65 + 0.35 * Math.sin(simTime * 14)})`
+      : info.rim;
+    targetCtx.beginPath();
+    targetCtx.arc(0, 0, drawR - targetCtx.lineWidth * 0.5, 0, Math.PI * 2);
+    targetCtx.stroke();
+
+    // Glossy top-left candy specular highlight
+    targetCtx.save();
+    targetCtx.translate(-drawR * 0.33, -drawR * 0.38);
+    targetCtx.rotate(-0.55);
+    targetCtx.beginPath();
+    targetCtx.ellipse(0, 0, drawR * 0.25, drawR * 0.13, 0, 0, Math.PI * 2);
+    targetCtx.fillStyle = 'rgba(255, 255, 255, 0.56)';
+    targetCtx.fill();
+    targetCtx.restore();
+
+    // Kawaii face positioned subtly above text (tilts gently with angle clamp so it stays adorable!)
+    const gentleTilt = Math.sin(angle) * 0.16;
+    targetCtx.save();
+    targetCtx.rotate(gentleTilt);
+    const faceY = -drawR * 0.28;
+    const eyeSpread = drawR * 0.23;
+    const eyeR = Math.max(1.7, drawR * 0.068);
+
+    // Rosy cheeks
+    targetCtx.fillStyle = 'rgba(255, 94, 126, 0.34)';
+    targetCtx.beginPath();
+    targetCtx.ellipse(-eyeSpread * 1.45, faceY + eyeR * 1.35, eyeR * 1.35, eyeR * 0.8, 0, 0, Math.PI * 2);
+    targetCtx.ellipse(eyeSpread * 1.45, faceY + eyeR * 1.35, eyeR * 1.35, eyeR * 0.8, 0, 0, Math.PI * 2);
+    targetCtx.fill();
+
+    // Eyes
+    targetCtx.strokeStyle = '#3B2314';
+    targetCtx.fillStyle = '#3B2314';
+    targetCtx.lineWidth = Math.max(1.4, drawR * 0.045);
+    targetCtx.lineCap = 'round';
+
+    if (emotion === 'happy') {
+      // Joyful ^ ^ arcs
+      [-eyeSpread, eyeSpread].forEach(ex => {
+        targetCtx.beginPath();
+        targetCtx.arc(ex, faceY + eyeR * 0.3, eyeR * 1.1, Math.PI * 1.15, Math.PI * 1.85);
+        targetCtx.stroke();
+      });
+    } else if (emotion === 'worry') {
+      // Worried > < eyes
+      targetCtx.beginPath();
+      targetCtx.moveTo(-eyeSpread - eyeR, faceY - eyeR * 0.8);
+      targetCtx.lineTo(-eyeSpread + eyeR * 0.6, faceY);
+      targetCtx.lineTo(-eyeSpread - eyeR, faceY + eyeR * 0.8);
+      targetCtx.moveTo(eyeSpread + eyeR, faceY - eyeR * 0.8);
+      targetCtx.lineTo(eyeSpread - eyeR * 0.6, faceY);
+      targetCtx.lineTo(eyeSpread + eyeR, faceY + eyeR * 0.8);
+      targetCtx.stroke();
+    } else if (blinking) {
+      [-eyeSpread, eyeSpread].forEach(ex => {
+        targetCtx.beginPath();
+        targetCtx.moveTo(ex - eyeR, faceY);
+        targetCtx.lineTo(ex + eyeR, faceY);
+        targetCtx.stroke();
+      });
+    } else {
+      [-eyeSpread, eyeSpread].forEach(ex => {
+        targetCtx.beginPath();
+        targetCtx.arc(ex, faceY, eyeR, 0, Math.PI * 2);
+        targetCtx.fill();
+        // Tiny white sparkle in eyes
+        targetCtx.fillStyle = '#FFFFFF';
+        targetCtx.beginPath();
+        targetCtx.arc(ex - eyeR * 0.32, faceY - eyeR * 0.32, eyeR * 0.36, 0, Math.PI * 2);
+        targetCtx.fill();
+        targetCtx.fillStyle = '#3B2314';
+      });
+    }
+
+    // Mouth
+    const mouthY = faceY + eyeR * 1.1;
+    if (emotion === 'fall') {
+      targetCtx.beginPath();
+      targetCtx.arc(0, mouthY + eyeR * 0.3, eyeR * 0.75, 0, Math.PI * 2);
+      targetCtx.fillStyle = '#7A2E2E';
+      targetCtx.fill();
+    } else if (emotion === 'worry') {
+      targetCtx.beginPath();
+      targetCtx.arc(0, mouthY + eyeR * 1.2, eyeR * 0.85, Math.PI * 1.2, Math.PI * 1.8);
+      targetCtx.stroke();
+    } else {
+      targetCtx.beginPath();
+      targetCtx.arc(0, mouthY, eyeR * 0.95, 0.15 * Math.PI, 0.85 * Math.PI);
+      targetCtx.stroke();
+    }
+    targetCtx.restore();
+
+    // Upright, crisp centered English word + tiny Chinese gloss
+    const maxTextW = drawR * 1.66;
+    let enSize = Math.max(9.5, Math.min(drawR * 0.39, 26));
+    targetCtx.font = `900 ${enSize}px "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    const measured = targetCtx.measureText(info.en).width;
+    if (measured > maxTextW) {
+      enSize = Math.max(8.5, enSize * (maxTextW / measured));
+      targetCtx.font = `900 ${enSize}px "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+    }
+    targetCtx.textAlign = 'center';
+    targetCtx.textBaseline = 'middle';
+
+    const enY = drawR * 0.16;
+    targetCtx.lineJoin = 'round';
+    targetCtx.lineWidth = Math.max(2.6, enSize * 0.24);
+    targetCtx.strokeStyle = 'rgba(42, 24, 14, 0.72)';
+    targetCtx.strokeText(info.en, 0, enY);
+    targetCtx.fillStyle = '#FFFFFF';
+    targetCtx.fillText(info.en, 0, enY);
+
+    // Tiny Chinese gloss underneath
+    const cnSize = Math.max(8, Math.min(drawR * 0.24, 14));
+    const cnY = enY + enSize * 0.74;
+    if (cnY + cnSize * 0.45 < drawR * 0.94) {
+      targetCtx.font = `800 ${cnSize}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+      targetCtx.lineWidth = Math.max(2, cnSize * 0.24);
+      targetCtx.strokeStyle = 'rgba(42, 24, 14, 0.58)';
+      targetCtx.strokeText(info.cn, 0, cnY);
+      targetCtx.fillStyle = 'rgba(255, 250, 232, 0.96)';
+      targetCtx.fillText(info.cn, 0, cnY);
+    }
+
+    targetCtx.restore();
+  }
+
+  function findDropLandingY(x, r) {
+    let bestY = FLOOR_Y - r;
+    for (const b of bodies) {
+      const dx = Math.abs(b.x - x);
+      const sumR = r + b.r;
+      if (dx < sumR) {
+        const dy = Math.sqrt(sumR * sumR - dx * dx);
+        const candidate = b.y - dy;
+        if (candidate < bestY && candidate > DROP_Y) {
+          bestY = candidate;
+        }
+      }
+    }
+    return bestY;
+  }
+
+  function drawCloudDropper(x, y) {
+    ctx.save();
+    ctx.translate(x, y - 34);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+    ctx.strokeStyle = 'rgba(180, 148, 118, 0.55)';
+    ctx.lineWidth = 2;
+
+    ctx.beginPath();
+    ctx.arc(-16, 4, 11, 0, Math.PI * 2);
+    ctx.arc(0, -1, 15, 0, Math.PI * 2);
+    ctx.arc(16, 4, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Cute tiny dropper eyes on cloud
+    ctx.fillStyle = '#5C4033';
+    ctx.beginPath();
+    ctx.arc(-5, 1, 1.8, 0, Math.PI * 2);
+    ctx.arc(5, 1, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#5C4033';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(0, 3, 2.8, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStar(c, x, y, r, rot) {
+    c.save();
+    c.translate(x, y);
+    c.rotate(rot);
+    c.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a1 = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+      const a2 = a1 + Math.PI / 5;
+      c.lineTo(Math.cos(a1) * r, Math.sin(a1) * r);
+      c.lineTo(Math.cos(a2) * r * 0.45, Math.sin(a2) * r * 0.45);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function renderArena() {
+    ctx.save();
+    ctx.scale(dpr, dpr);
+
+    const theme = getTheme();
+
+    // 1. Pastel sky-to-cream glass interior background
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, WORLD_H);
+    bgGrad.addColorStop(0, theme.bgTop);
+    bgGrad.addColorStop(1, theme.bgBot);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+    // Subtle sunlit diagonal glass sheen
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.30)';
+    ctx.beginPath();
+    ctx.moveTo(LEFT_X + 20, DANGER_Y);
+    ctx.lineTo(LEFT_X + 105, DANGER_Y);
+    ctx.lineTo(LEFT_X + 42, FLOOR_Y);
+    ctx.lineTo(LEFT_X - 10, FLOOR_Y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 2. Danger Zone Glow & Dashed Line
+    const dangerRatio = Math.min(1, overflowTimer / DANGER_LIMIT);
+    if (dangerRatio > 0.01) {
+      const pulse = 0.55 + 0.45 * Math.sin(simTime * 12);
+      const warnGrad = ctx.createLinearGradient(0, 0, 0, DANGER_Y + 24);
+      warnGrad.addColorStop(0, `rgba(239, 71, 111, ${(0.12 + dangerRatio * 0.24) * pulse})`);
+      warnGrad.addColorStop(1, 'rgba(239, 71, 111, 0)');
+      ctx.fillStyle = warnGrad;
+      ctx.fillRect(LEFT_X, 0, RIGHT_X - LEFT_X, DANGER_Y + 24);
+    }
+
+    ctx.save();
+    ctx.setLineDash([8, 6]);
+    ctx.lineWidth = dangerRatio > 0.05 ? 2.8 : 1.8;
+    ctx.strokeStyle = dangerRatio > 0.05
+      ? `rgba(239, 71, 111, ${0.65 + 0.35 * Math.sin(simTime * 14)})`
+      : 'rgba(196, 126, 62, 0.38)';
+    ctx.beginPath();
+    ctx.moveTo(LEFT_X + 4, DANGER_Y);
+    ctx.lineTo(RIGHT_X - 4, DANGER_Y);
+    ctx.stroke();
+    ctx.restore();
+
+    // Small label on danger line or live countdown pill
+    if (dangerRatio > 0.08) {
+      const remain = Math.max(0, DANGER_LIMIT - overflowTimer).toFixed(1);
+      ctx.save();
+      const pillW = 138;
+      const pillH = 24;
+      const px = WORLD_W / 2 - pillW / 2;
+      const py = DANGER_Y - 12;
+      ctx.fillStyle = '#EF476F';
+      roundRect(ctx, px, py, pillW, pillH, 12);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '900 12px "PingFang SC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(`⚠️ 溢出倒计时 ${remain}s`, WORLD_W / 2, DANGER_Y);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.fillStyle = 'rgba(168, 108, 56, 0.50)';
+      ctx.font = '800 10px "PingFang SC", sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('警戒线 LIMIT', RIGHT_X - 8, DANGER_Y - 5);
+      ctx.restore();
+    }
+
+    // 3. Aiming Guide Line & Cloud Dropper (when ready)
+    if (gameState !== 'gameover') {
+      const curR = TIER_RADII[currentTier];
+      const aimX = Math.max(LEFT_X + curR + 1, Math.min(RIGHT_X - curR - 1, dropperX));
+      const landY = findDropLandingY(aimX, curR);
+
+      // Dashed vertical aiming laser
+      ctx.save();
+      ctx.setLineDash([5, 6]);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(186, 120, 62, 0.36)';
+      ctx.beginPath();
+      ctx.moveTo(aimX, DROP_Y + curR * 0.7);
+      ctx.lineTo(aimX, landY);
+      ctx.stroke();
+
+      // Subtle landing ghost ring
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = 'rgba(186, 120, 62, 0.25)';
+      ctx.beginPath();
+      ctx.arc(aimX, landY, curR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      drawCloudDropper(aimX, DROP_Y);
+
+      if (dropCooldown <= 0.05) {
+        const s = 0.25 + 0.75 * dropperAppearAnim;
+        drawSphere(ctx, aimX, DROP_Y, curR, currentTier, {
+          scale: s,
+          emotion: 'normal',
+          noSpinMark: true
+        });
+      }
+    }
+
+    // 4. All active physics spheres
+    for (const b of bodies) {
+      drawSphere(ctx, b.x, b.y, b.r, b.tier, {
+        scale: b.scaleAnim,
+        angle: b.angle,
+        emotion: b.emotion,
+        blinking: b.blinking > 0,
+        inDanger: b.inDanger
+      });
+    }
+
+    // 5. Merge Shockwave Rings
+    for (const r of rings) {
+      const alpha = Math.max(0, r.life / r.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha * 0.82;
+      ctx.strokeStyle = r.color;
+      ctx.lineWidth = r.lineWidth * alpha;
+      ctx.beginPath();
+      ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 6. Sparkle & Confetti Particles
+    for (const p of particles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = p.color;
+      if (p.shape === 'star') {
+        drawStar(ctx, p.x, p.y, p.size, p.rot);
+      } else {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size * 0.75, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // 7. Wooden Crate Walls & Floor (rendered crisply over edges)
+    drawWoodenCrate();
+
+    // 8. Floating Score & Chain Popups
+    for (const f of floatTexts) {
+      const alpha = Math.min(1, (f.life / f.maxLife) * 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${f.size}px "PingFang SC", -apple-system, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.lineWidth = 4;
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawWoodenCrate() {
+    // Left wall
+    const wallGradL = ctx.createLinearGradient(0, 0, LEFT_X, 0);
+    wallGradL.addColorStop(0, '#B06A2E');
+    wallGradL.addColorStop(0.55, '#DC9A57');
+    wallGradL.addColorStop(1, '#9E5C26');
+    ctx.fillStyle = wallGradL;
+    ctx.fillRect(0, DANGER_Y - 12, LEFT_X, WORLD_H - (DANGER_Y - 12));
+
+    // Right wall
+    const wallGradR = ctx.createLinearGradient(RIGHT_X, 0, WORLD_W, 0);
+    wallGradR.addColorStop(0, '#9E5C26');
+    wallGradR.addColorStop(0.45, '#DC9A57');
+    wallGradR.addColorStop(1, '#B06A2E');
+    ctx.fillStyle = wallGradR;
+    ctx.fillRect(RIGHT_X, DANGER_Y - 12, WALL_T, WORLD_H - (DANGER_Y - 12));
+
+    // Floor plank
+    const floorGrad = ctx.createLinearGradient(0, FLOOR_Y, 0, WORLD_H);
+    floorGrad.addColorStop(0, '#E3A462');
+    floorGrad.addColorStop(0.5, '#C47D3B');
+    floorGrad.addColorStop(1, '#985721');
+    ctx.fillStyle = floorGrad;
+    ctx.fillRect(0, FLOOR_Y, WORLD_W, FLOOR_T);
+
+    // Top wood caps
+    ctx.fillStyle = '#EBB478';
+    roundRect(ctx, 0, DANGER_Y - 15, LEFT_X + 2, 7, 3);
+    ctx.fill();
+    roundRect(ctx, RIGHT_X - 2, DANGER_Y - 15, WALL_T + 2, 7, 3);
+    ctx.fill();
+
+    // Subtle brass pins at bottom corners
+    ctx.fillStyle = '#FFE3A3';
+    ctx.strokeStyle = '#8F5422';
+    ctx.lineWidth = 1.5;
+    [[9, FLOOR_Y + 10], [WORLD_W - 9, FLOOR_Y + 10], [9, DANGER_Y + 8], [WORLD_W - 9, DANGER_Y + 8]].forEach(([px, py]) => {
+      ctx.beginPath();
+      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  /* =========================================================
+     9. SIDEBAR RENDERERS (Next Preview, Evolution Ring & List)
+     ========================================================= */
+  function updateNextPreview() {
+    const theme = getTheme();
+    const info = theme.tiers[nextTier];
+    nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+    const previewR = 36 + nextTier * 4.5;
+    drawSphere(nextCtx, 74, 74, previewR, nextTier, {
+      scale: 1,
+      emotion: 'normal',
+      noSpinMark: true,
+      noShadow: false
+    });
+    nextWordEl.textContent = info.en;
+    nextCnEl.textContent = info.cn;
+    nextTierTagEl.textContent = `Lv.${nextTier + 1} / 10`;
+    dropCountTagEl.textContent = `#${dropCount + 1}`;
+  }
+
+  function updateSpotlight(tier) {
+    selectedTier = tier;
+    const info = getTheme().tiers[tier];
+    spotTierLabel.textContent = `Lv.${tier + 1} / 10`;
+    spotWordEl.textContent = info.en;
+    spotCnEl.textContent = info.cn;
+    spotIpaEl.textContent = info.ipa;
+    spotSentenceEl.textContent = info.ex;
+
+    // Highlight selected item in sidebar
+    Array.from(evoListEl.children).forEach((el, i) => {
+      el.classList.toggle('selected', i === tier);
+    });
+    drawEvoRing();
+  }
+
+  function renderEvoSidebar() {
+    const theme = getTheme();
+    evoProgressEl.textContent = `${unlockedTiers.size} / 10`;
+    evoListEl.innerHTML = '';
+
+    theme.tiers.forEach((t, idx) => {
+      const unlocked = unlockedTiers.has(idx);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `evo-item ${unlocked ? 'unlocked' : 'locked'} ${idx === selectedTier ? 'selected' : ''} ${idx === newlyUnlockedFlash ? 'just-unlocked' : ''}`;
+      btn.innerHTML = `
+        <span class="evo-dot" style="background:radial-gradient(circle at 32% 30%, ${t.c1}, ${t.c2});">${idx + 1}</span>
+        <span class="evo-text">
+          <div class="evo-en">${t.en}</div>
+          <div class="evo-cn">${unlocked ? t.cn : '待合成'}</div>
+        </span>
+      `;
+      if (unlocked) {
+        btn.title = `${t.en} (${t.cn}) — 点击发音并查看例句`;
+        btn.addEventListener('click', () => {
+          updateSpotlight(idx);
+          sfx.speak(t.en, true);
+        });
+      }
+      evoListEl.appendChild(btn);
+    });
+    newlyUnlockedFlash = -1;
+  }
+
+  let ringNodeCoords = [];
+  function drawEvoRing() {
+    const w = evoRingCanvas.width;
+    const h = evoRingCanvas.height;
+    evoRingCtx.clearRect(0, 0, w, h);
+
+    const cx = w / 2;
+    const cy = h / 2 + 4;
+    const ringRx = 166;
+    const ringRy = 152;
+    const theme = getTheme();
+
+    // Dashed circular evolution track with directional arrows
+    evoRingCtx.save();
+    evoRingCtx.strokeStyle = 'rgba(186, 134, 84, 0.30)';
+    evoRingCtx.lineWidth = 4;
+    evoRingCtx.setLineDash([8, 8]);
+    evoRingCtx.beginPath();
+    evoRingCtx.ellipse(cx, cy, ringRx, ringRy, 0, 0, Math.PI * 2);
+    evoRingCtx.stroke();
+    evoRingCtx.restore();
+
+    // Center badge showing highest unlocked tier
+    const topTier = Math.max(...Array.from(unlockedTiers));
+    const topInfo = theme.tiers[topTier];
+    evoRingCtx.save();
+    evoRingCtx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+    evoRingCtx.beginPath();
+    evoRingCtx.arc(cx, cy, 74, 0, Math.PI * 2);
+    evoRingCtx.fill();
+    evoRingCtx.strokeStyle = 'rgba(216, 178, 136, 0.55)';
+    evoRingCtx.lineWidth = 3;
+    evoRingCtx.stroke();
+
+    evoRingCtx.textAlign = 'center';
+    evoRingCtx.textBaseline = 'middle';
+    evoRingCtx.fillStyle = '#8C6B53';
+    evoRingCtx.font = '800 18px "PingFang SC", sans-serif';
+    evoRingCtx.fillText('最高解锁', cx, cy - 28);
+    evoRingCtx.fillStyle = '#3D2B1F';
+    evoRingCtx.font = '900 26px "PingFang SC", sans-serif';
+    evoRingCtx.fillText(topInfo.en, cx, cy + 2);
+    evoRingCtx.fillStyle = topInfo.rim;
+    evoRingCtx.font = '800 19px "PingFang SC", sans-serif';
+    evoRingCtx.fillText(`${topInfo.cn} · Lv.${topTier + 1}`, cx, cy + 32);
+    evoRingCtx.restore();
+
+    // 10 Tier Orbs arranged clockwise starting from top (-PI/2)
+    ringNodeCoords = [];
+    for (let i = 0; i < 10; i++) {
+      const ang = -Math.PI / 2 + (i / 10) * Math.PI * 2;
+      const nx = cx + Math.cos(ang) * ringRx;
+      const ny = cy + Math.sin(ang) * ringRy;
+      const orbR = 23 + i * 2.1;
+      const unlocked = unlockedTiers.has(i);
+      ringNodeCoords.push({ tier: i, x: nx, y: ny, r: orbR });
+
+      evoRingCtx.save();
+      if (!unlocked) {
+        evoRingCtx.globalAlpha = 0.36;
+        evoRingCtx.filter = 'grayscale(0.75)';
+      }
+
+      if (i === selectedTier && unlocked) {
+        evoRingCtx.beginPath();
+        evoRingCtx.arc(nx, ny, orbR + 6, 0, Math.PI * 2);
+        evoRingCtx.strokeStyle = '#FF7A45';
+        evoRingCtx.lineWidth = 5;
+        evoRingCtx.stroke();
+      }
+
+      drawSphere(evoRingCtx, nx, ny, orbR, i, {
+        scale: 1,
+        emotion: unlocked ? 'normal' : 'normal',
+        noSpinMark: true,
+        noShadow: true
+      });
+      evoRingCtx.restore();
+    }
+  }
+
+  function renderStartThemeCards() {
+    startThemeCards.innerHTML = '';
+    Object.values(THEMES).forEach(theme => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = `theme-card ${theme.id === currentThemeId ? 'selected' : ''}`;
+      const dotsHtml = theme.tiers.map(t => `<span class="tc-dot" style="background:${t.c2}"></span>`).join('');
+      const sampleChain = `${theme.tiers[0].en} → ${theme.tiers[3].en} → ${theme.tiers[6].en} → <strong>${theme.tiers[9].en}</strong>`;
+      card.innerHTML = `
+        <div class="tc-head">
+          <span class="tc-icon">${theme.icon}</span>
+          <span class="tc-best">最高 ${bestScores[theme.id]}</span>
+        </div>
+        <div class="tc-name">${theme.name}</div>
+        <div class="tc-en">${theme.enName} · ${theme.tagline}</div>
+        <div class="tc-chain">${sampleChain}</div>
+        <div class="tc-dots">${dotsHtml}</div>
+      `;
+      card.addEventListener('click', () => {
+        applyThemeVisuals(theme.id);
+        resetGame('start');
+      });
+      startThemeCards.appendChild(card);
+    });
+  }
+
+  function updateHUD() {
+    scoreValEl.textContent = score.toLocaleString();
+    bestValEl.textContent = bestScores[currentThemeId].toLocaleString();
+    shakeChargesEl.textContent = shakeCharges;
+    popChargesEl.textContent = popCharges;
+    shakeBtn.disabled = shakeCharges <= 0 || gameState !== 'playing';
+    popBtn.disabled = popCharges <= 0 || gameState !== 'playing';
+  }
+
+  /* =========================================================
+     10. INPUT HANDLERS (Mouse, Touch, Keyboard, UI Buttons)
+     ========================================================= */
+  function clientXToWorldX(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const norm = (clientX - rect.left) / rect.width;
+    return norm * WORLD_W;
+  }
+
+  canvasInner.addEventListener('pointerdown', (e) => {
+    if (gameState !== 'playing') return;
+    e.preventDefault();
+    sfx.ensure();
+    isPointerDown = true;
+    targetDropperX = clientXToWorldX(e.clientX);
+    dropperX = targetDropperX;
+    if (e.pointerType === 'mouse') {
+      dropCurrentSphere();
+      isPointerDown = false;
+    }
+  });
+
+  window.addEventListener('pointermove', (e) => {
+    if (gameState !== 'playing') return;
+    if (e.pointerType === 'mouse' || isPointerDown) {
+      const rect = canvas.getBoundingClientRect();
+      if (isPointerDown || (e.clientX >= rect.left - 30 && e.clientX <= rect.right + 30 && e.clientY >= rect.top - 40 && e.clientY <= rect.bottom + 30)) {
+        targetDropperX = clientXToWorldX(e.clientX);
+      }
+    }
+  });
+
+  window.addEventListener('pointerup', (e) => {
+    if (gameState !== 'playing') return;
+    if (isPointerDown && e.pointerType !== 'mouse') {
+      targetDropperX = clientXToWorldX(e.clientX);
+      dropperX = targetDropperX;
+      dropCurrentSphere();
+    }
+    isPointerDown = false;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (gameState === 'start' && (e.code === 'Space' || e.code === 'Enter')) {
+      e.preventDefault();
+      sfx.ensure();
+      resetGame('playing');
+      return;
+    }
+    if (gameState !== 'playing') return;
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+      keys.left = true;
+      e.preventDefault();
+    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+      keys.right = true;
+      e.preventDefault();
+    } else if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'Enter') {
+      e.preventDefault();
+      sfx.ensure();
+      dropCurrentSphere();
+    } else if (e.code === 'KeyS') {
+      useShakeTool();
+    } else if (e.code === 'KeyP') {
+      usePopSmallestTool();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
+  });
+
+  // Click on Evolution Ring canvas orbs
+  evoRingCanvas.addEventListener('click', (e) => {
+    const rect = evoRingCanvas.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width) * evoRingCanvas.width;
+    const y = ((e.clientY - rect.top) / rect.height) * evoRingCanvas.height;
+    for (const node of ringNodeCoords) {
+      if (Math.hypot(x - node.x, y - node.y) <= node.r + 6) {
+        if (unlockedTiers.has(node.tier)) {
+          updateSpotlight(node.tier);
+          sfx.speak(getTheme().tiers[node.tier].en, true);
+        } else {
+          showToast(`🔒 合成解锁 Lv.${node.tier + 1} (${getTheme().tiers[node.tier].en}) 后可听发音`);
+        }
+        break;
+      }
+    }
+  });
+
+  spotSpeakBtn.addEventListener('click', () => {
+    const info = getTheme().tiers[selectedTier];
+    sfx.speak(`${info.en}. ${info.ex}`, true);
+  });
+
+  shakeBtn.addEventListener('click', useShakeTool);
+  popBtn.addEventListener('click', usePopSmallestTool);
+
+  soundToggleBtn.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    soundToggleBtn.classList.toggle('off', !sfx.enabled);
+    soundToggleBtn.textContent = sfx.enabled ? '🔊 音效' : '🔇 静音';
+    if (sfx.enabled) sfx.playDrop();
+  });
+
+  ttsToggleBtn.addEventListener('click', () => {
+    sfx.ttsEnabled = !sfx.ttsEnabled;
+    ttsToggleBtn.classList.toggle('off', !sfx.ttsEnabled);
+    ttsToggleBtn.textContent = sfx.ttsEnabled ? '🗣️ 朗读' : '🗣️ 关朗读';
+    if (sfx.ttsEnabled) sfx.speak(getTheme().tiers[selectedTier].en, true);
+  });
+
+  restartBtn.addEventListener('click', () => {
+    sfx.ensure();
+    resetGame('playing');
+    showToast('🔄 新局已开始！');
+  });
+
+  themeTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      const targetTheme = tab.dataset.theme;
+      if (targetTheme === currentThemeId && gameState === 'playing') return;
+      applyThemeVisuals(targetTheme);
+      resetGame(gameState === 'start' ? 'start' : 'playing');
+      showToast(`已切换至 ${THEMES[targetTheme].icon} ${THEMES[targetTheme].name}`);
+    });
+  });
+
+  startPlayBtn.addEventListener('click', () => {
+    sfx.ensure();
+    resetGame('playing');
+  });
+
+  goRetryBtn.addEventListener('click', () => {
+    sfx.ensure();
+    resetGame('playing');
+  });
+
+  goSwitchThemeBtn.addEventListener('click', () => {
+    gameOverOverlay.classList.remove('open');
+    renderStartThemeCards();
+    startOverlay.classList.add('open');
+    gameState = 'start';
+  });
+
+  /* =========================================================
+     11. MAIN ANIMATION LOOP
+     ========================================================= */
+  function frame(timestamp) {
+    if (!lastFrameTime) lastFrameTime = timestamp;
+    const elapsed = Math.min(0.05, (timestamp - lastFrameTime) / 1000);
+    lastFrameTime = timestamp;
+
+    accumulator += elapsed;
+    while (accumulator >= FIXED_DT) {
+      stepPhysics(FIXED_DT);
+      accumulator -= FIXED_DT;
+    }
+
+    renderArena();
+    requestAnimationFrame(frame);
+  }
+
+  // Boot
+  applyThemeVisuals('time');
+  resetGame('start');
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

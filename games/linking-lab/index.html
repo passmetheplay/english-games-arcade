@@ -1,0 +1,3195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>连读手术室 · Linking Lab</title>
+<style>
+  :root {
+    --bench-bg: #eaf3f1;
+    --bench-grid: rgba(20, 92, 86, 0.065);
+    --surface: #ffffff;
+    --surface-soft: #f4faf8;
+    --surface-border: #cde0dc;
+    --ink: #12282c;
+    --ink-soft: #4e6b70;
+    --ink-muted: #799499;
+    --mint: #0eb896;
+    --mint-bright: #2ef2c2;
+    --mint-dark: #07836a;
+    --mint-pale: #def8f1;
+    --cyan: #0ea5c6;
+    --amber: #f59e0b;
+    --amber-soft: #fef3c7;
+    --coral: #ef4444;
+    --coral-soft: #fee2e2;
+    --scope-bg: #0c1920;
+    --scope-panel: #11232c;
+    --scope-border: #203c48;
+    --scope-grid: rgba(46, 242, 194, 0.08);
+    --shadow-sm: 0 2px 8px rgba(13, 40, 44, 0.06);
+    --shadow-md: 0 10px 28px rgba(13, 40, 44, 0.09);
+    --shadow-lg: 0 20px 48px rgba(10, 32, 38, 0.16);
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    min-height: 100%;
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--bench-bg);
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(46, 242, 194, 0.14), transparent 36%),
+      radial-gradient(circle at 88% 85%, rgba(14, 165, 198, 0.10), transparent 38%),
+      linear-gradient(var(--bench-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--bench-grid) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    overflow-x: hidden;
+  }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--mint);
+    outline-offset: 2px;
+  }
+
+  /* ===== TOP HUD ===== */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--surface-border);
+    box-shadow: 0 2px 12px rgba(13, 40, 44, 0.04);
+  }
+
+  .hud-left, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    color: var(--ink-soft);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .back-link:hover {
+    background: var(--mint-pale);
+    border-color: var(--mint);
+    color: var(--mint-dark);
+  }
+
+  .brand-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .brand-chip .brand-en {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mint-dark);
+    background: var(--mint-pale);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+
+  /* Chapter Tabs */
+  .chapter-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    padding: 4px;
+    border-radius: 999px;
+  }
+
+  .chapter-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .chapter-tab:hover {
+    color: var(--ink);
+    background: rgba(14, 184, 150, 0.08);
+  }
+
+  .chapter-tab.active {
+    background: var(--ink);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(18, 40, 44, 0.18);
+  }
+
+  .chapter-pips {
+    display: inline-flex;
+    gap: 3px;
+  }
+
+  .chapter-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(121, 148, 153, 0.35);
+    transition: background 0.2s, transform 0.2s;
+  }
+
+  .chapter-tab.active .chapter-pip {
+    background: rgba(255, 255, 255, 0.28);
+  }
+
+  .chapter-pip.done {
+    background: var(--mint-bright);
+    box-shadow: 0 0 6px rgba(46, 242, 194, 0.7);
+  }
+
+  /* HUD Metrics */
+  .stat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-pill.combo-hot {
+    background: var(--amber-soft);
+    border-color: #f6c453;
+    color: #9a5b00;
+  }
+
+  .stat-pill.score-pill {
+    background: var(--mint-pale);
+    border-color: #a6e7d8;
+    color: var(--mint-dark);
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    font-size: 15px;
+    transition: all 0.15s;
+  }
+
+  .icon-btn:hover {
+    background: var(--mint-pale);
+    border-color: var(--mint);
+  }
+
+  .icon-btn.muted {
+    opacity: 0.55;
+  }
+
+  /* ===== MAIN LAB BENCH ===== */
+  .lab-main {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 14px 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* Case Header Strip */
+  .case-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-md);
+    padding: 10px 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .case-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .case-badge {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--mint-dark);
+    background: var(--mint-pale);
+    border: 1px solid #a6e7d8;
+    padding: 4px 9px;
+    border-radius: 8px;
+  }
+
+  .case-chapter-label {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .case-ipa {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-muted);
+    background: var(--surface-soft);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--surface-border);
+  }
+
+  /* 3-Step Indicator */
+  .stepper {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .step-node {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    background: var(--surface-soft);
+    border: 1px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .step-node.active {
+    color: var(--mint-dark);
+    background: var(--mint-pale);
+    border-color: var(--mint);
+  }
+
+  .step-node.done {
+    color: #fff;
+    background: var(--mint);
+  }
+
+  .step-arrow {
+    color: var(--ink-muted);
+    font-size: 11px;
+  }
+
+  /* ===== OSCILLOSCOPE & AUDIO TAPE DECK ===== */
+  .scope-deck {
+    position: relative;
+    background: var(--scope-bg);
+    border: 2px solid var(--scope-border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px 16px;
+    box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    overflow: hidden;
+  }
+
+  .scope-deck::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--scope-grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--scope-grid) 1px, transparent 1px);
+    background-size: 24px 24px;
+    pointer-events: none;
+  }
+
+  .scope-topbar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .scope-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #88b8bd;
+  }
+
+  .led-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--mint-bright);
+    box-shadow: 0 0 8px var(--mint-bright);
+  }
+
+  .led-dot.playing {
+    animation: ledPulse 0.45s infinite alternate;
+  }
+
+  @keyframes ledPulse {
+    from { opacity: 0.45; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1.2); }
+  }
+
+  .scope-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .audio-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #e6fffa;
+    background: rgba(46, 242, 194, 0.14);
+    border: 1px solid rgba(46, 242, 194, 0.42);
+    transition: all 0.16s ease;
+  }
+
+  .audio-btn:hover {
+    background: rgba(46, 242, 194, 0.25);
+    border-color: var(--mint-bright);
+    transform: translateY(-1px);
+  }
+
+  .audio-btn:active {
+    transform: translateY(0) scale(0.98);
+  }
+
+  .audio-btn.slow-btn {
+    color: #fef3c7;
+    background: rgba(245, 158, 11, 0.15);
+    border-color: rgba(245, 158, 11, 0.45);
+  }
+
+  .audio-btn.slow-btn:hover {
+    background: rgba(245, 158, 11, 0.26);
+    border-color: #fbbf24;
+  }
+
+  .audio-btn.active-play {
+    box-shadow: 0 0 0 3px rgba(46, 242, 194, 0.28);
+    background: rgba(46, 242, 194, 0.3);
+  }
+
+  .audio-btn.slow-btn.active-play {
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    background: rgba(245, 158, 11, 0.32);
+  }
+
+  /* Oscilloscope Canvas Wrapper */
+  .scope-stage {
+    position: relative;
+    z-index: 2;
+    min-height: 158px;
+    border-radius: 14px;
+    background: rgba(6, 15, 20, 0.72);
+    border: 1px solid rgba(46, 242, 194, 0.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 14px;
+    overflow: hidden;
+  }
+
+  #scopeCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.92;
+  }
+
+  /* Interactive Phonetic Tape */
+  .tape-instruction {
+    position: relative;
+    z-index: 3;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #a7d7d3;
+    margin-bottom: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(12, 25, 32, 0.78);
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(46, 242, 194, 0.22);
+  }
+
+  .cut-counter {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--mint-bright);
+    font-weight: 800;
+  }
+
+  .tape-ribbon {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 14px;
+    transition: gap 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tape-block-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .tape-block {
+    position: relative;
+    min-width: 82px;
+    padding: 13px 20px;
+    background: linear-gradient(180deg, #1b3844 0%, #132933 100%);
+    border: 2px solid rgba(46, 242, 194, 0.55);
+    color: #f0fffc;
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    user-select: none;
+    transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* Glued edges vs separated edges */
+  .tape-block.glued-left {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+    border-left-style: dashed;
+    border-left-color: rgba(46, 242, 194, 0.35);
+  }
+
+  .tape-block.glued-right {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-right-style: dashed;
+    border-right-color: rgba(46, 242, 194, 0.35);
+  }
+
+  .tape-block.free-left {
+    border-top-left-radius: 14px;
+    border-bottom-left-radius: 14px;
+  }
+
+  .tape-block.free-right {
+    border-top-right-radius: 14px;
+    border-bottom-right-radius: 14px;
+  }
+
+  .tape-block.just-split {
+    animation: capsulePop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    border-color: var(--mint-bright);
+    box-shadow: 0 0 22px rgba(46, 242, 194, 0.35), 0 8px 18px rgba(0, 0, 0, 0.35);
+  }
+
+  .tape-block.speaking-word {
+    border-color: #fbbf24;
+    background: linear-gradient(180deg, #332d18 0%, #241f10 100%);
+    color: #fef3c7;
+    transform: translateY(-4px) scale(1.06);
+    box-shadow: 0 0 22px rgba(251, 191, 36, 0.45);
+  }
+
+  .tape-block.revealed {
+    background: linear-gradient(180deg, #0f463d 0%, #0b332d 100%);
+    border-color: var(--mint-bright);
+  }
+
+  @keyframes capsulePop {
+    0% { transform: scale(0.92); }
+    45% { transform: scale(1.09) translateY(-4px); }
+    100% { transform: scale(1) translateY(0); }
+  }
+
+  .word-subtag {
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    min-width: 48px;
+    text-align: center;
+    transition: all 0.25s ease;
+  }
+
+  .word-subtag.hidden {
+    opacity: 0;
+    transform: translateY(-4px);
+    pointer-events: none;
+  }
+
+  .word-subtag.mystery {
+    color: #88d6cb;
+    background: rgba(46, 242, 194, 0.12);
+    border: 1px dashed rgba(46, 242, 194, 0.45);
+  }
+
+  .word-subtag.solved {
+    color: #09211d;
+    background: var(--mint-bright);
+    box-shadow: 0 0 12px rgba(46, 242, 194, 0.5);
+    animation: capsulePop 0.35s ease;
+  }
+
+  /* Scissor Cut Slot */
+  .cut-slot {
+    position: relative;
+    width: 46px;
+    height: 62px;
+    margin: 0 -4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 5;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), margin 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .cut-slot.is-cut {
+    width: 24px;
+    margin: 0 2px;
+    pointer-events: none;
+  }
+
+  .cut-line {
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    background: repeating-linear-gradient(
+      to bottom,
+      #fbbf24 0px,
+      #fbbf24 5px,
+      transparent 5px,
+      transparent 9px
+    );
+    opacity: 0.8;
+    transition: all 0.2s;
+  }
+
+  .cut-btn {
+    position: relative;
+    z-index: 2;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #fffbeb 0%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    color: #92400e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.2), 0 6px 14px rgba(0, 0, 0, 0.35);
+    transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s, background 0.16s;
+  }
+
+  .cut-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.16s ease;
+  }
+
+  .cut-btn:hover {
+    transform: scale(1.16);
+    background: linear-gradient(145deg, #ffffff 0%, #fcd34d 100%);
+    box-shadow: 0 0 0 6px rgba(251, 191, 36, 0.32), 0 8px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  .cut-btn:hover svg {
+    transform: rotate(-16deg) scale(1.08);
+  }
+
+  .cut-btn:active {
+    transform: scale(0.92);
+  }
+
+  .cut-hint-pill {
+    position: absolute;
+    bottom: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: 11px;
+    font-weight: 700;
+    color: #fef3c7;
+    background: rgba(180, 83, 9, 0.92);
+    padding: 2px 7px;
+    border-radius: 999px;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .cut-slot.is-cut .cut-line {
+    background: rgba(46, 242, 194, 0.32);
+    width: 1px;
+    opacity: 0.45;
+  }
+
+  .cut-slot.is-cut .cut-btn,
+  .cut-slot.is-cut .cut-hint-pill {
+    opacity: 0;
+    transform: scale(0.2);
+    pointer-events: none;
+    transition: all 0.22s ease;
+  }
+
+  .cut-spark {
+    position: absolute;
+    width: 44px;
+    height: 86px;
+    pointer-events: none;
+    z-index: 9;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .cut-spark::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    margin-left: -2px;
+    background: #fff;
+    box-shadow: 0 0 18px 6px var(--mint-bright);
+    border-radius: 4px;
+    animation: snipBeam 0.36s ease-out forwards;
+  }
+
+  @keyframes snipBeam {
+    0% { opacity: 1; transform: scaleY(0.2); }
+    35% { opacity: 1; transform: scaleY(1.15); }
+    100% { opacity: 0; transform: scaleY(1.3); }
+  }
+
+  /* ===== LOWER WORKBENCH PANEL ===== */
+  .workbench {
+    background: var(--surface);
+    border: 1px solid var(--surface-border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-md);
+    min-height: 238px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .panel-title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .panel-subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-weight: 500;
+  }
+
+  /* Step 1 Helper Banner */
+  .step1-guide {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--surface-soft);
+    border: 1px dashed #a7d4cc;
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    flex-wrap: wrap;
+  }
+
+  .step1-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  .scissor-badge-lg {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #fffbeb 0%, #fde68a 100%);
+    border: 2px solid #f59e0b;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+  }
+
+  .step1-text h3 {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .step1-text p {
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .kbd-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    background: #fff;
+    border: 1px solid var(--surface-border);
+    padding: 6px 10px;
+    border-radius: 10px;
+  }
+
+  /* Step 2 Restoration Chips */
+  .chips-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .restore-chip {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 15px 18px;
+    border-radius: var(--radius-md);
+    background: var(--surface-soft);
+    border: 2px solid var(--surface-border);
+    text-align: left;
+    transition: all 0.16s ease;
+  }
+
+  .restore-chip:hover:not(:disabled) {
+    background: var(--mint-pale);
+    border-color: var(--mint);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(14, 184, 150, 0.14);
+  }
+
+  .restore-chip:active:not(:disabled) {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .restore-chip .chip-key {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #fff;
+    border: 1px solid var(--surface-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .restore-chip .chip-words {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .restore-chip .chip-word-sep {
+    color: var(--ink-muted);
+    font-weight: 400;
+    font-size: 14px;
+  }
+
+  .restore-chip.wrong {
+    background: var(--coral-soft);
+    border-color: #f87171;
+    color: #991b1b;
+    opacity: 0.65;
+    animation: chipShake 0.36s ease;
+  }
+
+  .restore-chip.correct {
+    background: var(--mint-pale);
+    border-color: var(--mint);
+    box-shadow: 0 0 0 3px rgba(14, 184, 150, 0.22);
+  }
+
+  @keyframes chipShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    45% { transform: translateX(6px); }
+    70% { transform: translateX(-4px); }
+    85% { transform: translateX(3px); }
+  }
+
+  .feedback-strip {
+    margin-top: 10px;
+    min-height: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--coral);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ===== STEP 3: SURGICAL REVEAL (连读解剖报告) ===== */
+  .reveal-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: revealIn 0.32s ease-out;
+  }
+
+  @keyframes revealIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .reveal-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--mint-pale);
+    color: var(--mint-dark);
+    font-size: 13px;
+    font-weight: 800;
+    border: 1px solid #99e2d0;
+  }
+
+  .reveal-score-delta {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #0b7a62;
+    background: #ecfdf5;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid #a7f3d0;
+  }
+
+  /* Visual Arc Anatomy Diagram */
+  .arc-diagram {
+    background: linear-gradient(180deg, #f5fcfa 0%, #ecf7f4 100%);
+    border: 1.5px solid #bfe4dc;
+    border-radius: var(--radius-md);
+    padding: 16px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .arc-words-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  .arc-word-token {
+    font-size: 30px;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    line-height: 1.1;
+    padding: 0 2px;
+  }
+
+  .arc-word-token .hl-link {
+    color: var(--mint-dark);
+    text-decoration: underline;
+    text-decoration-color: rgba(14, 184, 150, 0.35);
+    text-underline-offset: 4px;
+  }
+
+  .arc-bridge {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    margin: 22px -12px 0;
+    width: 64px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .arc-bridge svg {
+    width: 58px;
+    height: 24px;
+    overflow: visible;
+  }
+
+  .arc-path {
+    fill: none;
+    stroke: var(--mint);
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    stroke-dasharray: 80;
+    stroke-dashoffset: 80;
+    animation: drawArc 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes drawArc {
+    to { stroke-dashoffset: 0; }
+  }
+
+  .arc-note {
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--mint-dark);
+    background: #fff;
+    border: 1px solid #a6e7d8;
+    padding: 1px 6px;
+    border-radius: 999px;
+    white-space: nowrap;
+    box-shadow: 0 2px 5px rgba(14, 184, 150, 0.1);
+  }
+
+  .rule-callout {
+    width: 100%;
+    background: #fff;
+    border-left: 4px solid var(--mint);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    line-height: 1.5;
+    box-shadow: 0 2px 6px rgba(13, 40, 44, 0.04);
+  }
+
+  .reveal-bottom-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 10px;
+    align-items: stretch;
+  }
+
+  .sentence-card {
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .sentence-en {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .sentence-en mark {
+    background: var(--mint-pale);
+    color: var(--mint-dark);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-weight: 800;
+  }
+
+  .sentence-zh {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+  }
+
+  .mini-play-btn {
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--surface-border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+
+  .mini-play-btn:hover {
+    border-color: var(--mint);
+    color: var(--mint-dark);
+    background: var(--mint-pale);
+  }
+
+  .compare-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    border-radius: 12px;
+    padding: 8px 10px;
+  }
+
+  .compare-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .compare-btn.slow {
+    background: #fffbeb;
+    border: 1.5px solid #f59e0b;
+    color: #92400e;
+  }
+
+  .compare-btn.slow:hover {
+    background: #fef3c7;
+  }
+
+  .compare-btn.fast {
+    background: var(--ink);
+    border: 1.5px solid var(--ink);
+    color: #2ef2c2;
+  }
+
+  .compare-btn.fast:hover {
+    background: #1a373d;
+  }
+
+  .next-row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 2px;
+  }
+
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--mint) 0%, var(--mint-dark) 100%);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 800;
+    box-shadow: 0 6px 18px rgba(14, 184, 150, 0.28);
+    transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+  }
+
+  .primary-btn:hover {
+    filter: brightness(1.05);
+    box-shadow: 0 8px 22px rgba(14, 184, 150, 0.36);
+    transform: translateY(-1px);
+  }
+
+  .primary-btn:active {
+    transform: translateY(0) scale(0.985);
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    border: 1.5px solid var(--surface-border);
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+
+  .secondary-btn:hover {
+    background: var(--mint-pale);
+    border-color: var(--mint);
+    color: var(--mint-dark);
+  }
+
+  /* ===== OVERLAYS (START & DOSSIER) ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(11, 27, 32, 0.62);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 1;
+    transition: opacity 0.24s ease;
+  }
+
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .start-card {
+    width: 100%;
+    max-width: 560px;
+    background: #fff;
+    border-radius: 26px;
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 24px 64px rgba(8, 26, 32, 0.34);
+    overflow: hidden;
+    text-align: center;
+  }
+
+  .start-hero {
+    background: radial-gradient(circle at 50% 0%, #153640 0%, #0c1920 75%);
+    padding: 26px 24px 22px;
+    color: #fff;
+    position: relative;
+  }
+
+  .start-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(46, 242, 194, 0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(46, 242, 194, 0.07) 1px, transparent 1px);
+    background-size: 20px 20px;
+    pointer-events: none;
+  }
+
+  .crest-wrap {
+    position: relative;
+    z-index: 2;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 12px;
+    border-radius: 24px;
+    background: rgba(46, 242, 194, 0.08);
+    border: 1.5px solid rgba(46, 242, 194, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 32px rgba(46, 242, 194, 0.16);
+  }
+
+  .start-title {
+    position: relative;
+    z-index: 2;
+    font-size: 27px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+  }
+
+  .start-sub {
+    position: relative;
+    z-index: 2;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--mint-bright);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .start-tagline {
+    position: relative;
+    z-index: 2;
+    font-size: 13.5px;
+    color: #c2dedb;
+    line-height: 1.55;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+
+  .start-body {
+    padding: 20px 24px 24px;
+  }
+
+  .preview-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .preview-step {
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+  }
+
+  .preview-step-num {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--mint-dark);
+    margin-bottom: 6px;
+  }
+
+  .preview-demo {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--surface-border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 6px;
+    justify-content: center;
+  }
+
+  .preview-demo .mini-cut {
+    color: #d97706;
+    font-size: 14px;
+  }
+
+  .preview-demo .mini-arc {
+    color: var(--mint-dark);
+  }
+
+  .preview-desc {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  .start-cta {
+    width: 100%;
+    padding: 14px 24px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+
+  /* Dossier Modal */
+  .dossier-card {
+    width: 100%;
+    max-width: 820px;
+    max-height: 88vh;
+    background: #fff;
+    border-radius: 24px;
+    border: 1px solid var(--surface-border);
+    box-shadow: 0 24px 64px rgba(8, 26, 32, 0.36);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .dossier-header {
+    background: linear-gradient(135deg, #0e222a 0%, #14363c 100%);
+    color: #fff;
+    padding: 18px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .dossier-title h2 {
+    font-size: 20px;
+    font-weight: 900;
+    margin-bottom: 3px;
+  }
+
+  .dossier-title p {
+    font-size: 12.5px;
+    color: #a9d6d2;
+  }
+
+  .dossier-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .d-stat {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(46, 242, 194, 0.25);
+    border-radius: 12px;
+    padding: 6px 12px;
+    text-align: center;
+  }
+
+  .d-stat-val {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--mint-bright);
+  }
+
+  .d-stat-lbl {
+    font-size: 10.5px;
+    color: #b4d2d6;
+  }
+
+  .dossier-body {
+    padding: 16px 22px;
+    overflow-y: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dossier-chapter-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--mint-dark);
+    letter-spacing: 0.02em;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .dossier-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .dossier-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--surface-border);
+    border-radius: 14px;
+    padding: 11px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dossier-item.unsolved {
+    opacity: 0.52;
+  }
+
+  .dossier-item-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .dossier-linked {
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .dossier-linked .arc-char {
+    color: var(--mint);
+    font-weight: 900;
+    margin: 0 1px;
+  }
+
+  .dossier-glued {
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--mint-dark);
+    background: var(--mint-pale);
+    padding: 2px 7px;
+    border-radius: 6px;
+  }
+
+  .dossier-rule {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.45;
+  }
+
+  .dossier-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 2px;
+  }
+
+  .d-audio-btn {
+    flex: 1;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: 1px solid var(--surface-border);
+    background: #fff;
+    color: var(--ink);
+    transition: all 0.14s;
+  }
+
+  .d-audio-btn:hover {
+    border-color: var(--mint);
+    background: var(--mint-pale);
+    color: var(--mint-dark);
+  }
+
+  .d-audio-btn.fast {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--mint-bright);
+  }
+
+  .dossier-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--surface-border);
+    background: var(--surface-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: #fff;
+    padding: 9px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.22s ease;
+    z-index: 80;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 820px) {
+    .hud {
+      flex-wrap: wrap;
+      padding: 8px 12px;
+      gap: 8px;
+    }
+    .brand-chip {
+      display: none;
+    }
+    .chapter-tabs {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .chapter-tab {
+      flex: 1;
+      justify-content: center;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+    .reveal-bottom-grid {
+      grid-template-columns: 1fr;
+    }
+    .dossier-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .lab-main {
+      padding: 10px 12px 20px;
+    }
+    .case-header {
+      padding: 9px 12px;
+    }
+    .stepper {
+      width: 100%;
+      justify-content: space-between;
+    }
+    .step-node {
+      font-size: 11px;
+      padding: 4px 8px;
+    }
+    .scope-deck {
+      padding: 12px;
+    }
+    .tape-block {
+      min-width: 64px;
+      padding: 10px 13px;
+      font-size: 20px;
+    }
+    .cut-slot {
+      width: 38px;
+      height: 48px;
+    }
+    .cut-btn {
+      width: 34px;
+      height: 34px;
+    }
+    .chips-grid {
+      grid-template-columns: 1fr;
+    }
+    .arc-word-token {
+      font-size: 24px;
+    }
+    .arc-bridge {
+      width: 52px;
+      margin: 18px -10px 0;
+    }
+    .preview-steps {
+      grid-template-columns: 1fr;
+    }
+    .kbd-hint {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TOP HUD ===== -->
+<header class="hud">
+  <div class="hud-left">
+    <a class="back-link" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+    <div class="brand-chip">
+      <span>✂️ 连读手术室</span>
+      <span class="brand-en">LAB</span>
+    </div>
+  </div>
+
+  <nav class="chapter-tabs" id="chapterTabs" aria-label="实验室章节">
+    <!-- Rendered dynamically -->
+  </nav>
+
+  <div class="hud-right">
+    <div class="stat-pill" id="progressPill">病例 1/12</div>
+    <div class="stat-pill" id="comboPill">🔥 x0</div>
+    <div class="stat-pill score-pill" id="scorePill">★ 0</div>
+    <button class="icon-btn" id="dossierBtn" title="查看连读档案" aria-label="查看连读档案">📋</button>
+    <button class="icon-btn" id="soundToggle" title="音效与语音开关" aria-label="音效与语音开关">🔊</button>
+  </div>
+</header>
+
+<!-- ===== MAIN BENCH ===== -->
+<main class="lab-main">
+  <!-- Case Header + 3-step progress -->
+  <section class="case-header">
+    <div class="case-meta">
+      <span class="case-badge" id="caseCode">CASE #01</span>
+      <span class="case-chapter-label" id="caseChapterTitle">第 1 章 · 经典口语缩读</span>
+      <span class="case-ipa" id="caseIpa">/ˈwɒn.ə/</span>
+    </div>
+    <div class="stepper" id="stepper">
+      <span class="step-node active" data-step="1">① 切开音轨</span>
+      <span class="step-arrow">›</span>
+      <span class="step-node" data-step="2">② 还原原词</span>
+      <span class="step-arrow">›</span>
+      <span class="step-node" data-step="3">③ 解剖报告</span>
+    </div>
+  </section>
+
+  <!-- Oscilloscope & Glued Phonetic Tape -->
+  <section class="scope-deck">
+    <div class="scope-topbar">
+      <div class="scope-telemetry">
+        <span class="led-dot" id="scopeLed"></span>
+        <span id="scopeStatus">AUDIO BENCH · 44.1 kHz · NATIVE 1.15×</span>
+      </div>
+      <div class="scope-controls">
+        <button class="audio-btn" id="btnPlayFast" type="button">
+          <span>🔊</span><span>重听 ⚡ 1.15×</span>
+        </button>
+        <button class="audio-btn slow-btn" id="btnPlaySlow" type="button">
+          <span>🐢</span><span>0.7× 慢速对比</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="scope-stage" id="scopeStage">
+      <canvas id="scopeCanvas"></canvas>
+      <div class="tape-instruction" id="tapeInstruction">
+        <span>✂️ 点击下方金色剪刀切口，把粘在一起的连读音带剪开</span>
+        <span class="cut-counter" id="cutCounter">0/1</span>
+      </div>
+      <div class="tape-ribbon" id="tapeRibbon">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Dynamic Lower Workbench -->
+  <section class="workbench" id="workbench">
+    <!-- Rendered per step -->
+  </section>
+</main>
+
+<!-- ===== START OVERLAY ===== -->
+<div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="start-card">
+    <div class="start-hero">
+      <div class="crest-wrap" aria-hidden="true">
+        <svg width="68" height="68" viewBox="0 0 68 68" fill="none">
+          <!-- Glowing Oscilloscope Waveform -->
+          <path d="M4 34 H13 L18 18 L24 50 L30 22 L35 44 L40 28 L45 40 L51 19 L56 34 H64"
+                stroke="#2ef2c2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Dashed Cut Line -->
+          <line x1="34" y1="7" x2="34" y2="61" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 4" opacity="0.9"/>
+          <!-- Tactile Surgical Scissors -->
+          <g transform="translate(21, 14) rotate(-8 13 13)">
+            <circle cx="8" cy="31" r="4.5" stroke="#fffbeb" stroke-width="2.4" fill="#0c1920"/>
+            <circle cx="20" cy="31" r="4.5" stroke="#fffbeb" stroke-width="2.4" fill="#0c1920"/>
+            <path d="M10.5 27 L21 7" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M17.5 27 L7 7" stroke="#fffbeb" stroke-width="2.8" stroke-linecap="round"/>
+            <circle cx="14" cy="19" r="2" fill="#f59e0b"/>
+          </g>
+        </svg>
+      </div>
+      <h1 class="start-title" id="startTitle">连读手术室</h1>
+      <div class="start-sub">LINKING LAB · 12 NATIVE SPEECH CASES</div>
+      <p class="start-tagline">每个词都认识，母语一快就听成一团？拿起音频剪刀，亲手剪开 12 个最高频的英语连读音轨！</p>
+    </div>
+
+    <div class="start-body">
+      <div class="preview-steps">
+        <div class="preview-step">
+          <div class="preview-step-num">① 剪开连读音带</div>
+          <div class="preview-demo">
+            <span>no</span><span class="mini-cut">✂️</span><span>ta</span><span class="mini-cut">✂️</span><span>tall</span>
+          </div>
+          <div class="preview-desc">听母语连读波形，点击切口把粘连音块剪成独立胶囊。</div>
+        </div>
+        <div class="preview-step">
+          <div class="preview-step-num">② 还原原词对比听</div>
+          <div class="preview-demo">
+            <span>not</span><span class="mini-arc">‿</span><span>at</span><span class="mini-arc">‿</span><span>all</span>
+          </div>
+          <div class="preview-desc">选出真实英文词，解锁连读弧线图与 🐢 慢速 vs ⚡ 连读对比。</div>
+        </div>
+      </div>
+
+      <button class="primary-btn start-cta" id="btnStartLab" type="button">进入手术室 ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COMPLETION DOSSIER OVERLAY ===== -->
+<div class="overlay hidden" id="dossierOverlay" role="dialog" aria-modal="true" aria-labelledby="dossierTitle">
+  <div class="dossier-card">
+    <div class="dossier-header">
+      <div class="dossier-title">
+        <h2 id="dossierTitle">📋 连读实验室 · 解剖档案</h2>
+        <p id="dossierSubtitle">随时点击 🐢 慢速 vs ⚡ 连读 复听全部 12 条母语语音规则</p>
+      </div>
+      <div class="dossier-stats">
+        <div class="d-stat">
+          <div class="d-stat-val" id="dStatMastered">0/12</div>
+          <div class="d-stat-lbl">已解剖病例</div>
+        </div>
+        <div class="d-stat">
+          <div class="d-stat-val" id="dStatScore">0</div>
+          <div class="d-stat-lbl">实验总分</div>
+        </div>
+        <div class="d-stat">
+          <div class="d-stat-val" id="dStatAcc">100%</div>
+          <div class="d-stat-lbl">一次还原率</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dossier-body" id="dossierBody">
+      <!-- Rendered dynamically -->
+    </div>
+
+    <div class="dossier-footer">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="secondary-btn" id="btnCloseDossier" type="button">继续手术</button>
+        <button class="secondary-btn" id="btnRestartAll" type="button">🔄 重新挑战全部</button>
+      </div>
+      <a class="primary-btn" href="../../index.html" style="text-decoration:none; padding:10px 18px; font-size:14px;">返回游戏大厅 →</a>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. CURRICULUM DATA — 12 REAL-WORLD CONNECTED SPEECH CASES
+     ========================================================= */
+  const CHAPTERS = [
+    { id: 0, short: '缩读', name: '第 1 章 · 经典口语缩读 (Reductions)' },
+    { id: 1, short: '连读', name: '第 2 章 · 辅元连读与爆破 (Consonant-Vowel Linking)' },
+    { id: 2, short: '同化', name: '第 3 章 · 极速同化吞音 (Assimilation & Elision)' }
+  ];
+
+  const CASES = [
+    // Chapter 1: Reductions
+    {
+      id: 1,
+      chapter: 0,
+      gluedDisplay: 'wanna',
+      segments: ['wan', 'na'],
+      words: ['want', 'to'],
+      ipa: '/ˈwɒn.ə/',
+      fastSpeak: 'wanna',
+      sentence: 'I want to go home.',
+      sentenceHighlight: 'want to',
+      sentenceSpeakFast: 'I wanna go home.',
+      sentenceZh: '我想回家。',
+      arcs: [{ label: 't 省音 + ə' }],
+      rule: 'want 结尾的 t 遇上 to 直接省去并融合，to 弱读为 /ə/，连成极高频的 "wan-na"！',
+      options: [
+        ['want', 'to'],
+        ['won', 'a'],
+        ['one', 'of'],
+        ['went', 'to']
+      ]
+    },
+    {
+      id: 2,
+      chapter: 0,
+      gluedDisplay: 'gonna',
+      segments: ['gon', 'na'],
+      words: ['going', 'to'],
+      ipa: '/ˈɡʌn.ə/',
+      fastSpeak: 'gonna',
+      sentence: "It's going to rain.",
+      sentenceHighlight: 'going to',
+      sentenceSpeakFast: "It's gonna rain.",
+      sentenceZh: '要下雨了。',
+      arcs: [{ label: 'ing 缩 + ə' }],
+      rule: 'going 的尾音 -ing 在口语里大幅弱化，顺滑接上弱读的 to，压缩成 "gon-na"！',
+      options: [
+        ['going', 'to'],
+        ['gone', 'a'],
+        ['got', 'to'],
+        ['going', 'two']
+      ]
+    },
+    {
+      id: 3,
+      chapter: 0,
+      gluedDisplay: 'kinda',
+      segments: ['kin', 'da'],
+      words: ['kind', 'of'],
+      ipa: '/ˈkaɪn.də/',
+      fastSpeak: 'kinda',
+      sentence: "That's kind of cool.",
+      sentenceHighlight: 'kind of',
+      sentenceSpeakFast: "That's kinda cool.",
+      sentenceZh: '那还挺酷的。',
+      arcs: [{ label: 'd + ə (省f)' }],
+      rule: 'of 弱读成 /ə/ 且省掉尾音 f，前词 kind 末尾的 d 顺势跨词拼成 "da"！',
+      options: [
+        ['kind', 'of'],
+        ['can', 'do'],
+        ['kind', 'to'],
+        ['find', 'a']
+      ]
+    },
+    {
+      id: 4,
+      chapter: 0,
+      gluedDisplay: 'lemme',
+      segments: ['lem', 'me'],
+      words: ['let', 'me'],
+      ipa: '/ˈlem.i/',
+      fastSpeak: 'let me',
+      fastRate: 1.24,
+      sentence: 'Let me check.',
+      sentenceHighlight: 'Let me',
+      sentenceSpeakFast: 'Let me check.',
+      sentenceZh: '让我看看。',
+      arcs: [{ label: 't→m 同化' }],
+      rule: 'let 末尾的爆破音 t 撞上双唇鼻音 m 直接被同化吸收，快速口语听起来就像 "lem-me"！',
+      options: [
+        ['let', 'me'],
+        ['lend', 'me'],
+        ['leave', 'me'],
+        ['lead', 'me']
+      ]
+    },
+
+    // Chapter 2: Consonant-Vowel Linking
+    {
+      id: 5,
+      chapter: 1,
+      gluedDisplay: 'no-ta-tall',
+      segments: ['no', 'ta', 'tall'],
+      words: ['not', 'at', 'all'],
+      ipa: '/ˌnɒ.ɾəˈtɔːl/',
+      fastSpeak: 'not at all',
+      fastRate: 1.2,
+      sentence: 'Not at all!',
+      sentenceHighlight: 'Not at all',
+      sentenceSpeakFast: 'Not at all!',
+      sentenceZh: '一点也不 / 不客气！',
+      arcs: [{ label: 't 浊化+a' }, { label: 't 连读+a' }],
+      rule: '辅音结尾 + 元音开头自动跨词拼接，两个 t 分别借给后词开头，听起来像 "no-ta-tall"！',
+      options: [
+        ['not', 'at', 'all'],
+        ['no', 'tall', 'wall'],
+        ['note', 'a', 'tall'],
+        ['not', 'a', 'toll']
+      ]
+    },
+    {
+      id: 6,
+      chapter: 1,
+      gluedDisplay: 'che-ki-tout',
+      segments: ['che', 'ki', 'tout'],
+      words: ['check', 'it', 'out'],
+      ipa: '/ˌtʃe.kɪˈtaʊt/',
+      fastSpeak: 'check it out',
+      fastRate: 1.2,
+      sentence: 'Check it out!',
+      sentenceHighlight: 'Check it out',
+      sentenceSpeakFast: 'Check it out!',
+      sentenceZh: '快来看看！',
+      arcs: [{ label: 'k + i 连读' }, { label: 't 闪音+ou' }],
+      rule: '辅音结尾 + 元音开头连在一起读，check 的 k 粘住 it，it 的 t 浊化闪音再拼上 out！',
+      options: [
+        ['check', 'it', 'out'],
+        ['check', 'a', 'doubt'],
+        ['shake', 'it', 'out'],
+        ['check', 'the', 'out']
+      ]
+    },
+    {
+      id: 7,
+      chapter: 1,
+      gluedDisplay: 'pi-ki-tup',
+      segments: ['pi', 'ki', 'tup'],
+      words: ['pick', 'it', 'up'],
+      ipa: '/ˌpɪ.kɪˈtʌp/',
+      fastSpeak: 'pick it up',
+      fastRate: 1.2,
+      sentence: 'Pick it up!',
+      sentenceHighlight: 'Pick it up',
+      sentenceSpeakFast: 'Pick it up!',
+      sentenceZh: '把它捡起来 / 接电话！',
+      arcs: [{ label: 'k + i 连读' }, { label: 't 闪音+u' }],
+      rule: '辅音 k 和 t 接连跨词粘住后面的元音 i、u，原本三个词重新切分成 "pi-ki-tup"！',
+      options: [
+        ['pick', 'it', 'up'],
+        ['pack', 'it', 'up'],
+        ['pick', 'a', 'top'],
+        ['peek', 'it', 'up']
+      ]
+    },
+    {
+      id: 8,
+      chapter: 1,
+      gluedDisplay: 'a-cup-pa-tea',
+      segments: ['a', 'cup', 'pa', 'tea'],
+      words: ['a', 'cup', 'of', 'tea'],
+      ipa: '/əˌkʌ.pəˈtiː/',
+      fastSpeak: 'a cup of tea',
+      fastRate: 1.22,
+      sentence: 'A cup of tea.',
+      sentenceHighlight: 'A cup of tea',
+      sentenceSpeakFast: 'A cup of tea.',
+      sentenceZh: '一杯茶。',
+      arcs: [{ label: '弱读 ə' }, { label: 'p+ə (省f)' }, { label: '顺滑过渡' }],
+      rule: 'of 弱读成 /ə/ 并省掉尾音 f，cup 的 p 直接拼上它，组成英美超高频连读 "a cuppa tea"！',
+      options: [
+        ['a', 'cup', 'of', 'tea'],
+        ['a', 'copper', 'of', 'tea'],
+        ['a', 'couple', 'of', 'tea'],
+        ['a', 'cup', 'to', 'tea']
+      ]
+    },
+
+    // Chapter 3: Assimilation & Elision
+    {
+      id: 9,
+      chapter: 2,
+      gluedDisplay: 'di-joo',
+      segments: ['di', 'joo'],
+      words: ['did', 'you'],
+      ipa: '/ˈdɪ.dʒuː/',
+      fastSpeak: 'did you',
+      fastRate: 1.22,
+      sentence: 'Did you see that?',
+      sentenceHighlight: 'Did you',
+      sentenceSpeakFast: 'Did you see that?',
+      sentenceZh: '你看见那个了吗？',
+      arcs: [{ label: 'd + y → /dʒ/' }],
+      rule: 'did 尾音 d 撞上 you 开头的半元音 y，发生颚化同化合体成 /dʒ/，听起来就是 "di-joo"！',
+      options: [
+        ['did', 'you'],
+        ['do', 'you'],
+        ['did', 'two'],
+        ['need', 'you']
+      ]
+    },
+    {
+      id: 10,
+      chapter: 2,
+      gluedDisplay: 'dun-no',
+      segments: ['dun', 'no'],
+      words: ["don't", 'know'],
+      ipa: '/dəˈnoʊ/',
+      fastSpeak: 'dunno',
+      sentence: "I don't know.",
+      sentenceHighlight: "don't know",
+      sentenceSpeakFast: 'I dunno.',
+      sentenceZh: '我不知道。',
+      arcs: [{ label: 't 吞音 + n 合并' }],
+      rule: "don't 中的 t 被吞掉、元音弱化，紧接着两个 n 音合二为一，极速口语直接滑成 \"dun-no\"！",
+      options: [
+        ["don't", 'know'],
+        ['done', 'now'],
+        ['do', 'know'],
+        ["don't", 'go']
+      ]
+    },
+    {
+      id: 11,
+      chapter: 2,
+      gluedDisplay: 'whad-ya',
+      segments: ['wha', "d'", 'ya'],
+      words: ['what', 'do', 'you'],
+      ipa: '/ˈwʌ.dʒə/',
+      fastSpeak: 'what do you',
+      fastRate: 1.25,
+      sentence: 'What do you mean?',
+      sentenceHighlight: 'What do you',
+      sentenceSpeakFast: 'What do you mean?',
+      sentenceZh: '你什么意思？',
+      arcs: [{ label: 't 省 + do 缩 d' }, { label: 'd + y → ya' }],
+      rule: 'what 省掉 t、do 极速压缩成一个 d 音并和 you 弱化同化成 ya，三词合并成 "whad-ya"！',
+      options: [
+        ['what', 'do', 'you'],
+        ['what', 'did', 'you'],
+        ['why', 'do', 'you'],
+        ['where', 'do', 'you']
+      ]
+    },
+    {
+      id: 12,
+      chapter: 2,
+      gluedDisplay: 'got-cha',
+      segments: ['got', 'cha'],
+      words: ['got', 'you'],
+      ipa: '/ˈɡɒtʃ.ə/',
+      fastSpeak: 'gotcha',
+      sentence: 'I got you!',
+      sentenceHighlight: 'got you',
+      sentenceSpeakFast: 'I gotcha!',
+      sentenceZh: '我懂你 / 抓住你了！',
+      arcs: [{ label: 't + y → /tʃ/' }],
+      rule: 'got 末尾的清辅音 t 遇到 you 开头的 y，同化成 /tʃ/ 音，地道连读成 "got-cha"！',
+      options: [
+        ['got', 'you'],
+        ['got', 'to'],
+        ['caught', 'you'],
+        ['get', 'you']
+      ]
+    }
+  ];
+
+  /* =========================================================
+     2. STATE MANAGEMENT
+     ========================================================= */
+  const state = {
+    started: false,
+    caseIndex: 0,
+    step: 1, // 1 = Slice, 2 = Restore, 3 = Reveal
+    cutsDone: [], // boolean per cut slot
+    shuffledOptions: [],
+    wrongIndices: new Set(),
+    hadMistakeOnCurrent: false,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    solvedIds: new Set(),
+    firstTryIds: new Set(),
+    lastScoreDelta: 0,
+    soundEnabled: true,
+    isPlayingAudio: false,
+    playMode: 'idle', // 'idle' | 'fast' | 'slow'
+    speakingWordIdx: -1,
+    slowTimers: [],
+    cutFlashX: null,
+    cutFlashAlpha: 0
+  };
+
+  /* =========================================================
+     3. WEB AUDIO SFX + WEB SPEECH API ENGINE
+     ========================================================= */
+  let audioCtx = null;
+  let preferredVoice = null;
+
+  function ensureAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function pickEnglishVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    if (!voices.length) return null;
+    const enUS = voices.filter(v => /^en[-_]US/i.test(v.lang));
+    const enAny = voices.filter(v => /^en/i.test(v.lang));
+    const priorityNames = ['Samantha', 'Ava', 'Allison', 'Google US English', 'Alex', 'Zoe', 'Daniel'];
+    for (const name of priorityNames) {
+      const hit = enUS.find(v => v.name.includes(name)) || enAny.find(v => v.name.includes(name));
+      if (hit) return hit;
+    }
+    return enUS[0] || enAny[0] || null;
+  }
+
+  if ('speechSynthesis' in window) {
+    preferredVoice = pickEnglishVoice();
+    window.speechSynthesis.onvoiceschanged = () => {
+      preferredVoice = pickEnglishVoice();
+    };
+  }
+
+  // Crisp metallic Audio Scissors SNIP!
+  function sfxSnip() {
+    if (!state.soundEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    // 1. Metallic blade click (two crisp high pings 28ms apart)
+    [0, 0.032].forEach((delay, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(idx === 0 ? 2800 : 3900, now + delay);
+      osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 920 : 1200, now + delay + 0.045);
+      gain.gain.setValueAtTime(0.16, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.055);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.06);
+    });
+
+    // 2. Short filtered noise burst (scissors shear)
+    const bufferSize = Math.floor(ctx.sampleRate * 0.065);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.32));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(4200, now);
+    filter.Q.setValueAtTime(1.8, now);
+    const nGain = ctx.createGain();
+    nGain.gain.setValueAtTime(0.24, now);
+    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    noise.connect(filter);
+    filter.connect(nGain);
+    nGain.connect(ctx.destination);
+    noise.start(now);
+  }
+
+  function sfxSplitComplete() {
+    if (!state.soundEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.055);
+      gain.gain.setValueAtTime(0.001, now + i * 0.055);
+      gain.gain.linearRampToValueAtTime(0.12, now + i * 0.055 + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.055 + 0.22);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.055);
+      osc.stop(now + i * 0.055 + 0.24);
+    });
+  }
+
+  function sfxCorrect(combo) {
+    if (!state.soundEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const lift = Math.min(combo, 6) * 20;
+    [587.33 + lift, 739.99 + lift, 880 + lift, 1174.66 + lift].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + i * 0.06);
+      gain.gain.setValueAtTime(0.001, now + i * 0.06);
+      gain.gain.linearRampToValueAtTime(0.13, now + i * 0.06 + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.06);
+      osc.stop(now + i * 0.06 + 0.3);
+    });
+  }
+
+  function sfxWrong() {
+    if (!state.soundEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [220, 175].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 600;
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      gain.gain.setValueAtTime(0.1, now + i * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.14);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.16);
+    });
+  }
+
+  function sfxVictory() {
+    if (!state.soundEnabled) return;
+    const ctx = ensureAudioCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.08);
+      gain.gain.setValueAtTime(0.14, now + i * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.45);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + i * 0.08);
+      osc.stop(now + i * 0.08 + 0.48);
+    });
+  }
+
+  function stopSpeech() {
+    state.slowTimers.forEach(t => clearTimeout(t));
+    state.slowTimers = [];
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    state.isPlayingAudio = false;
+    state.playMode = 'idle';
+    state.speakingWordIdx = -1;
+    updateAudioButtonsUI();
+    highlightSpeakingTapeBlock(-1);
+  }
+
+  function speakNativeFast(caseItem, useFullSentence = false) {
+    stopSpeech();
+    const text = useFullSentence ? caseItem.sentenceSpeakFast : caseItem.fastSpeak;
+    const rate = useFullSentence ? 1.15 : (caseItem.fastRate || 1.15);
+
+    state.isPlayingAudio = true;
+    state.playMode = 'fast';
+    updateAudioButtonsUI();
+
+    if (!state.soundEnabled || !('speechSynthesis' in window)) {
+      const tid = setTimeout(() => {
+        state.isPlayingAudio = false;
+        state.playMode = 'idle';
+        updateAudioButtonsUI();
+      }, 950);
+      state.slowTimers.push(tid);
+      return;
+    }
+
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'en-US';
+    utter.rate = rate;
+    utter.pitch = 1.0;
+    if (!preferredVoice) preferredVoice = pickEnglishVoice();
+    if (preferredVoice) utter.voice = preferredVoice;
+
+    let ended = false;
+    const finish = () => {
+      if (ended) return;
+      ended = true;
+      state.isPlayingAudio = false;
+      state.playMode = 'idle';
+      updateAudioButtonsUI();
+    };
+    utter.onend = finish;
+    utter.onerror = finish;
+    window.speechSynthesis.speak(utter);
+
+    // Safety fallback timeout in case browser speechSynthesis misses onend
+    const safety = setTimeout(finish, 3200);
+    state.slowTimers.push(safety);
+  }
+
+  function speakSlowWordByWord(caseItem, highlightTape = true) {
+    stopSpeech();
+    state.isPlayingAudio = true;
+    state.playMode = 'slow';
+    updateAudioButtonsUI();
+
+    const words = caseItem.words;
+    let idx = 0;
+
+    function speakNext() {
+      if (!state.isPlayingAudio || state.playMode !== 'slow') return;
+      if (idx >= words.length) {
+        state.isPlayingAudio = false;
+        state.playMode = 'idle';
+        state.speakingWordIdx = -1;
+        updateAudioButtonsUI();
+        if (highlightTape) highlightSpeakingTapeBlock(-1);
+        return;
+      }
+
+      const curIdx = idx;
+      state.speakingWordIdx = curIdx;
+      if (highlightTape) highlightSpeakingTapeBlock(curIdx);
+
+      if (!state.soundEnabled || !('speechSynthesis' in window)) {
+        const t = setTimeout(() => {
+          idx++;
+          speakNext();
+        }, 560);
+        state.slowTimers.push(t);
+        return;
+      }
+
+      const utter = new SpeechSynthesisUtterance(words[curIdx]);
+      utter.lang = 'en-US';
+      utter.rate = 0.7;
+      utter.pitch = 1.0;
+      if (!preferredVoice) preferredVoice = pickEnglishVoice();
+      if (preferredVoice) utter.voice = preferredVoice;
+
+      let advanced = false;
+      const nextStep = () => {
+        if (advanced) return;
+        advanced = true;
+        const pauseT = setTimeout(() => {
+          idx++;
+          speakNext();
+        }, 230);
+        state.slowTimers.push(pauseT);
+      };
+      utter.onend = nextStep;
+      utter.onerror = nextStep;
+      window.speechSynthesis.speak(utter);
+
+      const guard = setTimeout(nextStep, 1600);
+      state.slowTimers.push(guard);
+    }
+
+    speakNext();
+  }
+
+  /* =========================================================
+     4. LIVE OSCILLOSCOPE CANVAS RENDERER
+     ========================================================= */
+  const scopeCanvas = document.getElementById('scopeCanvas');
+  const scopeCtx = scopeCanvas.getContext('2d');
+  let wavePhase = 0;
+  let waveAmp = 0.14;
+
+  function resizeScopeCanvas() {
+    const rect = scopeCanvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    scopeCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    scopeCanvas.height = Math.max(120, Math.floor(rect.height * dpr));
+  }
+
+  function renderOscilloscope() {
+    const w = scopeCanvas.width;
+    const h = scopeCanvas.height;
+    scopeCtx.clearRect(0, 0, w, h);
+
+    // Target amplitude based on speech playback state
+    const targetAmp = state.isPlayingAudio
+      ? (state.playMode === 'fast' ? 0.86 : 0.62)
+      : 0.13;
+    waveAmp += (targetAmp - waveAmp) * 0.14;
+    wavePhase += state.isPlayingAudio ? (state.playMode === 'fast' ? 0.24 : 0.11) : 0.035;
+
+    const midY = h * 0.5;
+    const strokeColor = state.playMode === 'slow' ? '#fbbf24' : '#2ef2c2';
+    const glowColor = state.playMode === 'slow' ? 'rgba(251, 191, 36, 0.5)' : 'rgba(46, 242, 194, 0.55)';
+
+    // Subtle center baseline
+    scopeCtx.strokeStyle = 'rgba(46, 242, 194, 0.15)';
+    scopeCtx.lineWidth = 1;
+    scopeCtx.beginPath();
+    scopeCtx.moveTo(0, midY);
+    scopeCtx.lineTo(w, midY);
+    scopeCtx.stroke();
+
+    // Primary speech waveform
+    scopeCtx.save();
+    scopeCtx.strokeStyle = strokeColor;
+    scopeCtx.lineWidth = 2.4;
+    scopeCtx.shadowBlur = state.isPlayingAudio ? 14 : 6;
+    scopeCtx.shadowColor = glowColor;
+    scopeCtx.beginPath();
+
+    const curCase = CASES[state.caseIndex];
+    const segCount = curCase ? curCase.segments.length : 2;
+
+    for (let x = 0; x <= w; x += 3) {
+      const nx = x / w; // 0..1
+      // Window envelope tapering at edges
+      const edgeEnv = Math.sin(nx * Math.PI);
+      // In slow mode, show clear separated bursts per word; in fast mode, fused continuous wave!
+      let speechEnv = 1;
+      if (state.playMode === 'slow') {
+        speechEnv = Math.pow(Math.abs(Math.sin(nx * Math.PI * segCount)), 1.6);
+      } else {
+        speechEnv = 0.62 + 0.38 * Math.sin(nx * Math.PI * (segCount + 1) + wavePhase * 0.4);
+      }
+
+      const harmonic =
+        Math.sin(nx * 24 + wavePhase) * 0.55 +
+        Math.sin(nx * 53 - wavePhase * 1.45) * 0.28 +
+        Math.cos(nx * 87 + wavePhase * 2.1) * 0.17;
+
+      const y = midY + harmonic * (h * 0.34) * waveAmp * edgeEnv * speechEnv;
+      if (x === 0) scopeCtx.moveTo(x, y);
+      else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
+
+    // Secondary harmonic ghost trace
+    scopeCtx.strokeStyle = state.playMode === 'slow'
+      ? 'rgba(251, 191, 36, 0.22)'
+      : 'rgba(46, 242, 194, 0.22)';
+    scopeCtx.lineWidth = 1.3;
+    scopeCtx.shadowBlur = 0;
+    scopeCtx.beginPath();
+    for (let x = 0; x <= w; x += 4) {
+      const nx = x / w;
+      const edgeEnv = Math.sin(nx * Math.PI);
+      const y = midY + Math.sin(nx * 18 - wavePhase * 0.8) * (h * 0.22) * waveAmp * edgeEnv;
+      if (x === 0) scopeCtx.moveTo(x, y);
+      else scopeCtx.lineTo(x, y);
+    }
+    scopeCtx.stroke();
+
+    // Laser cut flash on oscilloscope when user snips!
+    if (state.cutFlashAlpha > 0.01 && state.cutFlashX !== null) {
+      const gx = state.cutFlashX * w;
+      const grad = scopeCtx.createLinearGradient(gx - 28, 0, gx + 28, 0);
+      grad.addColorStop(0, 'rgba(46, 242, 194, 0)');
+      grad.addColorStop(0.5, `rgba(255, 251, 235, ${state.cutFlashAlpha})`);
+      grad.addColorStop(1, 'rgba(46, 242, 194, 0)');
+      scopeCtx.fillStyle = grad;
+      scopeCtx.fillRect(gx - 28, 0, 56, h);
+      state.cutFlashAlpha *= 0.86;
+    }
+
+    scopeCtx.restore();
+    requestAnimationFrame(renderOscilloscope);
+  }
+
+  /* =========================================================
+     5. UI RENDERERS
+     ========================================================= */
+  const elChapterTabs = document.getElementById('chapterTabs');
+  const elProgressPill = document.getElementById('progressPill');
+  const elComboPill = document.getElementById('comboPill');
+  const elScorePill = document.getElementById('scorePill');
+  const elCaseCode = document.getElementById('caseCode');
+  const elCaseChapterTitle = document.getElementById('caseChapterTitle');
+  const elCaseIpa = document.getElementById('caseIpa');
+  const elStepper = document.getElementById('stepper');
+  const elTapeInstruction = document.getElementById('tapeInstruction');
+  const elTapeRibbon = document.getElementById('tapeRibbon');
+  const elWorkbench = document.getElementById('workbench');
+  const elScopeLed = document.getElementById('scopeLed');
+  const elScopeStatus = document.getElementById('scopeStatus');
+  const btnPlayFast = document.getElementById('btnPlayFast');
+  const btnPlaySlow = document.getElementById('btnPlaySlow');
+  const elToast = document.getElementById('toast');
+
+  let toastTimer = null;
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => elToast.classList.remove('show'), 2100);
+  }
+
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function updateAudioButtonsUI() {
+    btnPlayFast.classList.toggle('active-play', state.isPlayingAudio && state.playMode === 'fast');
+    btnPlaySlow.classList.toggle('active-play', state.isPlayingAudio && state.playMode === 'slow');
+    elScopeLed.classList.toggle('playing', state.isPlayingAudio);
+    if (state.isPlayingAudio) {
+      elScopeStatus.textContent = state.playMode === 'slow'
+        ? 'PLAYBACK · 0.70× SLOW WORD-BY-WORD'
+        : 'PLAYBACK · 1.15× NATIVE CONNECTED';
+    } else {
+      elScopeStatus.textContent = 'AUDIO BENCH · 44.1 kHz · NATIVE 1.15×';
+    }
+  }
+
+  function highlightSpeakingTapeBlock(idx) {
+    const blocks = elTapeRibbon.querySelectorAll('.tape-block');
+    blocks.forEach((el, i) => {
+      el.classList.toggle('speaking-word', i === idx);
+    });
+  }
+
+  function renderHud() {
+    const cur = CASES[state.caseIndex];
+    elProgressPill.textContent = `病例 ${state.caseIndex + 1}/${CASES.length}`;
+    elComboPill.textContent = `🔥 x${state.combo}`;
+    elComboPill.classList.toggle('combo-hot', state.combo >= 2);
+    elScorePill.textContent = `★ ${state.score}`;
+
+    // Chapter Tabs
+    elChapterTabs.innerHTML = CHAPTERS.map(ch => {
+      const chCases = CASES.filter(c => c.chapter === ch.id);
+      const isActive = cur.chapter === ch.id;
+      const pipsHtml = chCases.map(c =>
+        `<span class="chapter-pip ${state.solvedIds.has(c.id) ? 'done' : ''}"></span>`
+      ).join('');
+      return `
+        <button class="chapter-tab ${isActive ? 'active' : ''}" data-chapter="${ch.id}" type="button">
+          <span>${ch.short}</span>
+          <span class="chapter-pips">${pipsHtml}</span>
+        </button>
+      `;
+    }).join('');
+
+    elChapterTabs.querySelectorAll('.chapter-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const chId = Number(btn.dataset.chapter);
+        // Jump to first unsolved case in that chapter, or first case in chapter
+        const chCases = CASES.filter(c => c.chapter === chId);
+        const target = chCases.find(c => !state.solvedIds.has(c.id)) || chCases[0];
+        const targetIdx = CASES.findIndex(c => c.id === target.id);
+        loadCase(targetIdx, true);
+      });
+    });
+
+    // Case header & stepper
+    elCaseCode.textContent = `CASE #${String(cur.id).padStart(2, '0')}`;
+    elCaseChapterTitle.textContent = CHAPTERS[cur.chapter].name;
+    elCaseIpa.textContent = cur.ipa;
+
+    elStepper.querySelectorAll('.step-node').forEach(node => {
+      const s = Number(node.dataset.step);
+      node.classList.toggle('active', s === state.step);
+      node.classList.toggle('done', s < state.step);
+    });
+  }
+
+  function scissorSvg() {
+    return `
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="6" cy="6" r="2.8"></circle>
+        <circle cx="6" cy="18" r="2.8"></circle>
+        <line x1="20" y1="4" x2="8.2" y2="15.8"></line>
+        <line x1="14.4" y1="14.4" x2="20" y2="20"></line>
+        <line x1="8.2" y1="8.2" x2="12" y2="12"></line>
+      </svg>
+    `;
+  }
+
+  function renderTape(justCutSlotIndex = -1) {
+    const cur = CASES[state.caseIndex];
+    const totalCuts = cur.segments.length - 1;
+    const cutsCompleted = state.cutsDone.filter(Boolean).length;
+
+    if (state.step === 1) {
+      elTapeInstruction.innerHTML = `
+        <span>✂️ 点击金色剪刀切口，把粘在一起的音轨剪开</span>
+        <span class="cut-counter">${cutsCompleted}/${totalCuts}</span>
+      `;
+    } else if (state.step === 2) {
+      elTapeInstruction.innerHTML = `
+        <span>🧬 音轨已剪成 ${cur.segments.length} 个独立音块，请在下方还原真实英文词</span>
+      `;
+    } else {
+      elTapeInstruction.innerHTML = `
+        <span>✨ 解剖完成：听到的 <strong>${cur.gluedDisplay}</strong> 原本是 <strong>${cur.words.join(' ')}</strong></span>
+      `;
+    }
+
+    let html = '';
+    cur.segments.forEach((seg, i) => {
+      const leftCut = i === 0 ? true : state.cutsDone[i - 1];
+      const rightCut = i === cur.segments.length - 1 ? true : state.cutsDone[i];
+      const justSplit = (i === justCutSlotIndex || i === justCutSlotIndex + 1);
+
+      const classes = [
+        'tape-block',
+        leftCut ? 'free-left' : 'glued-left',
+        rightCut ? 'free-right' : 'glued-right',
+        justSplit ? 'just-split' : '',
+        state.step === 3 ? 'revealed' : '',
+        state.speakingWordIdx === i ? 'speaking-word' : ''
+      ].filter(Boolean).join(' ');
+
+      let subTagClass = 'word-subtag hidden';
+      let subTagText = '?';
+      if (state.step === 2) {
+        subTagClass = 'word-subtag mystery';
+        subTagText = `词 ${i + 1} · ?`;
+      } else if (state.step === 3) {
+        subTagClass = 'word-subtag solved';
+        subTagText = cur.words[i];
+      }
+
+      html += `
+        <div class="tape-block-wrap">
+          <div class="${classes}" data-block="${i}">${seg}</div>
+          <div class="${subTagClass}">${subTagText}</div>
+        </div>
+      `;
+
+      if (i < cur.segments.length - 1) {
+        const isCut = state.cutsDone[i];
+        const showFirstHint = (state.caseIndex === 0 && i === 0 && !isCut);
+        html += `
+          <div class="cut-slot ${isCut ? 'is-cut' : ''}" data-slot="${i}">
+            <div class="cut-line"></div>
+            <button class="cut-btn" type="button" data-cut-btn="${i}" aria-label="剪开第 ${i + 1} 个连读切口" title="点击剪开">
+              ${scissorSvg()}
+            </button>
+            ${showFirstHint ? '<span class="cut-hint-pill">点我剪开</span>' : ''}
+            ${i === justCutSlotIndex ? '<div class="cut-spark"></div>' : ''}
+          </div>
+        `;
+      }
+    });
+
+    elTapeRibbon.innerHTML = html;
+
+    // Bind scissor cut handlers
+    elTapeRibbon.querySelectorAll('[data-cut-btn]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const slotIdx = Number(btn.dataset.cutBtn);
+        performCut(slotIdx, e.currentTarget);
+      });
+    });
+  }
+
+  function performCut(slotIdx, btnEl) {
+    if (state.step !== 1) return;
+    if (state.cutsDone[slotIdx]) return;
+
+    state.cutsDone[slotIdx] = true;
+    sfxSnip();
+
+    // Compute normalized X coordinate on oscilloscope for laser flash
+    if (btnEl) {
+      const stageRect = scopeCanvas.parentElement.getBoundingClientRect();
+      const btnRect = btnEl.getBoundingClientRect();
+      state.cutFlashX = (btnRect.left + btnRect.width / 2 - stageRect.left) / stageRect.width;
+      state.cutFlashAlpha = 0.95;
+    } else {
+      const cur = CASES[state.caseIndex];
+      state.cutFlashX = (slotIdx + 1) / cur.segments.length;
+      state.cutFlashAlpha = 0.95;
+    }
+
+    const allCut = state.cutsDone.every(Boolean);
+    renderTape(slotIdx);
+
+    if (allCut) {
+      setTimeout(() => {
+        sfxSplitComplete();
+        state.step = 2;
+        renderHud();
+        renderTape();
+        renderWorkbench();
+      }, 360);
+    }
+  }
+
+  function renderWorkbench() {
+    const cur = CASES[state.caseIndex];
+
+    if (state.step === 1) {
+      const totalCuts = cur.segments.length - 1;
+      elWorkbench.innerHTML = `
+        <div class="step1-guide">
+          <div class="step1-left">
+            <div class="scissor-badge-lg">✂️</div>
+            <div class="step1-text">
+              <h3>步骤 1：听母语连读，切开粘连音带</h3>
+              <p>仔细听上方波形里的 <strong>“${cur.gluedDisplay}”</strong>，点击音带中间的 <strong>${totalCuts} 处金色剪刀切口</strong>，把它拆成独立音块！听不清可点右上角 <strong>🐢 0.7× 慢速对比</strong>。</p>
+            </div>
+          </div>
+          <div class="kbd-hint">快捷键：Space 重听 · S 剪一刀</div>
+        </div>
+      `;
+      return;
+    }
+
+    if (state.step === 2) {
+      const chipsHtml = state.shuffledOptions.map((opt, idx) => {
+        const isWrong = state.wrongIndices.has(idx);
+        const wordsHtml = opt.map((w, wi) =>
+          `<span>${w}</span>${wi < opt.length - 1 ? '<span class="chip-word-sep">|</span>' : ''}`
+        ).join('');
+        return `
+          <button class="restore-chip ${isWrong ? 'wrong' : ''}" data-opt="${idx}" type="button" ${isWrong ? 'disabled' : ''}>
+            <span class="chip-key">${idx + 1}</span>
+            <span class="chip-words">${wordsHtml}</span>
+          </button>
+        `;
+      }).join('');
+
+      elWorkbench.innerHTML = `
+        <div class="panel-title-row">
+          <div class="panel-title">🧬 步骤 2：还原真实英文词</div>
+          <div class="panel-subtitle">选出与上方 ${cur.segments.length} 个音块对应的原本英文表达</div>
+        </div>
+        <div class="chips-grid">${chipsHtml}</div>
+        <div class="feedback-strip" id="restoreFeedback">
+          ${state.wrongIndices.size > 0 ? '💡 差一点！试试点右上角 🐢 0.7× 慢速逐词听，再选一次。' : ''}
+        </div>
+      `;
+
+      elWorkbench.querySelectorAll('.restore-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          handleRestoreChoice(Number(btn.dataset.opt));
+        });
+      });
+      return;
+    }
+
+    // Step 3: Surgical Reveal (连读解剖报告)
+    const arcTokensHtml = buildArcDiagramHtml(cur);
+    const highlightedSentence = cur.sentence.replace(
+      cur.sentenceHighlight,
+      `<mark>${cur.sentenceHighlight}</mark>`
+    );
+    const allMastered = state.solvedIds.size === CASES.length;
+    const isLast = state.caseIndex === CASES.length - 1;
+
+    elWorkbench.innerHTML = `
+      <div class="reveal-wrap">
+        <div class="reveal-top">
+          <span class="reveal-badge">✨ 连读解剖报告 · ${cur.gluedDisplay}</span>
+          ${state.lastScoreDelta > 0 ? `<span class="reveal-score-delta">+${state.lastScoreDelta} pts</span>` : ''}
+        </div>
+
+        <div class="arc-diagram">
+          <div class="arc-words-row">${arcTokensHtml}</div>
+          <div class="rule-callout">🔬 <strong>语音规律：</strong>${cur.rule}</div>
+        </div>
+
+        <div class="reveal-bottom-grid">
+          <div class="sentence-card">
+            <div>
+              <div class="sentence-en">${highlightedSentence}</div>
+              <div class="sentence-zh">${cur.sentenceZh}</div>
+            </div>
+            <button class="mini-play-btn" id="btnPlaySentence" type="button">🔊 听例句</button>
+          </div>
+
+          <div class="compare-bar">
+            <button class="compare-btn slow" id="btnRevealSlow" type="button">🐢 慢速逐词读</button>
+            <button class="compare-btn fast" id="btnRevealFast" type="button">⚡ 母语连读</button>
+          </div>
+        </div>
+
+        <div class="next-row">
+          ${allMastered
+            ? `<button class="primary-btn" id="btnOpenDossierFinal" type="button">🏆 查看全部 12 条结业档案</button>`
+            : `<button class="primary-btn" id="btnNextCase" type="button">${isLast ? '前往未完成病例 →' : '下一个病例 →'}</button>`
+          }
+        </div>
+      </div>
+    `;
+
+    document.getElementById('btnPlaySentence').addEventListener('click', () => {
+      speakNativeFast(cur, true);
+    });
+    document.getElementById('btnRevealSlow').addEventListener('click', () => {
+      speakSlowWordByWord(cur, true);
+    });
+    document.getElementById('btnRevealFast').addEventListener('click', () => {
+      speakNativeFast(cur, false);
+    });
+
+    const btnNext = document.getElementById('btnNextCase');
+    if (btnNext) {
+      btnNext.addEventListener('click', goNextCase);
+    }
+    const btnFinal = document.getElementById('btnOpenDossierFinal');
+    if (btnFinal) {
+      btnFinal.addEventListener('click', () => openDossier(true));
+    }
+  }
+
+  function buildArcDiagramHtml(cur) {
+    let html = '';
+    cur.words.forEach((word, idx) => {
+      // Subtle highlight on boundary letters involved in linking
+      let formatted = word;
+      if (word.length > 1) {
+        const hasLeftArc = idx > 0;
+        const hasRightArc = idx < cur.words.length - 1;
+        if (hasLeftArc && hasRightArc) {
+          formatted = `<span class="hl-link">${word[0]}</span>${word.slice(1, -1)}<span class="hl-link">${word[word.length - 1]}</span>`;
+        } else if (hasRightArc) {
+          formatted = `${word.slice(0, -1)}<span class="hl-link">${word[word.length - 1]}</span>`;
+        } else if (hasLeftArc) {
+          formatted = `<span class="hl-link">${word[0]}</span>${word.slice(1)}`;
+        }
+      } else {
+        formatted = `<span class="hl-link">${word}</span>`;
+      }
+
+      html += `<span class="arc-word-token">${formatted}</span>`;
+
+      if (idx < cur.words.length - 1) {
+        const arcInfo = cur.arcs[idx] || { label: '连读' };
+        html += `
+          <span class="arc-bridge" aria-hidden="true">
+            <svg viewBox="0 0 58 24">
+              <path class="arc-path" d="M 5 3 Q 29 24 53 3" style="animation-delay:${idx * 0.14}s"></path>
+            </svg>
+            <span class="arc-note">${arcInfo.label}</span>
+          </span>
+        `;
+      }
+    });
+    return html;
+  }
+
+  function handleRestoreChoice(optIdx) {
+    if (state.step !== 2) return;
+    const cur = CASES[state.caseIndex];
+    const picked = state.shuffledOptions[optIdx];
+    const isCorrect = picked.join(' ') === cur.words.join(' ');
+
+    if (!isCorrect) {
+      state.wrongIndices.add(optIdx);
+      state.hadMistakeOnCurrent = true;
+      state.combo = 0;
+      sfxWrong();
+      renderHud();
+      renderWorkbench();
+      return;
+    }
+
+    // Correct!
+    const alreadySolved = state.solvedIds.has(cur.id);
+    if (!alreadySolved) {
+      state.solvedIds.add(cur.id);
+      if (!state.hadMistakeOnCurrent) {
+        state.firstTryIds.add(cur.id);
+      }
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      const base = state.hadMistakeOnCurrent ? 80 : 120;
+      const comboBonus = Math.min(state.combo - 1, 5) * 20;
+      state.lastScoreDelta = base + comboBonus;
+      state.score += state.lastScoreDelta;
+    } else {
+      state.lastScoreDelta = 0;
+    }
+
+    sfxCorrect(state.combo);
+    state.step = 3;
+    renderHud();
+    renderTape();
+    renderWorkbench();
+
+    // Auto-play the crisp native connected phrase once upon reveal
+    setTimeout(() => {
+      if (state.step === 3 && CASES[state.caseIndex].id === cur.id) {
+        speakNativeFast(cur, false);
+      }
+    }, 340);
+
+    // If all 12 just mastered, play victory fanfare toast
+    if (!alreadySolved && state.solvedIds.size === CASES.length) {
+      setTimeout(() => {
+        sfxVictory();
+        showToast('🎉 全部 12 个连读病例已解锁！点击下方查看结业档案');
+      }, 650);
+    }
+  }
+
+  function loadCase(index, autoPlay = true) {
+    stopSpeech();
+    state.caseIndex = index;
+    const cur = CASES[index];
+    state.step = 1;
+    state.cutsDone = new Array(cur.segments.length - 1).fill(false);
+    state.shuffledOptions = shuffleArray(cur.options);
+    state.wrongIndices = new Set();
+    state.hadMistakeOnCurrent = false;
+    state.lastScoreDelta = 0;
+
+    renderHud();
+    renderTape();
+    renderWorkbench();
+
+    if (autoPlay && state.started) {
+      setTimeout(() => speakNativeFast(cur, false), 180);
+    }
+  }
+
+  function goNextCase() {
+    if (state.solvedIds.size === CASES.length) {
+      openDossier(true);
+      return;
+    }
+    // Prefer next index linearly; if at end, wrap to first unsolved
+    for (let offset = 1; offset <= CASES.length; offset++) {
+      const idx = (state.caseIndex + offset) % CASES.length;
+      if (!state.solvedIds.has(CASES[idx].id)) {
+        loadCase(idx, true);
+        return;
+      }
+    }
+    loadCase((state.caseIndex + 1) % CASES.length, true);
+  }
+
+  /* =========================================================
+     6. COMPLETION DOSSIER
+     ========================================================= */
+  const elDossierOverlay = document.getElementById('dossierOverlay');
+  const elDossierTitle = document.getElementById('dossierTitle');
+  const elDossierSubtitle = document.getElementById('dossierSubtitle');
+  const elDossierBody = document.getElementById('dossierBody');
+  const elDStatMastered = document.getElementById('dStatMastered');
+  const elDStatScore = document.getElementById('dStatScore');
+  const elDStatAcc = document.getElementById('dStatAcc');
+  const btnCloseDossier = document.getElementById('btnCloseDossier');
+
+  function openDossier(isCompleted = false) {
+    stopSpeech();
+    const masteredCount = state.solvedIds.size;
+    const acc = masteredCount > 0
+      ? Math.round((state.firstTryIds.size / masteredCount) * 100)
+      : 100;
+
+    let rank = '见习语音医师';
+    if (masteredCount === CASES.length) {
+      rank = acc >= 90 ? '🏆 首席语音主刀医师' : '🎖️ 资深连读解剖师';
+      elDossierTitle.textContent = `${rank} · 结业档案`;
+      elDossierSubtitle.textContent = `全部 12 条母语高频连读规则已掌握！最高连击 x${state.maxCombo}，可随时一键慢速/连读对比复听`;
+      btnCloseDossier.textContent = '返回手术台复习';
+    } else {
+      elDossierTitle.textContent = '📋 连读实验室 · 解剖档案';
+      elDossierSubtitle.textContent = `已完成 ${masteredCount}/${CASES.length} 例 · 点击任意卡片的 🐢 慢速 / ⚡ 连读 即可对比听音`;
+      btnCloseDossier.textContent = '继续手术';
+    }
+
+    elDStatMastered.textContent = `${masteredCount}/${CASES.length}`;
+    elDStatScore.textContent = String(state.score);
+    elDStatAcc.textContent = `${acc}%`;
+
+    elDossierBody.innerHTML = CHAPTERS.map(ch => {
+      const items = CASES.filter(c => c.chapter === ch.id);
+      const cardsHtml = items.map(c => {
+        const solved = state.solvedIds.has(c.id);
+        const linkedHtml = c.words.join('<span class="arc-char">‿</span>');
+        return `
+          <div class="dossier-item ${solved ? '' : 'unsolved'}">
+            <div class="dossier-item-top">
+              <div class="dossier-linked">${linkedHtml}</div>
+              <span class="dossier-glued">${c.gluedDisplay}</span>
+            </div>
+            <div class="dossier-rule">${c.rule}</div>
+            <div class="dossier-actions">
+              <button class="d-audio-btn slow" data-d-slow="${c.id}" type="button">🐢 慢速逐词</button>
+              <button class="d-audio-btn fast" data-d-fast="${c.id}" type="button">⚡ 母语连读</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div>
+          <div class="dossier-chapter-title">
+            <span>●</span><span>${ch.name}</span>
+          </div>
+          <div class="dossier-list">${cardsHtml}</div>
+        </div>
+      `;
+    }).join('');
+
+    elDossierBody.querySelectorAll('[data-d-slow]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = CASES.find(c => c.id === Number(btn.dataset.dSlow));
+        if (item) speakSlowWordByWord(item, false);
+      });
+    });
+
+    elDossierBody.querySelectorAll('[data-d-fast]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = CASES.find(c => c.id === Number(btn.dataset.dFast));
+        if (item) speakNativeFast(item, false);
+      });
+    });
+
+    elDossierOverlay.classList.remove('hidden');
+  }
+
+  function closeDossier() {
+    stopSpeech();
+    elDossierOverlay.classList.add('hidden');
+  }
+
+  function restartAll() {
+    stopSpeech();
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.solvedIds.clear();
+    state.firstTryIds.clear();
+    closeDossier();
+    loadCase(0, true);
+    showToast('🔄 实验室已重置，开始新一轮连读解剖！');
+  }
+
+  /* =========================================================
+     7. EVENTS & KEYBOARD SHORTCUTS
+     ========================================================= */
+  const elStartOverlay = document.getElementById('startOverlay');
+  document.getElementById('btnStartLab').addEventListener('click', () => {
+    ensureAudioCtx();
+    state.started = true;
+    elStartOverlay.classList.add('hidden');
+    sfxSplitComplete();
+    loadCase(0, true);
+  });
+
+  btnPlayFast.addEventListener('click', () => {
+    ensureAudioCtx();
+    speakNativeFast(CASES[state.caseIndex], false);
+  });
+
+  btnPlaySlow.addEventListener('click', () => {
+    ensureAudioCtx();
+    speakSlowWordByWord(CASES[state.caseIndex], true);
+  });
+
+  const btnSoundToggle = document.getElementById('soundToggle');
+  btnSoundToggle.addEventListener('click', () => {
+    state.soundEnabled = !state.soundEnabled;
+    btnSoundToggle.textContent = state.soundEnabled ? '🔊' : '🔇';
+    btnSoundToggle.classList.toggle('muted', !state.soundEnabled);
+    if (!state.soundEnabled) stopSpeech();
+    showToast(state.soundEnabled ? '🔊 音效与语音已开启' : '🔇 已静音');
+  });
+
+  document.getElementById('dossierBtn').addEventListener('click', () => openDossier(false));
+  btnCloseDossier.addEventListener('click', closeDossier);
+  document.getElementById('btnRestartAll').addEventListener('click', restartAll);
+
+  // Close dossier on backdrop click
+  elDossierOverlay.addEventListener('click', (e) => {
+    if (e.target === elDossierOverlay) closeDossier();
+  });
+
+  // Keyboard shortcuts for crisp desktop play
+  window.addEventListener('keydown', (e) => {
+    if (!state.started) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        document.getElementById('btnStartLab').click();
+      }
+      return;
+    }
+    if (!elDossierOverlay.classList.contains('hidden')) {
+      if (e.key === 'Escape') closeDossier();
+      return;
+    }
+
+    if (e.code === 'Space') {
+      e.preventDefault();
+      speakNativeFast(CASES[state.caseIndex], false);
+    } else if ((e.key === 's' || e.key === 'S') && state.step === 1) {
+      const nextSlot = state.cutsDone.findIndex(c => !c);
+      if (nextSlot !== -1) {
+        const btn = elTapeRibbon.querySelector(`[data-cut-btn="${nextSlot}"]`);
+        performCut(nextSlot, btn);
+      }
+    } else if (state.step === 2 && ['1', '2', '3', '4'].includes(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (idx < state.shuffledOptions.length && !state.wrongIndices.has(idx)) {
+        handleRestoreChoice(idx);
+      }
+    } else if (state.step === 3 && e.key === 'Enter') {
+      e.preventDefault();
+      goNextCase();
+    }
+  });
+
+  window.addEventListener('resize', resizeScopeCanvas);
+
+  /* =========================================================
+     8. INITIALIZE
+     ========================================================= */
+  resizeScopeCanvas();
+  loadCase(0, false);
+  requestAnimationFrame(renderOscilloscope);
+})();
+</script>
+</body>
+</html>

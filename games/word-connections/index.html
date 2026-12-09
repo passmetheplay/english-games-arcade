@@ -1,0 +1,3000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>英语四词归类王 · Word Connections</title>
+  <style>
+    :root {
+      --bg-paper: #FAF8F3;
+      --bg-paper-deep: #F2EDE2;
+      --bg-card: #FFFFFF;
+      --tile-bg: #EFECE4;
+      --tile-bg-hover: #E7E2D6;
+      --tile-border: #DFD8C8;
+      --tile-shadow: #D2C9B6;
+      --tile-selected-bg: #2C2A26;
+      --tile-selected-border: #1C1B18;
+      --tile-selected-text: #FAF8F3;
+
+      --ink-primary: #1A1917;
+      --ink-secondary: #5C574E;
+      --ink-muted: #8C8579;
+      --line-soft: #E5DFD2;
+
+      /* NYT-inspired 4 difficulty tiers */
+      --yellow-bg: #F9DF6D;
+      --yellow-border: #E2C23B;
+      --yellow-ink: #2B2204;
+
+      --green-bg: #A0C35A;
+      --green-border: #82A63C;
+      --green-ink: #1A2806;
+
+      --blue-bg: #B0C4EF;
+      --blue-border: #84A0DF;
+      --blue-ink: #102145;
+
+      --purple-bg: #BA81C5;
+      --purple-border: #995CA6;
+      --purple-ink: #290E30;
+
+      --amber-toast-bg: #FEF3C7;
+      --amber-toast-border: #F59E0B;
+      --amber-toast-ink: #78350F;
+
+      --font-serif: "Georgia", "Iowan Old Style", "Palatino Linotype", "Songti SC", "STSong", serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+
+      --radius-tile: 12px;
+      --radius-pill: 999px;
+      --radius-card: 20px;
+      --shadow-soft: 0 10px 30px rgba(34, 29, 20, 0.08);
+      --shadow-modal: 0 24px 60px rgba(24, 20, 14, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(249, 223, 109, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(176, 196, 239, 0.16), transparent 38%),
+        radial-gradient(circle at 50% 100%, rgba(186, 129, 197, 0.10), transparent 44%),
+        var(--bg-paper);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* ===== Top HUD ===== */
+    .hud {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 248, 243, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .hud-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hud-left, .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .hud-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+    }
+
+    .hud-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .hud-link:hover {
+      background: var(--bg-paper-deep);
+      border-color: #CFC7B6;
+    }
+
+    .hud-link:active {
+      transform: scale(0.97);
+    }
+
+    .puzzle-picker-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+      transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .puzzle-picker-btn:hover {
+      background: #FFFDF8;
+      border-color: #C9BFA9;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .picker-num {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .picker-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hud-pill:hover:not(:disabled) {
+      background: var(--bg-paper-deep);
+      border-color: #CFC7B6;
+    }
+
+    .hud-pill:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .hud-pill.streak-pill {
+      cursor: default;
+      background: #FFFBF0;
+      border-color: #EFE0AE;
+      color: #6B4F08;
+    }
+
+    .hud-pill.hint-pill {
+      background: #FFFBEB;
+      border-color: #F2D074;
+      color: #6E4A06;
+    }
+
+    .hud-pill.hint-pill:hover:not(:disabled) {
+      background: #FEF3C7;
+      border-color: #E6B53A;
+    }
+
+    .hud-pill.icon-only {
+      padding: 7px 10px;
+    }
+
+    /* ===== Main Workspace ===== */
+    .stage {
+      flex: 1;
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+      padding: 14px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .editorial-head {
+      width: 100%;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .editorial-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .editorial-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: clamp(20px, 2.8vw, 25px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .editorial-sub {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .mini-progress {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .mini-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      background: #E5DFD2;
+      transition: transform 0.2s ease, background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .mini-dot.current {
+      box-shadow: 0 0 0 2px var(--ink-primary);
+      transform: scale(1.1);
+    }
+
+    .mini-dot.won {
+      background: #6EA133;
+    }
+
+    .mini-dot.lost {
+      background: #C97A63;
+    }
+
+    .mini-dot.in_progress {
+      background: #E7BC42;
+    }
+
+    /* ===== Active Clues Strip ===== */
+    .clues-strip {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .clues-strip:empty {
+      display: none;
+    }
+
+    .clue-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .clue-chip.tier-yellow { background: #FFF8D6; border-color: #E9CE5B; color: #5E4804; }
+    .clue-chip.tier-green  { background: #EFF7DF; border-color: #9CC056; color: #2D4508; }
+    .clue-chip.tier-blue   { background: #ECF2FC; border-color: #9EB7EA; color: #193163; }
+    .clue-chip.tier-purple { background: #F5EBF8; border-color: #C38ECE; color: #4A1956; }
+
+    /* ===== Toast Banner ===== */
+    .toast-slot {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toast {
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 26px rgba(20, 18, 14, 0.24);
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .toast.amber {
+      background: var(--amber-toast-bg);
+      color: var(--amber-toast-ink);
+      border: 1.5px solid var(--amber-toast-border);
+      box-shadow: 0 10px 26px rgba(217, 119, 6, 0.24);
+    }
+
+    .toast.success {
+      background: #1F3A16;
+      color: #ECFCCB;
+      border: 1px solid #4D7C0F;
+    }
+
+    /* ===== Board Container ===== */
+    .board {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      position: relative;
+    }
+
+    /* Solved Banners */
+    .solved-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .solved-stack:empty {
+      display: none;
+    }
+
+    .solved-banner {
+      width: 100%;
+      min-height: clamp(72px, 10.2vh, 88px);
+      padding: 12px 16px;
+      border-radius: var(--radius-tile);
+      border: 1.5px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: bannerReveal 0.42s cubic-bezier(0.2, 1.15, 0.32, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .solved-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, rgba(255,255,255,0.34) 0%, rgba(255,255,255,0) 48%);
+      pointer-events: none;
+    }
+
+    .solved-banner.tier-yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-ink); }
+    .solved-banner.tier-green  { background: var(--green-bg);  border-color: var(--green-border);  color: var(--green-ink); }
+    .solved-banner.tier-blue   { background: var(--blue-bg);   border-color: var(--blue-border);   color: var(--blue-ink); }
+    .solved-banner.tier-purple { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple-ink); }
+
+    .solved-content {
+      flex: 1;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .solved-rule {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: clamp(13.5px, 1.8vw, 15.5px);
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .solved-rule-en {
+      font-weight: 600;
+      opacity: 0.78;
+      font-size: 0.86em;
+    }
+
+    .solved-words {
+      font-size: clamp(13px, 1.7vw, 15px);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.92;
+    }
+
+    .banner-speak-btn {
+      position: relative;
+      z-index: 2;
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      background: rgba(255, 255, 255, 0.52);
+      color: inherit;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .banner-speak-btn:hover {
+      background: rgba(255, 255, 255, 0.85);
+      transform: scale(1.06);
+    }
+
+    .banner-speak-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 4x4 Tile Grid */
+    .word-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .word-grid:empty {
+      display: none;
+    }
+
+    .tile {
+      position: relative;
+      height: clamp(72px, 10.4vh, 90px);
+      padding: 8px 6px;
+      border-radius: var(--radius-tile);
+      border: 1.5px solid var(--tile-border);
+      background: var(--tile-bg);
+      box-shadow: 0 3px 0 var(--tile-shadow);
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition:
+        background 0.14s ease,
+        color 0.14s ease,
+        border-color 0.14s ease,
+        transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.14s ease;
+    }
+
+    .tile:hover:not(.selected):not(.locked) {
+      background: var(--tile-bg-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 0 var(--tile-shadow);
+    }
+
+    .tile:active:not(.locked) {
+      transform: translateY(1px) scale(0.985);
+      box-shadow: 0 1px 0 var(--tile-shadow);
+    }
+
+    .tile.selected {
+      background: var(--tile-selected-bg);
+      border-color: var(--tile-selected-border);
+      color: var(--tile-selected-text);
+      box-shadow: 0 3px 0 #0F0E0C, 0 6px 14px rgba(28, 27, 24, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .tile-word {
+      font-size: clamp(12.5px, 1.9vw, 17px);
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1.15;
+      word-break: break-word;
+      padding: 0 4px;
+    }
+
+    .tile-word.long-word {
+      font-size: clamp(11px, 1.55vw, 14.5px);
+      letter-spacing: 0.015em;
+    }
+
+    .tile-speak {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(26, 25, 23, 0.06);
+      color: var(--ink-secondary);
+      font-size: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0.62;
+      transition: opacity 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .tile:hover .tile-speak,
+    .tile-speak:focus-visible {
+      opacity: 1;
+    }
+
+    .tile-speak:hover {
+      background: rgba(26, 25, 23, 0.14);
+      transform: scale(1.1);
+    }
+
+    .tile.selected .tile-speak {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FAF8F3;
+      opacity: 0.85;
+    }
+
+    .tile.selected .tile-speak:hover {
+      background: rgba(255, 255, 255, 0.28);
+      opacity: 1;
+    }
+
+    .tile.speaking {
+      box-shadow: 0 0 0 2.5px #D97706, 0 3px 0 var(--tile-shadow);
+    }
+
+    /* Tile Animations */
+    .tile.hop {
+      animation: tileHop 0.36s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+
+    .tile.shake {
+      animation: tileShake 0.42s ease-in-out;
+    }
+
+    .tile.wobble-amber {
+      animation: tileWobble 0.5s ease-in-out;
+      box-shadow: 0 0 0 2.5px #F59E0B, 0 3px 0 #111;
+    }
+
+    .tile.vanishing {
+      transform: scale(0.84) translateY(-10px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    @keyframes tileHop {
+      0%   { transform: translateY(0); }
+      45%  { transform: translateY(-11px) scale(1.03); }
+      100% { transform: translateY(-1px) scale(1); }
+    }
+
+    @keyframes tileShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+
+    @keyframes tileWobble {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-4px) rotate(-1.6deg); }
+      40% { transform: translateX(4px) rotate(1.6deg); }
+      60% { transform: translateX(-3px) rotate(-1deg); }
+      80% { transform: translateX(2px) rotate(0.8deg); }
+    }
+
+    @keyframes bannerReveal {
+      0%   { opacity: 0; transform: scale(0.92) translateY(8px); }
+      70%  { opacity: 1; transform: scale(1.015) translateY(0); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes popIn {
+      0%   { opacity: 0; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+
+    /* ===== Footer Controls ===== */
+    .controls-wrap {
+      width: 100%;
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mistakes-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .mistake-dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .mistake-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #5E594E, #27241F);
+      box-shadow: 0 0 0 2px rgba(44, 42, 38, 0.12), inset 0 1px 2px rgba(255,255,255,0.28);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, background 0.25s ease;
+    }
+
+    .mistake-dot.low {
+      background: radial-gradient(circle at 35% 35%, #F59E0B, #B45309);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.45);
+    }
+
+    .mistake-dot.spent {
+      transform: scale(0.35);
+      opacity: 0.18;
+      background: #A8A29E;
+      box-shadow: none;
+    }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      width: 100%;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid #2C2A26;
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease, opacity 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-paper-deep);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      border-color: #C7C0B2;
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      border-color: var(--ink-primary);
+      min-width: 158px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #33302B;
+    }
+
+    .btn-primary:disabled {
+      background: #B8B1A3;
+      border-color: #B8B1A3;
+      color: #FAF8F3;
+      opacity: 0.65;
+    }
+
+    .btn-accent {
+      background: #F9DF6D;
+      border-color: #D7B427;
+      color: #2B2204;
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: #F4D34C;
+    }
+
+    .micro-tip {
+      font-size: 12px;
+      color: var(--ink-muted);
+      text-align: center;
+      margin-top: -2px;
+    }
+
+    /* Post-finish inline bar when user closes modal to inspect board */
+    .finished-bar {
+      display: none;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .finished-bar.visible {
+      display: flex;
+    }
+
+    /* ===== Overlays & Modals ===== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(24, 22, 18, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg-paper);
+      border: 1px solid #E3DCCD;
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-modal);
+      padding: 26px 24px 24px;
+      position: relative;
+      transform: translateY(10px) scale(0.98);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.open .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line-soft);
+      background: var(--bg-card);
+      color: var(--ink-secondary);
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .modal-close:hover {
+      background: var(--bg-paper-deep);
+      color: var(--ink-primary);
+    }
+
+    /* Start Overlay Specific */
+    .start-card {
+      max-width: 500px;
+      text-align: center;
+      padding: 30px 26px 26px;
+    }
+
+    .start-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-paper-deep);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .start-title {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 4.4vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .start-subtitle {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.5;
+    }
+
+    .tier-preview-pills {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tier-pill {
+      padding: 9px 6px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 800;
+      border: 1px solid transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .tier-pill small {
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .tier-pill.yellow { background: var(--yellow-bg); border-color: var(--yellow-border); color: var(--yellow-ink); }
+    .tier-pill.green  { background: var(--green-bg);  border-color: var(--green-border);  color: var(--green-ink); }
+    .tier-pill.blue   { background: var(--blue-bg);   border-color: var(--blue-border);   color: var(--blue-ink); }
+    .tier-pill.purple { background: var(--purple-bg); border-color: var(--purple-border); color: var(--purple-ink); }
+
+    .start-rules {
+      text-align: left;
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 14px;
+      padding: 13px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .start-rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .start-rule-item strong {
+      color: var(--ink-primary);
+    }
+
+    .start-progress-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .start-cta {
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease;
+    }
+
+    .start-cta:hover {
+      background: #33302B;
+    }
+
+    .start-cta:active {
+      transform: scale(0.985);
+    }
+
+    /* Puzzle Selector Drawer */
+    .drawer-overlay {
+      justify-content: flex-end;
+      padding: 0;
+    }
+
+    .drawer-panel {
+      width: 100%;
+      max-width: 400px;
+      height: 100%;
+      max-height: 100vh;
+      border-radius: 20px 0 0 20px;
+      padding: 22px 20px;
+      transform: translateX(30px);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .overlay.open .drawer-panel {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding-right: 36px;
+      margin-bottom: 14px;
+    }
+
+    .drawer-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .drawer-sub {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .puzzle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+      padding-bottom: 12px;
+      flex: 1;
+    }
+
+    .puzzle-card {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line-soft);
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .puzzle-card:hover {
+      border-color: #C7BDAA;
+      background: #FFFDF8;
+    }
+
+    .puzzle-card.active {
+      border-color: var(--ink-primary);
+      background: #FFFDF6;
+      box-shadow: 0 4px 14px rgba(26, 25, 23, 0.08);
+    }
+
+    .puzzle-card-main {
+      min-width: 0;
+    }
+
+    .puzzle-card-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .puzzle-idx {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-paper-deep);
+      color: var(--ink-secondary);
+    }
+
+    .puzzle-card.active .puzzle-idx {
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+    }
+
+    .puzzle-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .puzzle-en {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .puzzle-status-badge {
+      flex-shrink: 0;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+    }
+
+    .badge-won { background: #ECFCCB; color: #365314; }
+    .badge-lost { background: #FEE2E2; color: #991B1B; }
+    .badge-progress { background: #FEF3C7; color: #92400E; }
+    .badge-unplayed { background: var(--bg-paper-deep); color: var(--ink-muted); }
+
+    /* Result / Review Modal */
+    .result-card {
+      max-width: 580px;
+      padding: 24px 22px 22px;
+    }
+
+    .result-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .result-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .result-badge.won { background: #ECFCCB; color: #2F520B; }
+    .result-badge.lost { background: #FEE2E2; color: #991B1B; }
+
+    .result-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 700;
+    }
+
+    .result-sub {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+    }
+
+    .share-box {
+      background: var(--bg-card);
+      border: 1px solid var(--line-soft);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-grid-preview {
+      font-size: 20px;
+      line-height: 1.32;
+      letter-spacing: 2px;
+      user-select: all;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+    }
+
+    .share-meta {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .share-stats {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      line-height: 1.45;
+    }
+
+    .share-stats strong {
+      color: var(--ink-primary);
+    }
+
+    .review-section-title {
+      margin: 0 0 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .review-groups {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .review-group {
+      border-radius: 14px;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+    }
+
+    .review-group.tier-yellow { background: #FFFBEB; border-color: #EBD26A; }
+    .review-group.tier-green  { background: #F5FAEA; border-color: #A7C766; }
+    .review-group.tier-blue   { background: #F0F5FD; border-color: #9EB7EA; }
+    .review-group.tier-purple { background: #F8F0FA; border-color: #C794D1; }
+
+    .review-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .review-group-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--ink-primary);
+    }
+
+    .review-group-en {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .review-words-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .review-word-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(26, 25, 23, 0.08);
+      background: rgba(255, 255, 255, 0.84);
+      color: var(--ink-primary);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s ease, transform 0.12s ease;
+    }
+
+    .review-word-btn:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .review-word-en {
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    .review-word-zh {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      margin-top: 1px;
+    }
+
+    .review-word-spk {
+      font-size: 13px;
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .result-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    /* Confetti Layer */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 75;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 14px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFall 1.35s cubic-bezier(0.15, 0.72, 0.35, 1) forwards;
+    }
+
+    @keyframes confettiFall {
+      0%   { opacity: 1; transform: translate3d(0, 0, 0) rotate(0deg); }
+      100% { opacity: 0; transform: translate3d(var(--dx), var(--dy), 0) rotate(var(--rot)); }
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 640px) {
+      .hud-inner {
+        padding: 8px 10px;
+        gap: 6px;
+      }
+
+      .hud-link {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+
+      .puzzle-picker-btn {
+        padding: 6px 10px;
+        font-size: 12.5px;
+        gap: 5px;
+      }
+
+      .picker-title {
+        max-width: 82px;
+      }
+
+      .hud-pill {
+        padding: 6px 8px;
+        font-size: 11.5px;
+      }
+
+      .streak-label {
+        display: none;
+      }
+
+      .stage {
+        padding: 10px 10px 20px;
+      }
+
+      .word-grid {
+        gap: 6px;
+      }
+
+      .solved-stack, .board {
+        gap: 7px;
+      }
+
+      .tile {
+        height: 74px;
+        padding: 6px 4px;
+        border-radius: 10px;
+      }
+
+      .tile-word {
+        font-size: 12px;
+        letter-spacing: 0.01em;
+      }
+
+      .tile-word.long-word {
+        font-size: 10.5px;
+        letter-spacing: 0;
+      }
+
+      .tile-speak {
+        width: 21px;
+        height: 21px;
+        top: 3px;
+        right: 3px;
+        font-size: 10px;
+      }
+
+      .solved-banner {
+        min-height: 74px;
+        padding: 10px 10px;
+        border-radius: 10px;
+      }
+
+      .solved-rule {
+        font-size: 12.5px;
+      }
+
+      .solved-words {
+        font-size: 12px;
+      }
+
+      .btn {
+        padding: 10px 14px;
+        font-size: 13px;
+      }
+
+      .btn-primary {
+        min-width: 136px;
+      }
+
+      .tier-preview-pills {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .review-words-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .drawer-panel {
+        max-width: 92vw;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-inner">
+      <div class="hud-left">
+        <a class="hud-link" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+      </div>
+
+      <div class="hud-center">
+        <button class="puzzle-picker-btn" id="openDrawerBtn" type="button" aria-label="选择题目">
+          <span class="picker-num" id="hudPuzzleNum">第 1/6 题</span>
+          <span class="picker-title" id="hudPuzzleTitle">经典入门</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+      </div>
+
+      <div class="hud-right">
+        <span class="hud-pill streak-pill" id="hudStreak" title="连续通关数">
+          🔥 <span id="streakNum">0</span><span class="streak-label"> 连胜</span>
+        </span>
+        <button class="hud-pill hint-pill" id="hudHintBtn" type="button" title="揭示一个未解分组的中文线索">
+          💡 <span id="hudHintCount">2</span>
+        </button>
+        <button class="hud-pill icon-only" id="soundToggleBtn" type="button" aria-label="切换音效与发音" title="切换音效与朗读">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Container -->
+  <div class="toast-slot" id="toastSlot" aria-live="polite"></div>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <div class="editorial-head">
+      <div class="editorial-title-wrap">
+        <h1 class="editorial-title">Word Connections</h1>
+        <span class="editorial-sub" id="puzzleSubtitle">找出 4 组各有共同联系的英文词</span>
+      </div>
+      <div class="mini-progress" id="miniProgress" aria-label="全部关卡进度"></div>
+    </div>
+
+    <!-- Revealed Hints Strip -->
+    <div class="clues-strip" id="cluesStrip" aria-live="polite"></div>
+
+    <!-- Core Board -->
+    <section class="board" id="board" aria-label="四词归类棋盘">
+      <div class="solved-stack" id="solvedStack"></div>
+      <div class="word-grid" id="wordGrid"></div>
+    </section>
+
+    <!-- Active Controls -->
+    <div class="controls-wrap" id="activeControls">
+      <div class="mistakes-row">
+        <span>剩余机会 Mistakes</span>
+        <div class="mistake-dots" id="mistakeDots" aria-label="剩余错误机会"></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn" id="shuffleBtn" type="button">🔀 洗牌 Shuffle</button>
+        <button class="btn" id="deselectBtn" type="button" disabled>✕ 取消选择</button>
+        <button class="btn btn-primary" id="submitBtn" type="button" disabled>提交分组 (0/4)</button>
+      </div>
+
+      <div class="micro-tip">点选 4 个词提交 · 点击卡片 🔊 或双击单词听英文发音</div>
+    </div>
+
+    <!-- Finished Inline Bar (shown when user dismisses result modal to admire board) -->
+    <div class="controls-wrap finished-bar" id="finishedBar">
+      <div class="actions-row">
+        <button class="btn btn-accent" id="reopenResultBtn" type="button">📊 查看战绩与词义复盘</button>
+        <button class="btn" id="replayInlineBtn" type="button">↺ 重玩本题</button>
+        <button class="btn btn-primary" id="nextInlineBtn" type="button">下一题 ▶</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Start Overlay -->
+  <div class="overlay open" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="modal-card start-card">
+      <div class="start-kicker">Editorial Wordplay · 6 关精选</div>
+      <h2 class="start-title" id="startTitle">英语四词归类王</h2>
+      <p class="start-subtitle">16 个英文词暗藏 4 条隐秘联系——固定搭配、语义网络、英美词对、字母脑洞，一网打尽。</p>
+
+      <div class="tier-preview-pills">
+        <div class="tier-pill yellow">🟨 简单<small>Yellow</small></div>
+        <div class="tier-pill green">🟩 进阶<small>Green</small></div>
+        <div class="tier-pill blue">🟦 巧妙<small>Blue</small></div>
+        <div class="tier-pill purple">🟪 脑洞<small>Purple</small></div>
+      </div>
+
+      <div class="start-rules">
+        <div class="start-rule-item"><span>🎯</span><span>选出 <strong>4 个</strong>拥有同一规律的词并提交，每题共 <strong>4 次</strong>容错机会。</span></div>
+        <div class="start-rule-item"><span>🔥</span><span>若猜中 <strong>3/4</strong> 会收到「就差 1 个词！」提示；重复猜测不扣机会。</span></div>
+        <div class="start-rule-item"><span>💡</span><span>卡壳可点顶部 <strong>线索提示 (2 次)</strong> 揭晓分类方向，点击 <strong>🔊</strong> 或双击听发音。</span></div>
+      </div>
+
+      <div class="start-progress-note" id="startProgressNote">共 6 关手作谜题 · 进度自动保存</div>
+      <button class="start-cta" id="startBtn" type="button">开始归类 ▶</button>
+    </div>
+  </div>
+
+  <!-- Puzzle Selector Drawer -->
+  <div class="overlay drawer-overlay" id="drawerOverlay" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="modal-card drawer-panel">
+      <button class="modal-close" id="closeDrawerBtn" type="button" aria-label="关闭题库抽屉">✕</button>
+      <div class="drawer-header">
+        <h3 class="drawer-title" id="drawerTitle">精选谜题 · 6 关</h3>
+        <p class="drawer-sub" id="drawerSummary">已完成 0/6 题 · 随时切换，自动保存进度</p>
+      </div>
+      <div class="puzzle-list" id="puzzleList"></div>
+    </div>
+  </div>
+
+  <!-- Victory / Reveal Modal -->
+  <div class="overlay" id="resultOverlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+    <div class="modal-card result-card">
+      <button class="modal-close" id="closeResultBtn" type="button" aria-label="关闭结果弹窗">✕</button>
+      <div class="result-header">
+        <div class="result-badge won" id="resultBadge">🎉 通关成功</div>
+        <h3 class="result-title" id="resultTitle">第 1 题 · 经典入门</h3>
+        <p class="result-sub" id="resultSub">4 组全破！词网直觉太敏锐了。</p>
+      </div>
+
+      <div class="share-box">
+        <div class="emoji-grid-preview" id="emojiGridPreview"></div>
+        <div class="share-meta">
+          <div class="share-stats" id="shareStats"></div>
+          <button class="btn btn-accent" id="copyShareBtn" type="button">📋 复制战绩 Copy Result</button>
+        </div>
+      </div>
+
+      <div class="review-section-title">
+        <span>📖 本题 16 词双语复盘</span>
+        <span style="font-weight:500;color:var(--ink-muted);font-size:12px;">点击任意单词听发音 🔊</span>
+      </div>
+      <div class="review-groups" id="reviewGroups"></div>
+
+      <div class="result-actions">
+        <button class="btn" id="modalReplayBtn" type="button">↺ 重玩本题</button>
+        <button class="btn" id="modalDrawerBtn" type="button">🗂 选择题目</button>
+        <button class="btn btn-primary" id="modalNextBtn" type="button">下一题 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Layer -->
+  <div class="confetti-layer" id="confettiLayer"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. PUZZLE DATA (6 Handcrafted Editorial Puzzles)
+         ========================================================= */
+      const TIER_META = {
+        yellow: { order: 0, emoji: '🟨', label: '简单', en: 'Yellow', color: '#F9DF6D' },
+        green:  { order: 1, emoji: '🟩', label: '进阶', en: 'Green',  color: '#A0C35A' },
+        blue:   { order: 2, emoji: '🟦', label: '巧妙', en: 'Blue',   color: '#B0C4EF' },
+        purple: { order: 3, emoji: '🟪', label: '脑洞', en: 'Purple', color: '#BA81C5' }
+      };
+
+      const PUZZLES = [
+        {
+          id: 1,
+          title: '经典入门',
+          enTitle: 'Daily Classic',
+          subtitle: '日常消费、高频搭配、机场词汇与拼写陷阱',
+          groups: [
+            {
+              id: 'p1_y', tier: 'yellow',
+              zhRule: '表达“花钱”的动词',
+              enRule: 'Verbs about spending money',
+              words: [
+                { w: 'spend',   zh: '花费（金钱/时间）' },
+                { w: 'afford',  zh: '负担得起' },
+                { w: 'budget',  zh: '做预算、精打细算' },
+                { w: 'splurge', zh: '挥霍、大方消费' }
+              ]
+            },
+            {
+              id: 'p1_g', tier: 'green',
+              zhRule: '都能和 make ___ 搭配',
+              enRule: 'make ___ collocations',
+              words: [
+                { w: 'mistake',  zh: '犯错 · make a mistake' },
+                { w: 'sense',    zh: '有道理 · make sense' },
+                { w: 'progress', zh: '取得进步 · make progress' },
+                { w: 'effort',   zh: '付出努力 · make an effort' }
+              ]
+            },
+            {
+              id: 'p1_b', tier: 'blue',
+              zhRule: '机场高频词',
+              enRule: 'Airport essentials',
+              words: [
+                { w: 'luggage',  zh: '行李' },
+                { w: 'boarding', zh: '登机（boarding pass）' },
+                { w: 'customs',  zh: '海关' },
+                { w: 'runway',   zh: '飞机跑道' }
+              ]
+            },
+            {
+              id: 'p1_p', tier: 'purple',
+              zhRule: '含不发音字母的词',
+              enRule: 'Words with silent letters',
+              words: [
+                { w: 'knight', zh: '骑士（k / gh 不发音）' },
+                { w: 'island', zh: '岛屿（s 不发音）' },
+                { w: 'honest', zh: '诚实的（h 不发音）' },
+                { w: 'castle', zh: '城堡（t 不发音）' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: '吃货与生活',
+          enTitle: 'Food & Life',
+          subtitle: '厨房技法、美食口感、catch 搭配与色彩双关',
+          groups: [
+            {
+              id: 'p2_y', tier: 'yellow',
+              zhRule: '烹饪方式',
+              enRule: 'Cooking methods',
+              words: [
+                { w: 'roast',  zh: '烘烤、烤制' },
+                { w: 'steam',  zh: '清蒸' },
+                { w: 'grill',  zh: '炭烤、炙烤' },
+                { w: 'simmer', zh: '小火慢炖' }
+              ]
+            },
+            {
+              id: 'p2_g', tier: 'green',
+              zhRule: '形容“非常好吃”',
+              enRule: 'Words for delicious food',
+              words: [
+                { w: 'tasty',  zh: '美味可口的' },
+                { w: 'savory', zh: '咸香风味的' },
+                { w: 'crispy', zh: '酥脆爽口的' },
+                { w: 'tender', zh: '鲜嫩多汁的' }
+              ]
+            },
+            {
+              id: 'p2_b', tier: 'blue',
+              zhRule: '都能和 catch ___ 搭配',
+              enRule: 'catch ___ collocations',
+              words: [
+                { w: 'cold',   zh: '感冒 · catch a cold' },
+                { w: 'breath', zh: '喘口气 · catch one’s breath' },
+                { w: 'sight',  zh: '瞥见 · catch sight of' },
+                { w: 'fire',   zh: '着火 · catch fire' }
+              ]
+            },
+            {
+              id: 'p2_p', tier: 'purple',
+              zhRule: '既是食物又是颜色',
+              enRule: 'Both a food and a color',
+              words: [
+                { w: 'peach',  zh: '桃子 / 蜜桃粉' },
+                { w: 'olive',  zh: '橄榄 / 橄榄绿' },
+                { w: 'plum',   zh: '李子 / 梅紫色' },
+                { w: 'salmon', zh: '三文鱼 / 鲑鱼粉' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 3,
+          title: '职场与社交',
+          enTitle: 'Work & Chat',
+          subtitle: '会议沟通、地道赞同、break 短语与英式日常词',
+          groups: [
+            {
+              id: 'p3_y', tier: 'yellow',
+              zhRule: '会议高频词',
+              enRule: 'Meeting essentials',
+              words: [
+                { w: 'agenda',   zh: '会议议程' },
+                { w: 'deadline', zh: '截止日期' },
+                { w: 'feedback', zh: '反馈意见' },
+                { w: 'proposal', zh: '提案、方案' }
+              ]
+            },
+            {
+              id: 'p3_g', tier: 'green',
+              zhRule: '形容“赞同”',
+              enRule: 'Ways to express agreement',
+              words: [
+                { w: 'agreed',  zh: '同意、说定了' },
+                { w: 'exactly', zh: '正是如此、没错' },
+                { w: 'valid',   zh: '有道理的、站得住脚' },
+                { w: 'fair',    zh: '公道合理（Fair enough）' }
+              ]
+            },
+            {
+              id: 'p3_b', tier: 'blue',
+              zhRule: '都能和 break ___ 搭配',
+              enRule: 'break ___ collocations',
+              words: [
+                { w: 'ice',    zh: '破冰 · break the ice' },
+                { w: 'news',   zh: '透露消息 · break the news' },
+                { w: 'record', zh: '破纪录 · break a record' },
+                { w: 'habit',  zh: '戒掉习惯 · break a habit' }
+              ]
+            },
+            {
+              id: 'p3_p', tier: 'purple',
+              zhRule: '美式 vs 英式同义词（英式词）',
+              enRule: 'British English everyday terms',
+              words: [
+                { w: 'flat',  zh: '公寓（美 apartment）' },
+                { w: 'lift',  zh: '电梯（美 elevator）' },
+                { w: 'queue', zh: '排队（美 line）' },
+                { w: 'lorry', zh: '卡车（美 truck）' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 4,
+          title: '自然与天气',
+          enTitle: 'Nature & Weather',
+          subtitle: '风云雨雪、山川地貌、keep 习惯用语与复合动物',
+          groups: [
+            {
+              id: 'p4_y', tier: 'yellow',
+              zhRule: '各种雨雪微风天气',
+              enRule: 'Weather & light storms',
+              words: [
+                { w: 'drizzle', zh: '毛毛细雨' },
+                { w: 'hail',    zh: '冰雹' },
+                { w: 'sleet',   zh: '雨夹雪' },
+                { w: 'breeze',  zh: '微风、和风' }
+              ]
+            },
+            {
+              id: 'p4_g', tier: 'green',
+              zhRule: '地形地貌',
+              enRule: 'Natural landforms',
+              words: [
+                { w: 'canyon',  zh: '峡谷' },
+                { w: 'glacier', zh: '冰川' },
+                { w: 'meadow',  zh: '草地、牧场' },
+                { w: 'cliff',   zh: '悬崖峭壁' }
+              ]
+            },
+            {
+              id: 'p4_b', tier: 'blue',
+              zhRule: '都能和 keep ___ 搭配',
+              enRule: 'keep ___ collocations',
+              words: [
+                { w: 'secret',  zh: '保密 · keep a secret' },
+                { w: 'promise', zh: '守诺 · keep a promise' },
+                { w: 'calm',    zh: '保持冷静 · keep calm' },
+                { w: 'touch',   zh: '保持联系 · keep in touch' }
+              ]
+            },
+            {
+              id: 'p4_p', tier: 'purple',
+              zhRule: '两词拼成的复合动物名',
+              enRule: 'Compound animal names',
+              words: [
+                { w: 'butterfly', zh: '蝴蝶（butter + fly）' },
+                { w: 'starfish',  zh: '海星（star + fish）' },
+                { w: 'seahorse',  zh: '海马（sea + horse）' },
+                { w: 'firefly',   zh: '萤火虫（fire + fly）' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 5,
+          title: '情绪与性格',
+          enTitle: 'Mood & Mind',
+          subtitle: '喜怒焦虑、pay 固定搭配与镜像倒读文字魔法',
+          groups: [
+            {
+              id: 'p5_y', tier: 'yellow',
+              zhRule: '表达“开心”',
+              enRule: 'Feeling happy & bright',
+              words: [
+                { w: 'cheerful', zh: '开朗愉快的' },
+                { w: 'thrilled', zh: '兴奋激动的' },
+                { w: 'glad',     zh: '高兴、乐意的' },
+                { w: 'upbeat',   zh: '乐观积极的' }
+              ]
+            },
+            {
+              id: 'p5_g', tier: 'green',
+              zhRule: '表达“紧张焦虑”',
+              enRule: 'Feeling anxious or tense',
+              words: [
+                { w: 'anxious', zh: '焦虑担心的' },
+                { w: 'tense',   zh: '紧绷紧张的' },
+                { w: 'uneasy',  zh: '心神不安的' },
+                { w: 'frantic', zh: '慌乱抓狂的' }
+              ]
+            },
+            {
+              id: 'p5_b', tier: 'blue',
+              zhRule: '都能和 pay ___ 搭配',
+              enRule: 'pay ___ collocations',
+              words: [
+                { w: 'attention', zh: '注意 · pay attention' },
+                { w: 'tribute',   zh: '致敬 · pay tribute' },
+                { w: 'visit',     zh: '拜访 · pay a visit' },
+                { w: 'price',     zh: '付出代价 · pay the price' }
+              ]
+            },
+            {
+              id: 'p5_p', tier: 'purple',
+              zhRule: '顺读倒读都是真词 (Semordnilap)',
+              enRule: 'Spell backwards for a real word',
+              words: [
+                { w: 'star',     zh: '星星 ↔ rats（老鼠）' },
+                { w: 'stressed', zh: '焦虑 ↔ desserts（甜点）' },
+                { w: 'live',     zh: '生活 ↔ evil（邪恶）' },
+                { w: 'drawer',   zh: '抽屉 ↔ reward（奖励）' }
+              ]
+            }
+          ]
+        },
+        {
+          id: 6,
+          title: '进阶高能局',
+          enTitle: 'Master Mix',
+          subtitle: '速度形容词、run 搭配、希腊词根与身体动词转换',
+          groups: [
+            {
+              id: 'p6_y', tier: 'yellow',
+              zhRule: '表达“迅速”',
+              enRule: 'Fast & prompt',
+              words: [
+                { w: 'swift',  zh: '迅速敏捷的' },
+                { w: 'brisk',  zh: '轻快麻利的' },
+                { w: 'prompt', zh: '及时迅速的' },
+                { w: 'rapid',  zh: '急剧快速的' }
+              ]
+            },
+            {
+              id: 'p6_g', tier: 'green',
+              zhRule: '都能和 run ___ 搭配',
+              enRule: 'run ___ collocations',
+              words: [
+                { w: 'errand',   zh: '跑腿办事 · run an errand' },
+                { w: 'risk',     zh: '冒风险 · run a risk' },
+                { w: 'business', zh: '经营生意 · run a business' },
+                { w: 'late',     zh: '迟到 · run late' }
+              ]
+            },
+            {
+              id: 'p6_b', tier: 'blue',
+              zhRule: '希腊词根 graph（写/画）家族',
+              enRule: 'Greek root "graph" family',
+              words: [
+                { w: 'autograph',  zh: '亲笔签名（auto 自己 + 写）' },
+                { w: 'photograph', zh: '照片（photo 光 + 画）' },
+                { w: 'biography',  zh: '人物传记（bio 生命 + 写）' },
+                { w: 'telegraph',  zh: '电报（tele 远方 + 写）' }
+              ]
+            },
+            {
+              id: 'p6_p', tier: 'purple',
+              zhRule: '既能做名词又能做动词的身体部位',
+              enRule: 'Body parts that double as verbs',
+              words: [
+                { w: 'shoulder', zh: '肩膀 / v. 承担责任' },
+                { w: 'elbow',    zh: '手肘 / v. 用肘推挤' },
+                { w: 'hand',     zh: '手 / v. 递给、交付' },
+                { w: 'head',     zh: '头 / v. 朝…前进、领导' }
+              ]
+            }
+          ]
+        }
+      ];
+
+      /* =========================================================
+         2. AUDIO ENGINE (Web Audio API + Web Speech API)
+         ========================================================= */
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!state.soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const start = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(volume || 0.12, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + duration + 0.02);
+      }
+
+      const SFX = {
+        select: function () {
+          playTone(540, 0.075, 'triangle', 0.09, 0);
+        },
+        deselect: function () {
+          playTone(390, 0.07, 'triangle', 0.07, 0);
+        },
+        shuffle: function () {
+          [320, 410, 500, 600].forEach(function (f, i) {
+            playTone(f, 0.055, 'sine', 0.05, i * 0.032);
+          });
+        },
+        duplicate: function () {
+          playTone(420, 0.09, 'sine', 0.08, 0);
+          playTone(420, 0.11, 'sine', 0.06, 0.11);
+        },
+        oneAway: function () {
+          playTone(523.25, 0.14, 'triangle', 0.11, 0);
+          playTone(622.25, 0.18, 'triangle', 0.11, 0.12);
+          playTone(587.33, 0.22, 'sine', 0.09, 0.25);
+        },
+        miss: function () {
+          playTone(230, 0.13, 'sawtooth', 0.05, 0);
+          playTone(175, 0.18, 'triangle', 0.08, 0.09);
+        },
+        hint: function () {
+          playTone(659.25, 0.15, 'sine', 0.09, 0);
+          playTone(987.77, 0.26, 'sine', 0.09, 0.09);
+        },
+        solved: function (tier) {
+          const chords = {
+            yellow: [523.25, 659.25, 783.99, 1046.5],
+            green:  [587.33, 739.99, 880.00, 1174.66],
+            blue:   [659.25, 783.99, 987.77, 1318.51],
+            purple: [523.25, 659.25, 783.99, 987.77, 1174.66]
+          };
+          const notes = chords[tier] || chords.yellow;
+          notes.forEach(function (f, i) {
+            playTone(f, 0.36, 'triangle', 0.10, i * 0.065);
+            playTone(f * 2, 0.24, 'sine', 0.03, i * 0.065 + 0.02);
+          });
+        },
+        victory: function () {
+          const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+          fanfare.forEach(function (f, i) {
+            playTone(f, 0.5, 'triangle', 0.11, i * 0.085);
+          });
+        }
+      };
+
+      let cachedEnVoice = null;
+      function pickEnglishVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+        const preferred = voices.find(function (v) {
+          return /en[-_](US|GB)/i.test(v.lang) && /(Samantha|Daniel|Alex|Karen|Google US English|Natural|Siri)/i.test(v.name);
+        });
+        return preferred ||
+          voices.find(function (v) { return /^en[-_]US/i.test(v.lang); }) ||
+          voices.find(function (v) { return /^en/i.test(v.lang); }) ||
+          null;
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = function () {
+          cachedEnVoice = pickEnglishVoice();
+        };
+      }
+
+      function speakText(text, rate) {
+        if (!state.soundEnabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = 'en-US';
+          utter.rate = rate || 0.94;
+          utter.pitch = 1.0;
+          const voice = cachedEnVoice || pickEnglishVoice();
+          if (voice) {
+            cachedEnVoice = voice;
+            utter.voice = voice;
+          }
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          // Gracefully ignore speech synthesis errors
+        }
+      }
+
+      /* =========================================================
+         3. PERSISTENCE & STATE
+         ========================================================= */
+      const STORAGE_KEY = 'word_connections_arcade_v1';
+      const MAX_MISTAKES = 4;
+      const MAX_HINTS = 2;
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function createFreshPuzzleState(puzzle) {
+        // Ensure initial shuffle doesn't accidentally place a full 4-word group on one row
+        const allWords = [];
+        puzzle.groups.forEach(function (g) {
+          g.words.forEach(function (item) {
+            allWords.push(item.w);
+          });
+        });
+
+        let order = shuffleArray(allWords);
+        for (let attempt = 0; attempt < 12; attempt++) {
+          let hasFullRow = false;
+          for (let r = 0; r < 4; r++) {
+            const rowSlice = order.slice(r * 4, r * 4 + 4);
+            const tiers = new Set(rowSlice.map(function (w) { return getWordGroup(puzzle, w).id; }));
+            if (tiers.size === 1) {
+              hasFullRow = true;
+              break;
+            }
+          }
+          if (!hasFullRow) break;
+          order = shuffleArray(allWords);
+        }
+
+        return {
+          status: 'unplayed', // 'unplayed' | 'in_progress' | 'won' | 'lost'
+          solvedGroupIds: [],
+          mistakesLeft: MAX_MISTAKES,
+          hintsLeft: MAX_HINTS,
+          revealedHintIds: [],
+          guessHistory: [], // array of ['yellow','green','blue','purple']
+          triedKeys: [],
+          tileOrder: order
+        };
+      }
+
+      function loadState() {
+        const base = {
+          currentPuzzleId: 1,
+          streak: 0,
+          maxStreak: 0,
+          soundEnabled: true,
+          puzzles: {}
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === 'object') {
+              if (typeof parsed.currentPuzzleId === 'number') base.currentPuzzleId = parsed.currentPuzzleId;
+              if (typeof parsed.streak === 'number') base.streak = parsed.streak;
+              if (typeof parsed.maxStreak === 'number') base.maxStreak = parsed.maxStreak;
+              if (typeof parsed.soundEnabled === 'boolean') base.soundEnabled = parsed.soundEnabled;
+              if (parsed.puzzles && typeof parsed.puzzles === 'object') base.puzzles = parsed.puzzles;
+            }
+          }
+        } catch (err) {
+          // Ignore storage read errors
+        }
+
+        PUZZLES.forEach(function (p) {
+          const existing = base.puzzles[p.id];
+          if (!existing || !Array.isArray(existing.tileOrder) || !Array.isArray(existing.solvedGroupIds)) {
+            base.puzzles[p.id] = createFreshPuzzleState(p);
+          } else if (existing.status === 'won' || existing.status === 'lost') {
+            p.groups.forEach(function (g) {
+              if (existing.solvedGroupIds.indexOf(g.id) === -1) {
+                existing.solvedGroupIds.push(g.id);
+              }
+            });
+          }
+        });
+
+        if (!PUZZLES.some(function (p) { return p.id === base.currentPuzzleId; })) {
+          base.currentPuzzleId = 1;
+        }
+        return base;
+      }
+
+      let state = loadState();
+      let selectedWords = [];
+      let isAnimating = false;
+      let toastTimer = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getCurrentPuzzle() {
+        return PUZZLES.find(function (p) { return p.id === state.currentPuzzleId; }) || PUZZLES[0];
+      }
+
+      function getCurrentProgress() {
+        return state.puzzles[state.currentPuzzleId];
+      }
+
+      function getWordGroup(puzzle, word) {
+        return puzzle.groups.find(function (g) {
+          return g.words.some(function (item) { return item.w === word; });
+        });
+      }
+
+      function getRemainingWords(puzzle, prog) {
+        const solvedSet = new Set();
+        prog.solvedGroupIds.forEach(function (gid) {
+          const grp = puzzle.groups.find(function (g) { return g.id === gid; });
+          if (grp) {
+            grp.words.forEach(function (item) { solvedSet.add(item.w); });
+          }
+        });
+        return prog.tileOrder.filter(function (w) { return !solvedSet.has(w); });
+      }
+
+      /* =========================================================
+         4. DOM REFERENCES
+         ========================================================= */
+      const els = {
+        hudPuzzleNum: document.getElementById('hudPuzzleNum'),
+        hudPuzzleTitle: document.getElementById('hudPuzzleTitle'),
+        streakNum: document.getElementById('streakNum'),
+        hudHintBtn: document.getElementById('hudHintBtn'),
+        hudHintCount: document.getElementById('hudHintCount'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        puzzleSubtitle: document.getElementById('puzzleSubtitle'),
+        miniProgress: document.getElementById('miniProgress'),
+        cluesStrip: document.getElementById('cluesStrip'),
+        solvedStack: document.getElementById('solvedStack'),
+        wordGrid: document.getElementById('wordGrid'),
+        mistakeDots: document.getElementById('mistakeDots'),
+        shuffleBtn: document.getElementById('shuffleBtn'),
+        deselectBtn: document.getElementById('deselectBtn'),
+        submitBtn: document.getElementById('submitBtn'),
+        activeControls: document.getElementById('activeControls'),
+        finishedBar: document.getElementById('finishedBar'),
+        reopenResultBtn: document.getElementById('reopenResultBtn'),
+        replayInlineBtn: document.getElementById('replayInlineBtn'),
+        nextInlineBtn: document.getElementById('nextInlineBtn'),
+        toastSlot: document.getElementById('toastSlot'),
+        confettiLayer: document.getElementById('confettiLayer'),
+
+        startOverlay: document.getElementById('startOverlay'),
+        startProgressNote: document.getElementById('startProgressNote'),
+        startBtn: document.getElementById('startBtn'),
+
+        openDrawerBtn: document.getElementById('openDrawerBtn'),
+        drawerOverlay: document.getElementById('drawerOverlay'),
+        closeDrawerBtn: document.getElementById('closeDrawerBtn'),
+        drawerSummary: document.getElementById('drawerSummary'),
+        puzzleList: document.getElementById('puzzleList'),
+
+        resultOverlay: document.getElementById('resultOverlay'),
+        closeResultBtn: document.getElementById('closeResultBtn'),
+        resultBadge: document.getElementById('resultBadge'),
+        resultTitle: document.getElementById('resultTitle'),
+        resultSub: document.getElementById('resultSub'),
+        emojiGridPreview: document.getElementById('emojiGridPreview'),
+        shareStats: document.getElementById('shareStats'),
+        copyShareBtn: document.getElementById('copyShareBtn'),
+        reviewGroups: document.getElementById('reviewGroups'),
+        modalReplayBtn: document.getElementById('modalReplayBtn'),
+        modalDrawerBtn: document.getElementById('modalDrawerBtn'),
+        modalNextBtn: document.getElementById('modalNextBtn')
+      };
+
+      /* =========================================================
+         5. TOAST & CONFETTI HELPERS
+         ========================================================= */
+      function showToast(message, variant, durationMs) {
+        if (toastTimer) {
+          clearTimeout(toastTimer);
+          toastTimer = null;
+        }
+        els.toastSlot.innerHTML = '';
+        const div = document.createElement('div');
+        div.className = 'toast' + (variant ? ' ' + variant : '');
+        div.textContent = message;
+        els.toastSlot.appendChild(div);
+        requestAnimationFrame(function () {
+          div.classList.add('show');
+        });
+        toastTimer = setTimeout(function () {
+          div.classList.remove('show');
+          setTimeout(function () {
+            if (div.parentNode) div.parentNode.removeChild(div);
+          }, 220);
+        }, durationMs || 2200);
+      }
+
+      function launchConfetti(count) {
+        const colors = ['#F9DF6D', '#A0C35A', '#B0C4EF', '#BA81C5', '#2C2A26'];
+        const total = count || 34;
+        for (let i = 0; i < total; i++) {
+          const piece = document.createElement('div');
+          piece.className = 'confetti-piece';
+          piece.style.left = (15 + Math.random() * 70) + 'vw';
+          piece.style.top = (14 + Math.random() * 24) + 'vh';
+          piece.style.background = colors[i % colors.length];
+          piece.style.setProperty('--dx', ((Math.random() - 0.5) * 260) + 'px');
+          piece.style.setProperty('--dy', (160 + Math.random() * 260) + 'px');
+          piece.style.setProperty('--rot', ((Math.random() - 0.5) * 720) + 'deg');
+          piece.style.animationDelay = (Math.random() * 0.25) + 's';
+          els.confettiLayer.appendChild(piece);
+          setTimeout(function () {
+            if (piece.parentNode) piece.parentNode.removeChild(piece);
+          }, 1650);
+        }
+      }
+
+      /* =========================================================
+         6. RENDERING
+         ========================================================= */
+      function renderAll() {
+        const puzzle = getCurrentPuzzle();
+        const prog = getCurrentProgress();
+        const isFinished = prog.status === 'won' || prog.status === 'lost';
+
+        // HUD
+        els.hudPuzzleNum.textContent = '第 ' + puzzle.id + '/' + PUZZLES.length + ' 题';
+        els.hudPuzzleTitle.textContent = puzzle.title;
+        els.streakNum.textContent = String(state.streak);
+        els.hudHintCount.textContent = String(prog.hintsLeft);
+        els.hudHintBtn.disabled = isFinished || prog.hintsLeft <= 0 || isAnimating;
+        els.soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+        els.puzzleSubtitle.textContent = puzzle.subtitle;
+
+        // Start progress note
+        const wonCount = PUZZLES.filter(function (p) { return state.puzzles[p.id].status === 'won'; }).length;
+        els.startProgressNote.textContent =
+          '共 6 关手作谜题 · 已通关 ' + wonCount + '/6 题 · 当前第 ' + puzzle.id + ' 题「' + puzzle.title + '」';
+
+        // Mini progress dots
+        els.miniProgress.innerHTML = '';
+        PUZZLES.forEach(function (p) {
+          const pState = state.puzzles[p.id];
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'mini-dot ' + pState.status + (p.id === puzzle.id ? ' current' : '');
+          dot.title = '第 ' + p.id + ' 题：' + p.title;
+          dot.setAttribute('aria-label', '切换到第 ' + p.id + ' 题：' + p.title);
+          dot.style.border = 'none';
+          dot.style.padding = '0';
+          dot.addEventListener('click', function () {
+            if (!isAnimating) switchPuzzle(p.id);
+          });
+          els.miniProgress.appendChild(dot);
+        });
+
+        // Revealed hints strip (only show hints for groups not yet solved)
+        els.cluesStrip.innerHTML = '';
+        if (!isFinished) {
+          prog.revealedHintIds.forEach(function (gid) {
+            if (prog.solvedGroupIds.indexOf(gid) !== -1) return;
+            const grp = puzzle.groups.find(function (g) { return g.id === gid; });
+            if (!grp) return;
+            const chip = document.createElement('div');
+            chip.className = 'clue-chip tier-' + grp.tier;
+            chip.textContent = TIER_META[grp.tier].emoji + ' 线索：' + grp.zhRule;
+            els.cluesStrip.appendChild(chip);
+          });
+        }
+
+        // Solved banners
+        renderSolvedBanners(puzzle, prog);
+
+        // Word grid
+        renderWordGrid(puzzle, prog, isFinished);
+
+        // Mistakes & controls
+        renderMistakes(prog);
+        updateActionButtons(isFinished);
+
+        if (isFinished) {
+          els.activeControls.style.display = 'none';
+          els.finishedBar.classList.add('visible');
+          const hasNext = puzzle.id < PUZZLES.length;
+          els.nextInlineBtn.textContent = hasNext ? '下一题 ▶' : '回到第 1 题 ↺';
+        } else {
+          els.activeControls.style.display = 'flex';
+          els.finishedBar.classList.remove('visible');
+        }
+      }
+
+      function renderSolvedBanners(puzzle, prog) {
+        els.solvedStack.innerHTML = '';
+        prog.solvedGroupIds.forEach(function (gid) {
+          const grp = puzzle.groups.find(function (g) { return g.id === gid; });
+          if (!grp) return;
+          const banner = document.createElement('div');
+          banner.className = 'solved-banner tier-' + grp.tier;
+
+          const content = document.createElement('div');
+          content.className = 'solved-content';
+
+          const ruleLine = document.createElement('div');
+          ruleLine.className = 'solved-rule';
+          ruleLine.innerHTML =
+            '<span>' + TIER_META[grp.tier].emoji + ' ' + escapeHtml(grp.zhRule) + '</span>' +
+            '<span class="solved-rule-en">· ' + escapeHtml(grp.enRule) + '</span>';
+
+          const wordsLine = document.createElement('div');
+          wordsLine.className = 'solved-words';
+          wordsLine.textContent = grp.words.map(function (item) { return item.w; }).join(' · ');
+
+          content.appendChild(ruleLine);
+          content.appendChild(wordsLine);
+
+          const spkBtn = document.createElement('button');
+          spkBtn.type = 'button';
+          spkBtn.className = 'banner-speak-btn';
+          spkBtn.title = '朗读这 4 个词';
+          spkBtn.setAttribute('aria-label', '朗读这组词');
+          spkBtn.textContent = '🔊';
+          spkBtn.addEventListener('click', function () {
+            speakText(grp.words.map(function (item) { return item.w; }).join(', '), 0.9);
+          });
+
+          banner.appendChild(content);
+          banner.appendChild(spkBtn);
+          els.solvedStack.appendChild(banner);
+        });
+      }
+
+      function renderWordGrid(puzzle, prog, isFinished) {
+        els.wordGrid.innerHTML = '';
+        if (isFinished) return;
+
+        const remaining = getRemainingWords(puzzle, prog);
+        remaining.forEach(function (word) {
+          const tile = document.createElement('div');
+          tile.className = 'tile' + (selectedWords.indexOf(word) !== -1 ? ' selected' : '');
+          tile.setAttribute('role', 'button');
+          tile.setAttribute('tabindex', '0');
+          tile.setAttribute('aria-pressed', selectedWords.indexOf(word) !== -1 ? 'true' : 'false');
+          tile.dataset.word = word;
+
+          const wordSpan = document.createElement('span');
+          wordSpan.className = 'tile-word' + (word.length >= 9 ? ' long-word' : '');
+          wordSpan.textContent = word;
+
+          const spk = document.createElement('button');
+          spk.type = 'button';
+          spk.className = 'tile-speak';
+          spk.textContent = '🔊';
+          spk.title = '听 ' + word + ' 发音';
+          spk.setAttribute('aria-label', '听 ' + word + ' 的英文发音');
+          spk.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            triggerTileSpeak(tile, word);
+          });
+          spk.addEventListener('dblclick', function (ev) {
+            ev.stopPropagation();
+          });
+
+          tile.appendChild(wordSpan);
+          tile.appendChild(spk);
+
+          tile.addEventListener('click', function () {
+            if (isAnimating) return;
+            toggleWordSelection(word);
+          });
+
+          tile.addEventListener('dblclick', function () {
+            if (isAnimating) return;
+            triggerTileSpeak(tile, word);
+          });
+
+          tile.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') {
+              ev.preventDefault();
+              if (!isAnimating) toggleWordSelection(word);
+            }
+          });
+
+          els.wordGrid.appendChild(tile);
+        });
+      }
+
+      function triggerTileSpeak(tileEl, word) {
+        speakText(word, 0.92);
+        tileEl.classList.add('speaking');
+        setTimeout(function () {
+          tileEl.classList.remove('speaking');
+        }, 550);
+      }
+
+      function renderMistakes(prog) {
+        els.mistakeDots.innerHTML = '';
+        for (let i = 0; i < MAX_MISTAKES; i++) {
+          const dot = document.createElement('span');
+          let cls = 'mistake-dot';
+          if (i >= prog.mistakesLeft) {
+            cls += ' spent';
+          } else if (prog.mistakesLeft === 1) {
+            cls += ' low';
+          }
+          dot.className = cls;
+          els.mistakeDots.appendChild(dot);
+        }
+      }
+
+      function updateActionButtons(isFinished) {
+        const count = selectedWords.length;
+        els.deselectBtn.disabled = isFinished || count === 0 || isAnimating;
+        els.shuffleBtn.disabled = isFinished || isAnimating;
+        els.submitBtn.disabled = isFinished || count !== 4 || isAnimating;
+        els.submitBtn.textContent = count === 4 ? '提交分组 Submit' : ('提交分组 (' + count + '/4)');
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /* =========================================================
+         7. GAMEPLAY INTERACTIONS
+         ========================================================= */
+      function toggleWordSelection(word) {
+        const idx = selectedWords.indexOf(word);
+        if (idx !== -1) {
+          selectedWords.splice(idx, 1);
+          SFX.deselect();
+        } else {
+          if (selectedWords.length >= 4) {
+            showToast('最多选择 4 个词，点击已选词可取消', '', 1500);
+            return;
+          }
+          selectedWords.push(word);
+          SFX.select();
+        }
+
+        // Fast surgical DOM update without full re-render flicker
+        const tiles = els.wordGrid.querySelectorAll('.tile');
+        tiles.forEach(function (t) {
+          const isSel = selectedWords.indexOf(t.dataset.word) !== -1;
+          t.classList.toggle('selected', isSel);
+          t.setAttribute('aria-pressed', isSel ? 'true' : 'false');
+        });
+        updateActionButtons(false);
+      }
+
+      function deselectAll() {
+        if (!selectedWords.length || isAnimating) return;
+        selectedWords = [];
+        SFX.deselect();
+        els.wordGrid.querySelectorAll('.tile.selected').forEach(function (t) {
+          t.classList.remove('selected');
+          t.setAttribute('aria-pressed', 'false');
+        });
+        updateActionButtons(false);
+      }
+
+      function shuffleRemaining() {
+        if (isAnimating) return;
+        const puzzle = getCurrentPuzzle();
+        const prog = getCurrentProgress();
+        if (prog.status === 'won' || prog.status === 'lost') return;
+
+        // FLIP capture before shuffle
+        const firstRects = {};
+        els.wordGrid.querySelectorAll('.tile').forEach(function (t) {
+          firstRects[t.dataset.word] = t.getBoundingClientRect();
+        });
+
+        const remaining = getRemainingWords(puzzle, prog);
+        const shuffledRem = shuffleArray(remaining);
+        const solvedWords = prog.tileOrder.filter(function (w) {
+          return remaining.indexOf(w) === -1;
+        });
+        prog.tileOrder = solvedWords.concat(shuffledRem);
+        saveState();
+
+        SFX.shuffle();
+        renderWordGrid(puzzle, prog, false);
+
+        // FLIP animate to new positions
+        els.wordGrid.querySelectorAll('.tile').forEach(function (t) {
+          const prev = firstRects[t.dataset.word];
+          if (!prev) return;
+          const next = t.getBoundingClientRect();
+          const dx = prev.left - next.left;
+          const dy = prev.top - next.top;
+          if (Math.abs(dx) > 1 || Math.abs(dy) > 1) {
+            t.style.transition = 'none';
+            t.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+            requestAnimationFrame(function () {
+              t.style.transition = 'transform 0.34s cubic-bezier(0.22, 1, 0.36, 1)';
+              t.style.transform = '';
+              setTimeout(function () {
+                t.style.transition = '';
+              }, 360);
+            });
+          }
+        });
+      }
+
+      function useHint() {
+        if (isAnimating) return;
+        const puzzle = getCurrentPuzzle();
+        const prog = getCurrentProgress();
+        if (prog.status === 'won' || prog.status === 'lost') return;
+        if (prog.hintsLeft <= 0) {
+          showToast('本题线索次数已用完', '', 1600);
+          return;
+        }
+
+        // Find easiest unsolved group that hasn't been hinted yet
+        const candidate = puzzle.groups.find(function (g) {
+          return prog.solvedGroupIds.indexOf(g.id) === -1 && prog.revealedHintIds.indexOf(g.id) === -1;
+        });
+
+        if (!candidate) {
+          showToast('当前未解分组的线索都已展示啦！', '', 1800);
+          return;
+        }
+
+        if (prog.status === 'unplayed') prog.status = 'in_progress';
+        prog.hintsLeft -= 1;
+        prog.revealedHintIds.push(candidate.id);
+        saveState();
+        SFX.hint();
+        renderAll();
+        showToast('💡 线索：' + TIER_META[candidate.tier].emoji + ' ' + candidate.zhRule, 'amber', 2800);
+      }
+
+      function submitSelection() {
+        if (isAnimating || selectedWords.length !== 4) return;
+        const puzzle = getCurrentPuzzle();
+        const prog = getCurrentProgress();
+        if (prog.status === 'won' || prog.status === 'lost') return;
+
+        const guessKey = selectedWords.slice().sort().join('|');
+        if (prog.triedKeys.indexOf(guessKey) !== -1) {
+          SFX.duplicate();
+          showToast('🔁 这组已经猜过了，不扣机会！', '', 2000);
+          return;
+        }
+
+        if (prog.status === 'unplayed') prog.status = 'in_progress';
+        isAnimating = true;
+        updateActionButtons(false);
+
+        const selectedEls = selectedWords
+          .map(function (w) { return els.wordGrid.querySelector('.tile[data-word="' + w + '"]'); })
+          .filter(Boolean);
+
+        // Staggered NYT hop wave
+        selectedEls.forEach(function (el, idx) {
+          setTimeout(function () {
+            el.classList.add('hop');
+          }, idx * 80);
+        });
+
+        setTimeout(function () {
+          selectedEls.forEach(function (el) { el.classList.remove('hop'); });
+          evaluateGuess(puzzle, prog, guessKey, selectedEls);
+        }, 440);
+      }
+
+      function evaluateGuess(puzzle, prog, guessKey, selectedEls) {
+        const tierCounts = {};
+        const rowTiers = selectedWords.map(function (w) {
+          const grp = getWordGroup(puzzle, w);
+          tierCounts[grp.id] = (tierCounts[grp.id] || 0) + 1;
+          return grp.tier;
+        });
+
+        // Sort emoji row slightly? No—NYT Connections displays the 4 tiles' tiers in board/selection order (or sorted by tier for neatness; keeping selection order is authentic NYT!)
+        prog.triedKeys.push(guessKey);
+        prog.guessHistory.push(rowTiers);
+
+        let matchedGroupId = null;
+        let maxOverlap = 0;
+        Object.keys(tierCounts).forEach(function (gid) {
+          if (tierCounts[gid] > maxOverlap) maxOverlap = tierCounts[gid];
+          if (tierCounts[gid] === 4) matchedGroupId = gid;
+        });
+
+        if (matchedGroupId) {
+          // EXACT MATCH!
+          const grp = puzzle.groups.find(function (g) { return g.id === matchedGroupId; });
+          SFX.solved(grp.tier);
+          selectedEls.forEach(function (el) { el.classList.add('vanishing'); });
+
+          setTimeout(function () {
+            prog.solvedGroupIds.push(matchedGroupId);
+            selectedWords = [];
+
+            const allSolved = prog.solvedGroupIds.length === 4;
+            if (allSolved) {
+              prog.status = 'won';
+              state.streak += 1;
+              if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+            }
+            saveState();
+            isAnimating = false;
+            renderAll();
+
+            // Read the 4 matched words aloud
+            speakText(grp.words.map(function (item) { return item.w; }).join(', '), 0.92);
+
+            if (allSolved) {
+              SFX.victory();
+              launchConfetti(44);
+              const perfect = prog.mistakesLeft === MAX_MISTAKES;
+              showToast(perfect ? '🏆 零失误完美通关！' : '🎉 全部归类成功！', 'success', 2600);
+              setTimeout(function () {
+                openResultModal();
+              }, 950);
+            } else {
+              showToast(TIER_META[grp.tier].emoji + ' ' + grp.zhRule, 'success', 2200);
+            }
+          }, 260);
+          return;
+        }
+
+        // WRONG GUESS
+        prog.mistakesLeft = Math.max(0, prog.mistakesLeft - 1);
+        saveState();
+        renderMistakes(prog);
+
+        const isOneAway = maxOverlap === 3;
+        if (isOneAway) {
+          SFX.oneAway();
+          selectedEls.forEach(function (el) { el.classList.add('wobble-amber'); });
+          showToast('🔥 就差 1 个词！再仔细看看！', 'amber', 2600);
+        } else {
+          SFX.miss();
+          selectedEls.forEach(function (el) { el.classList.add('shake'); });
+          showToast('未匹配，换个词群思路试试', '', 1900);
+        }
+
+        setTimeout(function () {
+          selectedEls.forEach(function (el) {
+            el.classList.remove('shake', 'wobble-amber');
+          });
+
+          if (prog.mistakesLeft <= 0) {
+            // Out of mistakes -> reveal remaining groups sequentially
+            prog.status = 'lost';
+            state.streak = 0;
+            selectedWords = [];
+            saveState();
+            revealRemainingSequentially(puzzle, prog);
+          } else {
+            isAnimating = false;
+            updateActionButtons(false);
+          }
+        }, 540);
+      }
+
+      function revealRemainingSequentially(puzzle, prog) {
+        showToast('机会用完啦，正在揭晓剩余分组…', '', 2400);
+        const remainingGroups = puzzle.groups.filter(function (g) {
+          return prog.solvedGroupIds.indexOf(g.id) === -1;
+        });
+
+        let idx = 0;
+        function revealNext() {
+          if (idx >= remainingGroups.length) {
+            isAnimating = false;
+            saveState();
+            renderAll();
+            setTimeout(function () {
+              openResultModal();
+            }, 650);
+            return;
+          }
+          const grp = remainingGroups[idx];
+          idx += 1;
+          prog.solvedGroupIds.push(grp.id);
+          saveState();
+          SFX.solved(grp.tier);
+          renderAll();
+          setTimeout(revealNext, 640);
+        }
+
+        setTimeout(revealNext, 550);
+      }
+
+      /* =========================================================
+         8. PUZZLE DRAWER & RESULT / REVIEW MODAL
+         ========================================================= */
+      function openDrawer() {
+        const wonCount = PUZZLES.filter(function (p) { return state.puzzles[p.id].status === 'won'; }).length;
+        els.drawerSummary.textContent = '已通关 ' + wonCount + '/' + PUZZLES.length + ' 题 · 最高连胜 ' + state.maxStreak + ' 局';
+        els.puzzleList.innerHTML = '';
+
+        PUZZLES.forEach(function (p) {
+          const pState = state.puzzles[p.id];
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'puzzle-card' + (p.id === state.currentPuzzleId ? ' active' : '');
+
+          let badgeCls = 'badge-unplayed';
+          let badgeText = '未挑战';
+          if (pState.status === 'won') {
+            badgeCls = 'badge-won';
+            const used = MAX_MISTAKES - pState.mistakesLeft;
+            badgeText = used === 0 ? '★ 完美通关' : ('✓ 通关 · 错 ' + used);
+          } else if (pState.status === 'lost') {
+            badgeCls = 'badge-lost';
+            badgeText = '已揭晓';
+          } else if (pState.status === 'in_progress') {
+            badgeCls = 'badge-progress';
+            badgeText = '进行中 ' + pState.solvedGroupIds.length + '/4';
+          }
+
+          card.innerHTML =
+            '<div class="puzzle-card-main">' +
+              '<div class="puzzle-card-top">' +
+                '<span class="puzzle-idx">第 ' + p.id + ' 题</span>' +
+                '<span class="puzzle-name">' + escapeHtml(p.title) + '</span>' +
+              '</div>' +
+              '<div class="puzzle-en">' + escapeHtml(p.enTitle) + ' · ' + escapeHtml(p.subtitle) + '</div>' +
+            '</div>' +
+            '<span class="puzzle-status-badge ' + badgeCls + '">' + badgeText + '</span>';
+
+          card.addEventListener('click', function () {
+            closeDrawer();
+            switchPuzzle(p.id);
+          });
+          els.puzzleList.appendChild(card);
+        });
+
+        els.drawerOverlay.classList.add('open');
+      }
+
+      function closeDrawer() {
+        els.drawerOverlay.classList.remove('open');
+      }
+
+      function switchPuzzle(puzzleId) {
+        if (isAnimating) return;
+        state.currentPuzzleId = puzzleId;
+        selectedWords = [];
+        saveState();
+        closeResultModal();
+        renderAll();
+      }
+
+      function replayCurrentPuzzle() {
+        if (isAnimating) return;
+        const puzzle = getCurrentPuzzle();
+        state.puzzles[puzzle.id] = createFreshPuzzleState(puzzle);
+        selectedWords = [];
+        saveState();
+        closeResultModal();
+        renderAll();
+        showToast('🔄 已重置第 ' + puzzle.id + ' 题，重新开始！', '', 1600);
+      }
+
+      function goNextPuzzle() {
+        const nextId = state.currentPuzzleId < PUZZLES.length ? state.currentPuzzleId + 1 : 1;
+        switchPuzzle(nextId);
+      }
+
+      function buildShareEmojiLines(prog) {
+        if (!prog.guessHistory.length) return '🟨🟨🟨🟨\n🟩🟩🟩🟩\n🟦🟦🟦🟦\n🟪🟪🟪🟪';
+        return prog.guessHistory.map(function (row) {
+          return row.map(function (tier) {
+            return TIER_META[tier] ? TIER_META[tier].emoji : '⬜';
+          }).join('');
+        }).join('\n');
+      }
+
+      function buildShareText(puzzle, prog) {
+        const usedMistakes = MAX_MISTAKES - prog.mistakesLeft;
+        const statusLine = prog.status === 'won'
+          ? (usedMistakes === 0 ? '🏆 零失误通关' : '✅ 通关（失误 ' + usedMistakes + '/' + MAX_MISTAKES + '）')
+          : '📖 答案揭晓（失误 ' + MAX_MISTAKES + '/' + MAX_MISTAKES + '）';
+        return [
+          '英语四词归类王 · Word Connections',
+          '第 ' + puzzle.id + ' 题：' + puzzle.title + ' · ' + statusLine,
+          buildShareEmojiLines(prog)
+        ].join('\n');
+      }
+
+      function openResultModal() {
+        const puzzle = getCurrentPuzzle();
+        const prog = getCurrentProgress();
+        const usedMistakes = MAX_MISTAKES - prog.mistakesLeft;
+
+        if (prog.status === 'won') {
+          els.resultBadge.className = 'result-badge won';
+          els.resultBadge.textContent = usedMistakes === 0 ? '🏆 零失误完美通关' : '🎉 通关成功';
+          els.resultSub.textContent = usedMistakes === 0
+            ? '一气呵成！4 条英文语义网络全部精准命中。'
+            : '共提交 ' + prog.guessHistory.length + ' 次，失误 ' + usedMistakes + ' 次，点击下方单词可复习发音。';
+        } else {
+          els.resultBadge.className = 'result-badge lost';
+          els.resultBadge.textContent = '📖 本题答案揭晓';
+          els.resultSub.textContent = '这关藏了不少巧妙搭配与文字彩蛋，点按单词听发音巩固记忆！';
+        }
+
+        els.resultTitle.textContent = '第 ' + puzzle.id + ' 题 · ' + puzzle.title;
+        els.emojiGridPreview.textContent = buildShareEmojiLines(prog);
+        els.shareStats.innerHTML =
+          '提交次数：<strong>' + prog.guessHistory.length + ' 次</strong><br>' +
+          '失误记录：<strong>' + usedMistakes + ' / ' + MAX_MISTAKES + '</strong> · 当前连胜：<strong>' + state.streak + '</strong>';
+
+        // Build 16-word bilingual review sorted Yellow -> Green -> Blue -> Purple
+        els.reviewGroups.innerHTML = '';
+        puzzle.groups.forEach(function (grp) {
+          const box = document.createElement('div');
+          box.className = 'review-group tier-' + grp.tier;
+
+          const head = document.createElement('div');
+          head.className = 'review-group-head';
+          head.innerHTML =
+            '<span class="review-group-title">' + TIER_META[grp.tier].emoji + ' ' + escapeHtml(grp.zhRule) + '</span>' +
+            '<span class="review-group-en">' + escapeHtml(grp.enRule) + '</span>';
+
+          const grid = document.createElement('div');
+          grid.className = 'review-words-grid';
+
+          grp.words.forEach(function (item) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'review-word-btn';
+            btn.innerHTML =
+              '<div>' +
+                '<div class="review-word-en">' + escapeHtml(item.w) + '</div>' +
+                '<div class="review-word-zh">' + escapeHtml(item.zh) + '</div>' +
+              '</div>' +
+              '<span class="review-word-spk" aria-hidden="true">🔊</span>';
+            btn.addEventListener('click', function () {
+              speakText(item.w, 0.9);
+            });
+            grid.appendChild(btn);
+          });
+
+          box.appendChild(head);
+          box.appendChild(grid);
+          els.reviewGroups.appendChild(box);
+        });
+
+        const hasNext = puzzle.id < PUZZLES.length;
+        els.modalNextBtn.textContent = hasNext ? '下一题 ▶' : '回到第 1 题 ↺';
+        els.copyShareBtn.textContent = '📋 复制战绩 Copy Result';
+
+        els.resultOverlay.classList.add('open');
+      }
+
+      function closeResultModal() {
+        els.resultOverlay.classList.remove('open');
+      }
+
+      function copyShareResult() {
+        const puzzle = getCurrentPuzzle();
+        const prog = getCurrentProgress();
+        const text = buildShareText(puzzle, prog);
+
+        function onCopied() {
+          els.copyShareBtn.textContent = '✅ 已复制到剪贴板！';
+          showToast('📋 战绩已复制，快去分享吧！', 'success', 2000);
+          setTimeout(function () {
+            els.copyShareBtn.textContent = '📋 复制战绩 Copy Result';
+          }, 2200);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onCopied).catch(function () {
+            fallbackCopy(text, onCopied);
+          });
+        } else {
+          fallbackCopy(text, onCopied);
+        }
+      }
+
+      function fallbackCopy(text, cb) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          cb();
+        } catch (err) {
+          showToast('请手动选中左侧方格复制', '', 2000);
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* =========================================================
+         9. EVENT WIRING
+         ========================================================= */
+      els.startBtn.addEventListener('click', function () {
+        ensureAudio();
+        SFX.select();
+        els.startOverlay.classList.remove('open');
+      });
+
+      els.shuffleBtn.addEventListener('click', shuffleRemaining);
+      els.deselectBtn.addEventListener('click', deselectAll);
+      els.submitBtn.addEventListener('click', submitSelection);
+      els.hudHintBtn.addEventListener('click', useHint);
+
+      els.soundToggleBtn.addEventListener('click', function () {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        els.soundToggleBtn.textContent = state.soundEnabled ? '🔊' : '🔇';
+        if (state.soundEnabled) {
+          ensureAudio();
+          SFX.select();
+          showToast('🔊 已开启音效与英文朗读', '', 1400);
+        } else {
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+          showToast('🔇 已静音', '', 1400);
+        }
+      });
+
+      els.openDrawerBtn.addEventListener('click', openDrawer);
+      els.closeDrawerBtn.addEventListener('click', closeDrawer);
+      els.drawerOverlay.addEventListener('click', function (ev) {
+        if (ev.target === els.drawerOverlay) closeDrawer();
+      });
+
+      els.closeResultBtn.addEventListener('click', closeResultModal);
+      els.resultOverlay.addEventListener('click', function (ev) {
+        if (ev.target === els.resultOverlay) closeResultModal();
+      });
+
+      els.copyShareBtn.addEventListener('click', copyShareResult);
+      els.modalReplayBtn.addEventListener('click', replayCurrentPuzzle);
+      els.modalDrawerBtn.addEventListener('click', function () {
+        closeResultModal();
+        openDrawer();
+      });
+      els.modalNextBtn.addEventListener('click', goNextPuzzle);
+
+      els.reopenResultBtn.addEventListener('click', openResultModal);
+      els.replayInlineBtn.addEventListener('click', replayCurrentPuzzle);
+      els.nextInlineBtn.addEventListener('click', goNextPuzzle);
+
+      // Keyboard shortcuts for snappy desktop play
+      document.addEventListener('keydown', function (ev) {
+        if (els.startOverlay.classList.contains('open')) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            els.startBtn.click();
+          }
+          return;
+        }
+        if (ev.key === 'Escape') {
+          if (els.drawerOverlay.classList.contains('open')) { closeDrawer(); return; }
+          if (els.resultOverlay.classList.contains('open')) { closeResultModal(); return; }
+          deselectAll();
+          return;
+        }
+        if (els.drawerOverlay.classList.contains('open') || els.resultOverlay.classList.contains('open')) return;
+        if (ev.key === 'Enter' && selectedWords.length === 4) {
+          ev.preventDefault();
+          submitSelection();
+        } else if ((ev.key === 's' || ev.key === 'S') && !ev.metaKey && !ev.ctrlKey) {
+          shuffleRemaining();
+        }
+      });
+
+      // Initial Render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

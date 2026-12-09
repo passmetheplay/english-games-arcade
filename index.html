@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>English Arcade · 英语互动游戏大厅 (13 合 1)</title>
+<title>English Arcade · 英语互动游戏大厅 (20 合 1)</title>
 <style>
   :root {
     --bg: #0f131f;
@@ -191,6 +191,20 @@
     color: #06281e;
   }
 
+  .hot-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: linear-gradient(135deg, #f59e0b, #ef4444);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
+  }
+
   .body {
     padding: 17px 20px 19px;
     display: flex;
@@ -282,28 +296,213 @@
 <div class="wrap">
   <header class="hero">
     <div>
-      <div class="hero-badge">🎮 ENGLISH LEARNING ARCADE · 13 PLAYABLE WORLDS</div>
+      <div class="hero-badge">🎮 ENGLISH LEARNING ARCADE · 20 PLAYABLE WORLDS</div>
       <h1>英语互动游戏大厅</h1>
-      <p>前排 6 款是 <strong>0 教程、1 秒上手</strong> 的国民直觉玩法（切水果 / 连连看 / 2048 / 打地鼠 / 寻物 / 钢琴块），后排 7 款是深度闯关机制，全覆盖听、说、词、句与拼读。</p>
+      <p>整整 <strong>20 款独立玩法</strong>：涵盖海关审护照、纽约咖啡馆、合成大西瓜、四词归类王、声控魔法师、冲门跑酷、连读手术室，以及切水果/连连看/2048/打地鼠/寻物/钢琴块等全系列，点开即玩！</p>
     </div>
     <div class="hero-stats">
-      <div class="stat-pill"><strong>13</strong><span>独立玩法</span></div>
-      <div class="stat-pill"><strong>⚡ 6</strong><span>1秒上手新游</span></div>
-      <div class="stat-pill"><strong>🔊</strong><span>内置朗读</span></div>
+      <div class="stat-pill"><strong>20</strong><span>独立玩法</span></div>
+      <div class="stat-pill"><strong>🔥 7</strong><span>重磅上新</span></div>
+      <div class="stat-pill"><strong>🔊</strong><span>语音+声控</span></div>
     </div>
   </header>
 
   <nav class="filters" aria-label="按玩法与技能筛选">
-    <button class="filter-btn active" data-filter="all" type="button">全部 13 款</button>
-    <button class="filter-btn" data-filter="instant" type="button">⚡ 1秒上手 (6)</button>
-    <button class="filter-btn" data-filter="vocab" type="button">🃏 词汇与词根</button>
-    <button class="filter-btn" data-filter="listening" type="button">🎧 听力与寻物</button>
-    <button class="filter-btn" data-filter="grammar" type="button">⚡ 语法与语序</button>
-    <button class="filter-btn" data-filter="speaking" type="button">🗣️ 口语与排雷</button>
+    <button class="filter-btn active" data-filter="all" type="button">全部 20 款</button>
+    <button class="filter-btn" data-filter="fresh" type="button">🔥 本次上新 (7)</button>
+    <button class="filter-btn" data-filter="instant" type="button">⚡ 1秒上手 (10)</button>
+    <button class="filter-btn" data-filter="listening" type="button">🎧 听力与连读</button>
+    <button class="filter-btn" data-filter="speaking" type="button">🗣️ 口语与生活</button>
+    <button class="filter-btn" data-filter="vocab" type="button">🃏 词汇与归类</button>
+    <button class="filter-btn" data-filter="grammar" type="button">⚙️ 语法与语序</button>
     <button class="filter-btn" data-filter="kids" type="button">🌈 少儿友好</button>
   </nav>
 
   <main class="grid" id="gameGrid">
+    <!-- FRESH 1: Border English -->
+    <a class="card" data-tags="fresh listening speaking vocab" href="games/border-english/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="200" fill="#1e242b"/>
+          <rect x="34" y="34" width="150" height="132" rx="8" fill="#1d3557" stroke="#f5b951" stroke-width="2.5"/>
+          <circle cx="80" cy="84" r="22" fill="#fde6c4" stroke="#0f172a" stroke-width="2"/>
+          <rect x="112" y="68" width="58" height="8" rx="3" fill="#f5b951" opacity="0.85"/>
+          <rect x="112" y="84" width="46" height="7" rx="3" fill="#cbd5e1" opacity="0.7"/>
+          <rect x="52" y="124" width="114" height="24" rx="4" fill="#0f172a" opacity="0.6"/>
+          <text x="109" y="140" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="800">EXP: AUG 2025</text>
+          <rect x="206" y="42" width="158" height="118" rx="6" fill="#f7ead2" stroke="#5c3a21" stroke-width="2"/>
+          <text x="285" y="72" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="800">RETURN TICKET</text>
+          <g transform="translate(285,112) rotate(-10)">
+            <rect x="-58" y="-18" width="116" height="36" rx="4" fill="none" stroke="#dc2626" stroke-width="4"/>
+            <text x="0" y="6" text-anchor="middle" fill="#dc2626" font-size="18" font-weight="900">DENIED</text>
+          </g>
+        </svg>
+        <span class="genre-tag">🛂 护照审核 × 英文扫读</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>英语海关审护照</h2><span class="en-sub">Border English</span></div>
+        <p class="desc">类《Papers, Please》！核对护照、机票、邀请函和旅客口述的英文矛盾，啪一声盖下 APPROVED 或 DENIED！</p>
+        <div class="chips"><span class="chip">英文单据扫读</span><span class="chip">细节排雷</span><span class="chip">盖章手感</span></div>
+        <div class="cta-row"><span>8 位旅客 · 2 大班次</span><span class="play-pill">开始值班 ▶</span></div>
+      </div>
+    </a>
+
+    <!-- FRESH 2: Espresso Rush -->
+    <a class="card" data-tags="fresh listening speaking" href="games/espresso-rush/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="gf2" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b2316"/><stop offset="100%" stop-color="#1c110b"/></linearGradient></defs>
+          <rect width="400" height="200" fill="url(#gf2)"/>
+          <path d="M90 66 L176 66 L164 166 L102 166 Z" fill="#fef3c7" stroke="#f5b951" stroke-width="3"/>
+          <path d="M96 98 L170 98 L163 162 L103 162 Z" fill="#a16207"/>
+          <rect x="112" y="108" width="16" height="16" rx="3" fill="#e0f2fe" opacity="0.85"/>
+          <rect x="136" y="114" width="16" height="16" rx="3" fill="#e0f2fe" opacity="0.85"/>
+          <rect x="84" y="54" width="98" height="14" rx="5" fill="#fff"/>
+          <rect x="200" y="54" width="174" height="86" rx="12" fill="#f7ead2" stroke="#f5b951" stroke-width="2.5"/>
+          <text x="287" y="84" text-anchor="middle" fill="#3b2316" font-size="13" font-weight="900">"Large iced oat latte,</text>
+          <text x="287" y="106" text-anchor="middle" fill="#b45309" font-size="13" font-weight="800">half sweet, to go!"</text>
+        </svg>
+        <span class="genre-tag">☕ 咖啡经营 × 点单实战</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>纽约咖啡馆点单</h2><span class="en-sub">Espresso Rush</span></div>
+        <p class="desc">听老外地道英语点单，亲手选杯型、冰块、燕麦奶、糖度与外带杯盖实时出杯！玩会了出国点咖啡直接开口。</p>
+        <div class="chips"><span class="chip">出国点餐英语</span><span class="chip">实时出杯动画</span><span class="chip">纯听/字幕切换</span></div>
+        <div class="cta-row"><span>12 份真实点单 · 赚小费</span><span class="play-pill">开门营业 ▶</span></div>
+      </div>
+    </a>
+
+    <!-- FRESH 3: Suika English -->
+    <a class="card" data-tags="fresh instant vocab kids" href="games/suika-english/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="200" fill="#fef3c7"/>
+          <rect x="52" y="22" width="296" height="160" rx="14" fill="#fffbeb" stroke="#b45309" stroke-width="4"/>
+          <circle cx="114" cy="136" r="34" fill="#fb7185" stroke="#fff" stroke-width="3"/>
+          <text x="114" y="141" text-anchor="middle" fill="#fff" font-size="15" font-weight="900">week</text>
+          <circle cx="198" cy="126" r="44" fill="#38bdf8" stroke="#fff" stroke-width="3"/>
+          <text x="198" y="131" text-anchor="middle" fill="#082f49" font-size="17" font-weight="900">month</text>
+          <circle cx="290" cy="118" r="52" fill="#a855f7" stroke="#fde047" stroke-width="3"/>
+          <text x="290" y="124" text-anchor="middle" fill="#fff" font-size="18" font-weight="900">century</text>
+          <circle cx="198" cy="48" r="20" fill="#4ade80" stroke="#fff" stroke-width="2.5"/>
+          <text x="198" y="53" text-anchor="middle" fill="#064e3b" font-size="11" font-weight="900">day</text>
+        </svg>
+        <span class="genre-tag">🍉 物理掉落 × 合成大西瓜</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>英语合成大西瓜</h2><span class="en-sub">Suika English</span></div>
+        <p class="desc">真实 2D 圆球物理滚落碰撞！两球相撞合并升级（秒→世纪 / 水滴→大洋 / 原子→星系），3 大 10 级主题超解压。</p>
+        <div class="chips"><span class="chip">物理碰撞解压</span><span class="chip">30 个分级概念词</span><span class="chip">连消触发</span></div>
+        <div class="cta-row"><span>时间/水域/宇宙 · 3 主题</span><span class="play-pill">开始掉落 ▶</span></div>
+      </div>
+    </a>
+
+    <!-- FRESH 4: Word Connections -->
+    <a class="card" data-tags="fresh instant vocab" href="games/word-connections/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="200" fill="#18181b"/>
+          <rect x="34" y="28" width="332" height="32" rx="8" fill="#facc15"/>
+          <text x="200" y="49" text-anchor="middle" fill="#18181b" font-size="13" font-weight="900">spend · afford · budget · splurge</text>
+          <rect x="34" y="68" width="332" height="32" rx="8" fill="#4ade80"/>
+          <text x="200" y="89" text-anchor="middle" fill="#064e3b" font-size="13" font-weight="900">make ___ : mistake · sense · progress · effort</text>
+          <rect x="34" y="108" width="332" height="32" rx="8" fill="#60a5fa"/>
+          <text x="200" y="129" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="900">luggage · boarding · customs · runway</text>
+          <rect x="34" y="148" width="332" height="32" rx="8" fill="#c084fc"/>
+          <text x="200" y="169" text-anchor="middle" fill="#1e1b4b" font-size="13" font-weight="900">Silent Letters: knight · island · honest · castle</text>
+        </svg>
+        <span class="genre-tag">🧩 纽约时报同款 × 脑洞归类</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>英语四词归类王</h2><span class="en-sub">Word Connections</span></div>
+        <p class="desc">把 16 个英文词分成 4 组隐藏关系（搭配/语义/不发音字母/倒读真词）！支持“就差 1 个”提示与战绩方块分享。</p>
+        <div class="chips"><span class="chip">词汇语义网</span><span class="chip">6 套精选谜题</span><span class="chip">战绩分享</span></div>
+        <div class="cta-row"><span>黄绿蓝紫 · 4 级难度</span><span class="play-pill">开始归类 ▶</span></div>
+      </div>
+    </a>
+
+    <!-- FRESH 5: Voice Cast -->
+    <a class="card" data-tags="fresh speaking listening" href="games/voice-cast/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <defs><radialGradient id="gf5" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#3b1d6a"/><stop offset="100%" stop-color="#0b0918"/></radialGradient></defs>
+          <rect width="400" height="200" fill="url(#gf5)"/>
+          <circle cx="110" cy="112" r="40" fill="none" stroke="#a855f7" stroke-width="3" stroke-dasharray="6 4"/>
+          <circle cx="110" cy="112" r="26" fill="#7c3aed"/>
+          <text x="110" y="120" text-anchor="middle" fill="#fff" font-size="24">🎤</text>
+          <path d="M148 106 Q216 74 282 104" fill="none" stroke="#f97316" stroke-width="7" stroke-linecap="round"/>
+          <circle cx="290" cy="104" r="24" fill="#fbbf24" opacity="0.9"/>
+          <text x="290" y="112" text-anchor="middle" fill="#7c2d12" font-size="22">🔥</text>
+          <rect x="134" y="28" width="218" height="32" rx="16" fill="rgba(255,255,255,0.12)" stroke="#c084fc"/>
+          <text x="243" y="49" text-anchor="middle" fill="#fef08a" font-size="14" font-weight="800">"COM-for-ta-ble!"</text>
+        </svg>
+        <span class="genre-tag">🎤 麦克风声控 × 开口放魔法</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>声控魔法师</h2><span class="en-sub">Voice Cast</span></div>
+        <p class="desc">对着麦克风大声念准高频易读错词与地道短句，直接放火球术秒杀怪物！内置逐词识别纠错，也支持无麦点击施法。</p>
+        <div class="chips"><span class="chip">真人开口练发音</span><span class="chip">易错词/重音</span><span class="chip">双模式无门槛</span></div>
+        <div class="cta-row"><span>18 个魔咒 · 声控+无麦</span><span class="play-pill">进入魔法塔 ▶</span></div>
+      </div>
+    </a>
+
+    <!-- FRESH 6: Word Runner -->
+    <a class="card" data-tags="fresh instant listening grammar kids" href="games/word-runner/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <defs><linearGradient id="gf6" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2e1065"/><stop offset="55%" stop-color="#db2777"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs>
+          <rect width="400" height="200" fill="url(#gf6)"/>
+          <polygon points="155,95 245,95 360,200 40,200" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+          <line x1="185" y1="95" x2="146" y2="200" stroke="#f472b6" stroke-width="2" stroke-dasharray="8 6"/>
+          <line x1="215" y1="95" x2="254" y2="200" stroke="#f472b6" stroke-width="2" stroke-dasharray="8 6"/>
+          <rect x="76" y="108" width="76" height="40" rx="6" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>
+          <text x="114" y="133" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">ship</text>
+          <rect x="162" y="108" width="76" height="40" rx="6" fill="rgba(52,211,153,0.35)" stroke="#34d399" stroke-width="3"/>
+          <text x="200" y="133" text-anchor="middle" fill="#fef08a" font-size="15" font-weight="900">sheep</text>
+          <rect x="248" y="108" width="76" height="40" rx="6" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="2"/>
+          <text x="286" y="133" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">shop</text>
+        </svg>
+        <span class="genre-tag">🏃 三道跑酷 × 撞门加速</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>单词冲门跑酷</h2><span class="en-sub">Word Runner</span></div>
+        <p class="desc">霓虹三跑道高速狂飙！听辨音/看词义/判语法，左右切道撞碎正确大门触发氮气加速，5 连击开启超光速狂飙。</p>
+        <div class="chips"><span class="chip">辨音/词义/语法</span><span class="chip">左右滑切道</span><span class="chip">氮气加速</span></div>
+        <div class="cta-row"><span>4 种赛道 · 手机单手滑</span><span class="play-pill">全速起跑 ▶</span></div>
+      </div>
+    </a>
+
+    <!-- FRESH 7: Linking Lab -->
+    <a class="card" data-tags="fresh listening speaking" href="games/linking-lab/index.html">
+      <div class="cover">
+        <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+          <rect width="400" height="200" fill="#0f292e"/>
+          <rect x="30" y="64" width="340" height="72" rx="14" fill="#164e63" stroke="#2dd4bf" stroke-width="2.5"/>
+          <text x="106" y="108" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">check</text>
+          <text x="200" y="108" text-anchor="middle" fill="#fef08a" font-size="22" font-weight="900">it</text>
+          <text x="294" y="108" text-anchor="middle" fill="#fff" font-size="22" font-weight="900">out</text>
+          <path d="M140 116 Q168 134 186 116" fill="none" stroke="#f59e0b" stroke-width="3.5"/>
+          <path d="M214 116 Q242 134 260 116" fill="none" stroke="#f59e0b" stroke-width="3.5"/>
+          <line x1="162" y1="44" x2="162" y2="156" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="5 4"/>
+          <text x="162" y="42" text-anchor="middle" fill="#fb7185" font-size="18">✂️</text>
+        </svg>
+        <span class="genre-tag">✂️ 连读解剖 × 攻克快语速</span>
+        <span class="hot-tag">NEW</span>
+      </div>
+      <div class="body">
+        <div class="title-row"><h2>连读手术室</h2><span class="en-sub">Linking Lab</span></div>
+        <p class="desc">专治“词都认识，连起来听不懂”！拿小剪刀剪开 wanna、not at all、check it out 等 12 个母语连读音轨并慢快对比听。</p>
+        <div class="chips"><span class="chip">缩读/连读/吞音</span><span class="chip">慢快对比听</span><span class="chip">12 例高频手术</span></div>
+        <div class="cta-row"><span>3 大科室 · ‿ 弧线图解</span><span class="play-pill">进入手术室 ▶</span></div>
+      </div>
+    </a>
+
     <!-- NEW 1: Word Ninja -->
     <a class="card" data-tags="instant vocab kids" href="games/word-ninja/index.html">
       <div class="cover">
@@ -637,7 +836,7 @@
   </main>
 
   <footer>
-    13 款英语游戏全部内置 Web Audio 合成音效与英语语音朗读 · 建议开启声音试玩 · 左上角随时返回大厅
+    20 款英语互动游戏全部零外部依赖 · 内置 Web Audio 合成音效、英语朗读与浏览器声控 · 左上角随时返回大厅
   </footer>
 </div>
 

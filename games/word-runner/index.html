@@ -1,0 +1,3718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>单词冲门跑酷 · Word Runner</title>
+<style>
+  :root {
+    --bg-deep: #090418;
+    --glass-bg: rgba(12, 10, 32, 0.78);
+    --glass-strong: rgba(10, 8, 28, 0.90);
+    --glass-border: rgba(0, 245, 255, 0.28);
+    --cyan: #00f5ff;
+    --magenta: #ff2a9d;
+    --amber: #ffb830;
+    --emerald: #22f59e;
+    --coral: #ff4d6d;
+    --text-main: #f8fbff;
+    --text-muted: #b5c0e0;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-display: "SF Pro Display", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    touch-action: none;
+  }
+
+  #gameCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  /* ================= TOP HUD ================= */
+  .top-hud {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(8, 5, 22, 0.88) 0%, rgba(8, 5, 22, 0.45) 75%, rgba(8, 5, 22, 0) 100%);
+    pointer-events: none;
+  }
+
+  .top-hud > * {
+    pointer-events: auto;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: nowrap;
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(15, 13, 38, 0.78);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+
+  .hud-btn:hover {
+    background: rgba(30, 26, 68, 0.9);
+    border-color: rgba(0, 245, 255, 0.5);
+  }
+
+  .hud-btn:active {
+    transform: scale(0.96);
+  }
+
+  .hud-btn.icon-only {
+    width: 36px;
+    padding: 0;
+    font-size: 16px;
+  }
+
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    background: rgba(255, 42, 157, 0.18);
+    border: 1px solid rgba(255, 42, 157, 0.55);
+    color: #ffd0eb;
+    white-space: nowrap;
+    backdrop-filter: blur(8px);
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px;
+    background: rgba(14, 12, 36, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    backdrop-filter: blur(10px);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .shields-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .shield-pip {
+    width: 18px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+
+  .shield-pip svg {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 5px rgba(0, 245, 255, 0.75));
+  }
+
+  .shield-pip.lost {
+    opacity: 0.22;
+    transform: scale(0.84);
+  }
+
+  .shield-pip.lost svg {
+    filter: none;
+  }
+
+  .hud-stat-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--cyan);
+  }
+
+  .hud-score-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--amber);
+    font-size: 15px;
+  }
+
+  .combo-pill {
+    border-color: rgba(0, 245, 255, 0.35);
+    transition: all 0.2s ease;
+  }
+
+  .combo-pill.hot {
+    border-color: rgba(255, 184, 48, 0.8);
+    background: rgba(255, 130, 30, 0.22);
+    color: #ffe39b;
+  }
+
+  .combo-pill.turbo {
+    border-color: rgba(255, 255, 255, 0.85);
+    background: linear-gradient(90deg, rgba(255, 42, 157, 0.45), rgba(0, 245, 255, 0.45), rgba(255, 184, 48, 0.45));
+    color: #fff;
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.55);
+  }
+
+  /* ================= BILLBOARD PROMPT ================= */
+  .billboard-wrap {
+    position: fixed;
+    top: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 18;
+    width: min(760px, calc(100vw - 24px));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .billboard-wrap.hidden {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-14px);
+    pointer-events: none;
+  }
+
+  .billboard-card {
+    width: 100%;
+    pointer-events: auto;
+    position: relative;
+    padding: 11px 18px 13px;
+    border-radius: 16px;
+    background: linear-gradient(180deg, rgba(13, 11, 38, 0.92) 0%, rgba(19, 13, 48, 0.88) 100%);
+    border: 1.5px solid rgba(0, 245, 255, 0.55);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.48),
+      0 0 24px rgba(0, 245, 255, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    text-align: center;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .billboard-card.mode-sound {
+    border-color: rgba(0, 245, 255, 0.72);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 26px rgba(0, 245, 255, 0.26);
+  }
+
+  .billboard-card.mode-meaning {
+    border-color: rgba(255, 184, 48, 0.72);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 26px rgba(255, 184, 48, 0.24);
+  }
+
+  .billboard-card.mode-grammar {
+    border-color: rgba(255, 42, 157, 0.72);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.48), 0 0 26px rgba(255, 42, 157, 0.24);
+  }
+
+  .billboard-card.turbo-glow {
+    border-color: rgba(255, 255, 255, 0.85);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 32px rgba(255, 42, 157, 0.4), 0 0 20px rgba(0, 245, 255, 0.4);
+  }
+
+  .billboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .bb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--cyan);
+  }
+
+  .billboard-card.mode-meaning .bb-tag { color: var(--amber); }
+  .billboard-card.mode-grammar .bb-tag { color: #ff7cc3; }
+
+  .bb-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .bb-mini-btn {
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .bb-mini-btn:hover {
+    background: rgba(0, 245, 255, 0.2);
+    border-color: rgba(0, 245, 255, 0.6);
+  }
+
+  .billboard-main {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 38px;
+  }
+
+  .bb-prompt-text {
+    font-size: clamp(20px, 3vw, 29px);
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    line-height: 1.25;
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 245, 255, 0.3);
+  }
+
+  .bb-blank {
+    display: inline-block;
+    min-width: 68px;
+    padding: 0 10px;
+    margin: 0 4px;
+    border-radius: 8px;
+    background: rgba(255, 42, 157, 0.22);
+    border-bottom: 3px solid var(--magenta);
+    color: #ff9fd2;
+    font-family: var(--font-display);
+  }
+
+  .bb-audio-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(0, 245, 255, 0.7);
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.24), rgba(88, 70, 255, 0.28));
+    color: #fff;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.28);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .bb-audio-trigger:hover {
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.36), rgba(88, 70, 255, 0.4));
+  }
+
+  .bb-audio-trigger:active {
+    transform: scale(0.96);
+  }
+
+  .bb-hint-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 13px;
+    border-radius: 999px;
+    background: rgba(255, 184, 48, 0.16);
+    border: 1px solid rgba(255, 184, 48, 0.5);
+    color: #ffe39b;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  /* Correction & Turbo banners */
+  .correction-pill {
+    max-width: 100%;
+    padding: 8px 16px;
+    border-radius: 999px;
+    background: rgba(34, 10, 26, 0.94);
+    border: 1.5px solid rgba(255, 77, 109, 0.85);
+    color: #ffe6ec;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    box-shadow: 0 6px 22px rgba(255, 40, 90, 0.35);
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+  }
+
+  .correction-pill.show {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .turbo-banner {
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #ff2a9d, #ff9900, #00f5ff);
+    color: #090418;
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    box-shadow: 0 0 22px rgba(0, 245, 255, 0.65);
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .turbo-banner.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* ================= BOTTOM LANE CONTROLS ================= */
+  .lane-controls {
+    position: fixed;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 18;
+    width: min(560px, calc(100vw - 24px));
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    pointer-events: auto;
+    transition: opacity 0.2s ease;
+  }
+
+  .lane-controls.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .lane-btn {
+    height: 46px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.18);
+    background: rgba(12, 10, 34, 0.62);
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background 0.12s ease, border-color 0.12s ease, transform 0.1s ease, box-shadow 0.15s ease;
+  }
+
+  .lane-btn .key-cap {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+
+  .lane-btn.active {
+    background: rgba(0, 245, 255, 0.2);
+    border-color: rgba(0, 245, 255, 0.8);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.35);
+  }
+
+  .lane-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* ================= OVERLAYS ================= */
+  .overlay-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: radial-gradient(circle at 50% 35%, rgba(18, 10, 44, 0.58) 0%, rgba(7, 4, 18, 0.82) 100%);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay-backdrop.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: min(560px, 100%);
+    max-height: calc(100vh - 36px);
+    overflow-y: auto;
+    border-radius: 22px;
+    padding: 24px 24px 22px;
+    background: linear-gradient(165deg, rgba(16, 13, 44, 0.95) 0%, rgba(10, 8, 28, 0.96) 100%);
+    border: 1.5px solid rgba(0, 245, 255, 0.4);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      0 0 40px rgba(0, 245, 255, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  }
+
+  .modal-card.wide {
+    width: min(680px, 100%);
+  }
+
+  .crest-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .neon-crest {
+    width: 82px;
+    height: 54px;
+    margin-bottom: 10px;
+  }
+
+  .game-title {
+    font-size: clamp(24px, 4vw, 31px);
+    font-weight: 900;
+    letter-spacing: 0.6px;
+    background: linear-gradient(90deg, #ffffff 0%, #6ef9ff 50%, #ff7ed4 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    line-height: 1.2;
+  }
+
+  .game-subtitle {
+    margin-top: 5px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 9px;
+  }
+
+  .choice-card {
+    text-align: left;
+    padding: 11px 12px;
+    border-radius: 13px;
+    border: 1.5px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    cursor: pointer;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .choice-card:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(0, 245, 255, 0.45);
+  }
+
+  .choice-card.selected {
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.18), rgba(255, 42, 157, 0.14));
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 245, 255, 0.22);
+  }
+
+  .choice-title {
+    font-size: 14px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .choice-desc {
+    margin-top: 3px;
+    font-size: 11.5px;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+
+  .speed-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .speed-pill {
+    padding: 9px 10px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(255, 255, 255, 0.13);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text-main);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s ease;
+  }
+
+  .speed-pill span {
+    display: block;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .speed-pill.selected {
+    background: rgba(255, 42, 157, 0.2);
+    border-color: var(--magenta);
+    box-shadow: 0 0 14px rgba(255, 42, 157, 0.26);
+  }
+
+  .toggle-row {
+    margin-top: 12px;
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  .toggle-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(255, 255, 255, 0.18);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.18s ease;
+  }
+
+  .toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+
+  .toggle-switch.on {
+    background: var(--cyan);
+  }
+
+  .toggle-switch.on::after {
+    transform: translateX(18px);
+    background: #081020;
+  }
+
+  /* Static, crisp, non-bouncing start CTA */
+  .primary-cta {
+    width: 100%;
+    margin-top: 16px;
+    height: 50px;
+    border-radius: 14px;
+    border: none;
+    background: linear-gradient(90deg, #00e5ff 0%, #3d7bff 52%, #ff2a9d 100%);
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 229, 255, 0.32), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    transition: filter 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  }
+
+  .primary-cta:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 10px 28px rgba(0, 229, 255, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.3) inset;
+  }
+
+  .primary-cta:active {
+    transform: scale(0.985);
+  }
+
+  .controls-hint {
+    margin-top: 11px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .start-footer-links {
+    margin-top: 10px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .ghost-link {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    text-decoration: none;
+    padding: 4px 10px;
+    border-radius: 8px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .ghost-link:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  /* ================= SUMMARY MODAL ================= */
+  .summary-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .rank-badge {
+    width: 62px;
+    height: 62px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    font-weight: 900;
+    font-family: var(--font-display);
+    background: linear-gradient(135deg, rgba(255, 184, 48, 0.28), rgba(255, 42, 157, 0.28));
+    border: 2px solid var(--amber);
+    color: #ffe39b;
+    box-shadow: 0 0 22px rgba(255, 184, 48, 0.35);
+    flex-shrink: 0;
+  }
+
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .stat-box {
+    padding: 10px 8px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+  }
+
+  .stat-box-val {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-box-lbl {
+    margin-top: 2px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .review-list {
+    max-height: 265px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 4px;
+  }
+
+  .review-list::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .review-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 999px;
+  }
+
+  .review-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .review-item.mistake {
+    background: rgba(255, 58, 98, 0.12);
+    border-color: rgba(255, 77, 109, 0.5);
+  }
+
+  .review-item.correct {
+    border-color: rgba(34, 245, 158, 0.28);
+  }
+
+  .review-main {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .review-head {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .review-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .review-item.mistake .review-status {
+    background: rgba(255, 77, 109, 0.25);
+    color: #ff9cb0;
+  }
+
+  .review-item.correct .review-status {
+    background: rgba(34, 245, 158, 0.2);
+    color: #7dffc8;
+  }
+
+  .review-answer {
+    color: var(--cyan);
+  }
+
+  .review-wrong {
+    color: #ff8ca4;
+    text-decoration: line-through;
+    font-weight: 600;
+    font-size: 12.5px;
+  }
+
+  .review-prompt-sub {
+    margin-top: 3px;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .review-tip {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #ffe39b;
+    line-height: 1.4;
+  }
+
+  .tts-play-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 245, 255, 0.45);
+    background: rgba(0, 245, 255, 0.14);
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .tts-play-btn:hover {
+    background: rgba(0, 245, 255, 0.3);
+  }
+
+  .tts-play-btn:active {
+    transform: scale(0.94);
+  }
+
+  .modal-actions {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr;
+    gap: 9px;
+  }
+
+  .secondary-btn {
+    height: 46px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(255, 255, 255, 0.07);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .secondary-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(0, 245, 255, 0.45);
+  }
+
+  .modal-actions .primary-cta {
+    margin-top: 0;
+    height: 46px;
+    font-size: 15px;
+  }
+
+  /* Pause card */
+  .pause-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .pause-actions .primary-cta {
+    margin-top: 0;
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 820px) {
+    .top-hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .mode-badge, .hud-dist-sep, #hudDist {
+      display: none;
+    }
+    .hud-btn {
+      height: 32px;
+      padding: 0 9px;
+      font-size: 12px;
+    }
+    .hud-btn.icon-only {
+      width: 32px;
+    }
+    .hud-pill {
+      height: 32px;
+      padding: 0 8px;
+      font-size: 12px;
+    }
+    .shield-pip {
+      width: 14px;
+      height: 16px;
+    }
+    .billboard-wrap {
+      top: 48px;
+    }
+    .billboard-card {
+      padding: 8px 12px 10px;
+      border-radius: 13px;
+    }
+    .bb-prompt-text {
+      font-size: clamp(16px, 4.6vw, 22px);
+    }
+    .bb-audio-trigger {
+      font-size: 14px;
+      padding: 5px 12px;
+    }
+    .bb-hint-chip {
+      font-size: 14px;
+      padding: 4px 10px;
+    }
+    .correction-pill {
+      font-size: 12.5px;
+      padding: 6px 12px;
+    }
+    .lane-controls {
+      bottom: 10px;
+      gap: 7px;
+    }
+    .lane-btn {
+      height: 44px;
+      font-size: 12px;
+    }
+    .lane-btn .key-cap {
+      display: none;
+    }
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+    .summary-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .modal-actions {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="gameCanvas"></canvas>
+
+<!-- ================= TOP HUD ================= -->
+<header class="top-hud">
+  <div class="hud-left">
+    <a class="hud-btn" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+    <span class="mode-badge" id="hudModeBadge">🎧 辨音冲门</span>
+  </div>
+
+  <div class="hud-center">
+    <div class="hud-pill" title="能量护盾">
+      <div class="shields-wrap" id="hudShields"></div>
+    </div>
+    <div class="hud-pill" title="冲门进度与里程">
+      <span>🚪 <span class="hud-stat-val" id="hudGates">0/15</span></span>
+      <span class="hud-dist-sep" style="opacity:0.35">|</span>
+      <span id="hudDist" class="hud-stat-val">0m</span>
+    </div>
+    <div class="hud-pill combo-pill" id="hudComboPill" title="时速与连击倍率">
+      <span id="hudSpeed">130 km/h</span>
+      <span style="opacity:0.4">·</span>
+      <span id="hudCombo">x1</span>
+    </div>
+  </div>
+
+  <div class="hud-right">
+    <div class="hud-pill" title="当前得分">
+      <span>★</span>
+      <span class="hud-score-val" id="hudScore">0</span>
+    </div>
+    <button class="hud-btn icon-only" id="btnReplayAudio" title="重播英文发音 (R / Space)">🔊</button>
+    <button class="hud-btn icon-only" id="btnSoundToggle" title="音效开关">🎵</button>
+    <button class="hud-btn icon-only" id="btnPause" title="暂停 (P / Esc)">⏸</button>
+  </div>
+</header>
+
+<!-- ================= GIANT PROMPT BILLBOARD ================= -->
+<div class="billboard-wrap hidden" id="billboardWrap">
+  <div class="billboard-card mode-sound" id="billboardCard">
+    <div class="billboard-header">
+      <span class="bb-tag" id="bbTag">🎧 辨音冲门 · SOUND-ALIKE</span>
+      <div class="bb-actions">
+        <button class="bb-mini-btn" id="bbHintToggleBtn" title="切换中文提示" style="display:none;">👁 隐藏提示</button>
+        <button class="bb-mini-btn" id="bbReplayBtn" title="重播发音 (R / Space)">🔊 重听 [R]</button>
+      </div>
+    </div>
+    <div class="billboard-main" id="bbMain"></div>
+  </div>
+  <div class="turbo-banner" id="turboBanner">🚀 HYPER TURBO · 2X SCORE · RAINBOW BOOST</div>
+  <div class="correction-pill" id="correctionPill"></div>
+</div>
+
+<!-- ================= BOTTOM LANE CONTROLS ================= -->
+<div class="lane-controls hidden" id="laneControls">
+  <button class="lane-btn" data-lane="0" id="laneBtn0"><span class="key-cap">1</span>◀ 左道</button>
+  <button class="lane-btn active" data-lane="1" id="laneBtn1"><span class="key-cap">2</span>中道</button>
+  <button class="lane-btn" data-lane="2" id="laneBtn2"><span class="key-cap">3</span>右道 ▶</button>
+</div>
+
+<!-- ================= START OVERLAY ================= -->
+<div class="overlay-backdrop" id="startOverlay">
+  <div class="modal-card">
+    <div class="crest-wrap">
+      <svg class="neon-crest" viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="sunG" x1="60" y1="6" x2="60" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFE066"/>
+            <stop offset="55%" stop-color="#FF5E8E"/>
+            <stop offset="100%" stop-color="#B829FF"/>
+          </linearGradient>
+          <linearGradient id="laneG" x1="60" y1="36" x2="60" y2="74" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#00F5FF"/>
+            <stop offset="100%" stop-color="#FF2A9D"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="30" r="21" fill="url(#sunG)" opacity="0.92"/>
+        <rect x="34" y="29" width="52" height="2.4" fill="#100D2C"/>
+        <rect x="34" y="34.5" width="52" height="3" fill="#100D2C"/>
+        <rect x="34" y="40.5" width="52" height="3.8" fill="#100D2C"/>
+        <path d="M12 72 L46 38 L74 38 L108 72 Z" fill="rgba(0,245,255,0.12)" stroke="url(#laneG)" stroke-width="2.4"/>
+        <line x1="54" y1="38" x2="42" y2="72" stroke="#00F5FF" stroke-width="2" stroke-dasharray="4 3"/>
+        <line x1="66" y1="38" x2="78" y2="72" stroke="#00F5FF" stroke-width="2" stroke-dasharray="4 3"/>
+        <rect x="48" y="47" width="24" height="14" rx="4" fill="rgba(0,245,255,0.22)" stroke="#00F5FF" stroke-width="2"/>
+        <path d="M55 54 L59 58 L66 50" stroke="#22F59E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <h1 class="game-title">单词冲门跑酷 · Word Runner</h1>
+      <p class="game-subtitle">霓虹日落三车道狂飙！听音、辨义、秒选语法，冲碎正确全息门触发 ⚡ 氮气加速与 🚀 彩虹超频！</p>
+    </div>
+
+    <div class="section-label"><span>选择模式</span><span>15 门极速冲线</span></div>
+    <div class="mode-grid" id="modeGrid">
+      <button class="choice-card selected" data-mode="sound">
+        <div class="choice-title">🎧 辨音冲门</div>
+        <div class="choice-desc">听英文辨形近/易混音，如 sheep / ship / shop</div>
+      </button>
+      <button class="choice-card" data-mode="meaning">
+        <div class="choice-title">💡 词义冲门</div>
+        <div class="choice-desc">看中文秒冲高频短语，如 in a hurry / in a row</div>
+      </button>
+      <button class="choice-card" data-mode="grammar">
+        <div class="choice-title">⚡ 语法冲门</div>
+        <div class="choice-desc">看语境填空冲对形态，如 went / goes / going</div>
+      </button>
+      <button class="choice-card" data-mode="mix">
+        <div class="choice-title">🌈 全能混合狂飙</div>
+        <div class="choice-desc">辨音 + 词义 + 语法随机混合，全维度极限冲刺</div>
+      </button>
+    </div>
+
+    <div class="section-label"><span>跑酷速度</span><span>5 连击解锁 🚀 HYPER TURBO</span></div>
+    <div class="speed-row" id="speedRow">
+      <button class="speed-pill" data-speed="chill">轻松<span>从容读词</span></button>
+      <button class="speed-pill selected" data-speed="standard">标准<span>爽快节奏</span></button>
+      <button class="speed-pill" data-speed="turbo">极速<span>极限反应</span></button>
+    </div>
+
+    <div class="toggle-row">
+      <span>🎧 辨音模式显示中文辅助提示（关闭可挑战纯盲听）</span>
+      <button class="toggle-switch on" id="toggleSoundHint" aria-label="切换辨音中文提示"></button>
+    </div>
+
+    <button class="primary-cta" id="btnStartRun">全速起跑 ▶</button>
+    <div class="controls-hint">操作：← / → 或 A / D 变道 · 1 / 2 / 3 直达车道 · 滑动或点击车道 · R / 空格重听发音</div>
+    <div class="start-footer-links">
+      <a class="ghost-link" href="../../index.html">← 返回英语游戏大厅</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PAUSE OVERLAY ================= -->
+<div class="overlay-backdrop hidden" id="pauseOverlay">
+  <div class="modal-card" style="width:min(400px, 100%); text-align:center;">
+    <h2 class="game-title" style="font-size:26px;">⏸ 跑酷已暂停</h2>
+    <p class="game-subtitle">深呼吸，准备好继续冲刺！</p>
+    <div class="pause-actions">
+      <button class="primary-cta" id="btnResume">继续狂飙 ▶</button>
+      <button class="secondary-btn" id="btnPauseRestart">重新起跑</button>
+      <button class="secondary-btn" id="btnPauseMenu">更换模式</button>
+      <a class="secondary-btn" href="../../index.html">← 返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RUN SUMMARY OVERLAY ================= -->
+<div class="overlay-backdrop hidden" id="summaryOverlay">
+  <div class="modal-card wide">
+    <div class="summary-top">
+      <div>
+        <h2 class="game-title" id="summaryTitle">🏁 极速冲线！</h2>
+        <p class="game-subtitle" id="summarySub">本局冲破 15/15 道全息门，表现超燃！</p>
+      </div>
+      <div class="rank-badge" id="summaryRank">S</div>
+    </div>
+
+    <div class="summary-stats">
+      <div class="stat-box">
+        <div class="stat-box-val" id="statScore" style="color:var(--amber);">0</div>
+        <div class="stat-box-lbl">最终得分</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="statAccuracy">100%</div>
+        <div class="stat-box-lbl">冲门准确率</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="statDistance">0m</div>
+        <div class="stat-box-lbl">冲刺里程</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-box-val" id="statTopSpeed">180 km/h</div>
+        <div class="stat-box-lbl">最高时速 / 连击</div>
+      </div>
+    </div>
+
+    <div class="section-label">
+      <span id="reviewHeader">本局全息门复盘（错题置顶 · 点击 🔊 跟读）</span>
+      <span id="statCoins" style="color:var(--amber);">🪙 0</span>
+    </div>
+    <div class="review-list" id="reviewList"></div>
+
+    <div class="modal-actions">
+      <button class="primary-cta" id="btnPlayAgain">再来一局 ▶</button>
+      <button class="secondary-btn" id="btnSummaryMenu">切换模式</button>
+      <a class="secondary-btn" href="../../index.html">返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. QUESTION BANK (48 Handcrafted High-Frequency Gates across 3 Modes)
+   * ========================================================================= */
+  const QUESTION_BANK = {
+    sound: [
+      { mode: 'sound', speak: 'sheep', prompt: '绵羊', phonetic: '/ʃiːp/', options: ['ship', 'sheep', 'shop'], answer: 'sheep', tip: '绵羊是 sheep /ʃiːp/（长音），ship 是轮船，shop 是商店！' },
+      { mode: 'sound', speak: 'leave', prompt: '离开', phonetic: '/liːv/', options: ['live', 'leave', 'leaf'], answer: 'leave', tip: '离开是 leave /liːv/（长音），live 是居住，leaf 是树叶！' },
+      { mode: 'sound', speak: 'seat', prompt: '座位', phonetic: '/siːt/', options: ['sit', 'seat', 'set'], answer: 'seat', tip: '座位是 seat /siːt/（长音），sit 是坐下，set 是放置！' },
+      { mode: 'sound', speak: 'dessert', prompt: '甜点', phonetic: '/dɪˈzɜːrt/', options: ['desert', 'dessert', 'design'], answer: 'dessert', tip: '甜点是 dessert（双 s 重音在后），desert 是沙漠！' },
+      { mode: 'sound', speak: 'quiet', prompt: '安静的', phonetic: '/ˈkwaɪət/', options: ['quite', 'quiet', 'quit'], answer: 'quiet', tip: '安静是 quiet，quite 是相当，quit 是放弃！' },
+      { mode: 'sound', speak: 'snack', prompt: '零食', phonetic: '/snæk/', options: ['snake', 'snack', 'shake'], answer: 'snack', tip: '零食是 snack /snæk/，snake 是蛇，shake 是摇晃！' },
+      { mode: 'sound', speak: 'cheap', prompt: '便宜的', phonetic: '/tʃiːp/', options: ['chip', 'cheap', 'cheat'], answer: 'cheap', tip: '便宜是 cheap /tʃiːp/，chip 是薯片/芯片，cheat 是作弊！' },
+      { mode: 'sound', speak: 'beach', prompt: '海滩', phonetic: '/biːtʃ/', options: ['peach', 'beach', 'bench'], answer: 'beach', tip: '海滩是 beach /biːtʃ/，peach 是桃子，bench 是长椅！' },
+      { mode: 'sound', speak: 'three', prompt: '数字三', phonetic: '/θriː/', options: ['tree', 'three', 'free'], answer: 'three', tip: '数字三是 three /θriː/（咬舌音），tree 是树，free 是自由！' },
+      { mode: 'sound', speak: 'think', prompt: '思考', phonetic: '/θɪŋk/', options: ['sink', 'think', 'thank'], answer: 'think', tip: '思考是 think /θɪŋk/（咬舌音），sink 是下沉，thank 是感谢！' },
+      { mode: 'sound', speak: 'mouth', prompt: '嘴巴', phonetic: '/maʊθ/', options: ['mouse', 'mouth', 'month'], answer: 'mouth', tip: '嘴巴是 mouth /maʊθ/，mouse 是老鼠，month 是月份！' },
+      { mode: 'sound', speak: 'glass', prompt: '玻璃杯', phonetic: '/ɡlæs/', options: ['grass', 'glass', 'class'], answer: 'glass', tip: '玻璃杯是 glass，grass 是青草，class 是班级！' },
+      { mode: 'sound', speak: 'light', prompt: '灯光', phonetic: '/laɪt/', options: ['right', 'light', 'night'], answer: 'light', tip: '灯光是 light /laɪt/，right 是右边，night 是夜晚！' },
+      { mode: 'sound', speak: 'coat', prompt: '外套', phonetic: '/koʊt/', options: ['boat', 'coat', 'goat'], answer: 'coat', tip: '外套是 coat /koʊt/，boat 是小船，goat 是山羊！' },
+      { mode: 'sound', speak: 'work', prompt: '工作', phonetic: '/wɜːrk/', options: ['walk', 'work', 'wake'], answer: 'work', tip: '工作是 work /wɜːrk/，walk 是走路，wake 是醒来！' },
+      { mode: 'sound', speak: 'heart', prompt: '心脏', phonetic: '/hɑːrt/', options: ['hurt', 'heart', 'hat'], answer: 'heart', tip: '心脏是 heart /hɑːrt/，hurt 是受伤，hat 是帽子！' }
+    ],
+    meaning: [
+      { mode: 'meaning', prompt: '匆忙 / 赶时间', speak: 'in a hurry', options: ['in a hurry', 'in a row', 'in a word'], answer: 'in a hurry', tip: 'in a hurry 是匆忙；in a row 是连续，in a word 是总而言之！' },
+      { mode: 'meaning', prompt: '偶尔 / 有时', speak: 'now and then', options: ['now and then', 'now or never', 'sooner or later'], answer: 'now and then', tip: 'now and then 是偶尔；now or never 是机不可失，sooner or later 是迟早！' },
+      { mode: 'meaning', prompt: '顺便说一下', speak: 'by the way', options: ['by the way', 'on the way', 'in the way'], answer: 'by the way', tip: 'by the way 是顺便说；on the way 是在路上，in the way 是挡路！' },
+      { mode: 'meaning', prompt: '放弃 / 戒掉', speak: 'give up', options: ['give up', 'give in', 'give out'], answer: 'give up', tip: 'give up 是放弃；give in 是屈服，give out 是分发/耗尽！' },
+      { mode: 'meaning', prompt: '期待 / 盼望', speak: 'look forward to', options: ['look forward to', 'look after', 'look down on'], answer: 'look forward to', tip: 'look forward to 是期待；look after 是照顾，look down on 是轻视！' },
+      { mode: 'meaning', prompt: '偶然遇见', speak: 'run into', options: ['run into', 'run out of', 'run away'], answer: 'run into', tip: 'run into 是偶遇；run out of 是用完，run away 是逃跑！' },
+      { mode: 'meaning', prompt: '推迟 / 延期', speak: 'put off', options: ['put off', 'put on', 'put out'], answer: 'put off', tip: 'put off 是推迟；put on 是穿上，put out 是扑灭！' },
+      { mode: 'meaning', prompt: '查明 / 弄清楚', speak: 'find out', options: ['find out', 'work out', 'hand out'], answer: 'find out', tip: 'find out 是查明；work out 是锻炼/解决，hand out 是分发！' },
+      { mode: 'meaning', prompt: '至少', speak: 'at least', options: ['at least', 'at last', 'at once'], answer: 'at least', tip: 'at least 是至少；at last 是终于，at once 是立刻！' },
+      { mode: 'meaning', prompt: '出故障 / 抛锚', speak: 'break down', options: ['break down', 'break up', 'break out'], answer: 'break down', tip: 'break down 是出故障；break up 是分手，break out 是爆发！' },
+      { mode: 'meaning', prompt: '免费', speak: 'for free', options: ['for free', 'for sure', 'for good'], answer: 'for free', tip: 'for free 是免费；for sure 是肯定，for good 是永久地！' },
+      { mode: 'meaning', prompt: '照顾 / 照料', speak: 'take care of', options: ['take care of', 'take part in', 'take place'], answer: 'take care of', tip: 'take care of 是照顾；take part in 是参加，take place 是发生！' },
+      { mode: 'meaning', prompt: '绝不 / 没门', speak: 'no way', options: ['no way', 'no wonder', 'no doubt'], answer: 'no way', tip: 'no way 是绝不/没门；no wonder 是难怪，no doubt 是毫无疑问！' },
+      { mode: 'meaning', prompt: '事实上', speak: 'in fact', options: ['in fact', 'in time', 'in case'], answer: 'in fact', tip: 'in fact 是事实上；in time 是及时，in case 是以防万一！' },
+      { mode: 'meaning', prompt: '起飞 / 脱下', speak: 'take off', options: ['take off', 'take up', 'take over'], answer: 'take off', tip: 'take off 是起飞/脱下；take up 是开始从事，take over 是接管！' },
+      { mode: 'meaning', prompt: '稍等 / 坚持', speak: 'hold on', options: ['hold on', 'carry on', 'move on'], answer: 'hold on', tip: 'hold on 是稍等/坚持；carry on 是继续做，move on 是继续前行！' }
+    ],
+    grammar: [
+      { mode: 'grammar', prompt: 'She ___ to Tokyo last month.', speak: 'She went to Tokyo last month.', options: ['goes', 'went', 'going'], answer: 'went', tip: 'last month 表示过去时间，动词用一般过去时 went！' },
+      { mode: 'grammar', prompt: 'There ___ two cafés on this street.', speak: 'There are two cafés on this street.', options: ['is', 'are', 'have'], answer: 'are', tip: 'There be 句型遵循就近一致，two cafés 是复数用 are！' },
+      { mode: 'grammar', prompt: 'I enjoy ___ podcasts while running.', speak: 'I enjoy listening to podcasts while running.', options: ['listening to', 'to listen', 'listen'], answer: 'listening to', tip: 'enjoy 后面接动名词 doing，所以用 listening to！' },
+      { mode: 'grammar', prompt: 'He has lived here ___ 2021.', speak: 'He has lived here since 2021.', options: ['since', 'for', 'from'], answer: 'since', tip: 'since + 时间点（2021），for + 时间段（3 years）！' },
+      { mode: 'grammar', prompt: 'This route is much ___ than before.', speak: 'This route is much faster than before.', options: ['fast', 'faster', 'fastest'], answer: 'faster', tip: '句中有 than 表示两者比较，用比较级 faster！' },
+      { mode: 'grammar', prompt: 'We ___ dinner when the phone rang.', speak: 'We were having dinner when the phone rang.', options: ['were having', 'had', 'have'], answer: 'were having', tip: '过去某刻正在发生（when the phone rang）用过去进行时 were having！' },
+      { mode: 'grammar', prompt: 'She is good ___ solving puzzles.', speak: 'She is good at solving puzzles.', options: ['at', 'in', 'on'], answer: 'at', tip: '固定搭配 be good at doing 表示“擅长做某事”！' },
+      { mode: 'grammar', prompt: "If it ___ tomorrow, we'll stay in.", speak: "If it rains tomorrow, we'll stay in.", options: ['rains', 'will rain', 'rained'], answer: 'rains', tip: 'if 条件句“主将从现”，从句用一般现在时 rains！' },
+      { mode: 'grammar', prompt: 'Neither Tom ___ Amy likes spicy food.', speak: 'Neither Tom nor Amy likes spicy food.', options: ['nor', 'or', 'and'], answer: 'nor', tip: '固定搭配 neither ... nor ... 表示“既不……也不……”！' },
+      { mode: 'grammar', prompt: 'The package ___ delivered yesterday.', speak: 'The package was delivered yesterday.', options: ['was', 'is', 'were'], answer: 'was', tip: 'package 单数且昨天被送达，用过去被动语态 was！' },
+      { mode: 'grammar', prompt: 'Could you tell me where ___?', speak: 'Could you tell me where she lives?', options: ['she lives', 'does she live', 'lives she'], answer: 'she lives', tip: '宾语从句必须用陈述语序：where she lives！' },
+      { mode: 'grammar', prompt: 'I have ___ finished my homework.', speak: 'I have already finished my homework.', options: ['already', 'yet', 'still'], answer: 'already', tip: '肯定句现在完成时常用 already，yet 多用于否定和疑问句！' },
+      { mode: 'grammar', prompt: 'How ___ water do you drink daily?', speak: 'How much water do you drink daily?', options: ['much', 'many', 'few'], answer: 'much', tip: 'water 是不可数名词，询问数量用 How much！' },
+      { mode: 'grammar', prompt: 'She made me ___ for an hour.', speak: 'She made me wait for an hour.', options: ['wait', 'to wait', 'waiting'], answer: 'wait', tip: '使役动词 make sb. do sth. 接不带 to 的动词原形 wait！' },
+      { mode: 'grammar', prompt: "I'm looking forward to ___ you.", speak: "I'm looking forward to seeing you.", options: ['seeing', 'see', 'saw'], answer: 'seeing', tip: 'look forward to 中 to 是介词，后面接动名词 seeing！' },
+      { mode: 'grammar', prompt: 'By next Friday, we ___ the project.', speak: 'By next Friday, we will finish the project.', options: ['will finish', 'finished', 'finish'], answer: 'will finish', tip: 'By next Friday 表示将来时间节点，用将来时 will finish！' }
+    ]
+  };
+
+  const MODE_META = {
+    sound:   { label: '🎧 辨音冲门', tag: '🎧 辨音冲门 · SOUND-ALIKE SPRINT' },
+    meaning: { label: '💡 词义冲门', tag: '💡 词义冲门 · MEANING DASH' },
+    grammar: { label: '⚡ 语法冲门', tag: '⚡ 语法冲门 · GRAMMAR NITRO' },
+    mix:     { label: '🌈 全能混合', tag: '🌈 全能混合狂飙 · ALL-STAR MIX' }
+  };
+
+  const SPEED_PRESETS = {
+    chill:    { name: '轻松', baseZSpeed: 4.5, maxZSpeed: 6.4, baseKmh: 96,  kmhScale: 21 },
+    standard: { name: '标准', baseZSpeed: 5.9, maxZSpeed: 8.4, baseKmh: 128, kmhScale: 23 },
+    turbo:    { name: '极速', baseZSpeed: 7.5, maxZSpeed: 10.6, baseKmh: 168, kmhScale: 25 }
+  };
+
+  const TOTAL_GATES = 15;
+  const MAX_SHIELDS = 4;
+  const PLAYER_Z = 3.2;
+  const GATE_SPAWN_Z = 25.5;
+  const HYPER_COMBO_THRESHOLD = 5;
+
+  /* =========================================================================
+   * 2. AUDIO ENGINE (Web Audio Synth SFX + Subtle Synthwave Pulse + Web Speech)
+   * ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.preferredVoice = null;
+      this.bgmTimer = null;
+      this.bgmStep = 0;
+      this.ttsSpeaking = false;
+      this.initVoices();
+    }
+
+    initVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const pick = () => {
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return;
+        const priorities = [
+          v => /en-US/i.test(v.lang) && /(Samantha|Alex|Ava|Allison|Google US English|Aria|Jenny)/i.test(v.name),
+          v => /en-US/i.test(v.lang),
+          v => /en-GB/i.test(v.lang),
+          v => /^en/i.test(v.lang)
+        ];
+        for (const fn of priorities) {
+          const found = voices.find(fn);
+          if (found) {
+            this.preferredVoice = found;
+            return;
+          }
+        }
+      };
+      pick();
+      if (window.speechSynthesis.onvoiceschanged !== undefined) {
+        window.speechSynthesis.onvoiceschanged = pick;
+      }
+    }
+
+    ensureCtx() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    speak(text, rate = 0.98) {
+      if (!text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'en-US';
+        if (this.preferredVoice) u.voice = this.preferredVoice;
+        u.rate = rate;
+        u.pitch = 1.02;
+        u.volume = 1.0;
+        u.onstart = () => { this.ttsSpeaking = true; };
+        u.onend = () => { this.ttsSpeaking = false; };
+        u.onerror = () => { this.ttsSpeaking = false; };
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+
+    stopSpeech() {
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+      this.ttsSpeaking = false;
+    }
+
+    startPulse(getTurboState) {
+      this.stopPulse();
+      const notes = [55, 55, 65.41, 55, 73.42, 73.42, 82.41, 65.41]; // A1 synthwave bass
+      this.bgmStep = 0;
+      this.bgmTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const turbo = getTurboState();
+        const freq = notes[this.bgmStep % notes.length] * (turbo ? 1.25 : 1);
+        this.bgmStep++;
+
+        const osc = this.ctx.createOscillator();
+        const filter = this.ctx.createBiquadFilter();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(turbo ? 520 : 320, now);
+        filter.frequency.exponentialRampToValueAtTime(110, now + 0.14);
+
+        const vol = this.ttsSpeaking ? 0.015 : (turbo ? 0.055 : 0.036);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }, 190);
+    }
+
+    stopPulse() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    }
+
+    playLaneSwitch(lane) {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const base = lane === 0 ? 340 : lane === 1 ? 420 : 510;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(base * 0.72, now);
+      osc.frequency.exponentialRampToValueAtTime(base * 1.25, now + 0.085);
+      gain.gain.setValueAtTime(0.09, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    playCoin(turbo = false) {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const freqs = turbo ? [1046.5, 1568] : [987.77, 1318.5];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now + idx * 0.045);
+        gain.gain.setValueAtTime(0.11, now + idx * 0.045);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.14);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.045);
+        osc.stop(now + idx * 0.045 + 0.15);
+      });
+    }
+
+    playGateCorrect(combo) {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // 1. Crystalline glass shatter noise burst
+      const bufferLen = Math.floor(ctx.sampleRate * 0.18);
+      const buffer = ctx.createBuffer(1, bufferLen, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferLen * 0.28));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.setValueAtTime(2600, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.18, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      noise.connect(hp);
+      hp.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      // 2. Energetic rising synth powerup chord (scales with combo)
+      const semitoneBoost = Math.min(combo - 1, 7);
+      const mult = Math.pow(2, semitoneBoost / 12);
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = i === 3 ? 'sine' : 'triangle';
+        const t = now + i * 0.032;
+        osc.frequency.setValueAtTime(freq * mult, t);
+        osc.frequency.exponentialRampToValueAtTime(freq * mult * 1.03, t + 0.22);
+        gain.gain.setValueAtTime(0.09, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    }
+
+    playHyperTurbo() {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2400, now + i * 0.045);
+        const t = now + i * 0.045;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.085, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.28);
+      });
+    }
+
+    playGateWrong() {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Metallic clang + downward buzz
+      [185, 138.6].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, now + idx * 0.05);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.52, now + 0.28 + idx * 0.05);
+        gain.gain.setValueAtTime(0.16, now + idx * 0.05);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32 + idx * 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.05);
+        osc.stop(now + 0.34 + idx * 0.05);
+      });
+
+      // Short impact thump
+      const sub = ctx.createOscillator();
+      const sGain = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(120, now);
+      sub.frequency.exponentialRampToValueAtTime(38, now + 0.22);
+      sGain.gain.setValueAtTime(0.28, now);
+      sGain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      sub.connect(sGain);
+      sGain.connect(ctx.destination);
+      sub.start(now);
+      sub.stop(now + 0.25);
+    }
+
+    playVictory() {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const melody = [523.25, 659.25, 783.99, 1046.5, 987.77, 1046.5];
+      const times  = [0, 0.09, 0.18, 0.27, 0.42, 0.54];
+      melody.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + times[i];
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.12, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    }
+
+    playGameOver() {
+      if (!this.enabled) return;
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [392, 349.23, 311.13, 261.63];
+      notes.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(900, now + i * 0.12);
+        const t = now + i * 0.12;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.09, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.3);
+      });
+    }
+  }
+
+  const audio = new SoundEngine();
+
+  /* =========================================================================
+   * 3. DOM REFERENCES & CONFIGURATION STATE
+   * ========================================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const els = {
+    hudModeBadge: document.getElementById('hudModeBadge'),
+    hudShields: document.getElementById('hudShields'),
+    hudGates: document.getElementById('hudGates'),
+    hudDist: document.getElementById('hudDist'),
+    hudComboPill: document.getElementById('hudComboPill'),
+    hudSpeed: document.getElementById('hudSpeed'),
+    hudCombo: document.getElementById('hudCombo'),
+    hudScore: document.getElementById('hudScore'),
+    btnReplayAudio: document.getElementById('btnReplayAudio'),
+    btnSoundToggle: document.getElementById('btnSoundToggle'),
+    btnPause: document.getElementById('btnPause'),
+
+    billboardWrap: document.getElementById('billboardWrap'),
+    billboardCard: document.getElementById('billboardCard'),
+    bbTag: document.getElementById('bbTag'),
+    bbMain: document.getElementById('bbMain'),
+    bbReplayBtn: document.getElementById('bbReplayBtn'),
+    bbHintToggleBtn: document.getElementById('bbHintToggleBtn'),
+    turboBanner: document.getElementById('turboBanner'),
+    correctionPill: document.getElementById('correctionPill'),
+
+    laneControls: document.getElementById('laneControls'),
+    laneBtns: [
+      document.getElementById('laneBtn0'),
+      document.getElementById('laneBtn1'),
+      document.getElementById('laneBtn2')
+    ],
+
+    startOverlay: document.getElementById('startOverlay'),
+    modeGrid: document.getElementById('modeGrid'),
+    speedRow: document.getElementById('speedRow'),
+    toggleSoundHint: document.getElementById('toggleSoundHint'),
+    btnStartRun: document.getElementById('btnStartRun'),
+
+    pauseOverlay: document.getElementById('pauseOverlay'),
+    btnResume: document.getElementById('btnResume'),
+    btnPauseRestart: document.getElementById('btnPauseRestart'),
+    btnPauseMenu: document.getElementById('btnPauseMenu'),
+
+    summaryOverlay: document.getElementById('summaryOverlay'),
+    summaryTitle: document.getElementById('summaryTitle'),
+    summarySub: document.getElementById('summarySub'),
+    summaryRank: document.getElementById('summaryRank'),
+    statScore: document.getElementById('statScore'),
+    statAccuracy: document.getElementById('statAccuracy'),
+    statDistance: document.getElementById('statDistance'),
+    statTopSpeed: document.getElementById('statTopSpeed'),
+    statCoins: document.getElementById('statCoins'),
+    reviewHeader: document.getElementById('reviewHeader'),
+    reviewList: document.getElementById('reviewList'),
+    btnPlayAgain: document.getElementById('btnPlayAgain'),
+    btnSummaryMenu: document.getElementById('btnSummaryMenu')
+  };
+
+  const config = {
+    mode: 'sound',
+    speed: 'standard',
+    showSoundHint: true
+  };
+
+  /* =========================================================================
+   * 4. GAME STATE
+   * ========================================================================= */
+  const state = {
+    phase: 'menu', // 'menu' | 'playing' | 'paused' | 'finishing' | 'summary'
+    W: window.innerWidth,
+    H: window.innerHeight,
+    dpr: Math.min(window.devicePixelRatio || 1, 2),
+
+    time: 0,
+    roadScroll: 0,
+    distance: 0,
+    speedZ: 5.5,
+    displayKmh: 128,
+    topKmh: 128,
+
+    // Player lane & physics
+    targetLane: 1, // 0, 1, 2
+    laneX: 0,      // smooth world X in [-1, 0, +1]
+    laneVel: 0,
+    tilt: 0,
+    hopTimer: 0,
+    runCycle: 0,
+
+    // Gameplay metrics
+    shields: MAX_SHIELDS,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    coinsCollected: 0,
+    gatesCleared: 0,
+    correctCount: 0,
+    wrongCount: 0,
+
+    // Effects
+    nitroTimer: 0,
+    slowTimer: 0,
+    shakeTimer: 0,
+    shakeIntensity: 0,
+    flashColor: null,
+    flashAlpha: 0,
+    hyperTurbo: false,
+    correctionTimer: 0,
+    finishLineZ: null,
+
+    // Entities
+    queue: [],
+    currentGate: null,
+    spawnCooldown: 0,
+    coins: [],
+    particles: [],
+    floatingTexts: [],
+    speedLines: [],
+    stars: [],
+    props: [],
+    history: []
+  };
+
+  /* =========================================================================
+   * 5. HELPERS & PERSPECTIVE PROJECTION
+   * ========================================================================= */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildDeck(mode) {
+    let pool = [];
+    if (mode === 'mix') {
+      const s = shuffle(QUESTION_BANK.sound).slice(0, 5);
+      const m = shuffle(QUESTION_BANK.meaning).slice(0, 5);
+      const g = shuffle(QUESTION_BANK.grammar).slice(0, 5);
+      pool = shuffle([...s, ...m, ...g]);
+    } else {
+      pool = shuffle(QUESTION_BANK[mode]).slice(0, TOTAL_GATES);
+    }
+    // Prepare shuffled 3-lane options for each gate
+    return pool.map(item => {
+      const opts = shuffle(item.options);
+      const correctLane = opts.indexOf(item.answer);
+      return {
+        ...item,
+        lanes: opts,
+        correctLane
+      };
+    });
+  }
+
+  function getLayout() {
+    const W = state.W;
+    const H = state.H;
+    const isNarrow = W < 700;
+    const horizonY = H * (isNarrow ? 0.36 : 0.35);
+    const playerScreenY = H * (isNarrow ? 0.81 : 0.83);
+    const groundFactor = (playerScreenY - horizonY) * PLAYER_Z;
+    const roadHalfAtPlayer = Math.min(W * (isNarrow ? 0.48 : 0.43), H * 0.56);
+    const xFactor = (roadHalfAtPlayer / 1.56) * PLAYER_Z;
+    const heightScale = groundFactor * 0.42;
+    return { W, H, horizonY, playerScreenY, groundFactor, xFactor, heightScale, roadHalfAtPlayer };
+  }
+
+  function project(x, y, z, layout) {
+    const safeZ = Math.max(z, 0.25);
+    const invZ = 1 / safeZ;
+    // Slight FOV boost during Nitro / Hyper Turbo
+    const fovBoost = 1 + (state.nitroTimer > 0 ? 0.06 * Math.min(1, state.nitroTimer / 0.5) : 0) + (state.hyperTurbo ? 0.035 : 0);
+    const sx = layout.W * 0.5 + x * layout.xFactor * invZ * fovBoost;
+    const sy = layout.horizonY + (layout.groundFactor - y * layout.heightScale) * invZ;
+    const scale = (PLAYER_Z * invZ) * fovBoost;
+    return { x: sx, y: sy, scale };
+  }
+
+  function initScenery() {
+    state.stars = [];
+    for (let i = 0; i < 68; i++) {
+      state.stars.push({
+        x: Math.random(),
+        y: Math.random() * 0.34,
+        r: 0.7 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.5 + Math.random() * 2.5
+      });
+    }
+
+    state.props = [];
+    for (let i = 0; i < 16; i++) {
+      const z = 3.5 + i * 2.1;
+      state.props.push({
+        z,
+        side: -1,
+        type: i % 3 === 0 ? 'pylon' : 'palm',
+        hue: i % 2 === 0 ? 'magenta' : 'cyan'
+      });
+      state.props.push({
+        z: z + 0.9,
+        side: 1,
+        type: (i + 1) % 3 === 0 ? 'pylon' : 'palm',
+        hue: i % 2 === 0 ? 'cyan' : 'magenta'
+      });
+    }
+
+    state.speedLines = [];
+    for (let i = 0; i < 28; i++) {
+      state.speedLines.push({
+        angle: Math.random() * Math.PI * 2,
+        dist: 0.15 + Math.random() * 0.85,
+        speed: 0.9 + Math.random() * 1.6,
+        len: 40 + Math.random() * 90,
+        hue: Math.floor(Math.random() * 360)
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 6. HUD & BILLBOARD RENDERING
+   * ========================================================================= */
+  function renderShields() {
+    let html = '';
+    for (let i = 0; i < MAX_SHIELDS; i++) {
+      const lost = i >= state.shields;
+      html += `<span class="shield-pip${lost ? ' lost' : ''}">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 2L4 5.4V11.2C4 16.4 7.4 21 12 22.5C16.6 21 20 16.4 20 11.2V5.4L12 2Z"
+            fill="${lost ? 'rgba(255,255,255,0.12)' : 'rgba(0,245,255,0.28)'}"
+            stroke="${lost ? 'rgba(255,255,255,0.3)' : '#00f5ff'}" stroke-width="2"/>
+          ${lost ? '' : '<path d="M9 12L11 14L15.5 9.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'}
+        </svg>
+      </span>`;
+    }
+    els.hudShields.innerHTML = html;
+  }
+
+  function updateHUD() {
+    els.hudModeBadge.textContent = MODE_META[config.mode].label;
+    els.hudGates.textContent = `${state.gatesCleared}/${TOTAL_GATES}`;
+    els.hudDist.textContent = `${Math.floor(state.distance)}m`;
+    els.hudScore.textContent = state.score.toLocaleString();
+    els.hudSpeed.textContent = `${Math.round(state.displayKmh)} km/h`;
+
+    const mult = Math.max(1, state.combo);
+    if (state.hyperTurbo) {
+      els.hudCombo.textContent = `🚀 x${mult} · 2X`;
+      els.hudComboPill.className = 'hud-pill combo-pill turbo';
+    } else if (state.combo >= 3) {
+      els.hudCombo.textContent = `🔥 x${mult}`;
+      els.hudComboPill.className = 'hud-pill combo-pill hot';
+    } else {
+      els.hudCombo.textContent = `x${mult}`;
+      els.hudComboPill.className = 'hud-pill combo-pill';
+    }
+
+    els.turboBanner.classList.toggle('show', state.hyperTurbo && state.phase === 'playing');
+    els.billboardCard.classList.toggle('turbo-glow', state.hyperTurbo);
+
+    els.laneBtns.forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === state.targetLane);
+    });
+  }
+
+  function renderBillboard(gate) {
+    if (!gate) return;
+    const item = gate.item;
+    const mode = item.mode;
+    els.billboardCard.className = `billboard-card mode-${mode}${state.hyperTurbo ? ' turbo-glow' : ''}`;
+    els.bbTag.textContent = MODE_META[mode].tag;
+
+    if (mode === 'sound') {
+      els.bbHintToggleBtn.style.display = 'inline-block';
+      els.bbHintToggleBtn.textContent = config.showSoundHint ? '👁 隐藏中文' : '👁 显示中文';
+      els.bbReplayBtn.style.display = 'inline-block';
+      els.bbMain.innerHTML = `
+        <button class="bb-audio-trigger" id="inlineAudioBtn" type="button">
+          <span>🔊</span><span>听音冲门</span>
+        </button>
+        ${config.showSoundHint ? `<span class="bb-hint-chip">释义：${escapeHtml(item.prompt)}</span>` : `<span class="bb-hint-chip" style="opacity:0.75;">纯盲听模式</span>`}
+      `;
+      const inlineBtn = document.getElementById('inlineAudioBtn');
+      if (inlineBtn) {
+        inlineBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          replayCurrentAudio();
+        });
+      }
+    } else if (mode === 'meaning') {
+      els.bbHintToggleBtn.style.display = 'none';
+      els.bbReplayBtn.style.display = 'none';
+      els.bbMain.innerHTML = `<div class="bb-prompt-text">“${escapeHtml(item.prompt)}”</div>`;
+    } else {
+      els.bbHintToggleBtn.style.display = 'none';
+      els.bbReplayBtn.style.display = 'none';
+      const parts = item.prompt.split('___');
+      const formatted = parts.length === 2
+        ? `${escapeHtml(parts[0])}<span class="bb-blank">___</span>${escapeHtml(parts[1])}`
+        : escapeHtml(item.prompt);
+      els.bbMain.innerHTML = `<div class="bb-prompt-text">${formatted}</div>`;
+    }
+  }
+
+  function showCorrection(text) {
+    els.correctionPill.textContent = `💡 ${text}`;
+    els.correctionPill.classList.add('show');
+    state.correctionTimer = 3.2;
+  }
+
+  function hideCorrection() {
+    els.correctionPill.classList.remove('show');
+    state.correctionTimer = 0;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  /* =========================================================================
+   * 7. GAMEPLAY LIFECYCLE & GATE MECHANICS
+   * ========================================================================= */
+  function startRun() {
+    audio.ensureCtx();
+    audio.stopSpeech();
+
+    const preset = SPEED_PRESETS[config.speed];
+    state.phase = 'playing';
+    state.distance = 0;
+    state.roadScroll = 0;
+    state.speedZ = preset.baseZSpeed;
+    state.displayKmh = preset.baseKmh;
+    state.topKmh = preset.baseKmh;
+
+    state.targetLane = 1;
+    state.laneX = 0;
+    state.laneVel = 0;
+    state.tilt = 0;
+    state.hopTimer = 0;
+
+    state.shields = MAX_SHIELDS;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.coinsCollected = 0;
+    state.gatesCleared = 0;
+    state.correctCount = 0;
+    state.wrongCount = 0;
+
+    state.nitroTimer = 0;
+    state.slowTimer = 0;
+    state.shakeTimer = 0;
+    state.flashAlpha = 0;
+    state.hyperTurbo = false;
+    state.finishLineZ = null;
+
+    state.queue = buildDeck(config.mode);
+    state.currentGate = null;
+    state.spawnCooldown = 0.25;
+    state.coins = [];
+    state.particles = [];
+    state.floatingTexts = [];
+    state.history = [];
+
+    hideCorrection();
+    renderShields();
+    updateHUD();
+
+    els.startOverlay.classList.add('hidden');
+    els.pauseOverlay.classList.add('hidden');
+    els.summaryOverlay.classList.add('hidden');
+    els.billboardWrap.classList.remove('hidden');
+    els.laneControls.classList.remove('hidden');
+
+    spawnNextGate();
+    audio.startPulse(() => state.hyperTurbo);
+  }
+
+  function spawnNextGate() {
+    if (state.queue.length === 0) {
+      // Trigger dramatic finish line!
+      state.currentGate = null;
+      state.finishLineZ = 22;
+      state.phase = 'finishing';
+      els.bbTag.textContent = '🏁 FINAL SPRINT · 终点冲刺';
+      els.bbMain.innerHTML = `<div class="bb-prompt-text" style="color:#22f59e;">全速冲过终点线！</div>`;
+      els.bbHintToggleBtn.style.display = 'none';
+      els.bbReplayBtn.style.display = 'none';
+      spawnCoinLine(state.targetLane, 10, 19, 4);
+      return;
+    }
+
+    const item = state.queue.shift();
+    const gate = {
+      item,
+      z: GATE_SPAWN_Z,
+      resolved: false,
+      outcome: null, // 'correct' | 'wrong'
+      hitLane: -1,
+      fade: 1
+    };
+    state.currentGate = gate;
+    renderBillboard(gate);
+
+    // Spawn golden bonus coins along the runway (independent of the gate's answer so it never spoils!)
+    const shouldSpawnCoins = state.hyperTurbo || Math.random() < 0.72;
+    if (shouldSpawnCoins) {
+      const coinLane = state.hyperTurbo ? state.targetLane : Math.floor(Math.random() * 3);
+      const count = state.hyperTurbo ? 4 : 3;
+      const startZ = 8.5;
+      const endZ = 15.0;
+      spawnCoinLine(coinLane, startZ, endZ, count);
+    }
+
+    // Auto-speak English word in Sound-Alike mode
+    if (item.mode === 'sound') {
+      setTimeout(() => {
+        if (state.phase === 'playing' && state.currentGate === gate) {
+          audio.speak(item.speak, 0.92);
+        }
+      }, 120);
+    }
+  }
+
+  function spawnCoinLine(lane, startZ, endZ, count) {
+    for (let i = 0; i < count; i++) {
+      const t = count === 1 ? 0.5 : i / (count - 1);
+      state.coins.push({
+        lane,
+        x: lane - 1,
+        z: startZ + (endZ - startZ) * t,
+        phase: i * 0.65,
+        collected: false
+      });
+    }
+  }
+
+  function replayCurrentAudio() {
+    if (state.phase !== 'playing' || !state.currentGate) return;
+    const item = state.currentGate.item;
+    if (item.mode === 'sound') {
+      audio.speak(item.speak, 0.88);
+    } else if (state.currentGate.resolved) {
+      audio.speak(item.speak, 1.0);
+    } else if (item.mode === 'grammar') {
+      audio.speak(item.prompt.replace('___', 'blank'), 0.96);
+    }
+  }
+
+  function switchLane(newLane) {
+    const clamped = Math.max(0, Math.min(2, newLane));
+    if (clamped === state.targetLane) return;
+    state.targetLane = clamped;
+    state.hopTimer = 0.24;
+    if (state.phase === 'playing' || state.phase === 'finishing') {
+      audio.playLaneSwitch(clamped);
+    }
+    updateHUD();
+  }
+
+  function resolveGateImpact(gate) {
+    gate.resolved = true;
+    const playerLane = state.targetLane;
+    gate.hitLane = playerLane;
+    const isCorrect = playerLane === gate.item.correctLane;
+    const chosenWord = gate.item.lanes[playerLane];
+
+    state.gatesCleared++;
+    state.history.push({
+      item: gate.item,
+      chosen: chosenWord,
+      isCorrect
+    });
+
+    const layout = getLayout();
+    const hitPos = project(playerLane - 1, 1.0, PLAYER_Z + 0.3, layout);
+
+    if (isCorrect) {
+      gate.outcome = 'correct';
+      state.correctCount++;
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const wasTurbo = state.hyperTurbo;
+      state.hyperTurbo = state.combo >= HYPER_COMBO_THRESHOLD;
+
+      const turboMult = state.hyperTurbo ? 2 : 1;
+      const pts = 100 * state.combo * turboMult;
+      state.score += pts;
+      state.nitroTimer = state.hyperTurbo ? 1.05 : 0.78;
+      state.slowTimer = 0;
+
+      // Visual & Audio juice
+      spawnGlassShatter(hitPos.x, hitPos.y, state.hyperTurbo);
+      state.flashColor = state.hyperTurbo ? 'rgba(0, 245, 255, 0.28)' : 'rgba(34, 245, 158, 0.22)';
+      state.flashAlpha = 1;
+      state.shakeTimer = 0.14;
+      state.shakeIntensity = 5;
+
+      audio.playGateCorrect(state.combo);
+      if (state.hyperTurbo && !wasTurbo) {
+        setTimeout(() => audio.playHyperTurbo(), 120);
+        addFloatingText(layout.W * 0.5, layout.H * 0.48, '🚀 HYPER TURBO! 2X SCORE', '#ffe066', 28);
+      }
+
+      // Speak the correct English word/phrase!
+      setTimeout(() => {
+        if (state.phase === 'playing' || state.phase === 'finishing') {
+          audio.speak(gate.item.speak, gate.item.mode === 'grammar' ? 1.06 : 0.98);
+        }
+      }, 90);
+
+      addFloatingText(hitPos.x, hitPos.y - 44, `+${pts} ⚡ NITRO!`, '#22f59e', 24);
+      if (state.combo >= 2) {
+        addFloatingText(hitPos.x, hitPos.y - 78, `COMBO x${state.combo}`, state.hyperTurbo ? '#ff7ed4' : '#00f5ff', 19);
+      }
+      hideCorrection();
+    } else {
+      gate.outcome = 'wrong';
+      state.wrongCount++;
+      state.combo = 0;
+      state.hyperTurbo = false;
+      state.shields = Math.max(0, state.shields - 1);
+      state.nitroTimer = 0;
+      state.slowTimer = 0.85;
+      state.shakeTimer = 0.34;
+      state.shakeIntensity = 14;
+      state.flashColor = 'rgba(255, 45, 85, 0.36)';
+      state.flashAlpha = 1;
+
+      spawnBarrierSparks(hitPos.x, hitPos.y);
+      audio.playGateWrong();
+      renderShields();
+
+      addFloatingText(hitPos.x, hitPos.y - 44, '🛡 护盾 -1', '#ff5c7c', 23);
+      showCorrection(gate.item.tip);
+
+      if (state.shields <= 0) {
+        setTimeout(() => {
+          if (state.phase === 'playing') finishRun(false);
+        }, 720);
+      }
+    }
+
+    updateHUD();
+  }
+
+  function finishRun(victory) {
+    state.phase = 'summary';
+    audio.stopPulse();
+    if (victory) {
+      audio.playVictory();
+    } else {
+      audio.playGameOver();
+    }
+
+    els.billboardWrap.classList.add('hidden');
+    els.laneControls.classList.add('hidden');
+    els.pauseOverlay.classList.add('hidden');
+
+    const total = state.correctCount + state.wrongCount;
+    const acc = total > 0 ? Math.round((state.correctCount / total) * 100) : 0;
+
+    let rank = 'C';
+    if (victory && acc === 100) rank = 'S+';
+    else if (victory && acc >= 90) rank = 'S';
+    else if (acc >= 80) rank = 'A';
+    else if (acc >= 65) rank = 'B';
+
+    els.summaryTitle.textContent = victory ? '🏁 极速冲线！' : '⚡ 能量护盾耗尽';
+    els.summarySub.textContent = victory
+      ? `成功冲破全部 ${TOTAL_GATES} 道全息门！最高连击 x${state.maxCombo}！`
+      : `已冲过 ${state.gatesCleared}/${TOTAL_GATES} 道全息门，复盘错题再战一局！`;
+    els.summaryRank.textContent = rank;
+
+    els.statScore.textContent = state.score.toLocaleString();
+    els.statAccuracy.textContent = `${acc}%`;
+    els.statDistance.textContent = `${Math.floor(state.distance)}m`;
+    els.statTopSpeed.textContent = `${Math.round(state.topKmh)} km/h · x${state.maxCombo}`;
+    els.statCoins.textContent = `🪙 ${state.coinsCollected} 金币`;
+
+    // Mistakes highlighted first!
+    const mistakes = state.history.filter(h => !h.isCorrect);
+    const corrects = state.history.filter(h => h.isCorrect);
+    const ordered = [...mistakes, ...corrects];
+
+    els.reviewHeader.textContent = mistakes.length > 0
+      ? `错题置顶复盘（${mistakes.length} 题需巩固 · 点击 🔊 朗读）`
+      : `全对通关复盘（${corrects.length} 题全亮 · 点击 🔊 跟读）`;
+
+    els.reviewList.innerHTML = ordered.map((entry, idx) => {
+      const it = entry.item;
+      const modeLabel = it.mode === 'sound' ? '辨音' : it.mode === 'meaning' ? '词义' : '语法';
+      const promptLine = it.mode === 'sound'
+        ? `${it.prompt} ${it.phonetic || ''}`
+        : it.prompt;
+      return `
+        <div class="review-item ${entry.isCorrect ? 'correct' : 'mistake'}">
+          <div class="review-main">
+            <div class="review-head">
+              <span class="review-status">${entry.isCorrect ? '✓ 冲破' : '✕ 撞门'} · ${modeLabel}</span>
+              <span class="review-answer">${escapeHtml(it.answer)}</span>
+              ${!entry.isCorrect ? `<span class="review-wrong">你冲了: ${escapeHtml(entry.chosen)}</span>` : ''}
+            </div>
+            <div class="review-prompt-sub">${escapeHtml(promptLine)}</div>
+            <div class="review-tip">💡 ${escapeHtml(it.tip)}</div>
+          </div>
+          <button class="tts-play-btn" type="button" data-review-idx="${idx}" title="点击朗读英文">🔊</button>
+        </div>
+      `;
+    }).join('');
+
+    els.reviewList.querySelectorAll('.tts-play-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-review-idx'));
+        const entry = ordered[i];
+        if (entry) audio.speak(entry.item.speak, 0.94);
+      });
+    });
+
+    els.summaryOverlay.classList.remove('hidden');
+  }
+
+  function pauseGame() {
+    if (state.phase !== 'playing') return;
+    state.phase = 'paused';
+    audio.stopPulse();
+    els.pauseOverlay.classList.remove('hidden');
+  }
+
+  function resumeGame() {
+    if (state.phase !== 'paused') return;
+    state.phase = 'playing';
+    els.pauseOverlay.classList.add('hidden');
+    audio.startPulse(() => state.hyperTurbo);
+  }
+
+  function backToMenu() {
+    state.phase = 'menu';
+    audio.stopPulse();
+    audio.stopSpeech();
+    state.currentGate = null;
+    state.coins = [];
+    state.finishLineZ = null;
+    state.hyperTurbo = false;
+    els.billboardWrap.classList.add('hidden');
+    els.laneControls.classList.add('hidden');
+    els.pauseOverlay.classList.add('hidden');
+    els.summaryOverlay.classList.add('hidden');
+    els.startOverlay.classList.remove('hidden');
+  }
+
+  /* =========================================================================
+   * 8. PARTICLES & FLOATING TEXT
+   * ========================================================================= */
+  function spawnGlassShatter(cx, cy, rainbow) {
+    const count = rainbow ? 44 : 32;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 160 + Math.random() * 440;
+      const hue = rainbow ? Math.floor(Math.random() * 360) : (Math.random() < 0.6 ? 185 : 155);
+      state.particles.push({
+        type: 'shard',
+        x: cx + (Math.random() - 0.5) * 90,
+        y: cy + (Math.random() - 0.5) * 60,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 110,
+        size: 6 + Math.random() * 14,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 14,
+        life: 0.55 + Math.random() * 0.45,
+        maxLife: 1.0,
+        color: `hsl(${hue}, 100%, 66%)`
+      });
+    }
+    // Shockwave ring
+    state.particles.push({
+      type: 'ring',
+      x: cx,
+      y: cy,
+      r: 20,
+      maxR: 180,
+      life: 0.36,
+      maxLife: 0.36,
+      color: rainbow ? '#ffe066' : '#00f5ff'
+    });
+  }
+
+  function spawnBarrierSparks(cx, cy) {
+    for (let i = 0; i < 28; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 140 + Math.random() * 360;
+      state.particles.push({
+        type: 'spark',
+        x: cx + (Math.random() - 0.5) * 50,
+        y: cy + (Math.random() - 0.5) * 40,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 80,
+        size: 3 + Math.random() * 5,
+        life: 0.4 + Math.random() * 0.35,
+        maxLife: 0.75,
+        color: Math.random() < 0.5 ? '#ff4d6d' : '#ffb830'
+      });
+    }
+  }
+
+  function spawnCoinBurst(cx, cy) {
+    for (let i = 0; i < 12; i++) {
+      const ang = (i / 12) * Math.PI * 2;
+      const spd = 90 + Math.random() * 150;
+      state.particles.push({
+        type: 'spark',
+        x: cx,
+        y: cy,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 60,
+        size: 3 + Math.random() * 4,
+        life: 0.35 + Math.random() * 0.2,
+        maxLife: 0.55,
+        color: '#ffe066'
+      });
+    }
+  }
+
+  function spawnVictoryConfetti() {
+    const W = state.W;
+    for (let i = 0; i < 75; i++) {
+      const hue = Math.floor(Math.random() * 360);
+      state.particles.push({
+        type: 'shard',
+        x: W * (0.15 + Math.random() * 0.7),
+        y: state.H * (0.15 + Math.random() * 0.35),
+        vx: (Math.random() - 0.5) * 420,
+        vy: -140 - Math.random() * 260,
+        size: 7 + Math.random() * 10,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 12,
+        life: 1.2 + Math.random() * 0.8,
+        maxLife: 2.0,
+        color: `hsl(${hue}, 100%, 62%)`
+      });
+    }
+  }
+
+  function addFloatingText(x, y, text, color, size = 22) {
+    state.floatingTexts.push({
+      x, y, text, color, size,
+      vy: -78,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  /* =========================================================================
+   * 9. UPDATE LOOP
+   * ========================================================================= */
+  function update(dt) {
+    state.time += dt;
+
+    if (state.phase === 'paused') return;
+
+    const preset = SPEED_PRESETS[config.speed];
+
+    if (state.phase === 'menu' || state.phase === 'summary') {
+      // Smooth scenic attract cruise behind overlay
+      const cruiseSpeed = 4.6;
+      state.roadScroll += cruiseSpeed * dt * 2.2;
+      state.runCycle += dt * 11;
+      const swayLane = Math.sin(state.time * 0.55) * 0.65;
+      state.tilt = (swayLane - state.laneX) * 0.8;
+      state.laneX += (swayLane - state.laneX) * Math.min(1, dt * 4);
+      updateScenery(dt, cruiseSpeed);
+      updateParticles(dt);
+      return;
+    }
+
+    // Active run speed computation
+    const progressRatio = state.gatesCleared / TOTAL_GATES;
+    let targetSpeedZ = preset.baseZSpeed + progressRatio * (preset.maxZSpeed - preset.baseZSpeed) * 0.65;
+    if (state.hyperTurbo) targetSpeedZ *= 1.15;
+    if (state.nitroTimer > 0) {
+      state.nitroTimer = Math.max(0, state.nitroTimer - dt);
+      targetSpeedZ *= 1.48;
+    }
+    if (state.slowTimer > 0) {
+      state.slowTimer = Math.max(0, state.slowTimer - dt);
+      targetSpeedZ *= 0.56;
+    }
+
+    state.speedZ += (targetSpeedZ - state.speedZ) * Math.min(1, dt * 6.5);
+    state.displayKmh = preset.baseKmh + (state.speedZ - preset.baseZSpeed) * preset.kmhScale;
+    if (state.displayKmh > state.topKmh) state.topKmh = state.displayKmh;
+
+    const moveZ = state.speedZ * dt;
+    state.roadScroll += moveZ * 2.45;
+    state.distance += state.displayKmh * 0.277 * dt;
+    state.runCycle += dt * (10 + state.speedZ * 1.1);
+
+    // Smooth player lane spring interpolation + tilt + hop
+    const targetX = state.targetLane - 1;
+    const prevX = state.laneX;
+    state.laneX += (targetX - state.laneX) * Math.min(1, dt * 15);
+    const vx = (state.laneX - prevX) / Math.max(dt, 0.001);
+    state.tilt += (Math.max(-0.42, Math.min(0.42, vx * 0.085)) - state.tilt) * Math.min(1, dt * 14);
+    if (state.hopTimer > 0) state.hopTimer = Math.max(0, state.hopTimer - dt);
+
+    // Screen shake & flash decay
+    if (state.shakeTimer > 0) state.shakeTimer = Math.max(0, state.shakeTimer - dt);
+    if (state.flashAlpha > 0) state.flashAlpha = Math.max(0, state.flashAlpha - dt * 2.8);
+    if (state.correctionTimer > 0) {
+      state.correctionTimer -= dt;
+      if (state.correctionTimer <= 0) hideCorrection();
+    }
+
+    // Update current gate
+    if (state.phase === 'playing') {
+      if (state.currentGate) {
+        const g = state.currentGate;
+        g.z -= moveZ;
+
+        if (!g.resolved && g.z <= PLAYER_Z + 0.15) {
+          resolveGateImpact(g);
+        }
+
+        if (g.resolved) {
+          g.fade = Math.max(0, g.fade - dt * 2.6);
+        }
+
+        if (g.z < 1.15) {
+          state.currentGate = null;
+          state.spawnCooldown = state.shields > 0 ? 0.34 : 99;
+        }
+      } else if (state.shields > 0) {
+        state.spawnCooldown -= dt;
+        if (state.spawnCooldown <= 0) {
+          spawnNextGate();
+        }
+      }
+    } else if (state.phase === 'finishing' && state.finishLineZ !== null) {
+      state.finishLineZ -= moveZ * 1.25;
+      if (state.finishLineZ <= PLAYER_Z) {
+        state.finishLineZ = null;
+        spawnVictoryConfetti();
+        setTimeout(() => {
+          if (state.phase === 'finishing') finishRun(true);
+        }, 750);
+      }
+    }
+
+    // Update coins & collect
+    const layout = getLayout();
+    for (let i = state.coins.length - 1; i >= 0; i--) {
+      const c = state.coins[i];
+      c.z -= moveZ;
+      c.phase += dt * 6.5;
+
+      if (!c.collected && c.z <= PLAYER_Z + 0.55 && c.z >= PLAYER_Z - 0.55) {
+        if (Math.abs(state.laneX - c.x) < 0.52) {
+          c.collected = true;
+          state.coinsCollected++;
+          const bonus = state.hyperTurbo ? 50 : 25;
+          state.score += bonus;
+          const p = project(c.x, 0.55, PLAYER_Z, layout);
+          spawnCoinBurst(p.x, p.y);
+          addFloatingText(p.x, p.y - 24, `+${bonus} 🪙`, '#ffe066', 17);
+          audio.playCoin(state.hyperTurbo);
+        }
+      }
+
+      if (c.collected || c.z < 1.2) {
+        state.coins.splice(i, 1);
+      }
+    }
+
+    updateScenery(dt, state.speedZ);
+    updateParticles(dt);
+    updateHUD();
+  }
+
+  function updateScenery(dt, speedZ) {
+    const moveZ = speedZ * dt;
+    for (const p of state.props) {
+      p.z -= moveZ * 1.05;
+      if (p.z < 1.3) {
+        p.z += 34;
+      }
+    }
+
+    const boost = (state.nitroTimer > 0 ? 2.2 : 1) * (state.hyperTurbo ? 1.5 : 1);
+    for (const sl of state.speedLines) {
+      sl.dist += dt * sl.speed * boost;
+      if (sl.dist > 1.35) {
+        sl.dist = 0.12 + Math.random() * 0.25;
+        sl.angle = Math.random() * Math.PI * 2;
+      }
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.life -= dt;
+      if (p.life <= 0) {
+        state.particles.splice(i, 1);
+        continue;
+      }
+      if (p.type === 'ring') {
+        const prog = 1 - p.life / p.maxLife;
+        p.r = 20 + (p.maxR - 20) * prog;
+      } else {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.vy += 680 * dt;
+        if (p.rot !== undefined) p.rot += p.vrot * dt;
+      }
+    }
+
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.life -= dt;
+      ft.y += ft.vy * dt;
+      ft.vy *= 0.96;
+      if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+    }
+  }
+
+  /* =========================================================================
+   * 10. HIGH-DPI 60FPS SYNTHWAVE CANVAS RENDERER
+   * ========================================================================= */
+  function render() {
+    const layout = getLayout();
+    const { W, H, horizonY } = layout;
+
+    ctx.save();
+    // Apply camera shake
+    if (state.shakeTimer > 0) {
+      const mag = state.shakeIntensity * (state.shakeTimer / 0.34);
+      ctx.translate((Math.random() - 0.5) * mag * 2, (Math.random() - 0.5) * mag * 2);
+    }
+
+    // 1. Sunset-Cyber Sky
+    drawSkyAndSun(W, H, horizonY);
+
+    // 2. Wireframe Neon Horizon Mountains
+    drawMountains(W, horizonY);
+
+    // 3. Horizon Ground Plane + Glowing Grid
+    drawGroundPlane(W, H, horizonY);
+
+    // 4. 3-Lane Perspective Neon Highway
+    drawHighway(layout);
+
+    // 5. Roadside Neon Palm Trees & Pylons (sorted back to front)
+    drawRoadsideProps(layout);
+
+    // 6. Finish Line Arch (if active)
+    if (state.finishLineZ !== null) {
+      drawFinishArch(layout, state.finishLineZ);
+    }
+
+    // 7. Golden Bonus Coins (behind gate vs in front of gate)
+    const gateZ = state.currentGate ? state.currentGate.z : -1;
+    drawCoins(layout, c => c.z > gateZ);
+
+    // 8. 3 Giant Glowing Holographic Word Gates
+    if (state.currentGate) {
+      drawWordGates(layout, state.currentGate);
+    }
+
+    // Coins closer than the gate
+    drawCoins(layout, c => c.z <= gateZ);
+
+    // 9. Adorable Animated Cyber-Sprinter
+    drawSprinter(layout);
+
+    // 10. Speed Lines (Nitro & Rainbow Hyper Turbo)
+    drawSpeedLines(W, H, horizonY);
+
+    // 11. Particles & Floating Score Popups
+    drawParticlesAndText();
+
+    // 12. Screen impact/boost flash
+    if (state.flashAlpha > 0.01 && state.flashColor) {
+      ctx.fillStyle = state.flashColor;
+      ctx.globalAlpha = state.flashAlpha;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.restore();
+  }
+
+  function drawSkyAndSun(W, H, horizonY) {
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 12);
+    if (state.hyperTurbo) {
+      skyGrad.addColorStop(0, '#090426');
+      skyGrad.addColorStop(0.45, '#3b0b6e');
+      skyGrad.addColorStop(0.78, '#d9268a');
+      skyGrad.addColorStop(1, '#ff9d3b');
+    } else {
+      skyGrad.addColorStop(0, '#070316');
+      skyGrad.addColorStop(0.42, '#220946');
+      skyGrad.addColorStop(0.76, '#9c1f6e');
+      skyGrad.addColorStop(1, '#ff7d3b');
+    }
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, W, horizonY + 14);
+
+    // Twinkling stars
+    for (const s of state.stars) {
+      const alpha = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(state.time * s.speed + s.phase));
+      ctx.fillStyle = `rgba(255, 248, 255, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Giant Synthwave Sun
+    const sunR = Math.min(W, H) * 0.145;
+    const sunX = W * 0.5;
+    const sunY = horizonY - sunR * 0.22;
+
+    // Outer sun halo
+    const halo = ctx.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 2.5);
+    halo.addColorStop(0, state.hyperTurbo ? 'rgba(0, 245, 255, 0.36)' : 'rgba(255, 118, 92, 0.38)');
+    halo.addColorStop(0.45, 'rgba(255, 42, 157, 0.18)');
+    halo.addColorStop(1, 'rgba(255, 42, 157, 0)');
+    ctx.fillStyle = halo;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sun body clipped above horizon with retro horizontal scanlines
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, horizonY);
+    ctx.clip();
+
+    const sunGrad = ctx.createLinearGradient(sunX, sunY - sunR, sunX, sunY + sunR);
+    sunGrad.addColorStop(0, '#fff275');
+    sunGrad.addColorStop(0.48, '#ff7b47');
+    sunGrad.addColorStop(1, '#ff1e8e');
+    ctx.fillStyle = sunGrad;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Retro horizontal slices
+    ctx.fillStyle = '#4e1252';
+    for (let i = 0; i < 6; i++) {
+      const sliceY = sunY + sunR * (0.08 + i * 0.145);
+      const sliceH = 1.6 + i * 1.45;
+      ctx.fillRect(sunX - sunR - 2, sliceY, sunR * 2 + 4, sliceH);
+    }
+    ctx.restore();
+  }
+
+  function drawMountains(W, horizonY) {
+    const peaks = [
+      [0, 0], [0.07, 46], [0.15, 22], [0.23, 66], [0.33, 30], [0.40, 14],
+      [0.60, 14], [0.68, 36], [0.77, 68], [0.86, 26], [0.93, 52], [1.0, 0]
+    ];
+
+    // Left range
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    for (let i = 0; i <= 5; i++) {
+      ctx.lineTo(peaks[i][0] * W, horizonY - peaks[i][1]);
+    }
+    ctx.lineTo(W * 0.44, horizonY);
+    ctx.closePath();
+    ctx.fillStyle = '#14082b';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255, 42, 157, 0.65)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Right range
+    ctx.beginPath();
+    ctx.moveTo(W * 0.56, horizonY);
+    for (let i = 6; i < peaks.length; i++) {
+      ctx.lineTo(peaks[i][0] * W, horizonY - peaks[i][1]);
+    }
+    ctx.lineTo(W, horizonY);
+    ctx.closePath();
+    ctx.fillStyle = '#14082b';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0, 245, 255, 0.6)';
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGroundPlane(W, H, horizonY) {
+    const gGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+    gGrad.addColorStop(0, '#1c0a38');
+    gGrad.addColorStop(0.22, '#0e0722');
+    gGrad.addColorStop(1, '#070314');
+    ctx.fillStyle = gGrad;
+    ctx.fillRect(0, horizonY, W, H - horizonY);
+
+    // Synthwave neon horizon grid lines (outside the road)
+    ctx.save();
+    ctx.strokeStyle = state.hyperTurbo ? 'rgba(0, 245, 255, 0.24)' : 'rgba(255, 42, 157, 0.18)';
+    ctx.lineWidth = 1;
+    const phase = state.roadScroll % 1;
+    for (let i = 1; i <= 14; i++) {
+      const z = 1.8 + (i - phase) * 1.7;
+      if (z <= 0.5) continue;
+      const y = horizonY + (H - horizonY) * (1.8 / z);
+      if (y > H) continue;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Horizon laser glow line
+    const hGlow = ctx.createLinearGradient(0, horizonY - 3, 0, horizonY + 8);
+    hGlow.addColorStop(0, 'rgba(255, 118, 180, 0)');
+    hGlow.addColorStop(0.45, state.hyperTurbo ? 'rgba(0, 245, 255, 0.85)' : 'rgba(255, 82, 168, 0.78)');
+    hGlow.addColorStop(1, 'rgba(255, 118, 180, 0)');
+    ctx.fillStyle = hGlow;
+    ctx.fillRect(0, horizonY - 3, W, 11);
+  }
+
+  function drawHighway(layout) {
+    const { W, H, horizonY } = layout;
+    const farZ = 34;
+    const nearZ = 0.72;
+
+    const fl = project(-1.56, 0, farZ, layout);
+    const fr = project(1.56, 0, farZ, layout);
+    const nl = project(-1.56, 0, nearZ, layout);
+    const nr = project(1.56, 0, nearZ, layout);
+
+    // Main asphalt road polygon
+    const roadGrad = ctx.createLinearGradient(0, horizonY, 0, H);
+    roadGrad.addColorStop(0, '#1e103e');
+    roadGrad.addColorStop(0.28, '#140e2e');
+    roadGrad.addColorStop(1, '#0b081c');
+
+    ctx.beginPath();
+    ctx.moveTo(fl.x, fl.y);
+    ctx.lineTo(fr.x, fr.y);
+    ctx.lineTo(nr.x, nr.y);
+    ctx.lineTo(nl.x, nl.y);
+    ctx.closePath();
+    ctx.fillStyle = roadGrad;
+    ctx.fill();
+
+    // Active target lane floor highlight (makes current lane 100% unmistakable!)
+    const activeLeftX = (state.targetLane - 1) - 0.5;
+    const activeRightX = (state.targetLane - 1) + 0.5;
+    const afl = project(activeLeftX, 0, farZ, layout);
+    const afr = project(activeRightX, 0, farZ, layout);
+    const anl = project(activeLeftX, 0, nearZ, layout);
+    const anr = project(activeRightX, 0, nearZ, layout);
+
+    const laneHighlight = ctx.createLinearGradient(0, horizonY, 0, H);
+    if (state.hyperTurbo) {
+      const h1 = (state.time * 220) % 360;
+      const h2 = (h1 + 90) % 360;
+      laneHighlight.addColorStop(0, `hsla(${h1}, 100%, 60%, 0.04)`);
+      laneHighlight.addColorStop(0.65, `hsla(${h2}, 100%, 60%, 0.16)`);
+      laneHighlight.addColorStop(1, `hsla(${h1}, 100%, 60%, 0.28)`);
+    } else {
+      laneHighlight.addColorStop(0, 'rgba(0, 245, 255, 0.02)');
+      laneHighlight.addColorStop(0.65, 'rgba(0, 245, 255, 0.10)');
+      laneHighlight.addColorStop(1, 'rgba(0, 245, 255, 0.22)');
+    }
+    ctx.beginPath();
+    ctx.moveTo(afl.x, afl.y);
+    ctx.lineTo(afr.x, afr.y);
+    ctx.lineTo(anr.x, anr.y);
+    ctx.lineTo(anl.x, anl.y);
+    ctx.closePath();
+    ctx.fillStyle = laneHighlight;
+    ctx.fill();
+
+    // Receding road speed strips (alternating subtle bands for strong sense of velocity)
+    const stripeSpacing = 1.6;
+    const scrollOffset = state.roadScroll % (stripeSpacing * 2);
+    for (let z = 30; z >= 1.1; z -= stripeSpacing) {
+      const zz = z - (scrollOffset % stripeSpacing);
+      if (zz <= 0.8) continue;
+      const p1L = project(-1.54, 0, zz, layout);
+      const p1R = project(1.54, 0, zz, layout);
+      const alpha = Math.max(0.04, Math.min(0.28, (1 / zz) * 0.65));
+      ctx.strokeStyle = state.hyperTurbo
+        ? `hsla(${(state.time * 260 + zz * 18) % 360}, 100%, 65%, ${alpha})`
+        : `rgba(120, 170, 255, ${alpha * 0.65})`;
+      ctx.lineWidth = Math.max(1, 2.2 / zz * 2);
+      ctx.beginPath();
+      ctx.moveTo(p1L.x, p1L.y);
+      ctx.lineTo(p1R.x, p1R.y);
+      ctx.stroke();
+    }
+
+    // Receding dashed lane dividers at x = -0.5 and x = +0.5
+    const dashStep = 2.0;
+    const dashShift = state.roadScroll % dashStep;
+    for (const divX of [-0.5, 0.5]) {
+      for (let z = 30; z >= 1.1; z -= dashStep) {
+        const zA = z - dashShift;
+        const zB = zA - dashStep * 0.52;
+        if (zA <= 0.85 || zB <= 0.78) continue;
+        const pA = project(divX, 0, zA, layout);
+        const pB = project(divX, 0, zB, layout);
+        const w = Math.max(1.2, 4.5 * pB.scale);
+        ctx.strokeStyle = state.hyperTurbo
+          ? `hsla(${(state.time * 280 + zA * 24) % 360}, 100%, 66%, 0.9)`
+          : 'rgba(0, 245, 255, 0.72)';
+        ctx.lineWidth = w;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pA.x, pA.y);
+        ctx.lineTo(pB.x, pB.y);
+        ctx.stroke();
+      }
+    }
+
+    // Glowing Neon Highway Side Guardrails
+    const railColorLeft = state.hyperTurbo ? `hsl(${(state.time * 300) % 360}, 100%, 62%)` : '#ff2a9d';
+    const railColorRight = state.hyperTurbo ? `hsl(${(state.time * 300 + 180) % 360}, 100%, 62%)` : '#00f5ff';
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    // Left neon rail
+    ctx.shadowBlur = 14;
+    ctx.shadowColor = railColorLeft;
+    ctx.strokeStyle = railColorLeft;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(fl.x, fl.y);
+    ctx.lineTo(nl.x, nl.y);
+    ctx.stroke();
+
+    // Right neon rail
+    ctx.shadowColor = railColorRight;
+    ctx.strokeStyle = railColorRight;
+    ctx.beginPath();
+    ctx.moveTo(fr.x, fr.y);
+    ctx.lineTo(nr.x, nr.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRoadsideProps(layout) {
+    // Draw from farthest to nearest
+    const sorted = state.props.slice().sort((a, b) => b.z - a.z);
+    for (const p of sorted) {
+      if (p.z > 32 || p.z < 1.3) continue;
+      const worldX = p.side * (p.type === 'palm' ? 2.25 : 1.78);
+      const base = project(worldX, 0, p.z, layout);
+      const s = base.scale;
+      const alpha = Math.min(1, (32 - p.z) / 8);
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (p.type === 'palm') {
+        drawNeonPalm(base.x, base.y, s, p.side, p.hue);
+      } else {
+        drawCyberPylon(base.x, base.y, s, p.side, p.hue);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawNeonPalm(x, y, s, side, hueName) {
+    const trunkH = 148 * s;
+    const curve = side * 22 * s;
+    const topX = x + curve;
+    const topY = y - trunkH;
+    const accent = hueName === 'magenta' ? '#ff2a9d' : '#00f5ff';
+
+    // Trunk
+    ctx.strokeStyle = '#120826';
+    ctx.lineWidth = Math.max(2, 11 * s);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + curve * 0.25, y - trunkH * 0.55, topX, topY);
+    ctx.stroke();
+
+    // Neon rim on trunk
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = Math.max(0.8, 2.2 * s);
+    ctx.beginPath();
+    ctx.moveTo(x - side * 3 * s, y);
+    ctx.quadraticCurveTo(x + curve * 0.25 - side * 2 * s, y - trunkH * 0.55, topX, topY);
+    ctx.stroke();
+
+    // Palm fronds
+    const frondAngles = [-2.55, -2.05, -1.45, -0.85, -0.35, 0.15];
+    for (let i = 0; i < frondAngles.length; i++) {
+      const ang = frondAngles[i] + (side > 0 ? 0.1 : -0.1);
+      const len = (42 + (i % 2) * 14) * s;
+      const ex = topX + Math.cos(ang) * len;
+      const ey = topY + Math.sin(ang) * len + 16 * s;
+      const cx = topX + Math.cos(ang) * len * 0.55;
+      const cy = topY + Math.sin(ang) * len * 0.55 - 8 * s;
+
+      ctx.strokeStyle = '#160a30';
+      ctx.lineWidth = Math.max(1.5, 6 * s);
+      ctx.beginPath();
+      ctx.moveTo(topX, topY);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.stroke();
+
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = Math.max(0.7, 1.8 * s);
+      ctx.beginPath();
+      ctx.moveTo(topX, topY);
+      ctx.quadraticCurveTo(cx, cy, ex, ey);
+      ctx.stroke();
+    }
+  }
+
+  function drawCyberPylon(x, y, s, side, hueName) {
+    const h = 115 * s;
+    const arm = -side * 34 * s;
+    const col = state.hyperTurbo
+      ? `hsl(${(state.time * 260 + x) % 360}, 100%, 62%)`
+      : (hueName === 'magenta' ? '#ff2a9d' : '#00f5ff');
+
+    ctx.strokeStyle = '#1d1642';
+    ctx.lineWidth = Math.max(1.5, 6 * s);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y - h);
+    ctx.lineTo(x + arm, y - h - 10 * s);
+    ctx.stroke();
+
+    // Glowing lamp bar
+    ctx.save();
+    ctx.shadowBlur = 10 * s;
+    ctx.shadowColor = col;
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(1, 3.2 * s);
+    ctx.beginPath();
+    ctx.moveTo(x, y - h);
+    ctx.lineTo(x + arm, y - h - 10 * s);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFinishArch(layout, z) {
+    if (z < 1.2 || z > 30) return;
+    const leftBase = project(-1.56, 0, z, layout);
+    const rightBase = project(1.56, 0, z, layout);
+    const leftTop = project(-1.56, 2.35, z, layout);
+    const rightTop = project(1.56, 2.35, z, layout);
+    const s = leftBase.scale;
+
+    ctx.save();
+    // Pillars
+    ctx.lineWidth = Math.max(4, 14 * s);
+    ctx.strokeStyle = '#ffe066';
+    ctx.shadowBlur = 18;
+    ctx.shadowColor = '#ffe066';
+    ctx.beginPath();
+    ctx.moveTo(leftBase.x, leftBase.y);
+    ctx.lineTo(leftTop.x, leftTop.y);
+    ctx.moveTo(rightBase.x, rightBase.y);
+    ctx.lineTo(rightTop.x, rightTop.y);
+    ctx.stroke();
+
+    // Checkered banner
+    const bannerH = Math.max(14, 44 * s);
+    const bw = rightTop.x - leftTop.x;
+    const bx = leftTop.x;
+    const by = leftTop.y - bannerH * 0.5;
+    ctx.shadowBlur = 0;
+    const cols = 12;
+    const rows = 2;
+    const cw = bw / cols;
+    const ch = bannerH / rows;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#ffffff' : '#120826';
+        ctx.fillRect(bx + c * cw, by + r * ch, cw + 0.5, ch + 0.5);
+      }
+    }
+    ctx.strokeStyle = '#00f5ff';
+    ctx.lineWidth = Math.max(1.5, 3 * s);
+    ctx.strokeRect(bx, by, bw, bannerH);
+
+    // FINISH text
+    ctx.fillStyle = '#ffe066';
+    ctx.font = `900 ${Math.max(11, Math.round(28 * s))}px ${getComputedStyle(document.body).fontFamily}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = '#000';
+    ctx.fillText('🏁 FINISH', (leftTop.x + rightTop.x) * 0.5, by - bannerH * 0.55);
+    ctx.restore();
+  }
+
+  function drawCoins(layout, filterFn) {
+    const visible = state.coins.filter(c => !c.collected && c.z > 1.4 && c.z < 30 && filterFn(c));
+    visible.sort((a, b) => b.z - a.z);
+
+    for (const c of visible) {
+      const hoverY = 0.48 + Math.sin(c.phase) * 0.08;
+      const p = project(c.x, hoverY, c.z, layout);
+      const groundP = project(c.x, 0, c.z, layout);
+      const r = Math.max(4, 22 * p.scale);
+      const spin = Math.cos(c.phase * 1.15);
+      const rx = Math.max(r * 0.24, Math.abs(spin) * r);
+
+      ctx.save();
+      // Floor shadow
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(groundP.x, groundP.y, r * 0.72, r * 0.22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Glowing coin body
+      ctx.shadowBlur = 12 * p.scale;
+      ctx.shadowColor = '#ffb830';
+      const coinGrad = ctx.createLinearGradient(p.x - rx, p.y - r, p.x + rx, p.y + r);
+      coinGrad.addColorStop(0, '#fff7a8');
+      coinGrad.addColorStop(0.5, '#ffbe2e');
+      coinGrad.addColorStop(1, '#d97706');
+      ctx.fillStyle = coinGrad;
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y, rx, r, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#fff9cc';
+      ctx.lineWidth = Math.max(1, 2.2 * p.scale);
+      ctx.stroke();
+
+      // Inner star glint
+      if (rx > r * 0.45 && r > 8) {
+        ctx.fillStyle = '#fff9d6';
+        ctx.font = `900 ${Math.round(r * 1.05)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', p.x, p.y + 1);
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawWordGates(layout, gate) {
+    const z = gate.z;
+    if (z > 30 || z < 1.1) return;
+
+    const fade = gate.fade * Math.min(1, (29 - z) / 4.5);
+    if (fade <= 0.02) return;
+
+    const gateH = 1.95;
+    const leftEdge = project(-1.52, gateH, z, layout);
+    const rightEdge = project(1.52, gateH, z, layout);
+
+    ctx.save();
+    ctx.globalAlpha = fade;
+
+    // Subtle holographic overhead crossbar joining all 3 gates
+    ctx.strokeStyle = state.hyperTurbo ? 'rgba(255, 224, 102, 0.55)' : 'rgba(0, 245, 255, 0.35)';
+    ctx.lineWidth = Math.max(1.5, 4 * leftEdge.scale);
+    ctx.beginPath();
+    ctx.moveTo(leftEdge.x, leftEdge.y);
+    ctx.lineTo(rightEdge.x, rightEdge.y);
+    ctx.stroke();
+
+    // Draw each of the 3 lane gates
+    for (let lane = 0; lane < 3; lane++) {
+      // Skip shattered gate after correct hit
+      if (gate.resolved && gate.outcome === 'correct' && lane === gate.hitLane) continue;
+
+      const cx = lane - 1;
+      const halfW = 0.445;
+      const bl = project(cx - halfW, 0, z, layout);
+      const br = project(cx + halfW, 0, z, layout);
+      const tl = project(cx - halfW, gateH, z, layout);
+      const tr = project(cx + halfW, gateH, z, layout);
+
+      const gx = tl.x;
+      const gy = tl.y;
+      const gw = br.x - bl.x;
+      const gh = bl.y - tl.y;
+      const s = bl.scale;
+
+      const isTargeted = !gate.resolved && lane === state.targetLane;
+      const isWrongHit = gate.resolved && gate.outcome === 'wrong' && lane === gate.hitLane;
+      const isRevealedRight = gate.resolved && gate.outcome === 'wrong' && lane === gate.item.correctLane;
+
+      // Determine portal neon palette
+      let borderCol = '#00e5ff';
+      let glassTop = 'rgba(8, 22, 54, 0.86)';
+      let glassBot = 'rgba(18, 12, 52, 0.78)';
+      let glowCol = 'rgba(0, 229, 255, 0.55)';
+
+      if (isWrongHit) {
+        borderCol = '#ff3b6b';
+        glassTop = 'rgba(92, 10, 34, 0.9)';
+        glassBot = 'rgba(54, 6, 22, 0.85)';
+        glowCol = 'rgba(255, 59, 107, 0.85)';
+      } else if (isRevealedRight) {
+        borderCol = '#22f59e';
+        glassTop = 'rgba(8, 66, 46, 0.9)';
+        glassBot = 'rgba(6, 42, 32, 0.86)';
+        glowCol = 'rgba(34, 245, 158, 0.85)';
+      } else if (isTargeted) {
+        borderCol = state.hyperTurbo ? '#ffe066' : '#56ffff';
+        glassTop = 'rgba(10, 36, 74, 0.92)';
+        glassBot = 'rgba(28, 16, 72, 0.86)';
+        glowCol = state.hyperTurbo ? 'rgba(255, 224, 102, 0.9)' : 'rgba(0, 245, 255, 0.9)';
+      } else if (gate.item.mode === 'meaning') {
+        borderCol = '#ffbe3b';
+        glowCol = 'rgba(255, 190, 59, 0.5)';
+      } else if (gate.item.mode === 'grammar') {
+        borderCol = '#ff54b0';
+        glowCol = 'rgba(255, 84, 176, 0.5)';
+      }
+
+      const radius = Math.max(4, 12 * s);
+
+      // Holographic glass panel
+      ctx.save();
+      roundRectPath(ctx, gx, gy, gw, gh, radius);
+      const panelGrad = ctx.createLinearGradient(gx, gy, gx, gy + gh);
+      panelGrad.addColorStop(0, glassTop);
+      panelGrad.addColorStop(1, glassBot);
+      ctx.fillStyle = panelGrad;
+      ctx.fill();
+
+      // Subtle holographic diagonal sheen inside glass
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.beginPath();
+      ctx.moveTo(gx + gw * 0.12, gy);
+      ctx.lineTo(gx + gw * 0.42, gy);
+      ctx.lineTo(gx + gw * 0.08, gy + gh);
+      ctx.lineTo(gx - gw * 0.16, gy + gh);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Glowing portal border
+      ctx.shadowBlur = (isTargeted ? 22 : 10) * Math.min(1.2, s + 0.25);
+      ctx.shadowColor = glowCol;
+      ctx.strokeStyle = borderCol;
+      ctx.lineWidth = Math.max(1.6, (isTargeted ? 4.4 : 2.6) * s);
+      roundRectPath(ctx, gx, gy, gw, gh, radius);
+      ctx.stroke();
+      ctx.restore();
+
+      // Neon side pillars
+      const pillarW = Math.max(2, 7.5 * s);
+      ctx.fillStyle = borderCol;
+      ctx.fillRect(gx - pillarW * 0.45, gy + radius * 0.5, pillarW, gh - radius * 0.5);
+      ctx.fillRect(gx + gw - pillarW * 0.55, gy + radius * 0.5, pillarW, gh - radius * 0.5);
+
+      // Active target chevron indicator above player's selected lane
+      if (isTargeted && gw > 44) {
+        const arrowY = gy - Math.max(6, 14 * s) + Math.sin(state.time * 12) * 3 * s;
+        ctx.fillStyle = borderCol;
+        ctx.beginPath();
+        ctx.moveTo(gx + gw * 0.5, arrowY + 8 * s);
+        ctx.lineTo(gx + gw * 0.5 - 8 * s, arrowY - 4 * s);
+        ctx.lineTo(gx + gw * 0.5 + 8 * s, arrowY - 4 * s);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Lane number badge on top of gate
+      if (gw > 46) {
+        const badgeR = Math.max(7, 11 * s);
+        ctx.fillStyle = isTargeted ? borderCol : 'rgba(12, 16, 40, 0.92)';
+        ctx.beginPath();
+        ctx.arc(gx + gw * 0.5, gy + badgeR * 1.15, badgeR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = Math.max(1, 1.5 * s);
+        ctx.stroke();
+
+        ctx.fillStyle = isTargeted ? '#090418' : '#e6f7ff';
+        ctx.font = `900 ${Math.max(8, Math.round(12 * s))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(lane + 1), gx + gw * 0.5, gy + badgeR * 1.18);
+      }
+
+      // Crisp Word Text inside the gate (smart fitting + 2-line wrap for phrases)
+      const label = gate.item.lanes[lane];
+      drawGateLabel(ctx, label, gx, gy, gw, gh, s, isTargeted, isRevealedRight);
+    }
+
+    ctx.restore();
+  }
+
+  function drawGateLabel(ctx, text, gx, gy, gw, gh, s, isTargeted, isRevealedRight) {
+    if (gw < 24) return;
+    const padX = gw * 0.1;
+    const maxTextW = Math.max(16, gw - padX * 2);
+    const fontFamily = '"SF Pro Display", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif';
+
+    // Decide 1 or 2 lines cleanly
+    let lines = [text];
+    if (text.includes(' ') && text.length >= 9) {
+      const words = text.split(' ');
+      if (words.length === 2) {
+        lines = words;
+      } else if (words.length >= 3) {
+        const mid = Math.ceil(words.length / 2);
+        lines = [words.slice(0, mid).join(' '), words.slice(mid).join(' ')];
+      }
+    }
+
+    // Start with bold generous size and shrink to fit width cleanly
+    let fontSize = Math.max(11, Math.min(44, Math.round((lines.length > 1 ? 30 : 38) * Math.max(s, 0.34))));
+    ctx.font = `900 ${fontSize}px ${fontFamily}`;
+
+    let widest = 0;
+    for (const ln of lines) widest = Math.max(widest, ctx.measureText(ln).width);
+    if (widest > maxTextW) {
+      fontSize = Math.max(10, Math.floor(fontSize * (maxTextW / widest)));
+      ctx.font = `900 ${fontSize}px ${fontFamily}`;
+    }
+
+    const centerX = gx + gw * 0.5;
+    const centerY = gy + gh * 0.55;
+    const lineH = fontSize * 1.18;
+
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowBlur = isTargeted ? 12 : 6;
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.92)';
+
+    // Dark pill plate behind text for ultra-high readability even at distance
+    let actualW = 0;
+    for (const ln of lines) actualW = Math.max(actualW, ctx.measureText(ln).width);
+    const pillW = Math.min(gw * 0.92, actualW + Math.max(12, 20 * s));
+    const pillH = lineH * lines.length + Math.max(8, 14 * s);
+    ctx.fillStyle = 'rgba(6, 9, 26, 0.72)';
+    roundRectPath(ctx, centerX - pillW * 0.5, centerY - pillH * 0.5, pillW, pillH, Math.max(5, 9 * s));
+    ctx.fill();
+
+    ctx.fillStyle = isRevealedRight ? '#7dffc8' : '#ffffff';
+    lines.forEach((ln, idx) => {
+      const y = centerY + (idx - (lines.length - 1) * 0.5) * lineH;
+      ctx.fillText(ln, centerX, y);
+    });
+    ctx.restore();
+  }
+
+  function drawSprinter(layout) {
+    const hopProgress = state.hopTimer > 0 ? Math.sin((state.hopTimer / 0.24) * Math.PI) : 0;
+    const hopY = hopProgress * 0.42;
+    const strideBob = Math.abs(Math.sin(state.runCycle)) * 0.075;
+
+    const footPos = project(state.laneX, 0, PLAYER_Z, layout);
+    const bodyPos = project(state.laneX, hopY + strideBob, PLAYER_Z, layout);
+    const s = Math.min(1.12, Math.max(0.68, layout.roadHalfAtPlayer / 410));
+
+    ctx.save();
+
+    // Ground shadow
+    const shadowScale = 1 - hopProgress * 0.35;
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.48)';
+    ctx.beginPath();
+    ctx.ellipse(footPos.x, footPos.y + 4 * s, 30 * s * shadowScale, 10 * s * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Nitro / Hyper Turbo neon thruster trail on road
+    if (state.nitroTimer > 0 || state.hyperTurbo) {
+      const trailGrad = ctx.createLinearGradient(footPos.x, footPos.y - 6 * s, footPos.x, footPos.y + 72 * s);
+      if (state.hyperTurbo) {
+        const h = (state.time * 320) % 360;
+        trailGrad.addColorStop(0, `hsla(${h}, 100%, 65%, 0.85)`);
+        trailGrad.addColorStop(0.5, `hsla(${(h + 110) % 360}, 100%, 60%, 0.45)`);
+        trailGrad.addColorStop(1, 'rgba(0, 245, 255, 0)');
+      } else {
+        trailGrad.addColorStop(0, 'rgba(0, 245, 255, 0.85)');
+        trailGrad.addColorStop(0.5, 'rgba(34, 245, 158, 0.35)');
+        trailGrad.addColorStop(1, 'rgba(0, 245, 255, 0)');
+      }
+      ctx.fillStyle = trailGrad;
+      ctx.beginPath();
+      ctx.moveTo(footPos.x - 16 * s, footPos.y);
+      ctx.lineTo(footPos.x + 16 * s, footPos.y);
+      ctx.lineTo(footPos.x + 34 * s, footPos.y + 74 * s);
+      ctx.lineTo(footPos.x - 34 * s, footPos.y + 74 * s);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    ctx.translate(bodyPos.x, bodyPos.y);
+    ctx.rotate(state.tilt);
+    ctx.scale(s, s);
+
+    // Energy Shield Aura Ring
+    if (state.shields > 0) {
+      const auraCol = state.hyperTurbo
+        ? `hsla(${(state.time * 300) % 360}, 100%, 64%, 0.45)`
+        : 'rgba(0, 245, 255, 0.22)';
+      ctx.strokeStyle = auraCol;
+      ctx.lineWidth = state.hyperTurbo ? 3.5 : 2;
+      ctx.beginPath();
+      ctx.ellipse(0, -48, 36 + Math.sin(state.time * 6) * 2, 54, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    const legSwing = Math.sin(state.runCycle);
+    const armSwing = -legSwing;
+
+    // Animated pumping legs + glowing neon sneakers
+    drawLeg(ctx, -11, -30, legSwing, '#00f5ff');
+    drawLeg(ctx, 11, -30, -legSwing, '#ff2a9d');
+
+    // Torso (sleek cyber jacket)
+    const jacketGrad = ctx.createLinearGradient(0, -76, 0, -28);
+    jacketGrad.addColorStop(0, '#2a1d6b');
+    jacketGrad.addColorStop(1, '#141038');
+    ctx.fillStyle = jacketGrad;
+    roundRectPath(ctx, -18, -74, 36, 44, 13);
+    ctx.fill();
+    ctx.strokeStyle = state.hyperTurbo ? '#ffe066' : '#00f5ff';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Glowing jacket V-stripe on back
+    ctx.strokeStyle = '#ff2a9d';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-11, -64);
+    ctx.lineTo(0, -50);
+    ctx.lineTo(11, -64);
+    ctx.stroke();
+
+    // Pumping Arms
+    ctx.lineWidth = 8.5;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#241a5c';
+    // Left arm
+    ctx.beginPath();
+    ctx.moveTo(-17, -64);
+    ctx.lineTo(-27, -46 + armSwing * 10);
+    ctx.stroke();
+    // Right arm
+    ctx.beginPath();
+    ctx.moveTo(17, -64);
+    ctx.lineTo(27, -46 - armSwing * 10);
+    ctx.stroke();
+
+    // Neon wristband highlights
+    ctx.fillStyle = '#00f5ff';
+    ctx.beginPath();
+    ctx.arc(-27, -46 + armSwing * 10, 4.2, 0, Math.PI * 2);
+    ctx.arc(27, -46 - armSwing * 10, 4.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Fluttering Neon Cyber Scarf streaming in the wind!
+    const wave1 = Math.sin(state.time * 16) * 8;
+    const wave2 = Math.cos(state.time * 16) * 11;
+    const scarfGrad = ctx.createLinearGradient(0, -72, 26, -42);
+    if (state.hyperTurbo) {
+      const h = (state.time * 360) % 360;
+      scarfGrad.addColorStop(0, `hsl(${h}, 100%, 62%)`);
+      scarfGrad.addColorStop(0.5, `hsl(${(h + 90) % 360}, 100%, 62%)`);
+      scarfGrad.addColorStop(1, `hsl(${(h + 180) % 360}, 100%, 62%)`);
+    } else {
+      scarfGrad.addColorStop(0, '#ff2a9d');
+      scarfGrad.addColorStop(1, '#ffb830');
+    }
+    ctx.strokeStyle = scarfGrad;
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0, -72);
+    ctx.quadraticCurveTo(14 + wave1 * 0.5, -62 + wave1 * 0.4, 24 + wave2 * 0.7, -44 + wave1 * 0.6);
+    ctx.stroke();
+
+    // Cute Cyber Runner Head / Helmet with glowing headphones
+    ctx.fillStyle = '#19143d';
+    ctx.beginPath();
+    ctx.arc(0, -90, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#00f5ff';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    // Glowing headphone ear cups
+    ctx.fillStyle = '#ff2a9d';
+    roundRectPath(ctx, -24, -98, 7, 16, 3.5);
+    ctx.fill();
+    roundRectPath(ctx, 17, -98, 7, 16, 3.5);
+    ctx.fill();
+
+    // Headphone band glow
+    ctx.strokeStyle = '#ff7ed4';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, -90, 21.5, Math.PI * 1.12, Math.PI * 1.88);
+    ctx.stroke();
+
+    // Top helmet cyan energy crest
+    ctx.fillStyle = state.hyperTurbo ? '#ffe066' : '#00f5ff';
+    roundRectPath(ctx, -4, -108, 8, 12, 4);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  function drawLeg(ctx, offsetX, hipY, swing, shoeGlow) {
+    const footY = hipY + 26 + swing * 9;
+    const footX = offsetX + swing * 2.5;
+    ctx.strokeStyle = '#1b1448';
+    ctx.lineWidth = 10;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(offsetX, hipY);
+    ctx.lineTo(footX, footY);
+    ctx.stroke();
+
+    // Glowing sneaker sole
+    ctx.fillStyle = '#ffffff';
+    roundRectPath(ctx, footX - 8, footY - 4, 16, 9, 4);
+    ctx.fill();
+    ctx.fillStyle = shoeGlow;
+    ctx.fillRect(footX - 7, footY + 3, 14, 3);
+  }
+
+  function drawSpeedLines(W, H, horizonY) {
+    const intensity = (state.nitroTimer > 0 ? 0.95 : 0) + (state.hyperTurbo ? 0.85 : 0.22);
+    if (intensity <= 0.15) return;
+
+    const cx = W * 0.5;
+    const cy = horizonY;
+    const maxR = Math.hypot(W, H) * 0.65;
+
+    ctx.save();
+    for (const sl of state.speedLines) {
+      const r1 = maxR * Math.max(0.32, sl.dist);
+      const r2 = r1 + sl.len * (state.nitroTimer > 0 ? 1.8 : 1);
+      const x1 = cx + Math.cos(sl.angle) * r1;
+      const y1 = cy + Math.sin(sl.angle) * r1;
+      const x2 = cx + Math.cos(sl.angle) * r2;
+      const y2 = cy + Math.sin(sl.angle) * r2;
+
+      const alpha = Math.min(0.75, intensity * 0.42);
+      if (state.hyperTurbo) {
+        ctx.strokeStyle = `hsla(${(sl.hue + state.time * 320) % 360}, 100%, 66%, ${alpha})`;
+      } else {
+        ctx.strokeStyle = state.nitroTimer > 0
+          ? `rgba(0, 245, 255, ${alpha})`
+          : `rgba(255, 190, 245, ${alpha * 0.5})`;
+      }
+      ctx.lineWidth = state.hyperTurbo || state.nitroTimer > 0 ? 2.4 : 1.3;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawParticlesAndText() {
+    for (const p of state.particles) {
+      const alpha = Math.max(0, p.life / p.maxLife);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      if (p.type === 'ring') {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 4 * alpha + 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (p.type === 'shard') {
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -p.size);
+        ctx.lineTo(p.size * 0.72, p.size * 0.45);
+        ctx.lineTo(-p.size * 0.6, p.size * 0.7);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    for (const ft of state.floatingTexts) {
+      const alpha = Math.min(1, (ft.life / ft.maxLife) * 1.4);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  /* =========================================================================
+   * 11. INPUTS (Keyboard, Mouse, Touch Swipe, UI Buttons)
+   * ========================================================================= */
+  function resizeCanvas() {
+    state.W = window.innerWidth;
+    state.H = window.innerHeight;
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(state.W * state.dpr);
+    canvas.height = Math.floor(state.H * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+  }
+
+  window.addEventListener('resize', resizeCanvas);
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (state.phase === 'playing') pauseGame();
+      else if (state.phase === 'paused') resumeGame();
+      return;
+    }
+
+    if (state.phase !== 'playing' && state.phase !== 'finishing') {
+      if (e.key === 'Enter' && state.phase === 'menu') {
+        startRun();
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      switchLane(state.targetLane - 1);
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      switchLane(state.targetLane + 1);
+    } else if (e.key === '1') {
+      switchLane(0);
+    } else if (e.key === '2') {
+      switchLane(1);
+    } else if (e.key === '3') {
+      switchLane(2);
+    } else if (e.key === 'r' || e.key === 'R' || e.key === ' ') {
+      e.preventDefault();
+      replayCurrentAudio();
+    }
+  });
+
+  // Canvas swipe + tap-lane controls
+  let pointerStartX = null;
+  let pointerStartY = null;
+  let swipeHandled = false;
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase !== 'playing' && state.phase !== 'finishing') return;
+    audio.ensureCtx();
+    pointerStartX = e.clientX;
+    pointerStartY = e.clientY;
+    swipeHandled = false;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (pointerStartX === null || swipeHandled) return;
+    const dx = e.clientX - pointerStartX;
+    const dy = e.clientY - pointerStartY;
+    if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      swipeHandled = true;
+      switchLane(state.targetLane + (dx > 0 ? 1 : -1));
+    }
+  });
+
+  canvas.addEventListener('pointerup', (e) => {
+    if (pointerStartX === null) return;
+    if (!swipeHandled && (state.phase === 'playing' || state.phase === 'finishing')) {
+      const ratio = e.clientX / state.W;
+      if (ratio < 0.36) switchLane(0);
+      else if (ratio > 0.64) switchLane(2);
+      else switchLane(1);
+    }
+    pointerStartX = null;
+    pointerStartY = null;
+    swipeHandled = false;
+  });
+
+  canvas.addEventListener('pointercancel', () => {
+    pointerStartX = null;
+    pointerStartY = null;
+    swipeHandled = false;
+  });
+
+  // Bottom lane buttons
+  els.laneBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => {
+      if (state.phase === 'playing' || state.phase === 'finishing') {
+        switchLane(idx);
+      }
+    });
+  });
+
+  // Start Overlay controls
+  els.modeGrid.querySelectorAll('.choice-card').forEach(card => {
+    card.addEventListener('click', () => {
+      config.mode = card.getAttribute('data-mode');
+      els.modeGrid.querySelectorAll('.choice-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      els.hudModeBadge.textContent = MODE_META[config.mode].label;
+    });
+  });
+
+  els.speedRow.querySelectorAll('.speed-pill').forEach(pill => {
+    pill.addEventListener('click', () => {
+      config.speed = pill.getAttribute('data-speed');
+      els.speedRow.querySelectorAll('.speed-pill').forEach(p => p.classList.remove('selected'));
+      pill.classList.add('selected');
+    });
+  });
+
+  els.toggleSoundHint.addEventListener('click', () => {
+    config.showSoundHint = !config.showSoundHint;
+    els.toggleSoundHint.classList.toggle('on', config.showSoundHint);
+  });
+
+  els.btnStartRun.addEventListener('click', startRun);
+
+  // HUD & Billboard buttons
+  els.btnReplayAudio.addEventListener('click', replayCurrentAudio);
+  els.bbReplayBtn.addEventListener('click', replayCurrentAudio);
+
+  els.bbHintToggleBtn.addEventListener('click', () => {
+    config.showSoundHint = !config.showSoundHint;
+    els.toggleSoundHint.classList.toggle('on', config.showSoundHint);
+    if (state.currentGate) renderBillboard(state.currentGate);
+  });
+
+  els.btnSoundToggle.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    els.btnSoundToggle.textContent = audio.enabled ? '🎵' : '🔇';
+    if (audio.enabled) audio.ensureCtx();
+  });
+
+  els.btnPause.addEventListener('click', () => {
+    if (state.phase === 'playing') pauseGame();
+    else if (state.phase === 'paused') resumeGame();
+  });
+
+  // Pause & Summary actions
+  els.btnResume.addEventListener('click', resumeGame);
+  els.btnPauseRestart.addEventListener('click', startRun);
+  els.btnPauseMenu.addEventListener('click', backToMenu);
+
+  els.btnPlayAgain.addEventListener('click', startRun);
+  els.btnSummaryMenu.addEventListener('click', backToMenu);
+
+  /* =========================================================================
+   * 12. MAIN RAF LOOP
+   * ========================================================================= */
+  let lastFrame = performance.now();
+
+  function loop(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.05);
+    lastFrame = now;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // Boot
+  resizeCanvas();
+  initScenery();
+  renderShields();
+  updateHUD();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
