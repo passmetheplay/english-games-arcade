@@ -4,10 +4,29 @@
   const HUB_HREF = '../../index.html';
   const STYLE_ID = 'arcade-exit-styles';
   const FLOAT_ID = 'arcade-floating-exit';
+  const ESC_BAR_ID = 'arcade-esc-confirm';
 
   if (document.getElementById(STYLE_ID)) return;
 
-  // Inject crisp, self-contained styles for both the floating pill and modal exit button
+  // 1. Browser Back / Mobile Swipe-Back Guard:
+  // If user opened this game directly (not from the hub), swiping back or clicking Browser Back
+  // takes them smoothly to the Game Hall instead of leaving the site!
+  try {
+    const ref = document.referrer || '';
+    const sameOrigin = ref && ref.startsWith(location.origin);
+    const fromHub = sameOrigin && (
+      /\/english-games-arcade\/(index\.html)?(\?.*)?$/.test(ref) ||
+      /^https?:\/\/(127\.0\.0\.1|localhost)(:\d+)?\/(index\.html)?(\?.*)?$/.test(ref)
+    );
+    if (!fromHub && !history.state?.arcadeBackGuard) {
+      history.pushState({ arcadeBackGuard: true }, '', location.href);
+      window.addEventListener('popstate', () => {
+        location.replace(HUB_HREF);
+      });
+    }
+  } catch {}
+
+  // 2. Self-contained styles
   const style = document.createElement('style');
   style.id = STYLE_ID;
   style.textContent = `
@@ -21,17 +40,17 @@
       gap: 6px;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.86);
-      color: #f8fafc;
-      border: 1.5px solid rgba(251, 191, 36, 0.55);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.36);
+      background: rgba(15, 23, 42, 0.88);
+      color: #f8fafc !important;
+      border: 1.5px solid rgba(251, 191, 36, 0.62);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1;
-      text-decoration: none;
+      text-decoration: none !important;
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
@@ -44,7 +63,7 @@
     #${FLOAT_ID}:hover {
       background: rgba(30, 41, 59, 0.96);
       border-color: #fbbf24;
-      color: #fef08a;
+      color: #fef08a !important;
     }
 
     .arcade-modal-exit-wrap {
@@ -60,9 +79,9 @@
       gap: 6px;
       padding: 9px 18px;
       border-radius: 999px;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.78);
       color: #f8fafc !important;
-      border: 1.5px solid rgba(248, 250, 252, 0.32);
+      border: 1.5px solid rgba(251, 191, 36, 0.45);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
       font-size: 14px;
       font-weight: 700;
@@ -72,14 +91,56 @@
       transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
     }
     .arcade-modal-exit:hover {
-      background: rgba(30, 41, 59, 0.94);
+      background: rgba(30, 41, 59, 0.96);
       border-color: #fbbf24;
       color: #fef08a !important;
+    }
+
+    #${ESC_BAR_ID} {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2147483645;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.95);
+      color: #f8fafc;
+      border: 1.5px solid rgba(251, 191, 36, 0.65);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    #${ESC_BAR_ID}.open {
+      display: inline-flex;
+    }
+    #${ESC_BAR_ID} a.esc-go {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f5b951, #f59e0b);
+      color: #161822 !important;
+      text-decoration: none !important;
+      font-weight: 800;
+    }
+    #${ESC_BAR_ID} button.esc-stay {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
   `;
   document.head.appendChild(style);
 
-  // Create persistent floating exit button (shown automatically whenever native top-left link is hidden or covered)
+  // 3. Persistent floating exit pill (shown whenever native top-left link is obscured or off-screen)
   const floatBtn = document.createElement('a');
   floatBtn.id = FLOAT_ID;
   floatBtn.href = HUB_HREF;
@@ -87,6 +148,24 @@
   floatBtn.setAttribute('aria-label', '返回游戏大厅');
   floatBtn.innerHTML = '<span>←</span><span>返回游戏大厅</span>';
   document.body.appendChild(floatBtn);
+
+  // 4. Desktop Esc quick-exit confirm bar
+  const escBar = document.createElement('div');
+  escBar.id = ESC_BAR_ID;
+  escBar.setAttribute('data-arcade-injected', 'esc-bar');
+  escBar.innerHTML = `
+    <span>退出当前游戏？</span>
+    <a class="esc-go" href="${HUB_HREF}">🏠 返回游戏大厅</a>
+    <button class="esc-stay" type="button">继续玩</button>
+  `;
+  document.body.appendChild(escBar);
+  escBar.querySelector('.esc-stay').addEventListener('click', () => escBar.classList.remove('open'));
+
+  // Normalize terse native links like "← 大厅" -> "← 返回大厅"
+  document.querySelectorAll('a[href*="index.html"]:not([data-arcade-injected])').forEach((a) => {
+    const t = (a.textContent || '').trim();
+    if (t === '← 大厅' || t === '大厅') a.textContent = '← 返回大厅';
+  });
 
   function isElementVisible(el) {
     if (!el || el.hidden) return false;
@@ -110,41 +189,47 @@
     return false;
   }
 
-  function isStartOrEndOverlay(el) {
+  function isStartOrEndContainer(el) {
     const sig = ((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : '')).toLowerCase();
-    if (/glossary|handbook|codex|encyclopedia|dict|manual|help|guide|book|collection|atlas|pedia|quiz|choice|feedback/.test(sig)) {
+    if (/glossary|handbook|codex|encyclopedia|dict|manual|help|guide|book|collection|atlas|pedia|toast|hud/.test(sig)) {
       return false;
     }
-    if (/start|title|intro|welcome|end|over|win|victory|result|summary|complete|finish|pause|cert|report|recap/.test(sig)) {
+    if (/startoverlay|start-overlay|endoverlay|end-overlay|gameover|victory|resultoverlay|summaryoverlay|completeoverlay|pauseoverlay|finishedbar|deductionsummary/.test(sig.replace(/[\s_-]+/g, ''))) {
       return true;
     }
-    const btns = el.querySelectorAll('button');
-    for (const b of btns) {
-      const txt = (b.textContent || '').trim();
-      if (/再来|重玩|再玩|重新开始|开启新|下一局|再猜|再战|开始|出发|开局|发射|点火|开炮|开庭|继续游戏|恢复/.test(txt)) {
-        return true;
+    if (/start|title|intro|welcome|end|over|win|victory|result|summary|complete|finish|pause|cert|report|recap/.test(sig)) {
+      const btns = el.querySelectorAll('button');
+      for (const b of btns) {
+        const txt = (b.textContent || '').trim();
+        if (/再来|重玩|再玩|重新开始|开启新|下一局|再猜|再战|开始|出发|开局|发射|点火|开炮|开庭|继续|恢复|返回首页|返回选|拿起|打开|对焦|启动|闭合|点燃|戴上|探索|展开|提灯|校准|点亮|领取|执笔|开窗/.test(txt)) {
+          return true;
+        }
       }
     }
     return false;
   }
 
+  let hasActiveOverlay = false;
+
   function ensureModalExitButtons() {
     const vw = window.innerWidth;
     const vh = window.innerHeight;
+    hasActiveOverlay = false;
     const candidates = document.querySelectorAll('div, section');
     for (const el of candidates) {
-      if (el.id === FLOAT_ID) continue;
+      if (el.id === FLOAT_ID || el.id === ESC_BAR_ID) continue;
       if (!isElementVisible(el)) continue;
-      const cs = window.getComputedStyle(el);
-      if (cs.position !== 'fixed' && cs.position !== 'absolute') continue;
-      const r = el.getBoundingClientRect();
-      if (r.width < vw * 0.72 || r.height < vh * 0.65) continue;
-      if (!isStartOrEndOverlay(el)) continue;
+      if (!isStartOrEndContainer(el)) continue;
 
-      // Already has a native or injected return-to-hub link inside this overlay
+      const cs = window.getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const isOverlay = (cs.position === 'fixed' || cs.position === 'absolute') && r.width >= vw * 0.45 && r.height >= vh * 0.35;
+      const isInlineEnd = /finishedbar|deductionsummary|victoryscreen/i.test((el.id || '') + ' ' + (typeof el.className === 'string' ? el.className : ''));
+      if (!isOverlay && !isInlineEnd) continue;
+
+      if (isOverlay) hasActiveOverlay = true;
       if (el.querySelector('a[href*="index.html"]')) continue;
 
-      // Find the best action row or card inside the overlay
       const actionRow = el.querySelector(
         '.modal-actions, .end-actions, .overlay-actions, .start-actions, .end-btns, .result-actions, .btn-row, .actions, .cta-group, .summary-actions'
       );
@@ -158,7 +243,6 @@
         continue;
       }
 
-      // Otherwise locate the inner card holding the primary button
       const btns = Array.from(el.querySelectorAll('button')).filter(isElementVisible);
       if (!btns.length) continue;
       const anchorBtn = btns[btns.length - 1];
@@ -182,7 +266,6 @@
   function syncExitUI() {
     rafPending = false;
     ensureModalExitButtons();
-    // Temporarily hide floatBtn during hit-test so it never blocks native button detection
     const wasVis = floatBtn.classList.contains('visible');
     if (wasVis) floatBtn.style.pointerEvents = 'none';
     const nativeOk = isNativeBackClickable();
@@ -196,7 +279,24 @@
     requestAnimationFrame(syncExitUI);
   }
 
-  // Observe DOM & class/style changes when overlays open or close
+  // Esc key quick-exit helper
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (escBar.classList.contains('open')) {
+        escBar.classList.remove('open');
+        return;
+      }
+      if (hasActiveOverlay) {
+        location.href = HUB_HREF;
+      } else {
+        escBar.classList.add('open');
+      }
+    } else if (e.key === 'Enter' && escBar.classList.contains('open')) {
+      e.preventDefault();
+      location.href = HUB_HREF;
+    }
+  });
+
   const observer = new MutationObserver(scheduleSync);
   observer.observe(document.body, {
     childList: true,
@@ -209,7 +309,6 @@
   window.addEventListener('scroll', scheduleSync, { passive: true });
   document.addEventListener('click', () => setTimeout(scheduleSync, 60), true);
 
-  // Initial sync after layout settles
   setTimeout(scheduleSync, 50);
   setTimeout(scheduleSync, 350);
 })();
