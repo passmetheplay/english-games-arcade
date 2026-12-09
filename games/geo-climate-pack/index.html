@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>气候穿搭旅行家 · Climate &amp; Landform</title>
+<style>
+  :root {
+    --sky-top: #E6F4FF;
+    --cream-bg: #FFFBF2;
+    --card-bg: #FFFFFF;
+    --ink: #263241;
+    --ink-soft: #5A6B7E;
+    --leather-dark: #7A3E20;
+    --leather-mid: #9E542E;
+    --leather-light: #BC6D42;
+    --brass: #EBB852;
+    --brass-dark: #B68322;
+    --linen: #FBF4E6;
+    --accent-teal: #1D8E8C;
+    --accent-coral: #E8624A;
+    --accent-blue: #2F7DD1;
+    --accent-amber: #F09A2E;
+    --accent-green: #2B9E5F;
+    --border-soft: #E8DFCE;
+    --shadow-card: 0 10px 28px rgba(38, 50, 65, 0.09);
+    --shadow-sm: 0 4px 12px rgba(38, 50, 65, 0.07);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-sm: 10px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    font-family: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(circle at 12% 14%, rgba(255, 224, 155, 0.36) 0%, transparent 34%),
+      radial-gradient(circle at 88% 12%, rgba(137, 207, 245, 0.38) 0%, transparent 36%),
+      linear-gradient(180deg, var(--sky-top) 0%, var(--cream-bg) 52%, #FDF5E6 100%);
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.32;
+    background-image:
+      radial-gradient(rgba(47, 125, 209, 0.16) 1px, transparent 1px);
+    background-size: 24px 24px;
+    z-index: 0;
+  }
+
+  /* ===== TOP HUD ===== */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 18px;
+    background: rgba(255, 252, 245, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 2px solid var(--border-soft);
+    box-shadow: 0 3px 14px rgba(38, 50, 65, 0.05);
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 2px solid var(--border-soft);
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .btn-back:hover {
+    background: #FFF6E5;
+    border-color: var(--brass);
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #FFFFFF;
+    border: 2px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+    box-shadow: 0 2px 6px rgba(38, 50, 65, 0.04);
+  }
+
+  .hud-pill.progress-pill {
+    background: #EEF7FF;
+    border-color: #BBDDFB;
+    color: #1D5EA8;
+  }
+
+  .hud-pill.hearts-pill {
+    letter-spacing: 2px;
+    background: #FFF4F2;
+    border-color: #F9CFC7;
+  }
+
+  .heart {
+    display: inline-block;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+
+  .heart.lost {
+    opacity: 0.28;
+    filter: grayscale(1);
+    transform: scale(0.86);
+  }
+
+  .hud-pill.combo-pill {
+    background: #FFF6E5;
+    border-color: #F7D494;
+    color: #B66109;
+  }
+
+  .hud-pill.score-pill {
+    background: #EDFBF2;
+    border-color: #B4E5C8;
+    color: #1A7A45;
+  }
+
+  .hud-toggle {
+    cursor: pointer;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .hud-toggle:hover {
+    background: #FFF6E5;
+    border-color: var(--brass);
+  }
+
+  .hud-toggle.off {
+    opacity: 0.58;
+    background: #F4F1EA;
+  }
+
+  /* ===== MAIN GAME STAGE ===== */
+  .stage {
+    position: relative;
+    z-index: 5;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 14px 18px 22px;
+    display: grid;
+    grid-template-columns: 430px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  /* ===== LEFT: DESTINATION BOARDING CARD ===== */
+  .boarding-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .boarding-top-stripe {
+    height: 8px;
+    background: repeating-linear-gradient(
+      -45deg,
+      #2F7DD1 0 14px,
+      #FFFFFF 14px 22px,
+      #E8624A 22px 36px,
+      #FFFFFF 36px 44px
+    );
+  }
+
+  .boarding-header {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px dashed var(--border-soft);
+    background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 100%);
+  }
+
+  .dest-badge-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 5px;
+    flex-wrap: wrap;
+  }
+
+  .month-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--accent-coral);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    letter-spacing: 0.5px;
+  }
+
+  .hemisphere-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #EEF6FF;
+    color: #2161A6;
+    border: 1px solid #C5DFFA;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+
+  .dest-title {
+    margin: 0;
+    font-size: 23px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+
+  .dest-geo-line {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .flight-code {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .flight-code .iata {
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    color: var(--accent-blue);
+    line-height: 1.1;
+  }
+
+  .flight-code .gate {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* ===== ANIMATED SVG WEATHER WINDOW ===== */
+  .window-wrap {
+    padding: 12px 16px 8px;
+    background: linear-gradient(180deg, #FBF8F0 0%, #FFFFFF 100%);
+  }
+
+  .scenic-frame {
+    position: relative;
+    border-radius: 22px;
+    border: 5px solid #E5D7BE;
+    box-shadow:
+      inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+      0 6px 16px rgba(38, 50, 65, 0.1);
+    overflow: hidden;
+    background: #87CEEB;
+    aspect-ratio: 16 / 9.2;
+  }
+
+  .scenic-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .window-caption {
+    position: absolute;
+    left: 10px;
+    bottom: 8px;
+    background: rgba(255, 253, 247, 0.88);
+    backdrop-filter: blur(4px);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(38, 50, 65, 0.12);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  /* SVG Scene Micro-Animations */
+  @keyframes driftSlow {
+    0% { transform: translateX(-8px); }
+    50% { transform: translateX(10px); }
+    100% { transform: translateX(-8px); }
+  }
+  @keyframes driftFast {
+    0% { transform: translateX(-14px); }
+    50% { transform: translateX(14px); }
+    100% { transform: translateX(-14px); }
+  }
+  @keyframes rainFall {
+    0% { transform: translate(0, -14px); opacity: 0; }
+    20% { opacity: 0.9; }
+    100% { transform: translate(-12px, 52px); opacity: 0; }
+  }
+  @keyframes snowDrift {
+    0% { transform: translate(0, -10px); opacity: 0; }
+    25% { opacity: 1; }
+    100% { transform: translate(12px, 48px); opacity: 0; }
+  }
+  @keyframes sunSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes auroraWave {
+    0%, 100% { opacity: 0.55; transform: translateY(0px) scaleY(1); }
+    50% { opacity: 0.95; transform: translateY(-4px) scaleY(1.08); }
+  }
+  @keyframes waveSlide {
+    0%, 100% { transform: translateX(0px); }
+    50% { transform: translateX(8px); }
+  }
+  @keyframes heatShimmer {
+    0%, 100% { transform: translateY(0px); opacity: 0.45; }
+    50% { transform: translateY(-4px); opacity: 0.9; }
+  }
+
+  .anim-cloud-slow { animation: driftSlow 7s ease-in-out infinite; }
+  .anim-cloud-fast { animation: driftFast 5s ease-in-out infinite; }
+  .anim-rain { animation: rainFall 1.1s linear infinite; }
+  .anim-rain-d2 { animation: rainFall 1.1s linear 0.45s infinite; }
+  .anim-snow { animation: snowDrift 3.2s linear infinite; }
+  .anim-snow-d2 { animation: snowDrift 3.6s linear 1.4s infinite; }
+  .anim-sun { transform-origin: center; transform-box: fill-box; animation: sunSpin 26s linear infinite; }
+  .anim-aurora { animation: auroraWave 4.2s ease-in-out infinite; }
+  .anim-wave { animation: waveSlide 3.4s ease-in-out infinite; }
+  .anim-heat { animation: heatShimmer 2.4s ease-in-out infinite; }
+
+  /* ===== WEATHER STATION / CLUE PANEL ===== */
+  .weather-station {
+    padding: 10px 16px 14px;
+  }
+
+  .clue-box {
+    background: #FFF9EE;
+    border: 1.5px solid #F2DFBD;
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    font-size: 13px;
+    line-height: 1.45;
+    color: #5C4728;
+    margin-bottom: 10px;
+  }
+
+  .clue-box strong {
+    color: #8A4A10;
+  }
+
+  .forecast-panel {
+    background: #F4F9FF;
+    border: 1.5px solid #CBE1FA;
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+  }
+
+  .forecast-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .forecast-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #1D5EA8;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .btn-hint {
+    cursor: pointer;
+    border: none;
+    background: linear-gradient(180deg, #3A8CE6 0%, #246EC0 100%);
+    color: #FFFFFF;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    box-shadow: 0 3px 0 #1B5496;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: filter 0.15s ease;
+  }
+
+  .btn-hint:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .btn-hint:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 #1B5496;
+  }
+
+  .btn-hint:disabled {
+    background: #B9C8D9;
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+
+  .forecast-locked {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: var(--radius-sm);
+    border: 1px dashed #B5D2F2;
+  }
+
+  .forecast-bars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .metric-mini {
+    background: #FFFFFF;
+    border: 1px solid #D7E7FA;
+    border-radius: var(--radius-sm);
+    padding: 8px 10px;
+  }
+
+  .metric-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+
+  .metric-value {
+    font-size: 14px;
+    font-weight: 900;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+
+  .bar-track {
+    height: 8px;
+    border-radius: 999px;
+    background: #E9EFF6;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+  }
+
+  .bar-temp {
+    background: linear-gradient(90deg, #4BA3F2 0%, #F5A623 55%, #E8523F 100%);
+  }
+
+  .bar-rain {
+    background: linear-gradient(90deg, #74C7F5 0%, #2472C8 100%);
+  }
+
+  /* ===== RIGHT: PACKING WORKBENCH ===== */
+  .workbench {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .panel-card {
+    background: var(--card-bg);
+    border: 2px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 13px 16px 14px;
+  }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .step-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--accent-teal);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 900;
+    flex-shrink: 0;
+  }
+
+  .step-status {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--ink-soft);
+    background: #F6F1E7;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .step-status.ready {
+    background: #E8F9EF;
+    color: var(--accent-green);
+  }
+
+  /* ===== VINTAGE LEATHER SUITCASE ===== */
+  .suitcase-outer {
+    position: relative;
+    background: linear-gradient(180deg, var(--leather-light) 0%, var(--leather-mid) 55%, var(--leather-dark) 100%);
+    border-radius: 18px;
+    padding: 12px 14px 13px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 232, 198, 0.35),
+      inset 0 -3px 0 rgba(62, 27, 10, 0.45),
+      0 6px 14px rgba(102, 50, 22, 0.22);
+    margin-bottom: 12px;
+    transition: transform 0.28s ease;
+  }
+
+  .suitcase-outer.snapping {
+    transform: scale(0.98);
+  }
+
+  .suitcase-handle {
+    position: absolute;
+    top: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78px;
+    height: 15px;
+    border: 4px solid #6E3619;
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .suitcase-strap {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 14px;
+    background: linear-gradient(90deg, #683217 0%, #834220 50%, #5A2A12 100%);
+    pointer-events: none;
+    opacity: 0.85;
+  }
+  .suitcase-strap.left { left: 26px; }
+  .suitcase-strap.right { right: 26px; }
+
+  .brass-corner {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    background: linear-gradient(135deg, #F8D67E 0%, var(--brass) 55%, var(--brass-dark) 100%);
+    border-radius: 4px;
+    pointer-events: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .brass-corner.tl { top: 4px; left: 4px; border-top-left-radius: 12px; }
+  .brass-corner.tr { top: 4px; right: 4px; border-top-right-radius: 12px; }
+  .brass-corner.bl { bottom: 4px; left: 4px; border-bottom-left-radius: 12px; }
+  .brass-corner.br { bottom: 4px; right: 4px; border-bottom-right-radius: 12px; }
+
+  .suitcase-interior {
+    position: relative;
+    z-index: 2;
+    background: var(--linen);
+    border: 2px dashed #D3B48B;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    min-height: 76px;
+  }
+
+  .suitcase-slot {
+    position: relative;
+    background: rgba(255, 255, 255, 0.72);
+    border: 2px dashed #CEB38E;
+    border-radius: 11px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 54px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+
+  .suitcase-slot.empty {
+    cursor: default;
+    color: #9C8362;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .suitcase-slot.filled {
+    background: #FFFFFF;
+    border: 2px solid var(--accent-amber);
+    box-shadow: 0 3px 10px rgba(240, 154, 46, 0.18);
+    justify-content: space-between;
+    animation: slotPop 0.22s ease;
+  }
+
+  @keyframes slotPop {
+    0% { transform: scale(0.9); }
+    65% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+
+  .slot-item-info {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .slot-emoji {
+    font-size: 24px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .slot-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .slot-remove {
+    font-size: 11px;
+    font-weight: 800;
+    color: #B45A3C;
+    background: #FCECE7;
+    padding: 3px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .suitcase-sticker {
+    position: absolute;
+    right: 14px;
+    top: -10px;
+    z-index: 4;
+    background: #FFE58F;
+    color: #8C4706;
+    border: 2px solid #FFFFFF;
+    border-radius: 8px;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 900;
+    transform: rotate(5deg);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+    pointer-events: none;
+  }
+
+  /* ===== GEAR GRID ===== */
+  .gear-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .gear-tile {
+    position: relative;
+    cursor: pointer;
+    border: 2px solid var(--border-soft);
+    background: linear-gradient(180deg, #FFFFFF 0%, #FFFBF4 100%);
+    border-radius: var(--radius-md);
+    padding: 10px 10px 9px;
+    text-align: left;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  }
+
+  .gear-tile:hover:not(:disabled) {
+    border-color: var(--brass);
+    background: #FFFDF7;
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-1px);
+  }
+
+  .gear-tile.selected {
+    border-color: var(--accent-amber);
+    background: #FFF7E4;
+    box-shadow: 0 4px 12px rgba(240, 154, 46, 0.22);
+  }
+
+  .gear-tile.selected::after {
+    content: "✓ 已装箱";
+    position: absolute;
+    top: -8px;
+    right: 8px;
+    background: var(--accent-amber);
+    color: #FFFFFF;
+    font-size: 10px;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .gear-icon {
+    font-size: 28px;
+    line-height: 1;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: #F8F3E8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .gear-tile.selected .gear-icon {
+    background: #FFE7B8;
+  }
+
+  .gear-meta {
+    min-width: 0;
+  }
+
+  .gear-name {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .gear-sub {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  /* ===== CLIMATE CHOICES ===== */
+  .climate-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .climate-btn {
+    cursor: pointer;
+    font-family: inherit;
+    border: 2px solid var(--border-soft);
+    background: #FFFFFF;
+    border-radius: var(--radius-md);
+    padding: 11px 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  .climate-btn:hover:not(:disabled) {
+    border-color: #8FC0F5;
+    background: #F6FAFF;
+  }
+
+  .climate-btn.selected {
+    border-color: var(--accent-blue);
+    background: #EBF4FF;
+    box-shadow: 0 4px 12px rgba(47, 125, 209, 0.18);
+  }
+
+  .climate-main {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+    line-height: 1.25;
+  }
+
+  .climate-btn.selected .climate-main {
+    color: #1A569B;
+  }
+
+  .climate-sub {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  /* ===== ACTION BAR ===== */
+  .depart-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 2px;
+  }
+
+  .depart-helper {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .depart-helper.ready {
+    color: var(--accent-green);
+  }
+
+  .btn-depart {
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #27A59D 0%, #197D77 100%);
+    padding: 12px 28px;
+    border-radius: 14px;
+    box-shadow: 0 4px 0 #105A56, 0 8px 18px rgba(25, 125, 119, 0.26);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: filter 0.15s ease, opacity 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .btn-depart:hover:not(:disabled) {
+    filter: brightness(1.07);
+  }
+
+  .btn-depart:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 2px 0 #105A56;
+  }
+
+  .btn-depart:disabled {
+    background: #C5CDD6;
+    box-shadow: none;
+    cursor: not-allowed;
+    opacity: 0.78;
+  }
+
+  /* ===== FLYING AIRPLANE OVERLAY ===== */
+  .plane-flyer {
+    position: fixed;
+    left: -140px;
+    top: 46%;
+    z-index: 95;
+    pointer-events: none;
+    opacity: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .plane-flyer.active {
+    animation: flyAcross 1.05s cubic-bezier(0.24, 0.68, 0.32, 1) forwards;
+  }
+
+  @keyframes flyAcross {
+    0% {
+      opacity: 0;
+      transform: translate(0, 40px) rotate(-8deg) scale(0.9);
+    }
+    15% {
+      opacity: 1;
+    }
+    85% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(calc(100vw + 260px), -140px) rotate(-14deg) scale(1.1);
+    }
+  }
+
+  /* ===== MODALS (START / FEEDBACK / END) ===== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(26, 39, 54, 0.52);
+    backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    background: #FFFDF8;
+    border: 3px solid var(--border-soft);
+    border-radius: 26px;
+    box-shadow: 0 22px 54px rgba(18, 30, 44, 0.28);
+    width: 100%;
+    max-width: 640px;
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 24px 26px 24px;
+    position: relative;
+  }
+
+  /* START OVERLAY */
+  .start-card {
+    text-align: center;
+    max-width: 580px;
+  }
+
+  .emblem-wrap {
+    width: 164px;
+    height: 132px;
+    margin: 0 auto 10px;
+  }
+
+  .start-title {
+    margin: 0;
+    font-size: 31px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.5px;
+  }
+
+  .start-sub {
+    margin: 5px 0 16px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent-teal);
+  }
+
+  .start-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+    text-align: left;
+  }
+
+  .start-step-item {
+    background: #FFFFFF;
+    border: 2px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 11px 11px 10px;
+  }
+
+  .start-step-item .ico {
+    font-size: 22px;
+    margin-bottom: 4px;
+  }
+
+  .start-step-item h4 {
+    margin: 0 0 3px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .start-step-item p {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-soft);
+  }
+
+  /* STATIC primary CTA button — strictly NO bobbing/floating CSS transform animation */
+  .btn-primary-static {
+    cursor: pointer;
+    border: none;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    color: #FFFFFF;
+    background: linear-gradient(180deg, #F08A2E 0%, #D9691C 100%);
+    padding: 14px 36px;
+    border-radius: 16px;
+    box-shadow: 0 5px 0 #A5490B, 0 10px 20px rgba(217, 105, 28, 0.28);
+    transition: background 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .btn-primary-static:hover {
+    filter: brightness(1.06);
+  }
+
+  /* FEEDBACK MODAL */
+  .result-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 16px;
+    border-radius: 18px;
+    margin-bottom: 14px;
+  }
+
+  .result-banner.ok {
+    background: linear-gradient(135deg, #E8FAF0 0%, #F4FFF8 100%);
+    border: 2px solid #9AE0B8;
+  }
+
+  .result-banner.fail {
+    background: linear-gradient(135deg, #FFF0ED 0%, #FFF9F7 100%);
+    border: 2px solid #F7B6A8;
+  }
+
+  .traveler-avatar {
+    width: 78px;
+    height: 78px;
+    flex-shrink: 0;
+  }
+
+  .result-headline {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 900;
+  }
+
+  .result-banner.ok .result-headline { color: #167642; }
+  .result-banner.fail .result-headline { color: #C03C26; }
+
+  .result-story {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .law-card {
+    background: #F4F9FF;
+    border: 2px solid #C6DFFA;
+    border-radius: 16px;
+    padding: 13px 15px;
+    margin-bottom: 13px;
+  }
+
+  .law-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+  }
+
+  .law-tag {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: #1B5DA4;
+    background: #DCEEFF;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .law-metrics {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #31547A;
+  }
+
+  .law-text {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink);
+  }
+
+  .answer-compare {
+    background: #FFF9EE;
+    border: 1.5px solid #F1DCBA;
+    border-radius: 14px;
+    padding: 11px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+  }
+
+  .answer-compare-title {
+    font-weight: 900;
+    color: #8C4E0F;
+    margin-bottom: 6px;
+  }
+
+  .answer-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .ans-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #FFFFFF;
+    border: 1.5px solid #E9CB97;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  .ans-pill.climate-ans {
+    background: #EBF5FF;
+    border-color: #A8CFF8;
+    color: #18579C;
+  }
+
+  .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* END PASSPORT MODAL */
+  .end-card {
+    max-width: 920px;
+    padding: 22px 24px 24px;
+  }
+
+  .passport-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(135deg, #214B7A 0%, #1B6B7A 100%);
+    color: #FFFFFF;
+    border-radius: 18px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .passport-title-wrap h2 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 900;
+  }
+
+  .passport-title-wrap p {
+    margin: 0;
+    font-size: 13px;
+    opacity: 0.9;
+  }
+
+  .passport-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .p-stat {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 12px;
+    padding: 8px 13px;
+    text-align: center;
+    min-width: 78px;
+  }
+
+  .p-stat .v {
+    font-size: 19px;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .p-stat .k {
+    font-size: 11px;
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  .cheatsheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 10px;
+  }
+
+  .cheatsheet-head h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .cheatsheet-wrap {
+    border: 2px solid var(--border-soft);
+    border-radius: 14px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    background: #FFFFFF;
+  }
+
+  .cheatsheet-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  .cheatsheet-table th {
+    background: #F4EFE3;
+    color: var(--ink);
+    font-weight: 900;
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 2px solid var(--border-soft);
+  }
+
+  .cheatsheet-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #F0E8DA;
+    vertical-align: top;
+    line-height: 1.4;
+  }
+
+  .cheatsheet-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .cheatsheet-table tr.row-ok {
+    background: #F7FDF9;
+  }
+
+  .cheatsheet-table tr.row-miss {
+    background: #FFF9F7;
+  }
+
+  .status-dot {
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .btn-secondary-link {
+    text-decoration: none;
+    color: var(--ink);
+    background: #FFFFFF;
+    border: 2px solid var(--border-soft);
+    padding: 11px 18px;
+    border-radius: 13px;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .btn-secondary-link:hover {
+    background: #FFF6E5;
+    border-color: var(--brass);
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 1024px) {
+    .stage {
+      grid-template-columns: 370px 1fr;
+      gap: 14px;
+      padding: 12px 14px 20px;
+    }
+    .gear-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 840px) {
+    .hud {
+      padding: 8px 12px;
+    }
+    .stage {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .gear-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .climate-grid {
+      grid-template-columns: 1fr;
+    }
+    .start-steps {
+      grid-template-columns: 1fr;
+    }
+    .depart-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .btn-depart {
+      justify-content: center;
+    }
+    .cheatsheet-wrap {
+      overflow-x: auto;
+    }
+    .cheatsheet-table {
+      min-width: 640px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TOP HUD ===== -->
+<header class="hud">
+  <div class="hud-left">
+    <a class="btn-back" href="../../index.html">← 返回大厅</a>
+    <div class="hud-pill progress-pill" id="hudProgress">行程 1/12</div>
+  </div>
+  <div class="hud-center">
+    <div class="hud-pill hearts-pill" id="hudHearts" aria-label="生命值"></div>
+    <div class="hud-pill combo-pill" id="hudCombo">🔥 连击 x0</div>
+    <div class="hud-pill score-pill" id="hudScore">⭐ 0</div>
+  </div>
+  <div class="hud-right">
+    <button class="hud-toggle" id="btnSound" type="button">🔊 音效</button>
+    <button class="hud-toggle" id="btnVoice" type="button">🗣️ 朗读</button>
+  </div>
+</header>
+
+<!-- ===== MAIN STAGE ===== -->
+<main class="stage" id="gameStage">
+  <!-- LEFT: BOARDING PASS & WEATHER WINDOW -->
+  <section class="boarding-card" aria-label="目的地登机牌">
+    <div class="boarding-top-stripe"></div>
+    <div class="boarding-header">
+      <div>
+        <div class="dest-badge-row">
+          <span class="month-chip" id="destMonth">7月出发</span>
+          <span class="hemisphere-chip" id="destHemisphere">南半球</span>
+        </div>
+        <h1 class="dest-title" id="destTitle">澳大利亚 悉尼</h1>
+        <div class="dest-geo-line" id="destGeo">📍 南纬33° · 东海岸</div>
+      </div>
+      <div class="flight-code">
+        <div class="iata" id="destIata">SYD</div>
+        <div class="gate" id="destGate">航线 #01</div>
+      </div>
+    </div>
+
+    <div class="window-wrap">
+      <div class="scenic-frame" id="scenicFrame" aria-label="当地气候景观窗"></div>
+    </div>
+
+    <div class="weather-station">
+      <div class="clue-box" id="clueBox">
+        <strong>🧭 地理坐标线索：</strong><span id="clueText"></span>
+      </div>
+      <div class="forecast-panel">
+        <div class="forecast-header">
+          <div class="forecast-title">📡 气象站实况数据</div>
+          <button class="btn-hint" id="btnHint" type="button">🌡️ 气象站提示 (3)</button>
+        </div>
+        <div id="forecastBody"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: PACKING WORKBENCH -->
+  <section class="workbench" aria-label="行李打包台">
+    <!-- STEP 1: SUITCASE + 6 GEAR TILES -->
+    <div class="panel-card">
+      <div class="step-head">
+        <h2 class="step-title">
+          <span class="step-num">1</span>
+          挑 2 件必带装备放进行李箱
+        </h2>
+        <span class="step-status" id="gearStatus">已装 0/2 件</span>
+      </div>
+
+      <div class="suitcase-outer" id="suitcaseBox">
+        <div class="suitcase-handle"></div>
+        <div class="suitcase-strap left"></div>
+        <div class="suitcase-strap right"></div>
+        <div class="brass-corner tl"></div>
+        <div class="brass-corner tr"></div>
+        <div class="brass-corner bl"></div>
+        <div class="brass-corner br"></div>
+        <div class="suitcase-sticker" id="suitcaseSticker">READY TO PACK</div>
+        <div class="suitcase-interior" id="suitcaseSlots"></div>
+      </div>
+
+      <div class="gear-grid" id="gearGrid"></div>
+    </div>
+
+    <!-- STEP 2: CLIMATE TAG + DEPART -->
+    <div class="panel-card">
+      <div class="step-head">
+        <h2 class="step-title">
+          <span class="step-num">2</span>
+          判断当地此时气候 / 季节特征
+        </h2>
+        <span class="step-status" id="climateStatus">未选择</span>
+      </div>
+
+      <div class="climate-grid" id="climateGrid"></div>
+
+      <div class="depart-row">
+        <div class="depart-helper" id="departHelper">还需挑 2 件装备并选定 1 个气候特征</div>
+        <button class="btn-depart" id="btnDepart" type="button" disabled>✈️ 打包出发！</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== FLYING AIRPLANE DECOR ===== -->
+<div class="plane-flyer" id="planeFlyer" aria-hidden="true">
+  <svg width="118" height="58" viewBox="0 0 118 58">
+    <path d="M4 34 L34 32" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 7" opacity="0.9"/>
+    <path d="M12 42 L36 39" stroke="#D2ECFF" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6" opacity="0.8"/>
+    <g transform="translate(36, 8)">
+      <path d="M8 22 L62 14 C72 13 78 17 78 21 C78 25 71 29 61 28 L10 27 Z" fill="#FFFFFF" stroke="#2F7DD1" stroke-width="2.5"/>
+      <path d="M32 18 L52 3 L59 5 L46 19 Z" fill="#E8624A"/>
+      <path d="M30 27 L49 41 L56 39 L43 27 Z" fill="#E8624A"/>
+      <path d="M10 22 L4 10 L13 10 L21 21 Z" fill="#2F7DD1"/>
+      <circle cx="57" cy="20" r="2.5" fill="#2F7DD1"/>
+      <circle cx="48" cy="21" r="2.3" fill="#2F7DD1"/>
+      <circle cx="39" cy="21.5" r="2.3" fill="#2F7DD1"/>
+    </g>
+  </svg>
+</div>
+
+<!-- ===== START OVERLAY ===== -->
+<div class="overlay" id="startOverlay">
+  <div class="modal-card start-card">
+    <div class="emblem-wrap" aria-hidden="true">
+      <svg viewBox="0 0 180 144">
+        <!-- Soft Sunburst Backdrop -->
+        <circle cx="90" cy="70" r="56" fill="#E6F4FF"/>
+        <circle cx="90" cy="70" r="44" fill="#FFF2CE"/>
+        <!-- Weather Globe (Top-Right) -->
+        <g transform="translate(96, 12)">
+          <circle cx="34" cy="34" r="30" fill="#4BA7F0" stroke="#235E9E" stroke-width="3"/>
+          <path d="M16 24 C22 18 33 20 35 28 C37 35 28 38 25 46 C20 43 13 32 16 24 Z" fill="#59C27B"/>
+          <path d="M44 16 C51 19 56 27 54 36 C49 38 43 34 41 26 C40 21 41 18 44 16 Z" fill="#59C27B"/>
+          <path d="M10 34 Q34 26 58 34" fill="none" stroke="#FFFFFF" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.8"/>
+          <circle cx="52" cy="14" r="9" fill="#FFC847" stroke="#E08E1B" stroke-width="2"/>
+        </g>
+        <!-- Cloud (Top-Left) -->
+        <g transform="translate(16, 22)">
+          <path d="M12 28 H44 A10 10 0 0 0 43 10 A13 13 0 0 0 19 8 A9 9 0 0 0 12 28 Z" fill="#FFFFFF" stroke="#B6D6F2" stroke-width="2.5"/>
+          <path d="M20 33 L17 40 M29 33 L26 40 M38 33 L35 40" stroke="#3E96E8" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <!-- Vintage Leather Suitcase -->
+        <g transform="translate(30, 56)">
+          <path d="M40 8 V2 C40 -2 44 -4 48 -4 H72 C76 -4 80 -2 80 2 V8" fill="none" stroke="#6E3519" stroke-width="6" stroke-linecap="round"/>
+          <rect x="6" y="8" width="108" height="68" rx="14" fill="#A6582E" stroke="#6B3215" stroke-width="3.5"/>
+          <rect x="24" y="8" width="12" height="68" fill="#7D3E1D"/>
+          <rect x="84" y="8" width="12" height="68" fill="#7D3E1D"/>
+          <rect x="22" y="34" width="16" height="10" rx="3" fill="#F2C258" stroke="#9D6B15" stroke-width="1.8"/>
+          <rect x="82" y="34" width="16" height="10" rx="3" fill="#F2C258" stroke="#9D6B15" stroke-width="1.8"/>
+          <!-- Brass Corners -->
+          <path d="M6 20 V14 Q6 8 12 8 H20 V16 H14 V20 Z" fill="#F2C258"/>
+          <path d="M114 20 V14 Q114 8 108 8 H100 V16 H106 V20 Z" fill="#F2C258"/>
+          <path d="M6 64 V70 Q6 76 12 76 H20 V68 H14 V64 Z" fill="#F2C258"/>
+          <path d="M114 64 V70 Q114 76 108 76 H100 V68 H106 V64 Z" fill="#F2C258"/>
+          <!-- Cute Travel Stickers -->
+          <rect x="44" y="20" width="32" height="18" rx="4" fill="#FFE68C" transform="rotate(-7 60 29)" stroke="#FFFFFF" stroke-width="1.5"/>
+          <text x="60" y="32" text-anchor="middle" font-size="9" font-weight="900" fill="#8C4807" transform="rotate(-7 60 29)">WORLD</text>
+          <circle cx="62" cy="54" r="11" fill="#32A89C" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="62" y="58" text-anchor="middle" font-size="11" font-weight="900" fill="#FFFFFF">✈</text>
+        </g>
+      </svg>
+    </div>
+
+    <h1 class="start-title">气候穿搭旅行家</h1>
+    <div class="start-sub">Climate &amp; Landform · 12 站环球气候与半球规律大冒险</div>
+
+    <div class="start-steps">
+      <div class="start-step-item">
+        <div class="ico">🗺️</div>
+        <h4>1. 看月份与坐标</h4>
+        <p>结合南北半球、纬度、海陆与海拔线索判断当地真实季节。</p>
+      </div>
+      <div class="start-step-item">
+        <div class="ico">🧳</div>
+        <h4>2. 装 2 件必带装备</h4>
+        <p>从 6 件旅行装备中挑出最关键的 2 件装进复古行李箱。</p>
+      </div>
+      <div class="start-step-item">
+        <div class="ico">⛅</div>
+        <h4>3. 判气候即刻起飞</h4>
+        <p>选对气候特征赢取印章！遇到拿不准的站点可用 3 次气象站提示。</p>
+      </div>
+    </div>
+
+    <button class="btn-primary-static" id="btnStart" type="button">打开行李箱 ▶</button>
+  </div>
+</div>
+
+<!-- ===== ROUND FEEDBACK OVERLAY ===== -->
+<div class="overlay hidden" id="feedbackOverlay">
+  <div class="modal-card">
+    <div class="result-banner" id="resultBanner">
+      <div class="traveler-avatar" id="travelerAvatar"></div>
+      <div>
+        <h2 class="result-headline" id="resultHeadline"></h2>
+        <p class="result-story" id="resultStory"></p>
+      </div>
+    </div>
+
+    <div class="law-card">
+      <div class="law-card-head">
+        <span class="law-tag">🌍 地理气候小卡片</span>
+        <span class="law-metrics" id="lawMetrics"></span>
+      </div>
+      <p class="law-text" id="lawText"></p>
+    </div>
+
+    <div class="answer-compare" id="answerCompare">
+      <div class="answer-compare-title">🎒 本站标准打包方案</div>
+      <div class="answer-pills" id="answerPills"></div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-primary-static" id="btnNext" type="button">下一站 ✈️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== END PASSPORT OVERLAY ===== -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal-card end-card">
+    <div class="passport-hero">
+      <div class="passport-title-wrap">
+        <h2 id="endRankTitle">🏆 环球气象大师 · 探索护照</h2>
+        <p id="endRankSub">已完成环球气候大穿越！所有季节与气候规律尽在掌握。</p>
+      </div>
+      <div class="passport-stats">
+        <div class="p-stat">
+          <div class="v" id="endScore">0</div>
+          <div class="k">总得分</div>
+        </div>
+        <div class="p-stat">
+          <div class="v" id="endCorrect">0/12</div>
+          <div class="k">完美打包</div>
+        </div>
+        <div class="p-stat">
+          <div class="v" id="endCombo">0</div>
+          <div class="k">最高连击</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cheatsheet-head">
+      <h3>📘 《世界气候与季节规律速查表》（12 站全收录）</h3>
+    </div>
+
+    <div class="cheatsheet-wrap">
+      <table class="cheatsheet-table">
+        <thead>
+          <tr>
+            <th>状态</th>
+            <th>月份与目的地</th>
+            <th>气候 / 季节类型</th>
+            <th>月均温与降水</th>
+            <th>必带 2 件装备</th>
+            <th>核心地理规律</th>
+          </tr>
+        </thead>
+        <tbody id="cheatsheetBody"></tbody>
+      </table>
+    </div>
+
+    <div class="end-actions">
+      <a class="btn-secondary-link" href="../../index.html">← 返回大厅</a>
+      <button class="btn-primary-static" id="btnReplay" type="button">再来一趟环球旅行 ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ===== GEAR CATALOG ===== */
+  const GEAR_CATALOG = {
+    down_jacket: {
+      id: "down_jacket",
+      emoji: "🧥",
+      name: "羽绒服",
+      sub: "抗严寒保暖"
+    },
+    tshirt_sunscreen: {
+      id: "tshirt_sunscreen",
+      emoji: "👕",
+      name: "短袖防晒",
+      sub: "清凉防晒伤"
+    },
+    umbrella: {
+      id: "umbrella",
+      emoji: "☂️",
+      name: "随身雨伞",
+      sub: "防阵雨雷雨"
+    },
+    sunglasses_scarf: {
+      id: "sunglasses_scarf",
+      emoji: "🕶️",
+      name: "墨镜防沙巾",
+      sub: "防风沙强光"
+    },
+    oxygen_uv: {
+      id: "oxygen_uv",
+      emoji: "🏔️",
+      name: "氧气瓶+防紫外线",
+      sub: "防高反强晒"
+    },
+    snow_boots: {
+      id: "snow_boots",
+      emoji: "👢",
+      name: "防滑雪地靴",
+      sub: "冰雪防滑暖脚"
+    },
+    mosquito_repellent: {
+      id: "mosquito_repellent",
+      emoji: "🧴",
+      name: "防蚊驱虫液",
+      sub: "湿热雨季防蚊"
+    },
+    windbreaker: {
+      id: "windbreaker",
+      emoji: "🧥",
+      name: "防风冲锋衣",
+      sub: "挡风应对温差"
+    },
+    sunhat_sunglasses: {
+      id: "sunhat_sunglasses",
+      emoji: "🧢",
+      name: "遮阳帽+墨镜",
+      sub: "烈日晴空遮阳"
+    },
+    rain_boots: {
+      id: "rain_boots",
+      emoji: "🥾",
+      name: "防水雨靴",
+      sub: "暴雨季涉水"
+    },
+    water_bottle: {
+      id: "water_bottle",
+      emoji: "💧",
+      name: "保湿霜+大水壶",
+      sub: "极干环境补水"
+    },
+    gloves_scarf: {
+      id: "gloves_scarf",
+      emoji: "🧤",
+      name: "保暖手套围巾",
+      sub: "零下护手护耳"
+    },
+    swimwear: {
+      id: "swimwear",
+      emoji: "🩳",
+      name: "泳衣+凉鞋",
+      sub: "海滩戏水必备"
+    }
+  };
+
+  /* ===== 12 CLASSIC GLOBAL CLIMATE & HEMISPHERE CASES ===== */
+  const CASES = [
+    {
+      id: "sydney_jul",
+      month: "7月",
+      city: "澳大利亚 悉尼",
+      iata: "SYD",
+      hemisphere: "南半球",
+      coords: "南纬33° · 东海岸",
+      clue: "位于南半球中低纬度沿海，此时北半球正值盛夏，想想南北半球的季节关系！",
+      scene: "sydney_winter",
+      sceneCaption: "悉尼港湾 · 7月冬日微风",
+      avgTemp: "8~17℃",
+      tempPct: 44,
+      rainfall: "95mm（常有阵雨）",
+      rainPct: 48,
+      gearOptions: ["windbreaker", "umbrella", "swimwear", "tshirt_sunscreen", "oxygen_uv", "sunglasses_scarf"],
+      correctGear: ["windbreaker", "umbrella"],
+      climateOptions: [
+        { id: "c1", label: "南半球冬季 · 凉爽湿润", sub: "南北半球季节相反" },
+        { id: "c2", label: "热带雨林 · 终年高温多雨", sub: "赤道全年如夏" },
+        { id: "c3", label: "热带沙漠 · 干旱酷热", sub: "终年烈日无雨" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "南北半球季节相反，7月是南半球冬季（8~17℃）",
+      law: "南北半球季节完全相反！北半球 7 月盛夏时，南半球悉尼正值冬季（约 8~17℃），海风偏凉且偶有阵雨，穿防风冲锋衣带雨伞最稳妥！",
+      okMsg: "漂亮！歌剧院海风虽然有点凉，但你套上防风冲锋衣、撑起小伞，优雅打卡南半球暖冬！",
+      mishap: "哎呀！7 月穿短袖去悉尼，刚走出机场就被南半球的冬日海风吹得直哆嗦！记住南半球 7 月是冬天哦~"
+    },
+    {
+      id: "singapore_jan",
+      month: "1月",
+      city: "新加坡",
+      iata: "SIN",
+      hemisphere: "赤道附近",
+      coords: "北纬1° · 马来半岛南端",
+      clue: "紧贴赤道线（北纬 1°），全年太阳高度角都很高，午后常有强烈对流云团！",
+      scene: "singapore_rain",
+      sceneCaption: "狮城滨海 · 热带雨林骤雨",
+      avgTemp: "24~31℃",
+      tempPct: 78,
+      rainfall: "240mm（午后常雷雨）",
+      rainPct: 78,
+      gearOptions: ["tshirt_sunscreen", "umbrella", "down_jacket", "snow_boots", "oxygen_uv", "gloves_scarf"],
+      correctGear: ["tshirt_sunscreen", "umbrella"],
+      climateOptions: [
+        { id: "c1", label: "热带雨林 · 终年高温多雨", sub: "赤道全年炎热多雷雨" },
+        { id: "c2", label: "北半球严冬 · 冰天雪地", sub: "零下二十度冰封" },
+        { id: "c3", label: "地中海气候 · 夏季干热", sub: "雨热不同期" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "赤道热带雨林气候，全年高温多雨无四季",
+      law: "新加坡地处北纬 1° 赤道附近，属于热带雨林气候：没有春夏秋冬之分，1 月依然 30℃ 左右，且常下对流雷阵雨，短袖防晒配随身雨伞是标配！",
+      okMsg: "超棒！穿着清爽短袖在鱼尾狮公园躲过午后雷阵雨，一点儿没闷汗也没淋湿！",
+      mishap: "哈哈哈！1 月裹着大羽绒服降落赤道新加坡，刚出舱门就热成了蒸笼小笼包！赤道附近全年都是夏天呀~"
+    },
+    {
+      id: "athens_jul",
+      month: "7月",
+      city: "希腊 雅典",
+      iata: "ATH",
+      hemisphere: "北半球",
+      coords: "北纬38° · 地中海沿岸",
+      clue: "经典地中海沿岸城市，夏季受副热带高压控制，天气晴朗得几乎看不到一片雨云！",
+      scene: "athens_med",
+      sceneCaption: "爱琴海岸 · 盛夏蓝白晴空",
+      avgTemp: "24~34℃",
+      tempPct: 82,
+      rainfall: "6mm（极少降雨）",
+      rainPct: 6,
+      gearOptions: ["tshirt_sunscreen", "sunhat_sunglasses", "umbrella", "down_jacket", "rain_boots", "snow_boots"],
+      correctGear: ["tshirt_sunscreen", "sunhat_sunglasses"],
+      climateOptions: [
+        { id: "c1", label: "地中海气候 · 夏季炎热干燥", sub: "夏干冬雨·阳光炽烈" },
+        { id: "c2", label: "温带海洋性 · 阴雨绵绵", sub: "全年温和多小雨" },
+        { id: "c3", label: "热带季风 · 暴雨倾盆", sub: "湿季洪水泛滥" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "地中海气候「雨热不同期」，夏季炎热干燥少雨",
+      law: "地中海气候最著名的特征是「雨热不同期」（夏干冬雨）：7 月受副热带高压掌控，晴空万里、炎热干燥，几乎不下雨，短袖防晒加遮阳帽墨镜正合适！",
+      okMsg: "太会穿了！戴着墨镜遮阳帽漫步卫城蓝白街道，既防晒又出片，完美拿捏地中海盛夏！",
+      mishap: "背着雨靴雨伞去 7 月雅典，结果连着七天烈日当空晒红了鼻尖！地中海夏天几乎不下雨哦~"
+    },
+    {
+      id: "lhasa_jul",
+      month: "7月",
+      city: "中国 拉萨",
+      iata: "LXA",
+      hemisphere: "青藏高原",
+      coords: "北纬29° · 海拔3650米",
+      clue: "虽与长江流域纬度相近，但海拔高达 3650 米！海拔每升高 1000 米气温降约 6℃。",
+      scene: "lhasa_plateau",
+      sceneCaption: "日光雪域 · 高海拔强日照",
+      avgTemp: "10~23℃",
+      tempPct: 50,
+      rainfall: "125mm（多夜雨昼晴）",
+      rainPct: 50,
+      gearOptions: ["oxygen_uv", "windbreaker", "swimwear", "mosquito_repellent", "rain_boots", "sunglasses_scarf"],
+      correctGear: ["oxygen_uv", "windbreaker"],
+      climateOptions: [
+        { id: "c1", label: "高原山地 · 空气稀薄温差大", sub: "海拔高气温低紫外线强" },
+        { id: "c2", label: "热带草原 · 湿热闷蒸", sub: "终年酷暑闷热" },
+        { id: "c3", label: "热带沙漠 · 酷热无风", sub: "沙丘绵延无云" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "海拔每升1000米降温约6℃，高原空气稀薄紫外线强",
+      law: "地形海拔会大幅改变气候！拉萨海拔 3650 米，属于高原山地气候：7 月依然凉爽、昼夜温差大、空气稀薄且紫外线极强，氧气瓶+防紫外线和冲锋衣缺一不可！",
+      okMsg: "专业高原旅人！冲锋衣轻松扛住拉萨早晚温差，抗高反防晒到位，布达拉宫打卡状态满分！",
+      mishap: "以为 7 月全国都是 38℃ 火炉，轻装冲上 3650 米青藏高原，晚上冻得发抖还喘不上气！"
+    },
+    {
+      id: "sahara_aug",
+      month: "8月",
+      city: "撒哈拉沙漠",
+      iata: "SAH",
+      hemisphere: "北半球",
+      coords: "北纬23° · 北回归线附近",
+      clue: "横跨北回归线附近的广袤沙海，常年下沉气流笼罩，水分蒸发极快且常起风沙。",
+      scene: "sahara_desert",
+      sceneCaption: "金色沙海 · 酷热风沙滚滚",
+      avgTemp: "28~45℃",
+      tempPct: 98,
+      rainfall: "1mm（极度干旱）",
+      rainPct: 3,
+      gearOptions: ["sunglasses_scarf", "water_bottle", "umbrella", "down_jacket", "rain_boots", "swimwear"],
+      correctGear: ["sunglasses_scarf", "water_bottle"],
+      climateOptions: [
+        { id: "c1", label: "热带沙漠 · 终年炎热干燥", sub: "少雨多风沙蒸发旺" },
+        { id: "c2", label: "热带雨林 · 潮湿多雨", sub: "天天雷阵雨" },
+        { id: "c3", label: "温带海洋性 · 温和湿润", sub: "凉爽多阴雨" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "北回归线副高控制，热带沙漠终年炎热极干多风沙",
+      law: "北回归线附近常年受副热带高压下沉气流控制，造就了撒哈拉热带沙漠气候：极度干旱、白天气温常破 40℃、风沙漫天，墨镜防沙巾配大水壶保湿是保命神器！",
+      okMsg: "稳如老探险家！防沙巾挡住漫天细沙，水壶随时补水，骑着骆驼帅气穿越撒哈拉！",
+      mishap: "提着雨伞雨靴走沙漠，走了十公里连一滴雨水都没见着，嘴唇干裂还吃了一嘴细沙！"
+    },
+    {
+      id: "harbin_dec",
+      month: "12月",
+      city: "中国 哈尔滨",
+      iata: "HRB",
+      hemisphere: "北半球高纬",
+      coords: "北纬45° · 东北松嫩平原",
+      clue: "我国纬度最高的省会城市，冬季直面西伯利亚南下的强冷空气，松花江早已封冻！",
+      scene: "harbin_snow",
+      sceneCaption: "冰城雪夜 · 零下严寒冰灯",
+      avgTemp: "-22~-11℃",
+      tempPct: 10,
+      rainfall: "6mm（干冷积雪）",
+      rainPct: 12,
+      gearOptions: ["down_jacket", "snow_boots", "tshirt_sunscreen", "umbrella", "mosquito_repellent", "swimwear"],
+      correctGear: ["down_jacket", "snow_boots"],
+      climateOptions: [
+        { id: "c1", label: "温带季风冬季 · 严寒冰冻", sub: "受西伯利亚冷空气影响" },
+        { id: "c2", label: "热带季风 · 终年如夏", sub: "分旱雨两季" },
+        { id: "c3", label: "地中海冬季 · 温和多雨", sub: "不结冰多降雨" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "纬度高+冬季风强劲，温带季风冬季寒冷干燥",
+      law: "哈尔滨纬度较高，冬季受来自亚欧大陆内部的干冷冬季风控制，属于温带季风气候的严寒冬季，气温常跌破 -20℃，厚羽绒服加防滑雪地靴才能畅玩冰雪大世界！",
+      okMsg: "暖呼呼大成功！羽绒服配雪地靴走在松花江冰面上稳稳当当，还能淡定啃一根马迭尔冰棍！",
+      mishap: "居然没穿羽绒服和雪地靴就冲去 12 月哈尔滨？刚踩上冰面就滑了个大屁墩，头发都结霜啦！"
+    },
+    {
+      id: "london_jun",
+      month: "6月",
+      city: "英国 伦敦",
+      iata: "LHR",
+      hemisphere: "北半球",
+      coords: "北纬51° · 欧洲西部岛国",
+      clue: "大西洋暖湿西风常年吹拂，哪怕到了 6 月初夏也常常阴晴不定、随时飘起小雨。",
+      scene: "london_mist",
+      sceneCaption: "泰晤士河 · 微凉细雨朦胧",
+      avgTemp: "12~21℃",
+      tempPct: 49,
+      rainfall: "52mm（多阴晴阵雨）",
+      rainPct: 45,
+      gearOptions: ["umbrella", "windbreaker", "down_jacket", "snow_boots", "oxygen_uv", "sunglasses_scarf"],
+      correctGear: ["umbrella", "windbreaker"],
+      climateOptions: [
+        { id: "c1", label: "温带海洋性 · 全年温和多雨", sub: "受西风与暖流影响" },
+        { id: "c2", label: "热带沙漠 · 烈日干旱", sub: "酷热少雨" },
+        { id: "c3", label: "寒带苔原 · 终年严寒", sub: "冻土冰封" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "盛行西风+北大西洋暖流，温带海洋性全年温和湿润",
+      law: "伦敦常年受大西洋暖湿西风和北大西洋暖流影响，属于温带海洋性气候：冬不冷夏不热、降水全年均匀，经常「一天有四季」，风衣加随身雨伞最贴心！",
+      okMsg: "绅士级穿搭！大本钟刚响过就飘来阵雨，你淡定撑开雨伞拉上风衣，伦敦街拍满分！",
+      mishap: "没带雨伞也没穿防风外套就逛泰晤士河，大太阳晒了十分钟突然一阵冷雨把你淋成了落汤鸡！"
+    },
+    {
+      id: "rio_jan",
+      month: "1月",
+      city: "巴西 里约热内卢",
+      iata: "GIG",
+      hemisphere: "南半球",
+      coords: "南纬22° · 南美洲大西洋岸",
+      clue: "紧邻南回归线、坐拥绝美热带海岸线——1 月北半球寒风凛冽，这里可是火热海滩季！",
+      scene: "rio_summer",
+      sceneCaption: "科帕卡巴纳 · 南半球盛夏海滩",
+      avgTemp: "24~32℃",
+      tempPct: 80,
+      rainfall: "135mm（炎热热辣海滨）",
+      rainPct: 58,
+      gearOptions: ["tshirt_sunscreen", "swimwear", "down_jacket", "snow_boots", "gloves_scarf", "oxygen_uv"],
+      correctGear: ["tshirt_sunscreen", "swimwear"],
+      climateOptions: [
+        { id: "c1", label: "南半球盛夏 · 热带炎热", sub: "1月正值阳光海滩季" },
+        { id: "c2", label: "北半球隆冬 · 大雪纷飞", sub: "寒潮降雪" },
+        { id: "c3", label: "温带大陆性 · 干冷少雨", sub: "深居内陆严寒" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "南半球1月正值盛夏，南纬22°海滨火热宜人",
+      law: "当北半球 1 月正值数九寒冬时，南纬 22° 的巴西里约正处南半球火热盛夏（24~32℃）！记住南北半球季节相反，1 月去里约正好穿短袖泳衣去海滩踏浪！",
+      okMsg: "太懂地球自转公转啦！短袖防晒配沙滩泳衣，在里约碧海金沙里尽情享受 1 月盛夏！",
+      mishap: "用北半球冬天思维打包害惨啦！1 月穿羽绒服雪地靴冲上里约海滩，路人还以为你在拍喜剧片！"
+    },
+    {
+      id: "tromso_jan",
+      month: "1月",
+      city: "挪威 特罗姆瑟",
+      iata: "TOS",
+      hemisphere: "北极圈内",
+      coords: "北纬69° · 挪威北部峡湾",
+      clue: "深入北极圈以内！1 月太阳几乎不会升出地平线（极夜），夜晚漫天绿色极光舞动！",
+      scene: "tromso_aurora",
+      sceneCaption: "北极圈峡湾 · 极夜漫天极光",
+      avgTemp: "-7~-1℃",
+      tempPct: 24,
+      rainfall: "95mm（大量降雪·极夜）",
+      rainPct: 54,
+      gearOptions: ["down_jacket", "gloves_scarf", "tshirt_sunscreen", "swimwear", "mosquito_repellent", "sunhat_sunglasses"],
+      correctGear: ["down_jacket", "gloves_scarf"],
+      climateOptions: [
+        { id: "c1", label: "高纬极夜冬季 · 严寒多雪", sub: "北极圈内日照极短" },
+        { id: "c2", label: "热带雨林 · 烈日暴雨", sub: "全年高温潮湿" },
+        { id: "c3", label: "地中海气候 · 晴朗炎热", sub: "干热无雪" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "北极圈内1月为极夜，严寒多雪适合观极光",
+      law: "特罗姆瑟位于北纬 69° 北极圈内，1 月正值「极夜」，几乎全天不见太阳却常现绚丽极光！虽有北大西洋暖流增温，依然寒冷多雪，羽绒服配手套围巾才能安心追极光！",
+      okMsg: "追光达人！羽绒服加手套围巾暖暖守候峡湾夜空，成功拍到梦幻的北极极光大片！",
+      mishap: "居然带遮阳帽墨镜去 1 月北极圈？这里正在过「极夜」根本见不到太阳，耳朵却快冻成小冰棍啦！"
+    },
+    {
+      id: "mumbai_jul",
+      month: "7月",
+      city: "印度 孟买",
+      iata: "BOM",
+      hemisphere: "北半球",
+      coords: "北纬19° · 阿拉伯海沿岸",
+      clue: "南亚著名港口城市，7 月强劲的西南季风从印度洋挟带海量水汽扑面而来！",
+      scene: "mumbai_monsoon",
+      sceneCaption: "孟买海岸 · 西南季风暴雨季",
+      avgTemp: "25~30℃",
+      tempPct: 76,
+      rainfall: "840mm（西南季风特大暴雨）",
+      rainPct: 100,
+      gearOptions: ["rain_boots", "mosquito_repellent", "down_jacket", "snow_boots", "gloves_scarf", "sunglasses_scarf"],
+      correctGear: ["rain_boots", "mosquito_repellent"],
+      climateOptions: [
+        { id: "c1", label: "热带季风湿季 · 暴雨倾盆", sub: "西南季风带来超强降水" },
+        { id: "c2", label: "热带沙漠 · 滴雨不下", sub: "极度干涸少雨" },
+        { id: "c3", label: "寒带冰原 · 冰封千里", sub: "全年积雪不化" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "热带季风分旱雨两季，7月西南季风带来超强暴雨",
+      law: "印度属于典型的热带季风气候，分明旱季与雨季：6~9 月西南季风从印度洋带来滚滚水汽，孟买 7 月月均降水量高达 840mm，防水雨靴加防蚊液才能从容应对！",
+      okMsg: "季风大师！穿上防水雨靴踩过积水街巷，喷好防蚊液，听着印度洋大雨喝玛萨拉奶茶超惬意！",
+      mishap: "带着防沙巾或冬装去 7 月孟买？西南季风正倒盆泼水呢，街头积水没过脚踝，蚊子还围着你开派对！"
+    },
+    {
+      id: "turpan_jul",
+      month: "7月",
+      city: "中国 吐鲁番盆地",
+      iata: "TLQ",
+      hemisphere: "西北内陆",
+      coords: "北纬42° · 亚欧大陆腹地",
+      clue: "深居内陆远离海洋、地势低洼形似聚热锅的「火洲」，海洋水汽几乎难以到达！",
+      scene: "turpan_basin",
+      sceneCaption: "火焰山谷 · 内陆盆地干热炙烤",
+      avgTemp: "26~40℃",
+      tempPct: 92,
+      rainfall: "3mm（深居内陆极干）",
+      rainPct: 4,
+      gearOptions: ["sunhat_sunglasses", "water_bottle", "umbrella", "rain_boots", "down_jacket", "snow_boots"],
+      correctGear: ["sunhat_sunglasses", "water_bottle"],
+      climateOptions: [
+        { id: "c1", label: "温带大陆性 · 夏季干热少雨", sub: "深居内陆降水稀少" },
+        { id: "c2", label: "温带海洋性 · 潮湿多雾", sub: "受暖湿海风吹拂" },
+        { id: "c3", label: "热带季风 · 暴雨连绵", sub: "湿季降水极丰" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "深居内陆+盆地聚热，温带大陆性夏季干热极少雨",
+      law: "吐鲁番深居亚欧大陆腹地、远离海洋且盆地闭塞不易散热，属于典型的温带大陆性气候：夏季干热酷暑、降水极少，遮阳帽墨镜和大水壶保湿才是畅游火焰山与葡萄沟的法宝！",
+      okMsg: "火洲通关！大水壶配遮阳帽逛完火焰山，再钻进葡萄沟吃清甜葡萄，昼夜温差造就的甜度绝了！",
+      mishap: "穿雨靴撑雨伞去 7 月火焰山？地面烫得像铁板烧，一滴雨也没下，口干舌燥直喊救命！"
+    },
+    {
+      id: "melbourne_jan",
+      month: "1月",
+      city: "澳大利亚 墨尔本",
+      iata: "MEL",
+      hemisphere: "南半球",
+      coords: "南纬37° · 东南海岸",
+      clue: "1 月正是著名的澳大利亚网球公开赛举办季！想想南半球 1 月是冷还是热？",
+      scene: "melbourne_summer",
+      sceneCaption: "彩虹海滩屋 · 南半球1月晴夏",
+      avgTemp: "14~26℃",
+      tempPct: 68,
+      rainfall: "45mm（晴朗紫外线强）",
+      rainPct: 28,
+      gearOptions: ["tshirt_sunscreen", "sunhat_sunglasses", "down_jacket", "snow_boots", "gloves_scarf", "oxygen_uv"],
+      correctGear: ["tshirt_sunscreen", "sunhat_sunglasses"],
+      climateOptions: [
+        { id: "c1", label: "南半球夏季 · 温暖晴朗", sub: "1月阳光炽烈适合户外" },
+        { id: "c2", label: "北半球寒冬 · 冰天雪地", sub: "零下冰冻暴雪" },
+        { id: "c3", label: "高原山地 · 缺氧严寒", sub: "海拔四千米雪峰" }
+      ],
+      correctClimate: "c1",
+      shortLaw: "南半球1月盛夏晴朗，紫外线强需做好防晒遮阳",
+      law: "和 7 月悉尼刚好成对记忆！1 月正值南半球墨尔本的夏季（澳网就在 1 月晴空下开打），温暖晴朗且南半球紫外线较强，短袖防晒配遮阳帽墨镜就能玩得超尽兴！",
+      okMsg: "南北半球规律彻底拿捏！戴好遮阳帽墨镜去彩虹海滩小屋打卡，顺便看一场火热的澳网比赛！",
+      mishap: "套着羽绒服手套去看 1 月澳网？墨尔本阳光灿烂到把冰淇淋秒化，快记住南半球 1 月是夏天哦！"
+    }
+  ];
+
+  /* ===== WEB AUDIO SYNTHESIZER ===== */
+  const SFX = (function () {
+    let ctx = null;
+    let enabled = true;
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!ctx) ctx = new AudioCtx();
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(function () {});
+      }
+      return ctx;
+    }
+
+    function playTone(freq, type, startTime, duration, gainVal, endFreq) {
+      const c = ensureCtx();
+      if (!c) return;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, startTime);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + duration);
+      }
+      gain.gain.setValueAtTime(0.0001, startTime);
+      gain.gain.linearRampToValueAtTime(gainVal, startTime + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(startTime);
+      osc.stop(startTime + duration + 0.02);
+    }
+
+    return {
+      isEnabled: function () { return enabled; },
+      toggle: function () { enabled = !enabled; return enabled; },
+      gearPop: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        playTone(390, "triangle", now, 0.09, 0.16, 660);
+        playTone(780, "sine", now + 0.05, 0.09, 0.09, 920);
+      },
+      gearRemove: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        playTone(520, "triangle", now, 0.08, 0.12, 310);
+      },
+      climateClick: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        playTone(620, "sine", now, 0.06, 0.1, 740);
+      },
+      hintChime: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        playTone(660, "sine", now, 0.15, 0.11);
+        playTone(880, "sine", now + 0.1, 0.2, 0.12);
+        playTone(1174, "sine", now + 0.2, 0.25, 0.09);
+      },
+      suitcaseSnap: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        playTone(170, "triangle", now, 0.08, 0.2, 75);
+        playTone(1250, "square", now + 0.05, 0.045, 0.06, 980);
+      },
+      airplaneSuccess: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + 0.08;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (n, idx) {
+          playTone(n, "triangle", now + idx * 0.09, 0.24, 0.13);
+        });
+      },
+      wrongBoing: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime + 0.06;
+        playTone(320, "sawtooth", now, 0.18, 0.09, 145);
+        playTone(230, "triangle", now + 0.14, 0.26, 0.14, 115);
+      },
+      victoryJingle: function () {
+        const c = ensureCtx();
+        if (!c) return;
+        const now = c.currentTime;
+        const seq = [523.25, 659.25, 783.99, 659.25, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.45];
+        const durs = [0.14, 0.14, 0.14, 0.12, 0.42];
+        seq.forEach(function (n, i) {
+          playTone(n, "triangle", now + times[i], durs[i], 0.15);
+        });
+      }
+    };
+  })();
+
+  /* ===== SPEECH SYNTHESIS ===== */
+  const Voice = (function () {
+    let enabled = true;
+    return {
+      isEnabled: function () { return enabled; },
+      toggle: function () {
+        enabled = !enabled;
+        if (!enabled && window.speechSynthesis) {
+          window.speechSynthesis.cancel();
+        }
+        return enabled;
+      },
+      speak: function (text) {
+        if (!enabled || !window.speechSynthesis || !text) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = "zh-CN";
+          u.rate = 1.04;
+          u.pitch = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    };
+  })();
+
+  /* ===== ANIMATED SVG SCENIC WINDOWS ===== */
+  function buildScenicSvg(sceneKey) {
+    switch (sceneKey) {
+      case "sydney_winter":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gSydSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8BB4D9"/>
+                <stop offset="100%" stop-color="#D4E6F5"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gSydSky)"/>
+            <g class="anim-cloud-slow" opacity="0.9">
+              <path d="M36 52 H112 A15 15 0 0 0 110 24 A20 20 0 0 0 72 20 A14 14 0 0 0 36 52 Z" fill="#EEF5FC"/>
+              <path d="M214 60 H298 A14 14 0 0 0 296 34 A19 19 0 0 0 258 30 A14 14 0 0 0 214 60 Z" fill="#E1EEF9"/>
+            </g>
+            <!-- Rain streaks -->
+            <g stroke="#5D92C4" stroke-width="2" stroke-linecap="round">
+              <line class="anim-rain" x1="65" y1="64" x2="58" y2="82"/>
+              <line class="anim-rain-d2" x1="120" y1="54" x2="113" y2="72"/>
+              <line class="anim-rain" x1="230" y1="68" x2="223" y2="86"/>
+              <line class="anim-rain-d2" x1="286" y1="58" x2="279" y2="76"/>
+            </g>
+            <!-- Harbour Bridge hint -->
+            <path d="M22 142 Q115 80 208 142" fill="none" stroke="#6E8AA6" stroke-width="4"/>
+            <line x1="22" y1="142" x2="215" y2="142" stroke="#6E8AA6" stroke-width="4"/>
+            <!-- Sydney Opera House Sails -->
+            <g transform="translate(155, 86)">
+              <path d="M12 58 Q28 16 64 10 Q48 40 50 58 Z" fill="#FFFDF8" stroke="#C7D6E4" stroke-width="2"/>
+              <path d="M52 58 Q72 8 118 2 Q96 36 102 58 Z" fill="#FFFFFF" stroke="#C7D6E4" stroke-width="2"/>
+              <path d="M100 58 Q116 26 146 24 Q134 44 138 58 Z" fill="#F4F8FC" stroke="#C7D6E4" stroke-width="2"/>
+              <rect x="6" y="56" width="144" height="10" rx="2" fill="#D5C8B4"/>
+            </g>
+            <!-- Harbour Water -->
+            <rect y="148" width="360" height="58" fill="#4C87B8"/>
+            <g class="anim-wave" stroke="#A6D0F2" stroke-width="2.5" stroke-linecap="round" fill="none">
+              <path d="M20 164 Q45 158 70 164 T120 164"/>
+              <path d="M190 176 Q220 170 250 176 T310 176"/>
+            </g>
+          </svg>`;
+
+      case "singapore_rain":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gSgSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4A9BD8"/>
+                <stop offset="100%" stop-color="#A7E0F4"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gSgSky)"/>
+            <circle cx="62" cy="46" r="22" fill="#FFE169"/>
+            <g class="anim-cloud-fast">
+              <path d="M125 60 H268 A18 18 0 0 0 264 26 A26 26 0 0 0 212 20 A18 18 0 0 0 168 32 A15 15 0 0 0 125 60 Z" fill="#DCE9F5"/>
+            </g>
+            <g stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" opacity="0.88">
+              <line class="anim-rain" x1="150" y1="66" x2="142" y2="88"/>
+              <line class="anim-rain-d2" x1="186" y1="68" x2="178" y2="90"/>
+              <line class="anim-rain" x1="222" y1="66" x2="214" y2="88"/>
+              <line class="anim-rain-d2" x1="252" y1="68" x2="244" y2="90"/>
+            </g>
+            <!-- Marina Bay Sands inspired skyline -->
+            <g fill="#5B7E9E">
+              <rect x="148" y="96" width="16" height="58" rx="3"/>
+              <rect x="176" y="96" width="16" height="58" rx="3"/>
+              <rect x="204" y="96" width="16" height="58" rx="3"/>
+              <path d="M134 94 Q184 82 240 94 L232 102 H142 Z" fill="#466886"/>
+            </g>
+            <!-- Tropical Palm Trees -->
+            <path d="M46 164 Q56 120 68 88" fill="none" stroke="#7A4E2D" stroke-width="7" stroke-linecap="round"/>
+            <g fill="#2FA364">
+              <path d="M68 88 Q36 74 22 92 Q46 92 68 88 Z"/>
+              <path d="M68 88 Q54 58 82 56 Q76 74 68 88 Z"/>
+              <path d="M68 88 Q98 68 112 88 Q88 92 68 88 Z"/>
+            </g>
+            <path d="M312 164 Q304 126 292 96" fill="none" stroke="#7A4E2D" stroke-width="7" stroke-linecap="round"/>
+            <g fill="#29945A">
+              <path d="M292 96 Q262 84 252 102 Q274 102 292 96 Z"/>
+              <path d="M292 96 Q298 66 322 72 Q308 86 292 96 Z"/>
+              <path d="M292 96 Q326 88 340 106 Q314 106 292 96 Z"/>
+            </g>
+            <rect y="152" width="360" height="54" fill="#2FA1B8"/>
+            <path class="anim-wave" d="M30 172 Q70 165 110 172 T190 172 T270 172" fill="none" stroke="#9EEAF7" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>`;
+
+      case "athens_med":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gAthSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2286E0"/>
+                <stop offset="100%" stop-color="#8FD4FF"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gAthSky)"/>
+            <!-- Blazing Sun -->
+            <g transform="translate(292, 46)">
+              <g class="anim-sun" stroke="#FFE066" stroke-width="3" stroke-linecap="round">
+                <line x1="0" y1="-34" x2="0" y2="-24"/>
+                <line x1="0" y1="24" x2="0" y2="34"/>
+                <line x1="-34" y1="0" x2="-24" y2="0"/>
+                <line x1="24" y1="0" x2="34" y2="0"/>
+                <line x1="-24" y1="-24" x2="-17" y2="-17"/>
+                <line x1="17" y1="17" x2="24" y2="24"/>
+                <line x1="-24" y1="24" x2="-17" y2="17"/>
+                <line x1="17" y1="-17" x2="24" y2="-24"/>
+              </g>
+              <circle r="20" fill="#FFD43B"/>
+            </g>
+            <!-- Aegean Sea -->
+            <rect y="142" width="360" height="64" fill="#1877C9"/>
+            <path class="anim-wave" d="M180 166 Q210 160 240 166 T300 166 T355 166" fill="none" stroke="#8AD0FF" stroke-width="2.5" stroke-linecap="round"/>
+            <!-- Rocky Cliff & White-Blue Greek Houses + Columns -->
+            <path d="M0 162 L0 112 Q82 98 182 128 L224 164 Z" fill="#DEC8A4"/>
+            <!-- Parthenon hint -->
+            <g transform="translate(26, 66)">
+              <polygon points="0,18 48,0 96,18" fill="#FFFDF8" stroke="#D2C2A8" stroke-width="2"/>
+              <rect x="6" y="18" width="84" height="32" fill="#F9F4E8"/>
+              <g fill="#E3D7C2">
+                <rect x="12" y="18" width="7" height="32"/>
+                <rect x="28" y="18" width="7" height="32"/>
+                <rect x="44" y="18" width="7" height="32"/>
+                <rect x="60" y="18" width="7" height="32"/>
+                <rect x="76" y="18" width="7" height="32"/>
+              </g>
+            </g>
+            <!-- Blue Dome -->
+            <g transform="translate(128, 90)">
+              <path d="M8 22 A20 20 0 0 1 48 22 Z" fill="#1F7AE0"/>
+              <rect x="4" y="22" width="48" height="30" rx="3" fill="#FFFFFF"/>
+              <rect x="22" y="32" width="12" height="14" rx="6" fill="#2A84E8"/>
+            </g>
+          </svg>`;
+
+      case "lhasa_plateau":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gLhaSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1A5EC2"/>
+                <stop offset="100%" stop-color="#7AC4FA"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gLhaSky)"/>
+            <!-- Intense Highland Sun -->
+            <circle cx="304" cy="42" r="24" fill="#FFF2A6" opacity="0.4"/>
+            <circle cx="304" cy="42" r="15" fill="#FFE259"/>
+            <g class="anim-cloud-slow">
+              <path d="M26 48 H108 A12 12 0 0 0 105 26 A18 18 0 0 0 68 22 A12 12 0 0 0 26 48 Z" fill="#FFFFFF" opacity="0.92"/>
+            </g>
+            <!-- Distant Snow Peaks -->
+            <polygon points="0,156 76,66 154,156" fill="#7D9EC0"/>
+            <polygon points="76,66 54,94 74,88 86,98 98,92" fill="#FFFFFF"/>
+            <polygon points="154,156 244,54 346,156" fill="#6B8FB5"/>
+            <polygon points="244,54 218,88 240,80 258,92 272,84" fill="#FFFFFF"/>
+            <!-- Red-White Palace on Hill -->
+            <path d="M54 172 Q150 112 246 172 Z" fill="#B89B78"/>
+            <g transform="translate(106, 98)">
+              <rect x="0" y="22" width="88" height="28" fill="#FAF6EE" stroke="#D5C8B5" stroke-width="1.5"/>
+              <rect x="20" y="6" width="48" height="24" fill="#B94132"/>
+              <rect x="18" y="3" width="52" height="5" fill="#E8B84B"/>
+            </g>
+            <!-- Prayer Flags -->
+            <path d="M12 132 Q80 150 148 134" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+            <rect x="28" y="136" width="11" height="9" fill="#2E7AD9"/>
+            <rect x="44" y="139" width="11" height="9" fill="#FFFFFF"/>
+            <rect x="60" y="141" width="11" height="9" fill="#DE4B3A"/>
+            <rect x="76" y="142" width="11" height="9" fill="#2F9E5A"/>
+            <rect x="92" y="140" width="11" height="9" fill="#F2BE38"/>
+            <rect y="164" width="360" height="42" fill="#8EAD6D"/>
+          </svg>`;
+
+      case "sahara_desert":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gSahSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F7A74C"/>
+                <stop offset="100%" stop-color="#FFE6AE"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gSahSky)"/>
+            <circle cx="288" cy="48" r="24" fill="#FFF3B0"/>
+            <!-- Heat & Sand Gusts -->
+            <g class="anim-heat" stroke="#FFF6D6" stroke-width="2.5" fill="none" stroke-linecap="round">
+              <path d="M36 74 Q64 66 92 74 T148 74"/>
+              <path d="M168 92 Q196 84 224 92 T280 92"/>
+            </g>
+            <!-- Rolling Sand Dunes -->
+            <path d="M0 146 Q92 92 190 142 T360 128 V206 H0 Z" fill="#E8A94B"/>
+            <path d="M0 166 Q116 116 232 162 T360 150 V206 H0 Z" fill="#D98F34"/>
+            <path d="M0 184 Q88 156 184 182 T360 176 V206 H0 Z" fill="#C97C26"/>
+            <!-- Cute Camel Silhouette -->
+            <g transform="translate(88, 128)" fill="#8F4F18">
+              <ellipse cx="18" cy="14" rx="14" ry="8"/>
+              <circle cx="15" cy="7" r="6"/>
+              <path d="M30 12 Q38 4 42 8 L39 14 Z"/>
+              <line x1="10" y1="20" x2="8" y2="32" stroke="#8F4F18" stroke-width="3" stroke-linecap="round"/>
+              <line x1="16" y1="20" x2="17" y2="32" stroke="#8F4F18" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="20" x2="23" y2="32" stroke="#8F4F18" stroke-width="3" stroke-linecap="round"/>
+              <line x1="28" y1="20" x2="31" y2="32" stroke="#8F4F18" stroke-width="3" stroke-linecap="round"/>
+            </g>
+          </svg>`;
+
+      case "harbin_snow":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gHrbSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2D4A7C"/>
+                <stop offset="100%" stop-color="#87B4DE"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gHrbSky)"/>
+            <!-- Ice Castle / Onion Dome Silhouette -->
+            <g transform="translate(128, 70)">
+              <path d="M52 8 C34 26 30 44 52 54 C74 44 70 26 52 8 Z" fill="#9CE5FF" stroke="#E8FAFF" stroke-width="2"/>
+              <rect x="20" y="54" width="64" height="52" fill="#B9EEFF" stroke="#FFFFFF" stroke-width="2"/>
+              <rect x="42" y="72" width="20" height="34" rx="10" fill="#FFE380"/>
+            </g>
+            <!-- Snowy Pines -->
+            <g transform="translate(36, 98)">
+              <polygon points="24,0 0,46 48,46" fill="#2A6B5D"/>
+              <polygon points="24,0 12,24 36,24" fill="#F2FAFF"/>
+              <polygon points="24,24 -4,68 52,68" fill="#225B4F"/>
+            </g>
+            <g transform="translate(268, 102)">
+              <polygon points="24,0 0,44 48,44" fill="#2A6B5D"/>
+              <polygon points="24,0 13,22 35,22" fill="#F2FAFF"/>
+              <polygon points="24,22 -4,64 52,64" fill="#225B4F"/>
+            </g>
+            <!-- Snow Ground -->
+            <path d="M0 162 Q90 148 180 160 T360 156 V206 H0 Z" fill="#F2F9FF"/>
+            <!-- Drifting Snowflakes -->
+            <g fill="#FFFFFF">
+              <circle class="anim-snow" cx="54" cy="36" r="3.5"/>
+              <circle class="anim-snow-d2" cx="118" cy="28" r="3"/>
+              <circle class="anim-snow" cx="192" cy="40" r="4"/>
+              <circle class="anim-snow-d2" cx="256" cy="30" r="3.5"/>
+              <circle class="anim-snow" cx="312" cy="46" r="3"/>
+            </g>
+          </svg>`;
+
+      case "london_mist":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gLonSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#8FA4B8"/>
+                <stop offset="100%" stop-color="#D6E2EC"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gLonSky)"/>
+            <g class="anim-cloud-slow">
+              <path d="M24 54 H134 A15 15 0 0 0 132 26 A22 22 0 0 0 88 22 A15 15 0 0 0 24 54 Z" fill="#EDF3F8"/>
+              <path d="M196 58 H318 A15 15 0 0 0 315 30 A20 20 0 0 0 274 26 A16 16 0 0 0 196 58 Z" fill="#E3ECF4"/>
+            </g>
+            <!-- Drizzle -->
+            <g stroke="#6182A3" stroke-width="1.8" stroke-linecap="round">
+              <line class="anim-rain" x1="68" y1="62" x2="62" y2="78"/>
+              <line class="anim-rain-d2" x1="146" y1="54" x2="140" y2="70"/>
+              <line class="anim-rain" x1="234" y1="64" x2="228" y2="80"/>
+              <line class="anim-rain-d2" x1="302" y1="56" x2="296" y2="72"/>
+            </g>
+            <!-- Tower Bridge -->
+            <g fill="#7C8E9E">
+              <rect x="86" y="76" width="28" height="76"/>
+              <polygon points="84,76 100,52 116,76"/>
+              <rect x="236" y="76" width="28" height="76"/>
+              <polygon points="234,76 250,52 266,76"/>
+              <rect x="114" y="88" width="122" height="8"/>
+              <rect x="14" y="132" width="332" height="10" fill="#5D7082"/>
+            </g>
+            <!-- Red Double-Decker Bus -->
+            <g transform="translate(154, 114)">
+              <rect width="42" height="20" rx="4" fill="#D93D3D"/>
+              <rect x="4" y="3" width="34" height="6" rx="1" fill="#F2F7FC"/>
+              <circle cx="10" cy="20" r="3.5" fill="#263241"/>
+              <circle cx="32" cy="20" r="3.5" fill="#263241"/>
+            </g>
+            <!-- Thames River -->
+            <rect y="150" width="360" height="56" fill="#5982A3"/>
+            <path class="anim-wave" d="M40 172 Q80 166 120 172 T200 172 T280 172" fill="none" stroke="#B6D2E8" stroke-width="2" stroke-linecap="round"/>
+          </svg>`;
+
+      case "rio_summer":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gRioSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2299E8"/>
+                <stop offset="100%" stop-color="#AEE8FF"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gRioSky)"/>
+            <circle cx="296" cy="44" r="22" fill="#FFE052"/>
+            <!-- Sugarloaf Mountain -->
+            <path d="M18 148 Q64 56 124 148 Z" fill="#3C8D64"/>
+            <path d="M98 148 Q144 90 198 148 Z" fill="#4BA373"/>
+            <!-- Ocean & Golden Beach -->
+            <rect y="142" width="360" height="30" fill="#1E9BC6"/>
+            <path class="anim-wave" d="M26 156 Q66 150 106 156 T186 156 T266 156" fill="none" stroke="#B5F2FF" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M0 168 Q170 156 360 172 V206 H0 Z" fill="#F8D98E"/>
+            <!-- Beach Umbrella -->
+            <g transform="translate(242, 126)">
+              <line x1="22" y1="16" x2="22" y2="50" stroke="#8A572A" stroke-width="3"/>
+              <path d="M0 20 Q22 -2 44 20 Z" fill="#EE5E4B"/>
+              <path d="M11 20 Q22 2 33 20 Z" fill="#FFF7D6"/>
+            </g>
+          </svg>`;
+
+      case "tromso_aurora":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gTroSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0D1B38"/>
+                <stop offset="100%" stop-color="#1E3C66"/>
+              </linearGradient>
+              <linearGradient id="gAurora" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#3EF2B6" stop-opacity="0.1"/>
+                <stop offset="35%" stop-color="#4DF7C0" stop-opacity="0.88"/>
+                <stop offset="70%" stop-color="#6DD5FA" stop-opacity="0.78"/>
+                <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.2"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gTroSky)"/>
+            <!-- Stars -->
+            <g fill="#FFF9D6">
+              <circle cx="44" cy="26" r="1.8"/>
+              <circle cx="118" cy="18" r="1.5"/>
+              <circle cx="212" cy="24" r="2"/>
+              <circle cx="294" cy="20" r="1.6"/>
+              <circle cx="332" cy="48" r="1.8"/>
+            </g>
+            <!-- Aurora Ribbons -->
+            <g class="anim-aurora">
+              <path d="M-10 78 Q80 28 175 64 T370 46 L370 84 Q270 106 175 94 T-10 108 Z" fill="url(#gAurora)"/>
+            </g>
+            <!-- Arctic Snowy Fjord Peaks -->
+            <polygon points="0,162 84,88 176,162" fill="#2A4D75"/>
+            <polygon points="84,88 64,114 86,108 106,116" fill="#E3F4FF"/>
+            <polygon points="168,162 266,82 360,162" fill="#234368"/>
+            <polygon points="266,82 246,110 268,104 288,112" fill="#E3F4FF"/>
+            <!-- Cozy Nordic Cabin -->
+            <g transform="translate(148, 134)">
+              <rect x="6" y="14" width="38" height="24" fill="#B84336"/>
+              <polygon points="2,14 25,0 48,14" fill="#F2FAFF"/>
+              <rect x="19" y="21" width="12" height="10" rx="1" fill="#FFE073"/>
+            </g>
+            <rect y="164" width="360" height="42" fill="#E6F4FF"/>
+            <g fill="#FFFFFF">
+              <circle class="anim-snow" cx="76" cy="54" r="2.6"/>
+              <circle class="anim-snow-d2" cx="244" cy="46" r="2.8"/>
+            </g>
+          </svg>`;
+
+      case "mumbai_monsoon":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gMumSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#4A627A"/>
+                <stop offset="100%" stop-color="#8FA6BA"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gMumSky)"/>
+            <g class="anim-cloud-fast">
+              <path d="M10 62 H174 A20 20 0 0 0 170 24 A28 28 0 0 0 112 18 A20 20 0 0 0 64 30 A18 18 0 0 0 10 62 Z" fill="#5D748B"/>
+              <path d="M162 66 H344 A18 18 0 0 0 340 30 A26 26 0 0 0 284 22 A18 18 0 0 0 232 34 A16 16 0 0 0 162 66 Z" fill="#4D657C"/>
+            </g>
+            <!-- Heavy Monsoon Downpour -->
+            <g stroke="#D9F0FF" stroke-width="2.4" stroke-linecap="round">
+              <line class="anim-rain" x1="44" y1="66" x2="32" y2="96"/>
+              <line class="anim-rain-d2" x1="88" y1="62" x2="76" y2="92"/>
+              <line class="anim-rain" x1="136" y1="68" x2="124" y2="98"/>
+              <line class="anim-rain-d2" x1="184" y1="64" x2="172" y2="94"/>
+              <line class="anim-rain" x1="232" y1="68" x2="220" y2="98"/>
+              <line class="anim-rain-d2" x1="282" y1="62" x2="270" y2="92"/>
+              <line class="anim-rain" x1="324" y1="68" x2="312" y2="98"/>
+            </g>
+            <!-- Gateway of India Arch Silhouette -->
+            <g transform="translate(128, 92)" fill="#C9A878">
+              <rect x="0" y="16" width="104" height="46" rx="2"/>
+              <path d="M32 62 V36 A20 20 0 0 1 72 36 V62 Z" fill="#6F8A9E"/>
+              <circle cx="14" cy="14" r="8"/>
+              <circle cx="52" cy="10" r="11"/>
+              <circle cx="90" cy="14" r="8"/>
+            </g>
+            <!-- Flooded Waterfront -->
+            <rect y="154" width="360" height="52" fill="#3C7394"/>
+            <g class="anim-wave" stroke="#B3E0F5" stroke-width="2" fill="none">
+              <ellipse cx="82" cy="176" rx="18" ry="4"/>
+              <ellipse cx="268" cy="182" rx="22" ry="4"/>
+            </g>
+          </svg>`;
+
+      case "turpan_basin":
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gTurSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#F2943D"/>
+                <stop offset="100%" stop-color="#FFE4A3"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gTurSky)"/>
+            <circle cx="72" cy="44" r="24" fill="#FFF39E"/>
+            <g class="anim-heat" stroke="#FFF4C2" stroke-width="2.3" fill="none" stroke-linecap="round">
+              <path d="M134 62 Q164 54 194 62 T254 62"/>
+              <path d="M196 82 Q226 74 256 82 T316 82"/>
+            </g>
+            <!-- Flaming Mountain Red Ridges -->
+            <path d="M0 152 L56 96 L112 132 L176 82 L242 128 L302 88 L360 144 V206 H0 Z" fill="#C95932"/>
+            <path d="M0 164 L78 118 L156 154 L228 112 L308 156 L360 132 V206 H0 Z" fill="#B54624"/>
+            <!-- Dry Basin Floor + Grape Trellis Corner -->
+            <rect y="162" width="360" height="44" fill="#DFB273"/>
+            <g transform="translate(18, 134)">
+              <rect x="0" y="14" width="6" height="34" fill="#7D4C26"/>
+              <rect x="64" y="14" width="6" height="34" fill="#7D4C26"/>
+              <rect x="-4" y="10" width="78" height="7" rx="3" fill="#7D4C26"/>
+              <circle cx="14" cy="10" r="11" fill="#4CA350"/>
+              <circle cx="34" cy="8" r="13" fill="#3D9142"/>
+              <circle cx="56" cy="11" r="11" fill="#4CA350"/>
+              <circle cx="24" cy="22" r="4" fill="#78C246"/>
+              <circle cx="29" cy="24" r="4" fill="#78C246"/>
+              <circle cx="26" cy="28" r="4" fill="#78C246"/>
+            </g>
+          </svg>`;
+
+      case "melbourne_summer":
+      default:
+        return `
+          <svg viewBox="0 0 360 206" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="gMelSky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#2D96E8"/>
+                <stop offset="100%" stop-color="#AEE4FF"/>
+              </linearGradient>
+            </defs>
+            <rect width="360" height="206" fill="url(#gMelSky)"/>
+            <circle cx="64" cy="46" r="22" fill="#FFE15A"/>
+            <g class="anim-cloud-slow">
+              <path d="M210 52 H296 A13 13 0 0 0 294 28 A18 18 0 0 0 258 24 A13 13 0 0 0 210 52 Z" fill="#FFFFFF" opacity="0.92"/>
+            </g>
+            <!-- Sunny Bay -->
+            <rect y="128" width="360" height="34" fill="#2A9FD6"/>
+            <path class="anim-wave" d="M22 144 Q62 138 102 144 T182 144" fill="none" stroke="#B6F0FF" stroke-width="2.4" stroke-linecap="round"/>
+            <!-- Sandy Beach -->
+            <rect y="156" width="360" height="50" fill="#F8DCA0"/>
+            <!-- Brighton Colorful Bathing Boxes -->
+            <g transform="translate(82, 108)">
+              <rect x="0" y="18" width="44" height="40" fill="#E8624A"/>
+              <polygon points="-3,18 22,2 47,18" fill="#C94530"/>
+              <rect x="14" y="28" width="16" height="30" fill="#FFFFFF"/>
+
+              <rect x="52" y="18" width="44" height="40" fill="#2FA89A"/>
+              <polygon points="49,18 74,2 99,18" fill="#1D7D72"/>
+              <rect x="66" y="28" width="16" height="30" fill="#FFF7D6"/>
+
+              <rect x="104" y="18" width="44" height="40" fill="#F2B838"/>
+              <polygon points="101,18 126,2 151,18" fill="#D1941A"/>
+              <rect x="118" y="28" width="16" height="30" fill="#FFFFFF"/>
+
+              <rect x="156" y="18" width="44" height="40" fill="#4682D8"/>
+              <polygon points="153,18 178,2 203,18" fill="#2C62B0"/>
+              <rect x="170" y="28" width="16" height="30" fill="#FFFFFF"/>
+            </g>
+          </svg>`;
+    }
+  }
+
+  /* ===== TRAVELER AVATAR SVG (HAPPY VS MISHAP) ===== */
+  function buildTravelerSvg(isOk) {
+    if (isOk) {
+      return `
+        <svg viewBox="0 0 84 84">
+          <circle cx="42" cy="42" r="39" fill="#D6F5E3" stroke="#39AE6C" stroke-width="3"/>
+          <circle cx="42" cy="44" r="22" fill="#FFE0BD"/>
+          <!-- Explorer Cap -->
+          <path d="M20 38 C22 22 62 22 64 38 Z" fill="#2A8F8A"/>
+          <rect x="16" y="35" width="52" height="6" rx="3" fill="#1F716D"/>
+          <!-- Happy Eyes & Smile -->
+          <path d="M31 44 Q35 40 39 44" fill="none" stroke="#263241" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M45 44 Q49 40 53 44" fill="none" stroke="#263241" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="29" cy="50" r="3.5" fill="#F9A8A8" opacity="0.7"/>
+          <circle cx="55" cy="50" r="3.5" fill="#F9A8A8" opacity="0.7"/>
+          <path d="M33 52 Q42 61 51 52" fill="none" stroke="#C94B38" stroke-width="3" stroke-linecap="round"/>
+          <!-- Gold Star Stamp -->
+          <circle cx="67" cy="20" r="11" fill="#F5B82E" stroke="#FFFFFF" stroke-width="2"/>
+          <text x="67" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">✓</text>
+        </svg>`;
+    }
+    return `
+      <svg viewBox="0 0 84 84">
+        <circle cx="42" cy="42" r="39" fill="#FFE2DC" stroke="#E05C44" stroke-width="3"/>
+        <circle cx="42" cy="45" r="22" fill="#FFE0BD"/>
+        <!-- Messy Hair -->
+        <path d="M21 39 C22 24 38 20 46 24 C56 20 64 28 63 39 C54 33 32 33 21 39 Z" fill="#543B2B"/>
+        <!-- Dizzy/Surprised Eyes -->
+        <circle cx="34" cy="45" r="4" fill="#FFFFFF" stroke="#263241" stroke-width="2"/>
+        <circle cx="34" cy="45" r="1.5" fill="#263241"/>
+        <circle cx="50" cy="45" r="4" fill="#FFFFFF" stroke="#263241" stroke-width="2"/>
+        <circle cx="50" cy="45" r="1.5" fill="#263241"/>
+        <!-- Wobbly Mouth -->
+        <path d="M33 56 Q37 52 42 56 T51 56" fill="none" stroke="#C94B38" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Sweat Drop -->
+        <path d="M62 32 C62 32 67 39 67 42 A5 5 0 0 1 57 42 C57 39 62 32 62 32 Z" fill="#4BA8F0"/>
+        <circle cx="67" cy="20" r="11" fill="#E05C44" stroke="#FFFFFF" stroke-width="2"/>
+        <text x="67" y="24" text-anchor="middle" font-size="12" font-weight="900" fill="#FFFFFF">!</text>
+      </svg>`;
+  }
+
+  /* ===== UTILITIES ===== */
+  function shuffleArray(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  /* ===== GAME STATE ===== */
+  const state = {
+    started: false,
+    roundIdx: 0,
+    hearts: 4,
+    maxHearts: 4,
+    combo: 0,
+    maxCombo: 0,
+    score: 0,
+    hintsLeft: 3,
+    hintUsedThisRound: false,
+    selectedGear: [],
+    selectedClimate: null,
+    currentGearOrder: [],
+    currentClimateOrder: [],
+    locked: false,
+    history: []
+  };
+
+  /* ===== DOM REFERENCES ===== */
+  const dom = {
+    hudProgress: document.getElementById("hudProgress"),
+    hudHearts: document.getElementById("hudHearts"),
+    hudCombo: document.getElementById("hudCombo"),
+    hudScore: document.getElementById("hudScore"),
+    btnSound: document.getElementById("btnSound"),
+    btnVoice: document.getElementById("btnVoice"),
+
+    destMonth: document.getElementById("destMonth"),
+    destHemisphere: document.getElementById("destHemisphere"),
+    destTitle: document.getElementById("destTitle"),
+    destGeo: document.getElementById("destGeo"),
+    destIata: document.getElementById("destIata"),
+    destGate: document.getElementById("destGate"),
+    scenicFrame: document.getElementById("scenicFrame"),
+    clueText: document.getElementById("clueText"),
+    btnHint: document.getElementById("btnHint"),
+    forecastBody: document.getElementById("forecastBody"),
+
+    gearStatus: document.getElementById("gearStatus"),
+    suitcaseBox: document.getElementById("suitcaseBox"),
+    suitcaseSticker: document.getElementById("suitcaseSticker"),
+    suitcaseSlots: document.getElementById("suitcaseSlots"),
+    gearGrid: document.getElementById("gearGrid"),
+
+    climateStatus: document.getElementById("climateStatus"),
+    climateGrid: document.getElementById("climateGrid"),
+    departHelper: document.getElementById("departHelper"),
+    btnDepart: document.getElementById("btnDepart"),
+
+    planeFlyer: document.getElementById("planeFlyer"),
+    startOverlay: document.getElementById("startOverlay"),
+    btnStart: document.getElementById("btnStart"),
+
+    feedbackOverlay: document.getElementById("feedbackOverlay"),
+    resultBanner: document.getElementById("resultBanner"),
+    travelerAvatar: document.getElementById("travelerAvatar"),
+    resultHeadline: document.getElementById("resultHeadline"),
+    resultStory: document.getElementById("resultStory"),
+    lawMetrics: document.getElementById("lawMetrics"),
+    lawText: document.getElementById("lawText"),
+    answerPills: document.getElementById("answerPills"),
+    btnNext: document.getElementById("btnNext"),
+
+    endOverlay: document.getElementById("endOverlay"),
+    endRankTitle: document.getElementById("endRankTitle"),
+    endRankSub: document.getElementById("endRankSub"),
+    endScore: document.getElementById("endScore"),
+    endCorrect: document.getElementById("endCorrect"),
+    endCombo: document.getElementById("endCombo"),
+    cheatsheetBody: document.getElementById("cheatsheetBody"),
+    btnReplay: document.getElementById("btnReplay")
+  };
+
+  /* ===== RENDER HUD ===== */
+  function renderHud() {
+    const shownIdx = Math.min(state.roundIdx + 1, CASES.length);
+    dom.hudProgress.textContent = "行程 " + shownIdx + "/" + CASES.length;
+    let heartsHtml = "";
+    for (let i = 0; i < state.maxHearts; i++) {
+      heartsHtml += '<span class="heart' + (i >= state.hearts ? " lost" : "") + '">❤️</span>';
+    }
+    dom.hudHearts.innerHTML = heartsHtml;
+    dom.hudCombo.textContent = "🔥 连击 x" + state.combo;
+    dom.hudScore.textContent = "⭐ " + state.score;
+  }
+
+  /* ===== RENDER FORECAST PANEL ===== */
+  function renderForecast(c) {
+    dom.btnHint.textContent = state.hintUsedThisRound
+      ? "🌡️ 已查实况"
+      : "🌡️ 气象站提示 (" + state.hintsLeft + ")";
+    dom.btnHint.disabled = state.hintUsedThisRound || state.hintsLeft <= 0 || state.locked;
+
+    if (!state.hintUsedThisRound) {
+      dom.forecastBody.innerHTML =
+        '<div class="forecast-locked">' +
+        '<span>🔒 点击右侧按钮解锁当地月均温与降水量</span>' +
+        '<strong>剩余 ' + state.hintsLeft + ' 次</strong>' +
+        '</div>';
+      return;
+    }
+
+    dom.forecastBody.innerHTML =
+      '<div class="forecast-bars">' +
+        '<div class="metric-mini">' +
+          '<div class="metric-label"><span>🌡️ 当月均温</span><span>' + c.month + '</span></div>' +
+          '<div class="metric-value">' + c.avgTemp + '</div>' +
+          '<div class="bar-track"><div class="bar-fill bar-temp" style="width:' + c.tempPct + '%"></div></div>' +
+        '</div>' +
+        '<div class="metric-mini">' +
+          '<div class="metric-label"><span>🌧️ 当月降水</span><span>参考值</span></div>' +
+          '<div class="metric-value">' + c.rainfall + '</div>' +
+          '<div class="bar-track"><div class="bar-fill bar-rain" style="width:' + c.rainPct + '%"></div></div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  /* ===== RENDER SUITCASE & GEAR ===== */
+  function renderSuitcaseAndGear() {
+    const count = state.selectedGear.length;
+    dom.gearStatus.textContent = "已装 " + count + "/2 件";
+    dom.gearStatus.classList.toggle("ready", count === 2);
+
+    let slotsHtml = "";
+    for (let i = 0; i < 2; i++) {
+      const gid = state.selectedGear[i];
+      if (gid) {
+        const g = GEAR_CATALOG[gid];
+        slotsHtml +=
+          '<div class="suitcase-slot filled" data-remove="' + gid + '" title="点击取出">' +
+            '<div class="slot-item-info">' +
+              '<span class="slot-emoji">' + g.emoji + '</span>' +
+              '<span class="slot-name">' + g.name + '</span>' +
+            '</div>' +
+            '<span class="slot-remove">取出</span>' +
+          '</div>';
+      } else {
+        slotsHtml +=
+          '<div class="suitcase-slot empty">🧳 装备位 ' + (i + 1) + '（点击下方装入）</div>';
+      }
+    }
+    dom.suitcaseSlots.innerHTML = slotsHtml;
+
+    dom.suitcaseSlots.querySelectorAll("[data-remove]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        if (state.locked) return;
+        const id = el.getAttribute("data-remove");
+        toggleGear(id);
+      });
+    });
+
+    let gridHtml = "";
+    state.currentGearOrder.forEach(function (gid) {
+      const g = GEAR_CATALOG[gid];
+      const isSelected = state.selectedGear.indexOf(gid) !== -1;
+      gridHtml +=
+        '<button type="button" class="gear-tile' + (isSelected ? " selected" : "") + '" data-gear="' + gid + '">' +
+          '<span class="gear-icon">' + g.emoji + '</span>' +
+          '<span class="gear-meta">' +
+            '<span class="gear-name">' + g.name + '</span>' +
+            '<span class="gear-sub">' + g.sub + '</span>' +
+          '</span>' +
+        '</button>';
+    });
+    dom.gearGrid.innerHTML = gridHtml;
+
+    dom.gearGrid.querySelectorAll("[data-gear]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (state.locked) return;
+        toggleGear(btn.getAttribute("data-gear"));
+      });
+    });
+
+    updateDepartReady();
+  }
+
+  function toggleGear(gid) {
+    const idx = state.selectedGear.indexOf(gid);
+    if (idx !== -1) {
+      state.selectedGear.splice(idx, 1);
+      SFX.gearRemove();
+    } else {
+      if (state.selectedGear.length >= 2) {
+        state.selectedGear.shift();
+      }
+      state.selectedGear.push(gid);
+      SFX.gearPop();
+    }
+    renderSuitcaseAndGear();
+  }
+
+  /* ===== RENDER CLIMATE CHOICES ===== */
+  function renderClimateChoices() {
+    dom.climateStatus.textContent = state.selectedClimate ? "已选定" : "未选择";
+    dom.climateStatus.classList.toggle("ready", Boolean(state.selectedClimate));
+
+    let html = "";
+    state.currentClimateOrder.forEach(function (opt) {
+      const sel = state.selectedClimate === opt.id;
+      html +=
+        '<button type="button" class="climate-btn' + (sel ? " selected" : "") + '" data-climate="' + opt.id + '">' +
+          '<span class="climate-main">' + opt.label + '</span>' +
+          '<span class="climate-sub">' + opt.sub + '</span>' +
+        '</button>';
+    });
+    dom.climateGrid.innerHTML = html;
+
+    dom.climateGrid.querySelectorAll("[data-climate]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        if (state.locked) return;
+        state.selectedClimate = btn.getAttribute("data-climate");
+        SFX.climateClick();
+        renderClimateChoices();
+        updateDepartReady();
+      });
+    });
+  }
+
+  function updateDepartReady() {
+    const gearReady = state.selectedGear.length === 2;
+    const climateReady = Boolean(state.selectedClimate);
+    const ready = gearReady && climateReady && !state.locked;
+    dom.btnDepart.disabled = !ready;
+
+    if (ready) {
+      dom.departHelper.textContent = "✅ 行李与气候判断就绪，随时可以起飞！";
+      dom.departHelper.classList.add("ready");
+    } else {
+      const parts = [];
+      if (!gearReady) parts.push("还需装 " + (2 - state.selectedGear.length) + " 件装备");
+      if (!climateReady) parts.push("选 1 个气候特征");
+      dom.departHelper.textContent = "✈️ " + parts.join(" + ");
+      dom.departHelper.classList.remove("ready");
+    }
+  }
+
+  /* ===== LOAD ROUND ===== */
+  function loadRound(idx) {
+    const c = CASES[idx];
+    state.roundIdx = idx;
+    state.hintUsedThisRound = false;
+    state.selectedGear = [];
+    state.selectedClimate = null;
+    state.locked = false;
+    state.currentGearOrder = shuffleArray(c.gearOptions);
+    state.currentClimateOrder = shuffleArray(c.climateOptions);
+
+    renderHud();
+    dom.destMonth.textContent = "📅 " + c.month + "出发";
+    dom.destHemisphere.textContent = "🌐 " + c.hemisphere;
+    dom.destTitle.textContent = c.month + " · " + c.city;
+    dom.destGeo.textContent = "📍 " + c.coords;
+    dom.destIata.textContent = c.iata;
+    dom.destGate.textContent = "航线 #" + String(idx + 1).padStart(2, "0");
+    dom.suitcaseSticker.textContent = c.iata + " · " + c.month;
+
+    dom.scenicFrame.innerHTML =
+      buildScenicSvg(c.scene) +
+      '<div class="window-caption">🪟 ' + c.sceneCaption + '</div>';
+
+    dom.clueText.textContent = c.clue;
+    renderForecast(c);
+    renderSuitcaseAndGear();
+    renderClimateChoices();
+
+    if (state.started) {
+      Voice.speak("第" + (idx + 1) + "站，" + c.month + "，前往" + c.city + "。请挑选两件必带装备，并判断当地气候特征。");
+    }
+  }
+
+  /* ===== SUBMIT / DEPART ===== */
+  function handleDepart() {
+    if (state.locked || state.selectedGear.length !== 2 || !state.selectedClimate) return;
+    state.locked = true;
+    const c = CASES[state.roundIdx];
+
+    // Check gear (exact set of 2) & climate
+    const gearOk = c.correctGear.every(function (id) {
+      return state.selectedGear.indexOf(id) !== -1;
+    });
+    const climateOk = state.selectedClimate === c.correctClimate;
+    const allCorrect = gearOk && climateOk;
+
+    // Suitcase snap animation
+    dom.suitcaseBox.classList.add("snapping");
+    SFX.suitcaseSnap();
+    setTimeout(function () {
+      dom.suitcaseBox.classList.remove("snapping");
+    }, 260);
+
+    // Reveal weather forecast automatically for learning
+    state.hintUsedThisRound = true;
+    renderForecast(c);
+
+    // Launch airplane animation
+    dom.planeFlyer.classList.remove("active");
+    void dom.planeFlyer.offsetWidth;
+    dom.planeFlyer.classList.add("active");
+
+    if (allCorrect) {
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      const bonus = (state.combo >= 3 ? 30 : state.combo >= 2 ? 15 : 0);
+      state.score += 100 + bonus;
+      SFX.airplaneSuccess();
+    } else {
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      SFX.wrongBoing();
+    }
+
+    state.history.push({
+      caseId: c.id,
+      ok: allCorrect,
+      gearOk: gearOk,
+      climateOk: climateOk
+    });
+
+    renderHud();
+
+    setTimeout(function () {
+      showFeedbackModal(c, allCorrect, gearOk, climateOk);
+    }, 420);
+  }
+
+  function showFeedbackModal(c, allCorrect, gearOk, climateOk) {
+    dom.resultBanner.className = "result-banner " + (allCorrect ? "ok" : "fail");
+    dom.travelerAvatar.innerHTML = buildTravelerSvg(allCorrect);
+
+    if (allCorrect) {
+      dom.resultHeadline.textContent = "✅ 完美打包！顺利抵达 " + c.city;
+      dom.resultStory.textContent = c.okMsg;
+    } else {
+      let reason = "";
+      if (!gearOk && !climateOk) {
+        reason = "（装备与气候判断都出了点小偏差，已扣 1 颗心）";
+      } else if (!gearOk) {
+        reason = "（气候判断对了！但行李箱里的装备没挑齐，已扣 1 颗心）";
+      } else {
+        reason = "（装备全挑对了！但气候特征选偏了，已扣 1 颗心）";
+      }
+      dom.resultHeadline.textContent = "💥 旅行小翻车！" + reason;
+      dom.resultStory.textContent = c.mishap;
+    }
+
+    dom.lawMetrics.textContent = "🌡️ " + c.avgTemp + "  |  🌧️ " + c.rainfall;
+    dom.lawText.textContent = c.law;
+
+    const correctClimateObj = c.climateOptions.find(function (o) {
+      return o.id === c.correctClimate;
+    });
+    const g1 = GEAR_CATALOG[c.correctGear[0]];
+    const g2 = GEAR_CATALOG[c.correctGear[1]];
+
+    dom.answerPills.innerHTML =
+      '<span class="ans-pill">' + g1.emoji + " " + g1.name + "</span>" +
+      '<span class="ans-pill">' + g2.emoji + " " + g2.name + "</span>" +
+      '<span class="ans-pill climate-ans">⛅ ' + correctClimateObj.label + "</span>";
+
+    const isFinished = state.hearts <= 0 || state.roundIdx >= CASES.length - 1;
+    dom.btnNext.textContent = isFinished ? "查看环球探索护照 🏆" : "飞往下一站 ✈️";
+
+    dom.feedbackOverlay.classList.remove("hidden");
+
+    Voice.speak((allCorrect ? c.okMsg : c.mishap) + " " + c.law);
+  }
+
+  /* ===== NEXT ROUND OR END SCREEN ===== */
+  function handleNext() {
+    dom.feedbackOverlay.classList.add("hidden");
+    if (window.speechSynthesis) window.speechSynthesis.cancel();
+
+    if (state.hearts <= 0 || state.roundIdx >= CASES.length - 1) {
+      showEndScreen();
+    } else {
+      loadRound(state.roundIdx + 1);
+    }
+  }
+
+  function showEndScreen() {
+    SFX.victoryJingle();
+    const okCount = state.history.filter(function (h) { return h.ok; }).length;
+
+    let rankTitle = "🧭 环游见习旅行家 · 探索护照";
+    let rankSub = "收好这份《世界气候与季节规律速查表》，下一次一定全场满分！";
+    if (okCount >= 11) {
+      rankTitle = "🏆 环球气象大师 · 荣誉护照";
+      rankSub = "南北半球、海拔地形与季风规律信手拈来，你是当之无愧的气象穿搭王！";
+    } else if (okCount >= 8) {
+      rankTitle = "✈️ 资深气候领航员 · 探索护照";
+      rankSub = "大部分气候规律已轻松掌握，翻翻下方速查表巩固那几站冷门惊喜吧！";
+    }
+
+    dom.endRankTitle.textContent = rankTitle;
+    dom.endRankSub.textContent = rankSub;
+    dom.endScore.textContent = String(state.score);
+    dom.endCorrect.textContent = okCount + "/" + CASES.length;
+    dom.endCombo.textContent = "x" + state.maxCombo;
+
+    let rowsHtml = "";
+    CASES.forEach(function (c) {
+      const rec = state.history.find(function (h) { return h.caseId === c.id; });
+      const statusText = rec ? (rec.ok ? "✅ 完美" : "❌ 翻车") : "⏭️ 未飞抵";
+      const rowClass = rec ? (rec.ok ? "row-ok" : "row-miss") : "";
+      const climateObj = c.climateOptions.find(function (o) { return o.id === c.correctClimate; });
+      const g1 = GEAR_CATALOG[c.correctGear[0]];
+      const g2 = GEAR_CATALOG[c.correctGear[1]];
+
+      rowsHtml +=
+        '<tr class="' + rowClass + '">' +
+          '<td class="status-dot">' + statusText + '</td>' +
+          '<td><strong>' + c.month + ' · ' + c.city + '</strong><br><span style="color:#697A8D;font-size:11.5px;">' + c.coords + '</span></td>' +
+          '<td><strong>' + climateObj.label + '</strong></td>' +
+          '<td>' + c.avgTemp + '<br><span style="color:#5B7490;font-size:11.5px;">' + c.rainfall + '</span></td>' +
+          '<td>' + g1.emoji + ' ' + g1.name + '<br>' + g2.emoji + ' ' + g2.name + '</td>' +
+          '<td>' + c.shortLaw + '</td>' +
+        '</tr>';
+    });
+    dom.cheatsheetBody.innerHTML = rowsHtml;
+    dom.endOverlay.classList.remove("hidden");
+
+    Voice.speak("环球旅行结束！你的总得分是" + state.score + "分，完美打包" + okCount + "站。");
+  }
+
+  /* ===== START / RESTART ===== */
+  function startNewGame() {
+    state.started = true;
+    state.roundIdx = 0;
+    state.hearts = state.maxHearts;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.score = 0;
+    state.hintsLeft = 3;
+    state.history = [];
+    dom.startOverlay.classList.add("hidden");
+    dom.endOverlay.classList.add("hidden");
+    dom.feedbackOverlay.classList.add("hidden");
+    SFX.suitcaseSnap();
+    loadRound(0);
+  }
+
+  /* ===== EVENT LISTENERS ===== */
+  dom.btnStart.addEventListener("click", startNewGame);
+  dom.btnReplay.addEventListener("click", startNewGame);
+  dom.btnDepart.addEventListener("click", handleDepart);
+  dom.btnNext.addEventListener("click", handleNext);
+
+  dom.btnHint.addEventListener("click", function () {
+    if (state.locked || state.hintUsedThisRound || state.hintsLeft <= 0) return;
+    state.hintsLeft -= 1;
+    state.hintUsedThisRound = true;
+    SFX.hintChime();
+    const c = CASES[state.roundIdx];
+    renderForecast(c);
+    Voice.speak("气象站提示：" + c.city + c.month + "平均气温" + c.avgTemp + "，降水量" + c.rainfall);
+  });
+
+  dom.btnSound.addEventListener("click", function () {
+    const on = SFX.toggle();
+    dom.btnSound.textContent = on ? "🔊 音效" : "🔇 静音";
+    dom.btnSound.classList.toggle("off", !on);
+  });
+
+  dom.btnVoice.addEventListener("click", function () {
+    const on = Voice.toggle();
+    dom.btnVoice.textContent = on ? "🗣️ 朗读" : "🤫 静音朗读";
+    dom.btnVoice.classList.toggle("off", !on);
+  });
+
+  /* ===== INITIAL PREVIEW RENDER BEHIND START OVERLAY ===== */
+  loadRound(0);
+})();
+</script>
+</body>
+</html>

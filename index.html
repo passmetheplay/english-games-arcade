@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Learning Arcade · 双学科互动游戏大厅 (英语 20 · 语文 7)</title>
+<title>Learning Arcade · 全学科互动游戏大厅 (数学 · 历史 · 地理 · 语文 · 英语)</title>
 <style>
   :root {
     --bg: #0f131f;
@@ -208,7 +208,7 @@
   .subject-tabs {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 8px;
     margin-bottom: 28px;
     padding: 8px;
     border-radius: 18px;
@@ -216,14 +216,14 @@
     border: 1px solid var(--card-border);
   }
   .subject-tab {
-    flex: 1 1 180px;
+    flex: 1 1 148px;
     appearance: none;
     border: 1px solid transparent;
     background: transparent;
     color: var(--muted);
-    padding: 12px 18px;
+    padding: 11px 14px;
     border-radius: 12px;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
     transition: all 180ms ease;
@@ -231,7 +231,8 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 6px;
+    white-space: nowrap;
   }
   .subject-tab:hover {
     color: #fff;
@@ -242,15 +243,30 @@
     color: #161822;
     box-shadow: 0 8px 22px rgba(245, 185, 81, 0.28);
   }
+  .subject-tab.active[data-subject="math"] {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.34);
+  }
+  .subject-tab.active[data-subject="history"] {
+    background: linear-gradient(135deg, #d97706, #92400e);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(217, 119, 6, 0.34);
+  }
+  .subject-tab.active[data-subject="geo"] {
+    background: linear-gradient(135deg, #06b6d4, #0284c7);
+    color: #fff;
+    box-shadow: 0 8px 22px rgba(6, 182, 212, 0.34);
+  }
   .subject-tab.active[data-subject="chinese"] {
     background: linear-gradient(135deg, #e11d48, #b91c1c);
     color: #fff;
     box-shadow: 0 8px 22px rgba(225, 29, 72, 0.34);
   }
   .subject-tab.active[data-subject="english"] {
-    background: linear-gradient(135deg, #0284c7, #2563eb);
+    background: linear-gradient(135deg, #3b82f6, #4f46e5);
     color: #fff;
-    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.34);
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.34);
   }
 
   .subject-section {
@@ -268,13 +284,25 @@
     border-radius: 16px;
     border: 1px solid var(--card-border);
   }
+  .section-head.math {
+    background: linear-gradient(110deg, rgba(16, 185, 129, 0.24), rgba(15, 19, 31, 0.72));
+    border-color: rgba(52, 211, 153, 0.34);
+  }
+  .section-head.history {
+    background: linear-gradient(110deg, rgba(217, 119, 6, 0.26), rgba(15, 19, 31, 0.72));
+    border-color: rgba(251, 191, 36, 0.34);
+  }
+  .section-head.geo {
+    background: linear-gradient(110deg, rgba(6, 182, 212, 0.24), rgba(15, 19, 31, 0.72));
+    border-color: rgba(34, 211, 238, 0.34);
+  }
   .section-head.chinese {
     background: linear-gradient(110deg, rgba(185, 28, 28, 0.24), rgba(15, 19, 31, 0.72));
     border-color: rgba(244, 63, 94, 0.32);
   }
   .section-head.english {
-    background: linear-gradient(110deg, rgba(2, 132, 199, 0.24), rgba(15, 19, 31, 0.72));
-    border-color: rgba(56, 189, 248, 0.32);
+    background: linear-gradient(110deg, rgba(59, 130, 246, 0.24), rgba(15, 19, 31, 0.72));
+    border-color: rgba(96, 165, 250, 0.32);
   }
   .section-title {
     margin: 0;
@@ -390,22 +418,309 @@
 <div class="wrap">
   <header class="hero">
     <div>
-      <div class="hero-badge">🎮 DUAL-SUBJECT LEARNING ARCADE · 27 PLAYABLE WORLDS</div>
-      <h1>英语 & 语文互动游戏大厅</h1>
-      <p>按学科清晰分组：<strong>🏮 语文国风馆（7 款）</strong>覆盖拼音、构字、错别字、成语、古诗、文言文与病句；<strong>🇬🇧 英语互动馆（20 款）</strong>覆盖听、说、词、句与真实生活场景。零外部依赖，点开即玩！</p>
+      <div class="hero-badge">🎮 MULTI-SUBJECT LEARNING ARCADE · 36 PLAYABLE WORLDS</div>
+      <h1>全学科互动游戏大厅</h1>
+      <p>五大主题馆清晰分组：<strong>🧮 数学 (3)</strong> · <strong>📜 历史 (3)</strong> · <strong>🌍 地理 (3)</strong> · <strong>🏮 语文 (7)</strong> · <strong>🇬🇧 英语 (20)</strong>。全部零外部依赖、内置音效与精良视觉，点开即玩！</p>
     </div>
     <div class="hero-stats">
-      <div class="stat-pill"><strong>27</strong><span>独立玩法</span></div>
-      <div class="stat-pill"><strong>🏮 7</strong><span>语文新馆</span></div>
-      <div class="stat-pill"><strong>🇬🇧 20</strong><span>英语全集</span></div>
+      <div class="stat-pill"><strong>36</strong><span>独立玩法</span></div>
+      <div class="stat-pill"><strong>5</strong><span>学科场馆</span></div>
+      <div class="stat-pill"><strong>+9</strong><span>数史地新游</span></div>
     </div>
   </header>
 
   <nav class="subject-tabs" aria-label="学科分组切换">
-    <button class="subject-tab active" data-subject="all" type="button">✨ 全部学科 (27)</button>
+    <button class="subject-tab active" data-subject="all" type="button">✨ 全部学科 (36)</button>
+    <button class="subject-tab" data-subject="math" type="button">🧮 数学思维馆 (3)</button>
+    <button class="subject-tab" data-subject="history" type="button">📜 历史时空馆 (3)</button>
+    <button class="subject-tab" data-subject="geo" type="button">🌍 地理山河馆 (3)</button>
     <button class="subject-tab" data-subject="chinese" type="button">🏮 语文国风馆 (7)</button>
     <button class="subject-tab" data-subject="english" type="button">🇬🇧 英语互动馆 (20)</button>
   </nav>
+
+  <!-- ==================== 数学思维馆 (3) ==================== -->
+  <section id="sec-math" class="subject-section">
+    <div class="section-head math">
+      <div>
+        <h2 class="section-title">🧮 数学思维馆 <span class="count-pill">3 款新游</span></h2>
+        <p class="section-sub">分数直观切披萨 → 天平可视化解方程 → 火箭极速心算与巧算冲刺</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- MATH 1: Pizza Fraction -->
+      <a class="card" href="games/math-pizza-fraction/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#431407"/>
+            <rect x="0" y="0" width="400" height="200" fill="radial-gradient(circle, #7c2d12, #431407)" opacity="0.4"/>
+            <circle cx="150" cy="106" r="70" fill="#d97706" stroke="#fde68a" stroke-width="5"/>
+            <circle cx="150" cy="106" r="58" fill="#fef08a"/>
+            <path d="M150 106 L150 48 A58 58 0 1 1 92 106 Z" fill="#f59e0b"/>
+            <line x1="150" y1="36" x2="150" y2="176" stroke="#78350f" stroke-width="2.5"/>
+            <line x1="80" y1="106" x2="220" y2="106" stroke="#78350f" stroke-width="2.5"/>
+            <circle cx="174" cy="82" r="9" fill="#dc2626"/>
+            <circle cx="180" cy="126" r="9" fill="#dc2626"/>
+            <circle cx="126" cy="130" r="9" fill="#dc2626"/>
+            <rect x="242" y="54" width="130" height="96" rx="14" fill="#fffbeb" stroke="#f59e0b" stroke-width="3"/>
+            <text x="307" y="84" text-anchor="middle" fill="#9a3412" font-size="13" font-weight="800">顾客点单</text>
+            <text x="307" y="122" text-anchor="middle" fill="#b91c1c" font-size="30" font-weight="900">1/2 + 1/4</text>
+          </svg>
+          <span class="genre-tag">🍕 切披萨 × 分数与通分</span>
+          <span class="hot-tag">数学 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>披萨分数厨房</h2><span class="en-sub">Fraction Pizza</span></div>
+          <p class="desc">按订单选择切分刀数、点亮扇形披萨块出炉！从认识分数、等值约分到异分母加减，肉眼看见分数大小。</p>
+          <div class="chips"><span class="chip">分数概念</span><span class="chip">等值约分</span><span class="chip">异分母加减</span></div>
+          <div class="cta-row"><span>3 大阶段 · 15 道点单</span><span class="play-pill">开始烤披萨 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- MATH 2: Algebra Balance -->
+      <a class="card" href="games/math-balance-lab/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#062823"/>
+            <line x1="200" y1="62" x2="200" y2="178" stroke="#f59e0b" stroke-width="6"/>
+            <rect x="164" y="170" width="72" height="14" rx="6" fill="#d97706"/>
+            <line x1="78" y1="84" x2="322" y2="84" stroke="#fbbf24" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="200" cy="84" r="9" fill="#fef08a"/>
+            <line x1="94" y1="84" x2="94" y2="140" stroke="#fcd34d" stroke-width="2"/>
+            <line x1="306" y1="84" x2="306" y2="140" stroke="#fcd34d" stroke-width="2"/>
+            <rect x="44" y="140" width="102" height="12" rx="6" fill="#f59e0b"/>
+            <rect x="254" y="140" width="102" height="12" rx="6" fill="#f59e0b"/>
+            <rect x="54" y="104" width="36" height="36" rx="7" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+            <text x="72" y="129" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">x</text>
+            <rect x="96" y="104" width="36" height="36" rx="7" fill="#10b981" stroke="#a7f3d0" stroke-width="2"/>
+            <text x="114" y="129" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">x</text>
+            <rect x="272" y="100" width="66" height="40" rx="8" fill="#fbbf24" stroke="#fffbeb" stroke-width="2"/>
+            <text x="305" y="128" text-anchor="middle" fill="#451a03" font-size="22" font-weight="900">8</text>
+            <text x="200" y="64" text-anchor="middle" fill="#fef08a" font-size="16" font-weight="900">2x + 3 = 11  →  x = 4</text>
+          </svg>
+          <span class="genre-tag">⚖️ 物理天平 × 代数方程</span>
+          <span class="hot-tag">数学 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>天平解方程</h2><span class="en-sub">Algebra Balance</span></div>
+          <p class="desc">告别死背“移项变号”！在复古黄铜天平上对左右盘同步减数、消 x、等分，亲眼拆开礼盒揭晓未知数 x。</p>
+          <div class="chips"><span class="chip">一元一次方程</span><span class="chip">等式平衡本质</span><span class="chip">步骤纸带</span></div>
+          <div class="cta-row"><span>12 道渐进关卡 · 实时配平</span><span class="play-pill">校准天平 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- MATH 3: Rocket Math Sprint -->
+      <a class="card" href="games/math-mental-sprint/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#0c0a24"/>
+            <line x1="133" y1="0" x2="133" y2="200" stroke="rgba(56,189,248,0.28)" stroke-width="2" stroke-dasharray="7 6"/>
+            <line x1="266" y1="0" x2="266" y2="200" stroke="rgba(56,189,248,0.28)" stroke-width="2" stroke-dasharray="7 6"/>
+            <rect x="112" y="48" width="176" height="32" rx="16" fill="#1e1b4b" stroke="#38bdf8" stroke-width="2"/>
+            <text x="200" y="70" text-anchor="middle" fill="#fef08a" font-size="17" font-weight="900">25 × 4 = ?</text>
+            <rect x="26" y="94" width="84" height="40" rx="10" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="68" y="120" text-anchor="middle" fill="#e0f2fe" font-size="19" font-weight="900">90</text>
+            <rect x="158" y="94" width="84" height="40" rx="10" fill="rgba(52,211,153,0.34)" stroke="#34d399" stroke-width="3"/>
+            <text x="200" y="120" text-anchor="middle" fill="#fef08a" font-size="21" font-weight="900">100</text>
+            <rect x="290" y="94" width="84" height="40" rx="10" fill="rgba(56,189,248,0.25)" stroke="#38bdf8" stroke-width="2"/>
+            <text x="332" y="120" text-anchor="middle" fill="#e0f2fe" font-size="19" font-weight="900">125</text>
+            <polygon points="200,144 186,178 214,178" fill="#f43f5e" stroke="#fff" stroke-width="2"/>
+            <polygon points="195,178 205,178 200,194" fill="#fbbf24"/>
+          </svg>
+          <span class="genre-tag">🚀 三道太空 × 心算巧算</span>
+          <span class="hot-tag">数学 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>口算火箭冲刺</h2><span class="en-sub">Rocket Math Sprint</span></div>
+          <p class="desc">驾驭星际火箭左右切道冲破正确答案能量门！内含极速四则、乘法闪电与巧算大师（凑整/分配律口诀）。</p>
+          <div class="chips"><span class="chip">四则速算</span><span class="chip">乘法口诀</span><span class="chip">巧算定律</span></div>
+          <div class="cta-row"><span>3 大赛道 · 虫洞 2x 加速</span><span class="play-pill">点火发射 ▶</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== 历史时空馆 (3) ==================== -->
+  <section id="sec-history" class="subject-section">
+    <div class="section-head history">
+      <div>
+        <h2 class="section-title">📜 历史时空馆 <span class="count-pill">3 款新游</span></h2>
+        <p class="section-sub">历史时间轴排年代 → 穿越现场抓时代穿帮 → 渐进线索猜中外历史名人</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- HIST 1: Dynasty Timeline -->
+      <a class="card" href="games/hist-dynasty-timeline/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#23170d"/>
+            <line x1="20" y1="122" x2="380" y2="122" stroke="#f59e0b" stroke-width="4"/>
+            <rect x="28" y="66" width="96" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <text x="76" y="94" text-anchor="middle" fill="#b45309" font-size="13" font-weight="900">前221年</text>
+            <text x="76" y="122" text-anchor="middle" fill="#292524" font-size="14" font-weight="900">秦统一六国</text>
+            <rect x="150" y="34" width="100" height="84" rx="10" fill="#78350f" stroke="#fde047" stroke-width="3" stroke-dasharray="5 3"/>
+            <text x="200" y="66" text-anchor="middle" fill="#fef08a" font-size="12" font-weight="800">＋ 插在这里</text>
+            <text x="200" y="92" text-anchor="middle" fill="#fff" font-size="14" font-weight="900">蔡伦造纸术</text>
+            <rect x="276" y="66" width="96" height="92" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+            <text x="324" y="94" text-anchor="middle" fill="#b45309" font-size="13" font-weight="900">1405年</text>
+            <text x="324" y="122" text-anchor="middle" fill="#292524" font-size="14" font-weight="900">郑和下西洋</text>
+          </svg>
+          <span class="genre-tag">⏳ 桌游时间线 × 年代排序</span>
+          <span class="hot-tag">历史 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>历史时间轴排序</h2><span class="en-sub">Dynasty Timeline</span></div>
+          <p class="desc">经典桌游《Timeline》玩法！把未标年份的重大历史事件插到时间轴正确位置，翻牌揭晓年份越排越长。</p>
+          <div class="chips"><span class="chip">华夏五千年</span><span class="chip">世界大事件</span><span class="chip">科技发明史</span></div>
+          <div class="cta-row"><span>3 大卡组 · 60+ 史实卡</span><span class="play-pill">展开时间轴 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- HIST 2: Time Detective -->
+      <a class="card" href="games/hist-time-detective/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#172038"/>
+            <rect x="28" y="34" width="344" height="136" rx="14" fill="#26314f" stroke="#f59e0b" stroke-width="2"/>
+            <text x="200" y="64" text-anchor="middle" fill="#fde68a" font-size="15" font-weight="900">盛唐 · 长安夜市酒楼 (公元742年)</text>
+            <rect x="46" y="82" width="92" height="66" rx="10" fill="#1e293b" stroke="#64748b"/>
+            <text x="92" y="114" text-anchor="middle" fill="#e2e8f0" font-size="15" font-weight="800">🫓 胡饼</text>
+            <text x="92" y="135" text-anchor="middle" fill="#94a3b8" font-size="11">合理物件</text>
+            <rect x="154" y="82" width="92" height="66" rx="10" fill="#1e293b" stroke="#64748b"/>
+            <text x="200" y="114" text-anchor="middle" fill="#e2e8f0" font-size="15" font-weight="800">🏺 三彩壶</text>
+            <text x="200" y="135" text-anchor="middle" fill="#94a3b8" font-size="11">合理物件</text>
+            <rect x="262" y="82" width="94" height="66" rx="10" fill="#450a0a" stroke="#ef4444" stroke-width="3"/>
+            <text x="309" y="112" text-anchor="middle" fill="#fecaca" font-size="14" font-weight="900">🌶️ 麻辣龙虾</text>
+            <text x="309" y="136" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="900">🕵️ 穿帮！</text>
+          </svg>
+          <span class="genre-tag">🔦 历史找茬 × 时代穿帮</span>
+          <span class="hot-tag">历史 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>穿越穿帮侦探</h2><span class="en-sub">Time Detective</span></div>
+          <p class="desc">唐朝夜市惊现麻辣小龙虾？汉代驿站卖烤红薯？12 宗爆笑历史穿帮案，揪出不属于该朝代的器物与农作物！</p>
+          <div class="chips"><span class="chip">作物传入史</span><span class="chip">朝代器物</span><span class="chip">12 宗穿帮案</span></div>
+          <div class="cta-row"><span>提灯排雷 · 防穿帮年表</span><span class="play-pill">提灯探案 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- HIST 3: Celebrity Guess -->
+      <a class="card" href="games/hist-celebrity-guess/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#240b2c"/>
+            <circle cx="110" cy="100" r="56" fill="#f59e0b" opacity="0.22"/>
+            <circle cx="110" cy="84" r="24" fill="#0f172a" stroke="#fde047" stroke-width="2.5"/>
+            <path d="M74 148 C74 118 146 118 146 148 Z" fill="#0f172a" stroke="#fde047" stroke-width="2.5"/>
+            <text x="110" y="92" text-anchor="middle" fill="#fef08a" font-size="22" font-weight="900">?</text>
+            <rect x="182" y="42" width="192" height="36" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+            <text x="278" y="64" text-anchor="middle" fill="#451a03" font-size="12" font-weight="800">线索1 (+100分): 被贬海南带火生蚝</text>
+            <rect x="182" y="88" width="192" height="32" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)"/>
+            <text x="278" y="109" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">🔒 线索2 (+80分) 点击翻开</text>
+            <rect x="182" y="130" width="192" height="32" rx="8" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.2)"/>
+            <text x="278" y="151" text-anchor="middle" fill="#cbd5e1" font-size="12" font-weight="700">🔒 线索3 (+60分) 点击翻开</text>
+          </svg>
+          <span class="genre-tag">🎭 剪影推理 × 历史名人</span>
+          <span class="hot-tag">历史 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>历史名人大猜想</h2><span class="en-sub">Who Am I?</span></div>
+          <p class="desc">4 条由隐晦到直白的线索逐条翻开！越早识破剪影背后的中外历史大咖得分越高，涵盖苏轼、张衡、牛顿等 18 位群星。</p>
+          <div class="chips"><span class="chip">中国群星</span><span class="chip">世界名家</span><span class="chip">4 级线索竞猜</span></div>
+          <div class="cta-row"><span>18 位名人 · 聚光灯揭幕</span><span class="play-pill">揭晓悬案 ▶</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  <!-- ==================== 地理山河馆 (3) ==================== -->
+  <section id="sec-geo" class="subject-section">
+    <div class="section-head geo">
+      <div>
+        <h2 class="section-title">🌍 地理山河馆 <span class="count-pill">3 款新游</span></h2>
+        <p class="section-sub">中国 34 省简称省会地图雷达 → 24 国矢量国旗首都护照 → 全球气候与南北半球穿搭打包</p>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- GEO 1: China Geo Map -->
+      <a class="card" href="games/geo-china-map/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#0b1f3a"/>
+            <g transform="translate(38,34)">
+              <rect x="0" y="28" width="38" height="28" rx="6" fill="#6366f1"/><text x="19" y="47" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">新</text>
+              <rect x="44" y="38" width="34" height="24" rx="6" fill="#8b5cf6"/><text x="61" y="55" text-anchor="middle" fill="#fff" font-size="12" font-weight="800">甘</text>
+              <rect x="84" y="48" width="36" height="26" rx="6" fill="#f59e0b" stroke="#fef08a" stroke-width="2.5"/><text x="102" y="66" text-anchor="middle" fill="#1e293b" font-size="13" font-weight="900">川</text>
+              <rect x="126" y="48" width="36" height="26" rx="6" fill="#10b981"/><text x="144" y="66" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">鄂</text>
+              <rect x="168" y="48" width="36" height="26" rx="6" fill="#0ea5e9"/><text x="186" y="66" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">浙</text>
+              <rect x="126" y="80" width="36" height="26" rx="6" fill="#ec4899"/><text x="144" y="98" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">粤</text>
+              <rect x="168" y="14" width="36" height="26" rx="6" fill="#38bdf8"/><text x="186" y="32" text-anchor="middle" fill="#082f49" font-size="13" font-weight="900">鲁</text>
+            </g>
+            <rect x="266" y="62" width="110" height="58" rx="10" fill="#1d4ed8" stroke="#fff" stroke-width="2.5"/>
+            <text x="321" y="98" text-anchor="middle" fill="#fff" font-size="20" font-weight="900">鄂·A8888</text>
+          </svg>
+          <span class="genre-tag">🗺️ 神州版图 × 简称省会</span>
+          <span class="hot-tag">地理 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>神州版图拼拼乐</h2><span class="en-sub">China Geo Radar</span></div>
+          <p class="desc">清晰好点的全国 34 省七大区可视化地图！支持听名找省、看车牌简称（鄂/鲁/皖/赣）速配与省会大考，答对点亮风物卡。</p>
+          <div class="chips"><span class="chip">34 省方位</span><span class="chip">车牌简称</span><span class="chip">省会与风物</span></div>
+          <div class="cta-row"><span>3 大模式 · 区域雷达提示</span><span class="play-pill">点亮神州 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- GEO 2: World Passport -->
+      <a class="card" href="games/geo-flag-capital/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#0f2544"/>
+            <rect x="44" y="42" width="128" height="84" rx="6" fill="#fff" stroke="#fde047" stroke-width="2.5"/>
+            <rect x="44" y="42" width="42" height="84" fill="#1d4ed8"/>
+            <rect x="130" y="42" width="42" height="84" fill="#dc2626"/>
+            <circle cx="294" cy="96" r="52" fill="none" stroke="#34d399" stroke-width="4" stroke-dasharray="6 4"/>
+            <circle cx="294" cy="96" r="42" fill="rgba(16,185,129,0.16)" stroke="#34d399" stroke-width="2"/>
+            <text x="294" y="90" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="900">PARIS · FR</text>
+            <text x="294" y="110" text-anchor="middle" fill="#fef08a" font-size="11" font-weight="800">APPROVED ✈️</text>
+          </svg>
+          <span class="genre-tag">🛂 环球护照 × 国旗首都</span>
+          <span class="hot-tag">地理 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>环球护照大冒险</h2><span class="en-sub">World Passport</span></div>
+          <p class="desc">24 国高清矢量 SVG 国旗！挑战看旗猜国、防坑猜首都（堪培拉/渥太华/巴西利亚）与世界地标，每过一关护照盖海关邮戳。</p>
+          <div class="chips"><span class="chip">24 国高清国旗</span><span class="chip">首都防坑</span><span class="chip">签证邮戳集</span></div>
+          <div class="cta-row"><span>3 大航线 · 五大洲签证</span><span class="play-pill">领取护照 ▶</span></div>
+        </div>
+      </a>
+
+      <!-- GEO 3: Climate & Landform -->
+      <a class="card" href="games/geo-climate-pack/index.html">
+        <div class="cover">
+          <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice">
+            <rect width="400" height="200" fill="#0284c7"/>
+            <path d="M0 132 Q120 100 240 128 T400 118 L400 200 L0 200 Z" fill="#fef3c7"/>
+            <rect x="34" y="34" width="180" height="74" rx="12" fill="#fff" stroke="#0369a1" stroke-width="2.5"/>
+            <text x="124" y="62" text-anchor="middle" fill="#0c4a6e" font-size="16" font-weight="900">7月 · 澳大利亚悉尼</text>
+            <text x="124" y="88" text-anchor="middle" fill="#0284c7" font-size="13" font-weight="800">南半球冬季 · 带什么？</text>
+            <rect x="242" y="54" width="124" height="92" rx="14" fill="#92400e" stroke="#fde68a" stroke-width="3"/>
+            <rect x="278" y="38" width="52" height="16" rx="6" fill="none" stroke="#fde68a" stroke-width="4"/>
+            <text x="304" y="108" text-anchor="middle" fill="#fff" font-size="28">🧥 ☂️</text>
+          </svg>
+          <span class="genre-tag">🧳 行李打包 × 气候季节</span>
+          <span class="hot-tag">地理 NEW</span>
+        </div>
+        <div class="body">
+          <div class="title-row"><h2>气候穿搭旅行家</h2><span class="en-sub">Climate & Landform</span></div>
+          <p class="desc">7 月飞悉尼带短袖还是外套？去拉萨、撒哈拉、雅典与新加坡该装哪 2 件装备？边打包边秒懂全球气候与南北半球季节！</p>
+          <div class="chips"><span class="chip">世界气候类型</span><span class="chip">南北半球季节</span><span class="chip">爆笑出行反馈</span></div>
+          <div class="cta-row"><span>12 个经典目的地 · 气候速查</span><span class="play-pill">打开行李箱 ▶</span></div>
+        </div>
+      </a>
+    </div>
+  </section>
 
   <!-- ==================== 语文国风馆 (7) ==================== -->
   <section id="sec-chinese" class="subject-section">
@@ -1144,20 +1459,27 @@
   </section>
 
   <footer>
-    27 款双学科互动游戏（英语 20 · 语文 7）全部零外部依赖 · 内置音效与中英语音朗读 · 左上角随时返回大厅
+    36 款全学科互动游戏（数学 3 · 历史 3 · 地理 3 · 语文 7 · 英语 20）全部零外部依赖 · 内置音效与语音朗读 · 左上角随时返回大厅
   </footer>
 </div>
 
 <script>
-  // Top-level Subject Grouping: All / Chinese / English (persisted in sessionStorage)
+  // Top-level Five-Subject Grouping (persisted in sessionStorage + ?subject= query)
   const subjectTabs = document.querySelectorAll('.subject-tab');
-  const secChinese = document.getElementById('sec-chinese');
-  const secEnglish = document.getElementById('sec-english');
+  const sections = {
+    math: document.getElementById('sec-math'),
+    history: document.getElementById('sec-history'),
+    geo: document.getElementById('sec-geo'),
+    chinese: document.getElementById('sec-chinese'),
+    english: document.getElementById('sec-english')
+  };
+  const validSubjects = ['all', 'math', 'history', 'geo', 'chinese', 'english'];
 
   function applySubject(subj) {
     subjectTabs.forEach((t) => t.classList.toggle('active', t.dataset.subject === subj));
-    secChinese.hidden = subj === 'english';
-    secEnglish.hidden = subj === 'chinese';
+    Object.entries(sections).forEach(([key, el]) => {
+      if (el) el.hidden = subj !== 'all' && subj !== key;
+    });
     try { sessionStorage.setItem('arcade_subject', subj); } catch {}
   }
 
@@ -1167,8 +1489,8 @@
 
   const urlSubj = new URLSearchParams(location.search).get('subject');
   const savedSubj = (() => { try { return sessionStorage.getItem('arcade_subject'); } catch { return null; } })();
-  if (urlSubj && ['all', 'chinese', 'english'].includes(urlSubj)) applySubject(urlSubj);
-  else if (savedSubj && ['all', 'chinese', 'english'].includes(savedSubj)) applySubject(savedSubj);
+  if (urlSubj && validSubjects.includes(urlSubj)) applySubject(urlSubj);
+  else if (savedSubj && validSubjects.includes(savedSubj)) applySubject(savedSubj);
 
   // Scoped secondary filters inside each subject section
   document.querySelectorAll('.filters[data-scope]').forEach((nav) => {

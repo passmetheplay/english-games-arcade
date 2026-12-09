@@ -1,0 +1,2670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>口算火箭冲刺 · Rocket Math Sprint</title>
+<style>
+  :root {
+    --bg-deep: #050816;
+    --bg-mid: #0b1330;
+    --panel: rgba(11, 19, 46, 0.86);
+    --panel-strong: rgba(8, 14, 34, 0.94);
+    --border: rgba(94, 234, 255, 0.24);
+    --border-bright: rgba(94, 234, 255, 0.58);
+    --cyan: #38f2ff;
+    --cyan-soft: rgba(56, 242, 255, 0.16);
+    --magenta: #ff4fd8;
+    --violet: #8b5cf6;
+    --gold: #ffd166;
+    --emerald: #34d399;
+    --rose: #ff5c7c;
+    --ink: #f1f6ff;
+    --ink-muted: #9db0d6;
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 20%, #111b44 0%, #070c22 55%, #040714 100%);
+    color: var(--ink);
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+
+  .app-shell {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ===== Top HUD ===== */
+  .hud {
+    position: relative;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    background: rgba(7, 12, 30, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(56, 242, 255, 0.22);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+    flex-shrink: 0;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hud-left {
+    flex-shrink: 0;
+  }
+
+  .hud-center {
+    justify-content: center;
+  }
+
+  .hud-right {
+    justify-content: flex-end;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 13px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(157, 176, 214, 0.28);
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .back-btn:hover {
+    background: rgba(56, 242, 255, 0.14);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  .mode-pills {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .mode-pill {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .mode-pill:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .mode-pill.active {
+    color: #041022;
+    background: linear-gradient(135deg, #56f6ff 0%, #38bdf8 55%, #818cf8 100%);
+    border-color: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 16px rgba(56, 242, 255, 0.45);
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .chip-progress {
+    color: #cfe4ff;
+    border-color: rgba(56, 242, 255, 0.25);
+  }
+
+  .chip-shields {
+    gap: 4px;
+    padding: 5px 10px;
+  }
+
+  .shield-heart {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    line-height: 1;
+    transition: transform 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+    filter: drop-shadow(0 0 6px rgba(255, 92, 124, 0.65));
+  }
+  .shield-heart.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+
+  .chip-combo {
+    color: #dbeafe;
+    transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+  }
+  .chip-combo.hot {
+    color: #fde68a;
+    background: rgba(255, 209, 102, 0.14);
+    border-color: rgba(255, 209, 102, 0.48);
+  }
+  .chip-combo.fever {
+    color: #ffffff;
+    background: linear-gradient(90deg, rgba(255, 79, 216, 0.42), rgba(56, 242, 255, 0.36), rgba(255, 209, 102, 0.42));
+    border-color: #ff7ae5;
+    box-shadow: 0 0 18px rgba(255, 79, 216, 0.55);
+  }
+
+  .chip-score {
+    color: var(--gold);
+    border-color: rgba(255, 209, 102, 0.32);
+    background: rgba(255, 209, 102, 0.1);
+  }
+
+  .sound-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .sound-btn:hover {
+    background: rgba(56, 242, 255, 0.15);
+    border-color: var(--cyan);
+  }
+  .sound-btn.muted {
+    color: var(--ink-muted);
+    opacity: 0.78;
+  }
+
+  /* ===== Main Stage ===== */
+  .stage-wrap {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+  }
+
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+
+  /* ===== Cockpit Math Expression Banner ===== */
+  .cockpit-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 15;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: min(500px, calc(100vw - 24px));
+    max-width: min(620px, calc(100vw - 20px));
+    padding: 10px 26px 11px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, rgba(13, 24, 58, 0.92) 0%, rgba(7, 13, 34, 0.88) 100%);
+    border: 1.5px solid rgba(56, 242, 255, 0.45);
+    box-shadow:
+      0 10px 30px rgba(0, 0, 0, 0.48),
+      0 0 24px rgba(56, 242, 255, 0.18),
+      inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    pointer-events: none;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease;
+  }
+
+  .cockpit-banner.hidden {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .cockpit-banner.fever {
+    border-color: rgba(255, 96, 224, 0.85);
+    box-shadow:
+      0 10px 34px rgba(0, 0, 0, 0.52),
+      0 0 30px rgba(255, 79, 216, 0.36),
+      0 0 16px rgba(56, 242, 255, 0.28);
+  }
+
+  .cockpit-meta {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #8fd9ff;
+    text-transform: uppercase;
+  }
+
+  .fever-pill {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(90deg, #ff4fd8, #ffb703, #38f2ff);
+    color: #071024;
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+  }
+  .cockpit-banner.fever .fever-pill {
+    display: inline-flex;
+  }
+
+  .expr-text {
+    font-size: clamp(32px, 4.4vw, 48px);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: 0.03em;
+    color: #ffffff;
+    text-shadow:
+      0 0 16px rgba(56, 242, 255, 0.7),
+      0 0 34px rgba(56, 189, 248, 0.32);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .approach-track {
+    width: 100%;
+    height: 5px;
+    margin-top: 7px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+  }
+
+  .approach-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #34d399 0%, #38f2ff 55%, #ff4fd8 100%);
+    transition: width 0.06s linear;
+  }
+
+  /* ===== Floating Feedback & Mental Tip Toast ===== */
+  .feedback-toast {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.96);
+    z-index: 22;
+    width: min(500px, calc(100vw - 32px));
+    padding: 16px 20px;
+    border-radius: 18px;
+    background: rgba(12, 18, 44, 0.95);
+    border: 2px solid rgba(255, 92, 124, 0.8);
+    box-shadow: 0 16px 44px rgba(0, 0, 0, 0.62), 0 0 28px rgba(255, 92, 124, 0.32);
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+  }
+  .feedback-toast.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  .feedback-toast.good {
+    top: auto;
+    bottom: 92px;
+    transform: translate(-50%, 6px);
+    width: auto;
+    max-width: min(560px, calc(100vw - 28px));
+    padding: 9px 18px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgba(52, 211, 153, 0.65);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(52, 211, 153, 0.24);
+  }
+  .feedback-toast.good.show {
+    transform: translate(-50%, 0);
+  }
+
+  .fb-title {
+    font-size: 18px;
+    font-weight: 900;
+    color: #ff8aa1;
+    margin-bottom: 6px;
+  }
+  .feedback-toast.good .fb-title {
+    font-size: 13px;
+    color: #6ee7b7;
+    margin-bottom: 0;
+  }
+  .fb-answer {
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    margin-bottom: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .fb-tip {
+    font-size: 14px;
+    line-height: 1.45;
+    color: #fde68a;
+    background: rgba(255, 209, 102, 0.11);
+    border: 1px solid rgba(255, 209, 102, 0.28);
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .feedback-toast.good .fb-answer,
+  .feedback-toast.good .fb-tip {
+    display: none;
+  }
+
+  /* ===== Bottom Controls Dock ===== */
+  .controls-dock {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    z-index: 18;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: min(760px, calc(100vw - 24px));
+    padding: 8px 10px;
+    border-radius: 20px;
+    background: rgba(7, 13, 34, 0.84);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(56, 242, 255, 0.24);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
+    transition: opacity 0.2s ease;
+  }
+  .controls-dock.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .lane-btn {
+    flex: 1;
+    appearance: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 48px;
+    padding: 0 12px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1.5px solid rgba(157, 176, 214, 0.24);
+    color: #d8e6ff;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+  }
+  .lane-btn:hover {
+    background: rgba(56, 242, 255, 0.14);
+    border-color: rgba(56, 242, 255, 0.58);
+  }
+  .lane-btn.active {
+    background: linear-gradient(180deg, rgba(56, 242, 255, 0.26) 0%, rgba(59, 130, 246, 0.24) 100%);
+    border-color: var(--cyan);
+    color: #ffffff;
+    box-shadow: 0 0 18px rgba(56, 242, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  }
+
+  .lane-kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 12px;
+    font-weight: 800;
+    color: #8fd9ff;
+  }
+  .lane-btn.active .lane-kbd {
+    background: var(--cyan);
+    color: #051126;
+    border-color: transparent;
+  }
+
+  .boost-btn {
+    flex: 0 0 auto;
+    min-width: 146px;
+    height: 48px;
+    padding: 0 18px;
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 14px;
+    border: 1.5px solid rgba(255, 209, 102, 0.72);
+    background: linear-gradient(135deg, #ff4fd8 0%, #f97316 52%, #facc15 100%);
+    color: #14081f;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(249, 115, 22, 0.38);
+    transition: filter 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  }
+  .boost-btn:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 0 24px rgba(255, 209, 102, 0.56);
+  }
+  .boost-btn:active {
+    filter: brightness(0.95);
+  }
+  .boost-btn .boost-hint {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: rgba(20, 8, 31, 0.18);
+    color: #1a0b28;
+  }
+
+  /* ===== Overlays (Start & End) ===== */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: radial-gradient(circle at 50% 40%, rgba(12, 22, 54, 0.68) 0%, rgba(4, 7, 20, 0.84) 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .card {
+    width: min(640px, 100%);
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    padding: 24px 28px 24px;
+    border-radius: 26px;
+    background: linear-gradient(180deg, rgba(13, 22, 54, 0.95) 0%, rgba(7, 12, 32, 0.97) 100%);
+    border: 1.5px solid rgba(56, 242, 255, 0.36);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.62),
+      0 0 42px rgba(56, 242, 255, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    text-align: center;
+  }
+
+  .rocket-badge {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 12px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, rgba(56, 242, 255, 0.28), rgba(139, 92, 246, 0.22) 60%, rgba(255, 79, 216, 0.14) 100%);
+    border: 1.5px solid rgba(56, 242, 255, 0.55);
+    box-shadow: 0 0 28px rgba(56, 242, 255, 0.32), inset 0 0 18px rgba(255, 79, 216, 0.22);
+  }
+
+  .title-cn {
+    margin: 0;
+    font-size: clamp(26px, 3.6vw, 34px);
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    background: linear-gradient(90deg, #ffffff 0%, #7ef9ff 48%, #ff8ee8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .title-en {
+    margin: 4px 0 12px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #8ab4f8;
+  }
+
+  .subtitle {
+    margin: 0 auto 16px;
+    max-width: 500px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #c2d4f5;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+    text-align: left;
+  }
+
+  .mode-card {
+    appearance: none;
+    padding: 12px 12px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1.5px solid rgba(157, 176, 214, 0.2);
+    color: var(--ink);
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  }
+  .mode-card:hover {
+    background: rgba(56, 242, 255, 0.09);
+    border-color: rgba(56, 242, 255, 0.45);
+  }
+  .mode-card.active {
+    background: linear-gradient(180deg, rgba(56, 242, 255, 0.17) 0%, rgba(139, 92, 246, 0.16) 100%);
+    border-color: var(--cyan);
+    box-shadow: 0 0 18px rgba(56, 242, 255, 0.22);
+  }
+  .mode-card-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin-bottom: 4px;
+    color: #ffffff;
+  }
+  .mode-card-desc {
+    font-size: 12px;
+    line-height: 1.42;
+    color: var(--ink-muted);
+  }
+
+  .controls-guide {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .guide-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.055);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 12px;
+    color: #cfe0ff;
+  }
+
+  /* STATIC primary launch button: strictly NO transform/bobbing/floating animation */
+  .primary-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 220px;
+    padding: 14px 34px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid rgba(255, 255, 255, 0.45);
+    background: linear-gradient(135deg, #38f2ff 0%, #3b82f6 52%, #ff4fd8 100%);
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 10px 28px rgba(56, 189, 248, 0.36), 0 0 24px rgba(255, 79, 216, 0.28);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+    transition: filter 0.16s ease, box-shadow 0.16s ease;
+  }
+  .primary-btn:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 12px 32px rgba(56, 242, 255, 0.48), 0 0 28px rgba(255, 79, 216, 0.42);
+  }
+  .primary-btn:active {
+    filter: brightness(0.96);
+  }
+
+  /* ===== End Screen Flight Log ===== */
+  .end-card {
+    width: min(700px, 100%);
+  }
+
+  .rank-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 209, 102, 0.16);
+    border: 1px solid rgba(255, 209, 102, 0.55);
+    color: var(--gold);
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 8px;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+
+  .stat-box {
+    padding: 11px 10px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+  .stat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val.accent { color: var(--gold); }
+  .stat-val.good { color: var(--emerald); }
+  .stat-val.cyan { color: var(--cyan); }
+
+  .recap-box {
+    text-align: left;
+    margin-bottom: 16px;
+    padding: 13px 15px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+  }
+
+  .recap-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 800;
+    color: #93c5fd;
+    margin-bottom: 8px;
+  }
+
+  .recap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 170px;
+    overflow-y: auto;
+    padding-right: 4px;
+  }
+
+  .recap-item {
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(8, 14, 34, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+  }
+  .recap-item.miss {
+    border-color: rgba(255, 92, 124, 0.35);
+    background: rgba(255, 92, 124, 0.07);
+  }
+
+  .recap-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-bottom: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .recap-wrong {
+    font-size: 12px;
+    font-weight: 700;
+    color: #ff8aa1;
+  }
+  .recap-tip {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #fde68a;
+  }
+
+  .end-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .end-mode-switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 12px;
+  }
+
+  .secondary-pill {
+    appearance: none;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(157, 176, 214, 0.25);
+    color: #dbeafe;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease;
+  }
+  .secondary-pill:hover {
+    background: rgba(56, 242, 255, 0.15);
+    border-color: var(--cyan);
+  }
+  .secondary-pill.active {
+    background: rgba(56, 242, 255, 0.22);
+    border-color: var(--cyan);
+    color: #ffffff;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 980px) {
+    .hud {
+      padding: 7px 10px;
+      gap: 6px;
+    }
+    .mode-pill {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+    .hud-chip, .back-btn, .sound-btn {
+      font-size: 12px;
+      padding: 5px 9px;
+    }
+  }
+
+  @media (max-width: 700px) {
+    .hud {
+      justify-content: center;
+    }
+    .hud-left {
+      order: 1;
+    }
+    .hud-right {
+      order: 2;
+    }
+    .hud-center {
+      order: 3;
+      width: 100%;
+    }
+    .mode-grid {
+      grid-template-columns: 1fr;
+    }
+    .stats-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .controls-dock {
+      gap: 6px;
+      padding: 6px;
+      bottom: 8px;
+    }
+    .lane-btn {
+      height: 44px;
+      font-size: 13px;
+      padding: 0 6px;
+      gap: 4px;
+    }
+    .lane-kbd {
+      display: none;
+    }
+    .boost-btn {
+      min-width: 96px;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 13px;
+    }
+    .boost-btn .boost-hint {
+      display: none;
+    }
+    .card {
+      padding: 18px 16px;
+    }
+    .cockpit-banner {
+      top: 8px;
+      padding: 8px 16px 9px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-group hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+    </div>
+
+    <div class="hud-group hud-center">
+      <div class="mode-pills" role="tablist" aria-label="游戏模式">
+        <button class="mode-pill active" data-mode="sprint" role="tab" aria-selected="true">⚡ 极速四则</button>
+        <button class="mode-pill" data-mode="multiply" role="tab" aria-selected="false">✖️ 乘法闪电</button>
+        <button class="mode-pill" data-mode="master" role="tab" aria-selected="false">🧠 巧算大师</button>
+      </div>
+    </div>
+
+    <div class="hud-group hud-right">
+      <div class="hud-chip chip-progress" id="hudProgress">航程 1/15</div>
+      <div class="hud-chip chip-shields" id="hudShields" aria-label="护盾生命">
+        <span class="shield-heart">❤️</span>
+        <span class="shield-heart">❤️</span>
+        <span class="shield-heart">❤️</span>
+        <span class="shield-heart">❤️</span>
+      </div>
+      <div class="hud-chip chip-combo" id="hudCombo">连击 x0</div>
+      <div class="hud-chip chip-score" id="hudScore">得分 0</div>
+      <button class="sound-btn" id="soundToggle" type="button" aria-pressed="true">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- Game Stage -->
+  <main class="stage-wrap">
+    <canvas id="gameCanvas" aria-label="口算火箭冲刺游戏画布"></canvas>
+
+    <!-- Cockpit Expression Banner -->
+    <div class="cockpit-banner hidden" id="cockpitBanner">
+      <div class="cockpit-meta">
+        <span id="cockpitModeTag">⚡ 极速四则</span>
+        <span class="fever-pill" id="feverPill">🔥 超光速跃迁 ×2</span>
+      </div>
+      <div class="expr-text" id="exprText">25 × 4 = ?</div>
+      <div class="approach-track" aria-hidden="true">
+        <div class="approach-fill" id="approachFill"></div>
+      </div>
+    </div>
+
+    <!-- Floating Feedback Toast -->
+    <div class="feedback-toast" id="feedbackToast" role="status" aria-live="polite">
+      <div class="fb-title" id="fbTitle">护盾受击！</div>
+      <div class="fb-answer" id="fbAnswer">99 + 46 = 145</div>
+      <div class="fb-tip" id="fbTip">💡 凑整减补：99 + 46 = (100 − 1) + 46 = 145</div>
+    </div>
+
+    <!-- Bottom Controls Dock -->
+    <div class="controls-dock hidden" id="controlsDock">
+      <button class="lane-btn" data-lane="0" type="button"><span class="lane-kbd">1</span>轨道 1</button>
+      <button class="lane-btn active" data-lane="1" type="button"><span class="lane-kbd">2</span>轨道 2</button>
+      <button class="lane-btn" data-lane="2" type="button"><span class="lane-kbd">3</span>轨道 3</button>
+      <button class="boost-btn" id="boostBtn" type="button">🚀 冲刺 <span class="boost-hint">Space</span></button>
+    </div>
+
+    <!-- Start Overlay -->
+    <section class="overlay" id="startOverlay" aria-label="开始游戏">
+      <div class="card">
+        <div class="rocket-badge" aria-hidden="true">
+          <svg width="52" height="52" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <linearGradient id="rbBody" x1="16" y1="8" x2="48" y2="54" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="55%" stop-color="#9beeff"/>
+                <stop offset="100%" stop-color="#38bdf8"/>
+              </linearGradient>
+              <linearGradient id="rbFlame" x1="32" y1="44" x2="32" y2="62" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff59d"/>
+                <stop offset="48%" stop-color="#ff8a00"/>
+                <stop offset="100%" stop-color="#ff4fd8"/>
+              </linearGradient>
+            </defs>
+            <path d="M32 60C27 54 26 49 27 45H37C38 49 37 54 32 60Z" fill="url(#rbFlame)"/>
+            <path d="M20 35L11 45L22 44L25 36L20 35Z" fill="#ff4fd8"/>
+            <path d="M44 35L53 45L42 44L39 36L44 35Z" fill="#ff4fd8"/>
+            <path d="M32 7C24 15 20 26 21 41H43C44 26 40 15 32 7Z" fill="url(#rbBody)" stroke="#e0faff" stroke-width="1.6"/>
+            <circle cx="32" cy="24" r="6" fill="#0b1739" stroke="#38f2ff" stroke-width="2.2"/>
+            <circle cx="30" cy="22" r="1.8" fill="#ffffff" opacity="0.85"/>
+            <rect x="25" y="41" width="14" height="4" rx="2" fill="#334155"/>
+          </svg>
+        </div>
+
+        <h1 class="title-cn">口算火箭冲刺</h1>
+        <div class="title-en">Rocket Math Sprint</div>
+        <p class="subtitle">
+          瞄准顶部算式，驾驶火箭切入正确答案所在的霓虹能量门！连击达 5 次点燃超光速彩虹跃迁（×2 得分），提前按下冲刺还能赢取极速加分。
+        </p>
+
+        <div class="mode-grid" id="startModeGrid">
+          <button class="mode-card active" data-mode="sprint" type="button">
+            <div class="mode-card-title">⚡ 极速四则</div>
+            <div class="mode-card-desc">两位数进退位加减 + 轻量乘除，练就秒算反应</div>
+          </button>
+          <button class="mode-card" data-mode="multiply" type="button">
+            <div class="mode-card-title">✖️ 乘法闪电</div>
+            <div class="mode-card-desc">九九表强化 + 两位数×一位数心算冲刺</div>
+          </button>
+          <button class="mode-card" data-mode="master" type="button">
+            <div class="mode-card-title">🧠 巧算大师</div>
+            <div class="mode-card-desc">经典凑整、拆数与分配律巧算，附专属口诀</div>
+          </button>
+        </div>
+
+        <div class="controls-guide">
+          <span class="guide-tag">🖱️ 点击轨道 / 底部按钮切道</span>
+          <span class="guide-tag">⌨️ ← → / A D / 1 2 3 切道</span>
+          <span class="guide-tag">🚀 Space / 冲刺键 提前加速加分</span>
+        </div>
+
+        <button class="primary-btn" id="startBtn" type="button">点火发射 ▶</button>
+      </div>
+    </section>
+
+    <!-- End Screen Overlay -->
+    <section class="overlay hidden" id="endOverlay" aria-label="航行日志结算">
+      <div class="card end-card">
+        <div class="rank-pill" id="endRankPill">🏆 S 级 · 超光速领航员</div>
+        <h2 class="title-cn" id="endTitle">航程圆满完成</h2>
+        <div class="title-en" id="endSubtitle">MISSION FLIGHT LOG</div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">最终得分</div>
+            <div class="stat-val accent" id="statScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">正确率</div>
+            <div class="stat-val good" id="statAcc">100%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">平均反应</div>
+            <div class="stat-val cyan" id="statAvgMs">0 ms</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">最快口算</div>
+            <div class="stat-val" id="statFastMs">0 ms</div>
+          </div>
+        </div>
+
+        <div class="recap-box">
+          <div class="recap-heading">
+            <span id="recapHeadingText">📋 失误复盘与巧算口诀</span>
+            <span id="recapComboText">最高连击 x0</span>
+          </div>
+          <div class="recap-list" id="recapList"></div>
+        </div>
+
+        <div class="end-actions">
+          <button class="primary-btn" id="replayBtn" type="button">再来一局 ▶</button>
+        </div>
+
+        <div class="end-mode-switch" id="endModeSwitch">
+          <button class="secondary-pill" data-mode="sprint" type="button">⚡ 切换极速四则</button>
+          <button class="secondary-pill" data-mode="multiply" type="button">✖️ 切换乘法闪电</button>
+          <button class="secondary-pill" data-mode="master" type="button">🧠 切换巧算大师</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. Curated Master Mental Math Bank & Procedural Generators
+     ========================================================= */
+  const TOTAL_ROUNDS = 15;
+  const MAX_SHIELDS = 4;
+  const FEVER_COMBO = 5;
+  const MISTAKE_PAUSE_MS = 1200;
+
+  const MODE_META = {
+    sprint: {
+      label: '⚡ 极速四则',
+      baseDurationMs: 6500,
+      minDurationMs: 4900
+    },
+    multiply: {
+      label: '✖️ 乘法闪电',
+      baseDurationMs: 6300,
+      minDurationMs: 4700
+    },
+    master: {
+      label: '🧠 巧算大师',
+      baseDurationMs: 7200,
+      minDurationMs: 5600
+    }
+  };
+
+  // 30 curated classic elementary/middle-school mental shortcuts
+  const MASTER_BANK = [
+    { expr: '25 × 4', answer: 100, distractors: [90, 110], tip: '黄金搭档：25 × 4 = 100，看见 25 就找 4！' },
+    { expr: '125 × 8', answer: 1000, distractors: [800, 1200], tip: '黄金搭档：125 × 8 = 1000，看见 125 就找 8！' },
+    { expr: '37 + 63', answer: 100, distractors: [90, 110], tip: '凑百法：个位 7 + 3 = 10，十位 30 + 60 + 10 = 100' },
+    { expr: '99 + 45', answer: 144, distractors: [145, 134], tip: '凑整减补：99 + 45 = (100 − 1) + 45 = 144' },
+    { expr: '99 + 46', answer: 145, distractors: [146, 135], tip: '凑整减补：99 + 46 = (100 − 1) + 46 = 145' },
+    { expr: '102 × 5', answer: 510, distractors: [502, 520], tip: '乘法分配律：102 × 5 = 100 × 5 + 2 × 5 = 510' },
+    { expr: '25 × 12', answer: 300, distractors: [250, 325], tip: '拆数凑百：25 × 12 = 25 × 4 × 3 = 100 × 3 = 300' },
+    { expr: '25 × 16', answer: 400, distractors: [360, 425], tip: '拆数凑百：25 × 16 = 25 × 4 × 4 = 100 × 4 = 400' },
+    { expr: '48 + 29 + 52', answer: 129, distractors: [119, 139], tip: '交换律凑百：(48 + 52) + 29 = 100 + 29 = 129' },
+    { expr: '198 + 67', answer: 265, distractors: [267, 255], tip: '凑整减补：198 + 67 = (200 − 2) + 67 = 265' },
+    { expr: '35 × 2', answer: 70, distractors: [65, 80], tip: '双倍巧算：35 × 2 = 30 × 2 + 5 × 2 = 70' },
+    { expr: '125 × 16', answer: 2000, distractors: [1600, 2400], tip: '拆数凑千：125 × 16 = 125 × 8 × 2 = 1000 × 2 = 2000' },
+    { expr: '99 × 6', answer: 594, distractors: [596, 604], tip: '凑整分配：99 × 6 = (100 − 1) × 6 = 600 − 6 = 594' },
+    { expr: '75 + 25 × 3', answer: 150, distractors: [300, 125], tip: '先乘后加：25 × 3 = 75，75 + 75 = 150（别误算成 100 × 3）' },
+    { expr: '25 × 24', answer: 600, distractors: [500, 625], tip: '拆数凑百：25 × 24 = 25 × 4 × 6 = 100 × 6 = 600' },
+    { expr: '125 × 24', answer: 3000, distractors: [2400, 3200], tip: '拆数凑千：125 × 24 = 125 × 8 × 3 = 1000 × 3 = 3000' },
+    { expr: '38 + 62', answer: 100, distractors: [90, 110], tip: '凑百法：(30 + 60) + (8 + 2) = 100' },
+    { expr: '15 × 6', answer: 90, distractors: [80, 96], tip: '拆 2 凑整：15 × 6 = (15 × 2) × 3 = 30 × 3 = 90' },
+    { expr: '45 × 2', answer: 90, distractors: [85, 95], tip: '双倍巧算：45 × 2 = 40 × 2 + 5 × 2 = 90' },
+    { expr: '98 × 5', answer: 490, distractors: [480, 495], tip: '凑整分配：98 × 5 = (100 − 2) × 5 = 500 − 10 = 490' },
+    { expr: '101 × 7', answer: 707, distractors: [701, 770], tip: '乘法分配律：101 × 7 = 100 × 7 + 1 × 7 = 707' },
+    { expr: '64 + 78 + 36', answer: 178, distractors: [168, 188], tip: '好朋友凑百：(64 + 36) + 78 = 100 + 78 = 178' },
+    { expr: '250 × 4', answer: 1000, distractors: [900, 1200], tip: '黄金搭档升级：25 × 4 = 100，末尾补 0 得 1000' },
+    { expr: '145 − 99', answer: 46, distractors: [44, 56], tip: '多减要加：145 − 99 = 145 − 100 + 1 = 46' },
+    { expr: '163 − 98', answer: 65, distractors: [61, 75], tip: '多减要加：163 − 98 = 163 − 100 + 2 = 65' },
+    { expr: '15 × 12', answer: 180, distractors: [160, 195], tip: '拆偶凑整：15 × 12 = (15 × 2) × 6 = 30 × 6 = 180' },
+    { expr: '36 × 25', answer: 900, distractors: [800, 925], tip: '拆 4 凑百：36 × 25 = 9 × (4 × 25) = 900' },
+    { expr: '18 × 5', answer: 90, distractors: [80, 95], tip: '折半乘十：18 × 5 = (18 ÷ 2) × 10 = 90' },
+    { expr: '32 × 125', answer: 4000, distractors: [3200, 4250], tip: '拆 8 凑千：32 × 125 = 4 × (8 × 125) = 4000' },
+    { expr: '99 × 9', answer: 891, distractors: [899, 881], tip: '凑整分配：99 × 9 = (100 − 1) × 9 = 900 − 9 = 891' }
+  ];
+
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = a[i];
+      a[i] = a[j];
+      a[j] = t;
+    }
+    return a;
+  }
+
+  function pickTwoDistractors(answer, candidates) {
+    const out = [];
+    const seen = new Set([answer]);
+    for (const c of candidates) {
+      const n = Math.round(c);
+      if (n > 0 && !seen.has(n)) {
+        seen.add(n);
+        out.push(n);
+        if (out.length === 2) return out;
+      }
+    }
+    const offsets = [10, -10, 2, -2, 1, -1, 5, -5, 11, 9];
+    for (const d of offsets) {
+      const n = answer + d;
+      if (n > 0 && !seen.has(n)) {
+        seen.add(n);
+        out.push(n);
+        if (out.length === 2) return out;
+      }
+    }
+    return [answer + 1, answer + 2];
+  }
+
+  function makeSprintQuestion(roundIdx) {
+    // Mix: ~38% 2-digit add (often carry), ~32% 2-digit sub (often borrow), ~18% light mul, ~12% clean div
+    const roll = (roundIdx * 7 + randInt(0, 99)) % 100;
+
+    if (roll < 38) {
+      const carryBias = Math.random() < 0.72;
+      let a = randInt(16, 78);
+      let b = randInt(14, 68);
+      if (carryBias) {
+        const u1 = randInt(4, 9);
+        const u2 = randInt(10 - u1, 9);
+        a = randInt(1, 6) * 10 + u1;
+        b = randInt(1, 5) * 10 + u2;
+      }
+      const ans = a + b;
+      const bTens = Math.floor(b / 10) * 10;
+      const bOnes = b % 10;
+      const tip = (a % 10 + b % 10 === 10)
+        ? `凑整法：个位 ${a % 10} + ${b % 10} = 10，整体得 ${ans}`
+        : `分步加：${a} + ${bTens} + ${bOnes} = ${a + bTens} + ${bOnes} = ${ans}`;
+      const distractors = pickTwoDistractors(ans, shuffle([ans - 10, ans + 10, ans + 1, ans - 1, ans + 2]));
+      return { expr: `${a} + ${b}`, answer: ans, distractors, tip };
+    }
+
+    if (roll < 70) {
+      const borrowBias = Math.random() < 0.72;
+      let a = randInt(42, 96);
+      let b = randInt(14, a - 12);
+      if (borrowBias) {
+        const u1 = randInt(1, 7);
+        const u2 = randInt(u1 + 1, 9);
+        const t1 = randInt(5, 9);
+        const t2 = randInt(1, t1 - 2);
+        a = t1 * 10 + u1;
+        b = t2 * 10 + u2;
+      }
+      const ans = a - b;
+      const bTens = Math.floor(b / 10) * 10;
+      const bOnes = b % 10;
+      const tip = `退位拆减：${a} − ${bTens} − ${bOnes} = ${a - bTens} − ${bOnes} = ${ans}`;
+      const distractors = pickTwoDistractors(ans, shuffle([ans + 10, ans - 10, ans + 2, ans - 2, ans + 1]));
+      return { expr: `${a} − ${b}`, answer: ans, distractors, tip };
+    }
+
+    if (roll < 88) {
+      const hard = Math.random() < 0.45;
+      const a = hard ? randInt(11, 18) : randInt(4, 9);
+      const b = hard ? randInt(3, 6) : randInt(4, 9);
+      const ans = a * b;
+      const tip = a >= 10
+        ? `拆十位：${a} × ${b} = ${Math.floor(a / 10) * 10} × ${b} + ${a % 10} × ${b} = ${ans}`
+        : `乘法口诀：${a} × ${b} = ${ans}`;
+      const distractors = pickTwoDistractors(ans, shuffle([(a + 1) * b, (a - 1) * b, ans + 10, ans - 10, a * (b + 1)]));
+      return { expr: `${a} × ${b}`, answer: ans, distractors, tip };
+    }
+
+    // Clean integer division
+    const divisor = randInt(3, 9);
+    const quotient = randInt(4, 15);
+    const dividend = divisor * quotient;
+    const tip = `想乘算除：${divisor} × ${quotient} = ${dividend}，所以商是 ${quotient}`;
+    const distractors = pickTwoDistractors(quotient, shuffle([quotient + 1, quotient - 1, quotient + 2, quotient + 10, quotient - 2]));
+    return { expr: `${dividend} ÷ ${divisor}`, answer: quotient, distractors, tip };
+  }
+
+  function makeMultiplyQuestion(roundIdx) {
+    // 55% 2-digit x 1-digit mental drills, 45% tricky 9x9 facts
+    const useTwoDigit = roundIdx >= 3 ? Math.random() < 0.62 : Math.random() < 0.35;
+    if (useTwoDigit) {
+      const poolA = [12, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 28, 32, 34, 35, 36];
+      const a = poolA[randInt(0, poolA.length - 1)];
+      const maxB = a >= 25 ? 5 : 8;
+      const b = randInt(3, maxB);
+      const ans = a * b;
+      const tens = Math.floor(a / 10) * 10;
+      const ones = a % 10;
+      const tip = (a % 5 === 0 && b % 2 === 0)
+        ? `凑整巧算：${a} × ${b} = (${a} × 2) × ${b / 2} = ${ans}`
+        : `拆十位：${tens} × ${b} + ${ones} × ${b} = ${tens * b} + ${ones * b} = ${ans}`;
+      const distractors = pickTwoDistractors(ans, shuffle([
+        ans - 10,
+        ans + 10,
+        (a + 1) * b,
+        (a - 1) * b,
+        a * (b + 1)
+      ]));
+      return { expr: `${a} × ${b}`, answer: ans, distractors, tip };
+    }
+
+    const a = randInt(4, 9);
+    const b = randInt(4, 9);
+    const ans = a * b;
+    const tip = `乘法口诀：${Math.min(a, b)} × ${Math.max(a, b)} = ${ans}`;
+    const distractors = pickTwoDistractors(ans, shuffle([
+      (a + 1) * b,
+      (a - 1) * b,
+      a * (b + 1),
+      a * (b - 1),
+      ans + 10
+    ]));
+    return { expr: `${a} × ${b}`, answer: ans, distractors, tip };
+  }
+
+  function buildRoundDeck(mode) {
+    if (mode === 'master') {
+      return shuffle(MASTER_BANK).slice(0, TOTAL_ROUNDS).map((q) => ({
+        expr: q.expr,
+        answer: q.answer,
+        distractors: q.distractors.slice(),
+        tip: q.tip
+      }));
+    }
+
+    const deck = [];
+    const seenExpr = new Set();
+    let guard = 0;
+    while (deck.length < TOTAL_ROUNDS && guard < 400) {
+      guard++;
+      const q = mode === 'multiply' ? makeMultiplyQuestion(deck.length) : makeSprintQuestion(deck.length);
+      if (!seenExpr.has(q.expr)) {
+        seenExpr.add(q.expr);
+        deck.push(q);
+      }
+    }
+    return deck;
+  }
+
+  /* =========================================================
+     2. Web Audio Synthesizer (Zero External Assets)
+     ========================================================= */
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    playWhoosh() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.08);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.095);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.1);
+    }
+
+    playBoost() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(190, now);
+      osc.frequency.exponentialRampToValueAtTime(840, now + 0.16);
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1600, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.09, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+    }
+
+    playPassChime(combo) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const step = Math.min(combo, 12);
+      const baseFreq = 440 * Math.pow(2, step / 12);
+      const notes = [baseFreq, baseFreq * 1.25, baseFreq * 1.5];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = idx === 2 ? 'sine' : 'triangle';
+        const t = now + idx * 0.045;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.24);
+      });
+    }
+
+    playFeverIgnite() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2200, now);
+        const t = now + i * 0.05;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.075, t + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.47);
+      });
+    }
+
+    playShieldHit() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.exponentialRampToValueAtTime(52, now + 0.26);
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.3);
+
+      // Metallic buzz overlay
+      const osc2 = ctx.createOscillator();
+      const g2 = ctx.createGain();
+      osc2.type = 'square';
+      osc2.frequency.setValueAtTime(220, now);
+      osc2.frequency.linearRampToValueAtTime(110, now + 0.14);
+      g2.gain.setValueAtTime(0.06, now);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+      osc2.connect(g2);
+      g2.connect(ctx.destination);
+      osc2.start(now);
+      osc2.stop(now + 0.16);
+    }
+
+    playVictory() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const seq = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      seq.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.08;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.14, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.4);
+      });
+    }
+
+    playMissionEnd() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const seq = [392, 349.23, 293.66];
+      seq.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.12;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.32);
+      });
+    }
+  }
+
+  /* =========================================================
+     3. DOM References & Game State
+     ========================================================= */
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const hudModePills = Array.from(document.querySelectorAll('.hud .mode-pill'));
+  const startModeCards = Array.from(document.querySelectorAll('#startModeGrid .mode-card'));
+  const endModeBtns = Array.from(document.querySelectorAll('#endModeSwitch .secondary-pill'));
+  const laneBtns = Array.from(document.querySelectorAll('.lane-btn'));
+  const boostBtn = document.getElementById('boostBtn');
+  const soundToggle = document.getElementById('soundToggle');
+
+  const hudProgress = document.getElementById('hudProgress');
+  const hudShields = document.getElementById('hudShields');
+  const hudCombo = document.getElementById('hudCombo');
+  const hudScore = document.getElementById('hudScore');
+
+  const cockpitBanner = document.getElementById('cockpitBanner');
+  const cockpitModeTag = document.getElementById('cockpitModeTag');
+  const exprText = document.getElementById('exprText');
+  const approachFill = document.getElementById('approachFill');
+
+  const feedbackToast = document.getElementById('feedbackToast');
+  const fbTitle = document.getElementById('fbTitle');
+  const fbAnswer = document.getElementById('fbAnswer');
+  const fbTip = document.getElementById('fbTip');
+
+  const controlsDock = document.getElementById('controlsDock');
+  const startOverlay = document.getElementById('startOverlay');
+  const startBtn = document.getElementById('startBtn');
+  const endOverlay = document.getElementById('endOverlay');
+  const replayBtn = document.getElementById('replayBtn');
+
+  const endRankPill = document.getElementById('endRankPill');
+  const endTitle = document.getElementById('endTitle');
+  const endSubtitle = document.getElementById('endSubtitle');
+  const statScore = document.getElementById('statScore');
+  const statAcc = document.getElementById('statAcc');
+  const statAvgMs = document.getElementById('statAvgMs');
+  const statFastMs = document.getElementById('statFastMs');
+  const recapHeadingText = document.getElementById('recapHeadingText');
+  const recapComboText = document.getElementById('recapComboText');
+  const recapList = document.getElementById('recapList');
+
+  const sfx = new SoundFX();
+
+  const state = {
+    phase: 'start', // 'start' | 'playing' | 'celebrate' | 'mistake_pause' | 'end'
+    mode: 'sprint',
+    deck: [],
+    roundIndex: 0,
+    shields: MAX_SHIELDS,
+    combo: 0,
+    maxCombo: 0,
+    score: 0,
+    correctCount: 0,
+    reactionTimes: [],
+    flightLog: [], // { expr, answer, chosen, correct, reactionMs, tip }
+
+    // Track & rocket kinematics
+    lane: 1,         // logical lane 0, 1, 2
+    rocketX: 0,      // smooth interpolated x
+    rocketTilt: 0,   // visual bank angle
+    rocketRecoil: 0, // forward surge on pass
+    hoverLane: -1,
+
+    // Active wave
+    wave: null,      // { question, options:[n0,n1,n2], correctLane, progress(0..1), durationMs, boosting, spawnTs, resolved }
+    pauseUntil: 0,
+    nextRoundAt: 0,
+    toastHideAt: 0,
+
+    // Visual FX
+    width: 1280,
+    height: 740,
+    dpr: 1,
+    gridOffset: 0,
+    shakeTime: 0,
+    shieldFlash: 0,
+    feverBlend: 0,
+    stars: [],
+    particles: [],
+    shockwaves: [],
+    floatingTexts: []
+  };
+
+  /* =========================================================
+     4. Canvas Resize & Starfield Setup
+     ========================================================= */
+  function getTrackMetrics() {
+    const w = state.width;
+    const h = state.height;
+    const maxTrackW = Math.min(w - 36, 760);
+    const trackW = Math.max(290, maxTrackW);
+    const trackLeft = (w - trackW) / 2;
+    const laneW = trackW / 3;
+    const spawnY = Math.max(122, h * 0.19);
+    const rocketY = Math.min(h - 118, h * 0.77);
+    return { w, h, trackW, trackLeft, laneW, spawnY, rocketY };
+  }
+
+  function laneCenterX(laneIndex) {
+    const m = getTrackMetrics();
+    return m.trackLeft + m.laneW * (laneIndex + 0.5);
+  }
+
+  function initStars() {
+    state.stars = [];
+    const count = 115;
+    for (let i = 0; i < count; i++) {
+      const layer = i % 3; // 0 far, 1 mid, 2 near
+      state.stars.push({
+        x: Math.random() * state.width,
+        y: Math.random() * state.height,
+        size: layer === 2 ? 2.2 : layer === 1 ? 1.5 : 1.0,
+        speed: layer === 2 ? 170 : layer === 1 ? 95 : 42,
+        alpha: 0.32 + Math.random() * 0.65,
+        twinkle: Math.random() * Math.PI * 2,
+        hue: Math.random() < 0.2 ? 190 : Math.random() < 0.16 ? 310 : 220
+      });
+    }
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    state.width = Math.max(320, Math.floor(rect.width));
+    state.height = Math.max(360, Math.floor(rect.height));
+    state.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(state.width * state.dpr);
+    canvas.height = Math.floor(state.height * state.dpr);
+    ctx.setTransform(state.dpr, 0, 0, state.dpr, 0, 0);
+    if (!state.stars.length) {
+      initStars();
+    }
+    state.rocketX = laneCenterX(state.lane);
+  }
+
+  /* =========================================================
+     5. HUD & UI Sync
+     ========================================================= */
+  function syncModeUI() {
+    hudModePills.forEach((btn) => {
+      const active = btn.dataset.mode === state.mode;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', active ? 'true' : 'false');
+    });
+    startModeCards.forEach((card) => {
+      card.classList.toggle('active', card.dataset.mode === state.mode);
+    });
+    endModeBtns.forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.mode === state.mode);
+    });
+    cockpitModeTag.textContent = MODE_META[state.mode].label;
+  }
+
+  function syncHUD() {
+    const shownRound = Math.min(state.roundIndex + 1, TOTAL_ROUNDS);
+    hudProgress.textContent = `航程 ${shownRound}/${TOTAL_ROUNDS}`;
+
+    const hearts = hudShields.querySelectorAll('.shield-heart');
+    hearts.forEach((el, idx) => {
+      el.classList.toggle('lost', idx >= state.shields);
+    });
+
+    const isFever = state.combo >= FEVER_COMBO;
+    hudCombo.classList.toggle('fever', isFever);
+    hudCombo.classList.toggle('hot', !isFever && state.combo >= 3);
+    hudCombo.textContent = isFever ? `🔥 连击 x${state.combo} (×2)` : `连击 x${state.combo}`;
+
+    hudScore.textContent = `得分 ${state.score}`;
+    cockpitBanner.classList.toggle('fever', isFever);
+  }
+
+  function syncLaneButtons() {
+    laneBtns.forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.lane) === state.lane);
+    });
+  }
+
+  function hideFeedbackToast() {
+    feedbackToast.classList.remove('show', 'good');
+  }
+
+  function showMistakeToast(question, chosenVal) {
+    feedbackToast.classList.remove('good');
+    fbTitle.textContent = `🛡️ 护盾受击！撞入了 ${chosenVal}`;
+    fbAnswer.textContent = `${question.expr} = ${question.answer}`;
+    fbTip.textContent = `💡 巧算口诀：${question.tip}`;
+    feedbackToast.classList.add('show');
+  }
+
+  function showTipPill(text, durationMs) {
+    feedbackToast.classList.add('good');
+    fbTitle.textContent = text;
+    feedbackToast.classList.add('show');
+    state.toastHideAt = performance.now() + durationMs;
+  }
+
+  /* =========================================================
+     6. Particle & FX Helpers
+     ========================================================= */
+  function spawnBurst(x, y, colorPalette, count, speedScale) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = (90 + Math.random() * 240) * (speedScale || 1);
+      state.particles.push({
+        x,
+        y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd,
+        radius: 2 + Math.random() * 4,
+        color: colorPalette[i % colorPalette.length],
+        life: 0.45 + Math.random() * 0.35,
+        maxLife: 0.8
+      });
+    }
+  }
+
+  function spawnShockwave(x, y, color, maxR) {
+    state.shockwaves.push({
+      x,
+      y,
+      r: 14,
+      maxR: maxR || 120,
+      color,
+      alpha: 0.9
+    });
+  }
+
+  function spawnFloatingText(x, y, text, color, size) {
+    state.floatingTexts.push({
+      x,
+      y,
+      vy: -78,
+      text,
+      color: color || '#ffffff',
+      size: size || 22,
+      life: 0.95,
+      maxLife: 0.95
+    });
+  }
+
+  /* =========================================================
+     7. Core Game Flow
+     ========================================================= */
+  function startRun(mode) {
+    if (mode) state.mode = mode;
+    syncModeUI();
+    sfx.ensure();
+
+    state.deck = buildRoundDeck(state.mode);
+    state.roundIndex = 0;
+    state.shields = MAX_SHIELDS;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.score = 0;
+    state.correctCount = 0;
+    state.reactionTimes = [];
+    state.flightLog = [];
+    state.lane = 1;
+    state.rocketX = laneCenterX(1);
+    state.rocketTilt = 0;
+    state.rocketRecoil = 0;
+    state.particles = [];
+    state.shockwaves = [];
+    state.floatingTexts = [];
+    state.shakeTime = 0;
+    state.shieldFlash = 0;
+    state.feverBlend = 0;
+
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    cockpitBanner.classList.remove('hidden');
+    controlsDock.classList.remove('hidden');
+    hideFeedbackToast();
+
+    syncLaneButtons();
+    syncHUD();
+    spawnWave();
+  }
+
+  function spawnWave() {
+    if (state.roundIndex >= state.deck.length) {
+      finishRun(true);
+      return;
+    }
+
+    const q = state.deck[state.roundIndex];
+    const correctLane = randInt(0, 2);
+    const dists = shuffle(q.distractors);
+    const options = [0, 0, 0];
+    let dPtr = 0;
+    for (let i = 0; i < 3; i++) {
+      if (i === correctLane) {
+        options[i] = q.answer;
+      } else {
+        options[i] = dists[dPtr++];
+      }
+    }
+
+    const meta = MODE_META[state.mode];
+    const ratio = state.roundIndex / Math.max(1, TOTAL_ROUNDS - 1);
+    const durationMs = Math.round(meta.baseDurationMs - (meta.baseDurationMs - meta.minDurationMs) * ratio);
+
+    state.wave = {
+      question: q,
+      options,
+      correctLane,
+      progress: 0,
+      durationMs,
+      boosting: false,
+      spawnTs: performance.now(),
+      resolved: false
+    };
+
+    state.phase = 'playing';
+    exprText.textContent = `${q.expr} = ?`;
+    approachFill.style.width = '0%';
+    syncHUD();
+  }
+
+  function setLane(targetLane) {
+    if (targetLane < 0 || targetLane > 2) return;
+    if (state.phase !== 'playing') return;
+    if (targetLane !== state.lane) {
+      const dir = targetLane > state.lane ? 1 : -1;
+      state.lane = targetLane;
+      state.rocketTilt = dir * 0.32;
+      syncLaneButtons();
+      sfx.playWhoosh();
+    }
+  }
+
+  function triggerBoost() {
+    if (state.phase !== 'playing' || !state.wave || state.wave.resolved || state.wave.boosting) return;
+    state.wave.boosting = true;
+    sfx.playBoost();
+    const m = getTrackMetrics();
+    spawnBurst(state.rocketX, m.rocketY + 34, ['#38f2ff', '#ff4fd8', '#ffd166'], 14, 0.85);
+  }
+
+  function resolveWave() {
+    const wave = state.wave;
+    if (!wave || wave.resolved) return;
+    wave.resolved = true;
+
+    const now = performance.now();
+    const reactionMs = Math.max(150, Math.round(now - wave.spawnTs));
+    const chosenLane = state.lane;
+    const chosenVal = wave.options[chosenLane];
+    const isCorrect = chosenLane === wave.correctLane;
+    const m = getTrackMetrics();
+    const hitX = laneCenterX(chosenLane);
+    const hitY = m.rocketY - 12;
+
+    state.flightLog.push({
+      expr: wave.question.expr,
+      answer: wave.question.answer,
+      chosen: chosenVal,
+      correct: isCorrect,
+      reactionMs,
+      tip: wave.question.tip
+    });
+
+    if (isCorrect) {
+      state.correctCount++;
+      state.reactionTimes.push(reactionMs);
+      const prevCombo = state.combo;
+      state.combo++;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+      const isFever = state.combo >= FEVER_COMBO;
+      const mult = isFever ? 2 : 1;
+      const basePts = 100;
+      const speedRatio = Math.max(0, 1 - reactionMs / wave.durationMs);
+      const speedBonus = wave.boosting
+        ? Math.round(35 + speedRatio * 55)
+        : Math.round(speedRatio * 30);
+      const gained = (basePts + speedBonus) * mult;
+      state.score += gained;
+      state.rocketRecoil = 14;
+
+      if (prevCombo < FEVER_COMBO && state.combo >= FEVER_COMBO) {
+        sfx.playFeverIgnite();
+        spawnShockwave(hitX, hitY, '#ff4fd8', 180);
+        spawnFloatingText(m.w / 2, m.rocketY - 96, '🔥 超光速跃迁！得分 ×2', '#ff8ee8', 24);
+      } else {
+        sfx.playPassChime(state.combo);
+      }
+
+      const burstPalette = isFever
+        ? ['#ff4fd8', '#38f2ff', '#ffd166', '#34d399', '#a78bfa']
+        : ['#34d399', '#38f2ff', '#ffffff'];
+      spawnBurst(hitX, hitY, burstPalette, isFever ? 34 : 24, 1.15);
+      spawnShockwave(hitX, hitY, isFever ? '#38f2ff' : '#34d399', 135);
+
+      const label = wave.boosting
+        ? `+${gained} 🚀 极速冲刺`
+        : isFever
+          ? `+${gained} 🔥 ×2`
+          : `+${gained}`;
+      spawnFloatingText(hitX, hitY - 30, label, isFever ? '#ffd166' : '#6ee7b7', 23);
+
+      if (state.mode === 'master') {
+        showTipPill(`💡 ${wave.question.tip}`, 1750);
+      }
+
+      syncHUD();
+      state.phase = 'celebrate';
+      state.nextRoundAt = now + 380;
+    } else {
+      state.shields = Math.max(0, state.shields - 1);
+      state.combo = 0;
+      state.shakeTime = 0.28;
+      state.shieldFlash = 1.0;
+
+      sfx.playShieldHit();
+      spawnBurst(hitX, hitY, ['#ff5c7c', '#fb923c', '#ffd166'], 28, 1.05);
+      spawnShockwave(hitX, hitY, '#ff5c7c', 140);
+      spawnFloatingText(hitX, hitY - 26, '护盾 -1', '#ff7b97', 22);
+
+      showMistakeToast(wave.question, chosenVal);
+      syncHUD();
+      state.phase = 'mistake_pause';
+      state.pauseUntil = now + MISTAKE_PAUSE_MS;
+    }
+  }
+
+  function finishRun(completed) {
+    state.phase = 'end';
+    state.wave = null;
+    cockpitBanner.classList.add('hidden');
+    controlsDock.classList.add('hidden');
+    hideFeedbackToast();
+
+    const totalAnswered = Math.max(1, state.flightLog.length);
+    const acc = Math.round((state.correctCount / totalAnswered) * 100);
+    const avgMs = state.reactionTimes.length
+      ? Math.round(state.reactionTimes.reduce((a, b) => a + b, 0) / state.reactionTimes.length)
+      : 0;
+    const fastMs = state.reactionTimes.length ? Math.min(...state.reactionTimes) : 0;
+
+    let rank = 'C 级 · 轨道新秀';
+    if (completed && acc === 100 && avgMs > 0 && avgMs <= 2600) {
+      rank = '🏆 S+ 级 · 银河心算王';
+    } else if (completed && acc >= 93) {
+      rank = '🌟 S 级 · 超光速领航员';
+    } else if (completed && acc >= 80) {
+      rank = '🚀 A 级 · 星际飞行员';
+    } else if (acc >= 60) {
+      rank = '⚡ B 级 · 稳步加速中';
+    }
+
+    endRankPill.textContent = rank;
+    endTitle.textContent = completed ? '航程圆满完成' : '护盾耗尽 · 紧急返航';
+    endSubtitle.textContent = `${MODE_META[state.mode].label} · MISSION FLIGHT LOG`;
+
+    statScore.textContent = String(state.score);
+    statAcc.textContent = `${acc}%`;
+    statAvgMs.textContent = avgMs ? `${avgMs} ms` : '—';
+    statFastMs.textContent = fastMs ? `${fastMs} ms` : '—';
+    recapComboText.textContent = `最高连击 x${state.maxCombo}`;
+
+    const missed = state.flightLog.filter((item) => !item.correct);
+    recapList.innerHTML = '';
+
+    if (missed.length > 0) {
+      recapHeadingText.textContent = `📋 失误复盘与巧算口诀（${missed.length} 题）`;
+      missed.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'recap-item miss';
+        div.innerHTML = `
+          <div class="recap-top">
+            <span>${item.expr} = ${item.answer}</span>
+            <span class="recap-wrong">误入：${item.chosen}</span>
+          </div>
+          <div class="recap-tip">💡 ${item.tip}</div>
+        `;
+        recapList.appendChild(div);
+      });
+    } else {
+      recapHeadingText.textContent = '✨ 完美零失误通关！本局精选巧算口诀';
+      const highlights = state.flightLog.slice(0, 4);
+      highlights.forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'recap-item';
+        div.innerHTML = `
+          <div class="recap-top">
+            <span>${item.expr} = ${item.answer}</span>
+            <span style="font-size:12px;color:#6ee7b7;font-weight:700;">${item.reactionMs} ms</span>
+          </div>
+          <div class="recap-tip">💡 ${item.tip}</div>
+        `;
+        recapList.appendChild(div);
+      });
+    }
+
+    syncModeUI();
+    endOverlay.classList.remove('hidden');
+    if (completed) {
+      sfx.playVictory();
+    } else {
+      sfx.playMissionEnd();
+    }
+  }
+
+  /* =========================================================
+     8. Simulation Update & High-DPI Canvas Renderer
+     ========================================================= */
+  function update(dt, now) {
+    const isFever = state.combo >= FEVER_COMBO;
+    const targetFever = isFever ? 1 : 0;
+    state.feverBlend += (targetFever - state.feverBlend) * Math.min(1, dt * 6);
+
+    const isBoosting = !!(state.wave && state.wave.boosting && state.phase === 'playing');
+    const speedFactor = state.phase === 'mistake_pause'
+      ? 0.16
+      : isBoosting
+        ? 3.8
+        : isFever
+          ? 2.15
+          : state.phase === 'playing'
+            ? 1.15
+            : 0.65;
+
+    // Scroll track grid & parallax stars
+    state.gridOffset = (state.gridOffset + dt * 260 * speedFactor) % 56;
+    for (const s of state.stars) {
+      s.y += s.speed * speedFactor * dt;
+      s.twinkle += dt * 3;
+      if (s.y > state.height + 10) {
+        s.y = -10;
+        s.x = Math.random() * state.width;
+      }
+    }
+
+    // Smooth rocket movement & tilt recovery
+    const targetX = laneCenterX(state.lane);
+    state.rocketX += (targetX - state.rocketX) * Math.min(1, dt * 18);
+    state.rocketTilt += (0 - state.rocketTilt) * Math.min(1, dt * 10);
+    state.rocketRecoil += (0 - state.rocketRecoil) * Math.min(1, dt * 9);
+
+    if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+    if (state.shieldFlash > 0) state.shieldFlash = Math.max(0, state.shieldFlash - dt * 2.4);
+
+    // Auto-hide non-blocking good tip toast
+    if (feedbackToast.classList.contains('good') && feedbackToast.classList.contains('show') && now >= state.toastHideAt) {
+      hideFeedbackToast();
+    }
+
+    // Phase timers & wave progression
+    if (state.phase === 'playing' && state.wave && !state.wave.resolved) {
+      const rate = state.wave.boosting ? 6.5 : 1.0;
+      state.wave.progress += (dt * 1000 * rate) / state.wave.durationMs;
+      approachFill.style.width = `${Math.min(100, Math.round(state.wave.progress * 100))}%`;
+      if (state.wave.progress >= 1) {
+        state.wave.progress = 1;
+        resolveWave();
+      }
+    } else if (state.phase === 'celebrate' && now >= state.nextRoundAt) {
+      state.roundIndex++;
+      spawnWave();
+    } else if (state.phase === 'mistake_pause' && now >= state.pauseUntil) {
+      hideFeedbackToast();
+      if (state.shields <= 0) {
+        finishRun(false);
+      } else {
+        state.roundIndex++;
+        spawnWave();
+      }
+    }
+
+    // Update particles
+    for (let i = state.particles.length - 1; i >= 0; i--) {
+      const p = state.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.96;
+      p.vy *= 0.96;
+      p.life -= dt;
+      if (p.life <= 0) state.particles.splice(i, 1);
+    }
+
+    // Update shockwaves
+    for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+      const sw = state.shockwaves[i];
+      sw.r += dt * 420;
+      sw.alpha -= dt * 2.1;
+      if (sw.alpha <= 0 || sw.r >= sw.maxR) state.shockwaves.splice(i, 1);
+    }
+
+    // Update floating score/status texts
+    for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+      const ft = state.floatingTexts[i];
+      ft.y += ft.vy * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+    }
+  }
+
+  function drawRoundedRect(x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function render(now) {
+    const m = getTrackMetrics();
+    const { w, h, trackLeft, trackW, laneW, spawnY, rocketY } = m;
+    const isFever = state.combo >= FEVER_COMBO;
+    const isBoosting = !!(state.wave && state.wave.boosting && state.phase === 'playing');
+
+    ctx.save();
+
+    // Screen shake on shield hit
+    if (state.shakeTime > 0) {
+      const amp = state.shakeTime * 28;
+      ctx.translate((Math.random() - 0.5) * amp, (Math.random() - 0.5) * amp);
+    }
+
+    // 1. Deep space gradient & nebula wash
+    const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+    bgGrad.addColorStop(0, '#050819');
+    bgGrad.addColorStop(0.55, isFever ? '#160b34' : '#09112b');
+    bgGrad.addColorStop(1, '#040714');
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle synthwave nebula halos
+    const neb1 = ctx.createRadialGradient(w * 0.18, h * 0.25, 10, w * 0.18, h * 0.25, w * 0.34);
+    neb1.addColorStop(0, isFever ? 'rgba(255, 79, 216, 0.20)' : 'rgba(56, 242, 255, 0.11)');
+    neb1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = neb1;
+    ctx.fillRect(0, 0, w, h);
+
+    const neb2 = ctx.createRadialGradient(w * 0.84, h * 0.62, 10, w * 0.84, h * 0.62, w * 0.32);
+    neb2.addColorStop(0, isFever ? 'rgba(56, 242, 255, 0.18)' : 'rgba(139, 92, 246, 0.12)');
+    neb2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = neb2;
+    ctx.fillRect(0, 0, w, h);
+
+    // 2. Parallax starfield (with warp streaks during fever/boost)
+    for (const s of state.stars) {
+      const a = Math.max(0.15, Math.min(1, s.alpha + Math.sin(s.twinkle) * 0.2));
+      if (isFever || isBoosting) {
+        const len = isBoosting ? s.speed * 0.22 : s.speed * 0.11;
+        const hue = isFever ? (s.hue + now * 0.18) % 360 : 192;
+        ctx.strokeStyle = `hsla(${hue}, 95%, 74%, ${a * 0.85})`;
+        ctx.lineWidth = s.size;
+        ctx.beginPath();
+        ctx.moveTo(s.x, s.y - len);
+        ctx.lineTo(s.x, s.y);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = `hsla(${s.hue}, 85%, 86%, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // 3. Three-lane neon vertical space highway
+    const trackTop = 0;
+    const trackGrad = ctx.createLinearGradient(0, 0, 0, h);
+    trackGrad.addColorStop(0, 'rgba(8, 16, 44, 0.72)');
+    trackGrad.addColorStop(0.5, 'rgba(10, 20, 52, 0.82)');
+    trackGrad.addColorStop(1, 'rgba(6, 12, 34, 0.90)');
+    ctx.fillStyle = trackGrad;
+    ctx.fillRect(trackLeft, trackTop, trackW, h);
+
+    // Highlight active & hovered lane columns
+    for (let i = 0; i < 3; i++) {
+      const lx = trackLeft + i * laneW;
+      if (i === state.lane && state.phase !== 'start' && state.phase !== 'end') {
+        const colGrad = ctx.createLinearGradient(0, spawnY, 0, h);
+        if (isFever) {
+          colGrad.addColorStop(0, 'rgba(255, 79, 216, 0.16)');
+          colGrad.addColorStop(0.55, 'rgba(56, 242, 255, 0.16)');
+          colGrad.addColorStop(1, 'rgba(255, 209, 102, 0.10)');
+        } else {
+          colGrad.addColorStop(0, 'rgba(56, 242, 255, 0.08)');
+          colGrad.addColorStop(0.7, 'rgba(56, 242, 255, 0.15)');
+          colGrad.addColorStop(1, 'rgba(56, 242, 255, 0.06)');
+        }
+        ctx.fillStyle = colGrad;
+        ctx.fillRect(lx + 2, 0, laneW - 4, h);
+      } else if (i === state.hoverLane && state.phase === 'playing') {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.035)';
+        ctx.fillRect(lx + 2, 0, laneW - 4, h);
+      }
+    }
+
+    // Horizontal synthwave grid lines scrolling downward
+    ctx.lineWidth = 1;
+    for (let y = state.gridOffset; y < h; y += 56) {
+      const alpha = 0.07 + (y / h) * 0.11;
+      ctx.strokeStyle = isFever
+        ? `rgba(255, 110, 230, ${alpha})`
+        : `rgba(56, 242, 255, ${alpha})`;
+      ctx.beginPath();
+      ctx.moveTo(trackLeft, y);
+      ctx.lineTo(trackLeft + trackW, y);
+      ctx.stroke();
+    }
+
+    // Lane dividers & outer glowing rails
+    for (let i = 0; i <= 3; i++) {
+      const x = trackLeft + i * laneW;
+      const isOuter = i === 0 || i === 3;
+      ctx.save();
+      ctx.strokeStyle = isOuter
+        ? (isFever ? 'rgba(255, 96, 224, 0.78)' : 'rgba(56, 242, 255, 0.65)')
+        : 'rgba(120, 180, 255, 0.25)';
+      ctx.lineWidth = isOuter ? 2.5 : 1.5;
+      if (!isOuter) ctx.setLineDash([12, 12]);
+      if (isOuter) {
+        ctx.shadowColor = isFever ? '#ff4fd8' : '#38f2ff';
+        ctx.shadowBlur = 12;
+      }
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, h);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle lane watermark numbers near bottom track
+    if (state.phase !== 'start' && state.phase !== 'end') {
+      ctx.save();
+      ctx.font = '800 13px "SF Pro Rounded", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i < 3; i++) {
+        const cx = laneCenterX(i);
+        ctx.fillStyle = i === state.lane ? 'rgba(56, 242, 255, 0.78)' : 'rgba(157, 176, 214, 0.34)';
+        ctx.fillText(`LANE ${i + 1}`, cx, rocketY + 62);
+      }
+      ctx.restore();
+    }
+
+    // Targeting laser line ahead of rocket
+    if (state.phase === 'playing') {
+      ctx.save();
+      const beamGrad = ctx.createLinearGradient(0, spawnY, 0, rocketY - 34);
+      beamGrad.addColorStop(0, 'rgba(56, 242, 255, 0.04)');
+      beamGrad.addColorStop(1, isFever ? 'rgba(255, 79, 216, 0.42)' : 'rgba(56, 242, 255, 0.36)');
+      ctx.strokeStyle = beamGrad;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 7]);
+      ctx.beginPath();
+      ctx.moveTo(state.rocketX, spawnY);
+      ctx.lineTo(state.rocketX, rocketY - 34);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 4. Energy Gates (when active wave exists)
+    if (state.wave && (state.phase === 'playing' || state.phase === 'mistake_pause')) {
+      const gateY = spawnY + (rocketY - spawnY - 12) * state.wave.progress;
+      const gateW = Math.min(laneW - 22, 196);
+      const gateH = Math.max(66, Math.min(82, laneW * 0.42));
+
+      for (let i = 0; i < 3; i++) {
+        const cx = laneCenterX(i);
+        const gx = cx - gateW / 2;
+        const gy = gateY - gateH / 2;
+        const isAligned = i === state.lane;
+        const val = state.wave.options[i];
+
+        ctx.save();
+
+        // Outer neon gate glow
+        let borderCol = isAligned ? '#38f2ff' : 'rgba(129, 140, 248, 0.72)';
+        let glowCol = isAligned ? 'rgba(56, 242, 255, 0.65)' : 'rgba(99, 102, 241, 0.38)';
+        let bgFill = isAligned ? 'rgba(10, 26, 62, 0.94)' : 'rgba(10, 17, 42, 0.88)';
+
+        if (state.phase === 'mistake_pause') {
+          if (i === state.wave.correctLane) {
+            borderCol = '#34d399';
+            glowCol = 'rgba(52, 211, 153, 0.8)';
+            bgFill = 'rgba(6, 46, 38, 0.94)';
+          } else if (i === state.lane) {
+            borderCol = '#ff5c7c';
+            glowCol = 'rgba(255, 92, 124, 0.8)';
+            bgFill = 'rgba(58, 12, 28, 0.94)';
+          }
+        } else if (isFever && isAligned) {
+          borderCol = '#ff72e4';
+          glowCol = 'rgba(255, 79, 216, 0.75)';
+        }
+
+        // Gate energy pillars (left & right emitters)
+        ctx.fillStyle = borderCol;
+        ctx.fillRect(gx - 5, gy + 10, 5, gateH - 20);
+        ctx.fillRect(gx + gateW, gy + 10, 5, gateH - 20);
+
+        // Main gate body
+        drawRoundedRect(gx, gy, gateW, gateH, 16);
+        ctx.fillStyle = bgFill;
+        ctx.shadowColor = glowCol;
+        ctx.shadowBlur = isAligned ? 24 : 12;
+        ctx.fill();
+
+        ctx.lineWidth = isAligned ? 3 : 2;
+        ctx.strokeStyle = borderCol;
+        ctx.stroke();
+
+        // Top gloss bar
+        ctx.shadowBlur = 0;
+        drawRoundedRect(gx + 8, gy + 6, gateW - 16, 4, 2);
+        ctx.fillStyle = isAligned ? 'rgba(186, 246, 255, 0.45)' : 'rgba(255, 255, 255, 0.14)';
+        ctx.fill();
+
+        // Big bold high-contrast gate number
+        const strVal = String(val);
+        const fontSize = strVal.length >= 4 ? Math.min(34, gateW * 0.25) : Math.min(40, gateW * 0.30);
+        ctx.font = `900 ${Math.round(fontSize)}px "SF Pro Rounded", "PingFang SC", system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = isAligned ? 'rgba(56, 242, 255, 0.75)' : 'rgba(129, 140, 248, 0.45)';
+        ctx.shadowBlur = 10;
+        ctx.fillText(strVal, cx, gateY + 2);
+
+        ctx.restore();
+      }
+    }
+
+    // 5. Rocket Ship (always rendered so start/end background looks alive!)
+    drawRocket(state.rocketX, rocketY - state.rocketRecoil, now, isFever, isBoosting);
+
+    // 6. Shockwaves
+    for (const sw of state.shockwaves) {
+      ctx.save();
+      ctx.strokeStyle = sw.color;
+      ctx.globalAlpha = Math.max(0, sw.alpha);
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 7. Particles
+    for (const p of state.particles) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.shadowColor = p.color;
+      ctx.shadowBlur = 8;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 8. Floating texts
+    for (const ft of state.floatingTexts) {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, ft.life / ft.maxLife * 1.3));
+      ctx.font = `900 ${ft.size}px "PingFang SC", "SF Pro Rounded", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = ft.color;
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+      ctx.shadowBlur = 10;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+
+    // 9. Edge speed lines in Fever or Boost
+    if (isFever || isBoosting) {
+      ctx.save();
+      const lineCount = isBoosting ? 14 : 8;
+      for (let i = 0; i < lineCount; i++) {
+        const side = i % 2 === 0 ? 0 : 1;
+        const x = side === 0 ? randEdgePos(i, now, 8, Math.max(24, trackLeft - 12)) : randEdgePos(i, now, trackLeft + trackW + 12, w - 8);
+        const y = ((now * (isBoosting ? 1.5 : 0.9) + i * 137) % (h + 120)) - 120;
+        const hue = isFever ? (i * 42 + now * 0.25) % 360 : 192;
+        ctx.strokeStyle = `hsla(${hue}, 96%, 68%, ${isBoosting ? 0.55 : 0.34})`;
+        ctx.lineWidth = isBoosting ? 2.5 : 1.8;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + (isBoosting ? 90 : 58));
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // 10. Red damage vignette flash
+    if (state.shieldFlash > 0) {
+      ctx.save();
+      ctx.fillStyle = `rgba(255, 64, 108, ${state.shieldFlash * 0.22})`;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function randEdgePos(seed, now, minX, maxX) {
+    if (maxX <= minX) return minX;
+    const t = Math.abs(Math.sin(seed * 12.9898 + Math.floor(now / 180) * 0.7));
+    return minX + t * (maxX - minX);
+  }
+
+  function drawRocket(x, y, now, isFever, isBoosting) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(state.rocketTilt);
+
+    // Energy shield bubble
+    const shieldRatio = state.shields / MAX_SHIELDS;
+    const bubbleCol = state.shieldFlash > 0.1
+      ? `rgba(255, 92, 124, ${0.42 + state.shieldFlash * 0.45})`
+      : isFever
+        ? `hsla(${(now * 0.25) % 360}, 95%, 68%, 0.42)`
+        : shieldRatio <= 0.25
+          ? 'rgba(251, 146, 60, 0.36)'
+          : 'rgba(56, 242, 255, 0.28)';
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(0, 2, 46, 0, Math.PI * 2);
+    ctx.strokeStyle = bubbleCol;
+    ctx.lineWidth = state.shieldFlash > 0.1 ? 3.5 : 2;
+    ctx.fillStyle = state.shieldFlash > 0.1
+      ? 'rgba(255, 92, 124, 0.14)'
+      : isFever
+        ? 'rgba(255, 79, 216, 0.08)'
+        : 'rgba(56, 242, 255, 0.05)';
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
+    // Flickering plasma thruster flame
+    const flicker = Math.sin(now * 0.048) * 6 + Math.cos(now * 0.083) * 4;
+    const flameLen = (isBoosting ? 58 : isFever ? 46 : 32) + flicker;
+    const flameGrad = ctx.createLinearGradient(0, 24, 0, 24 + flameLen);
+    if (isFever) {
+      flameGrad.addColorStop(0, '#ffffff');
+      flameGrad.addColorStop(0.28, '#38f2ff');
+      flameGrad.addColorStop(0.65, '#ff4fd8');
+      flameGrad.addColorStop(1, 'rgba(255, 209, 102, 0)');
+    } else if (isBoosting) {
+      flameGrad.addColorStop(0, '#ffffff');
+      flameGrad.addColorStop(0.35, '#38f2ff');
+      flameGrad.addColorStop(0.75, '#f97316');
+      flameGrad.addColorStop(1, 'rgba(255, 79, 216, 0)');
+    } else {
+      flameGrad.addColorStop(0, '#fff9c4');
+      flameGrad.addColorStop(0.4, '#ff9f1c');
+      flameGrad.addColorStop(0.8, '#ff4fd8');
+      flameGrad.addColorStop(1, 'rgba(255, 79, 216, 0)');
+    }
+
+    ctx.save();
+    ctx.fillStyle = flameGrad;
+    ctx.shadowColor = isFever ? '#ff4fd8' : '#ff9f1c';
+    ctx.shadowBlur = 18;
+    ctx.beginPath();
+    ctx.moveTo(-11, 24);
+    ctx.quadraticCurveTo(0, 28 + flameLen, 11, 24);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Left & right neon swept fins
+    ctx.fillStyle = isFever ? '#ffd166' : '#ff4fd8';
+    ctx.beginPath();
+    ctx.moveTo(-16, 8);
+    ctx.lineTo(-30, 26);
+    ctx.lineTo(-14, 24);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(16, 8);
+    ctx.lineTo(30, 26);
+    ctx.lineTo(14, 24);
+    ctx.closePath();
+    ctx.fill();
+
+    // Rocket fuselage
+    const bodyGrad = ctx.createLinearGradient(-18, -32, 18, 26);
+    bodyGrad.addColorStop(0, '#ffffff');
+    bodyGrad.addColorStop(0.5, '#b8f4ff');
+    bodyGrad.addColorStop(1, '#38bdf8');
+    ctx.fillStyle = bodyGrad;
+    ctx.strokeStyle = '#e0faff';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(0, -35);
+    ctx.bezierCurveTo(-18, -16, -18, 8, -15, 24);
+    ctx.lineTo(15, 24);
+    ctx.bezierCurveTo(18, 8, 18, -16, 0, -35);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Nose cone accent stripe
+    ctx.fillStyle = isFever ? '#ff4fd8' : '#3b82f6';
+    ctx.beginPath();
+    ctx.moveTo(0, -35);
+    ctx.bezierCurveTo(-7, -27, -10, -21, -11, -17);
+    ctx.lineTo(11, -17);
+    ctx.bezierCurveTo(10, -21, 7, -27, 0, -35);
+    ctx.closePath();
+    ctx.fill();
+
+    // Cockpit porthole window
+    ctx.beginPath();
+    ctx.arc(0, -2, 8.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#091536';
+    ctx.fill();
+    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = '#38f2ff';
+    ctx.stroke();
+
+    // Window highlight glint
+    ctx.beginPath();
+    ctx.arc(-2.6, -4.4, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fill();
+
+    // Thruster nozzle base
+    drawRoundedRect(-11, 22, 22, 6, 3);
+    ctx.fillStyle = '#334155';
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* =========================================================
+     9. Input Handlers (Mouse, Touch, Keyboard)
+     ========================================================= */
+  function canvasPointToLane(clientX) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const m = getTrackMetrics();
+    if (x < m.trackLeft) return 0;
+    if (x > m.trackLeft + m.trackW) return 2;
+    return Math.min(2, Math.max(0, Math.floor((x - m.trackLeft) / m.laneW)));
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.phase !== 'playing') return;
+    const lane = canvasPointToLane(e.clientX);
+    setLane(lane);
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (state.phase !== 'playing') {
+      state.hoverLane = -1;
+      return;
+    }
+    state.hoverLane = canvasPointToLane(e.clientX);
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    state.hoverLane = -1;
+  });
+
+  laneBtns.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      setLane(Number(btn.dataset.lane));
+    });
+  });
+
+  boostBtn.addEventListener('click', () => {
+    triggerBoost();
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (state.phase === 'start') {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startRun();
+      }
+      return;
+    }
+
+    if (state.phase === 'end') {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startRun();
+      }
+      return;
+    }
+
+    if (state.phase !== 'playing') return;
+
+    if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+      e.preventDefault();
+      setLane(Math.max(0, state.lane - 1));
+    } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+      e.preventDefault();
+      setLane(Math.min(2, state.lane + 1));
+    } else if (e.key === '1') {
+      e.preventDefault();
+      setLane(0);
+    } else if (e.key === '2') {
+      e.preventDefault();
+      setLane(1);
+    } else if (e.key === '3') {
+      e.preventDefault();
+      setLane(2);
+    } else if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+      e.preventDefault();
+      triggerBoost();
+    }
+  });
+
+  // Mode switching across HUD pills, Start cards, and End switcher
+  function selectMode(mode, autoStartIfActive) {
+    if (!MODE_META[mode]) return;
+    state.mode = mode;
+    syncModeUI();
+    if (autoStartIfActive && state.phase !== 'start') {
+      startRun(mode);
+    }
+  }
+
+  hudModePills.forEach((btn) => {
+    btn.addEventListener('click', () => selectMode(btn.dataset.mode, true));
+  });
+
+  startModeCards.forEach((card) => {
+    card.addEventListener('click', () => selectMode(card.dataset.mode, false));
+  });
+
+  endModeBtns.forEach((btn) => {
+    btn.addEventListener('click', () => startRun(btn.dataset.mode));
+  });
+
+  startBtn.addEventListener('click', () => startRun());
+  replayBtn.addEventListener('click', () => startRun());
+
+  soundToggle.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    soundToggle.textContent = sfx.enabled ? '🔊 音效' : '🔇 静音';
+    soundToggle.classList.toggle('muted', !sfx.enabled);
+    soundToggle.setAttribute('aria-pressed', sfx.enabled ? 'true' : 'false');
+    if (sfx.enabled) sfx.playWhoosh();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  /* =========================================================
+     10. Main Animation Loop
+     ========================================================= */
+  let lastTs = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+    lastTs = now;
+    update(dt, now);
+    render(now);
+    requestAnimationFrame(frame);
+  }
+
+  resizeCanvas();
+  syncModeUI();
+  syncHUD();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

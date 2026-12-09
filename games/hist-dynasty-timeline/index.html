@@ -1,0 +1,2962 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>历史时间轴排序 · Dynasty Timeline</title>
+<style>
+  :root {
+    --walnut-deep: #140f0c;
+    --walnut-bg: #1c1510;
+    --walnut-panel: #271d16;
+    --walnut-elevated: #31251c;
+    --walnut-border: rgba(212, 173, 102, 0.28);
+    --walnut-border-strong: rgba(226, 189, 118, 0.56);
+
+    --parchment-top: #fbf5e7;
+    --parchment-mid: #f3e8d0;
+    --parchment-bot: #e6d5b3;
+    --parchment-border: #c6ab7a;
+
+    --ink-primary: #241911;
+    --ink-secondary: #564231;
+    --ink-muted: #826b54;
+
+    --gold-light: #f6e0a5;
+    --gold-mid: #d6a752;
+    --gold-deep: #9c7026;
+    --brass-glow: rgba(230, 185, 96, 0.42);
+
+    --emerald: #2d8a61;
+    --emerald-light: #49b885;
+    --emerald-bg: rgba(45, 138, 97, 0.16);
+    --crimson: #c23b34;
+    --crimson-light: #ef675f;
+    --crimson-bg: rgba(194, 59, 52, 0.18);
+
+    --text-cream: #f5ead6;
+    --text-warm: #cbb797;
+    --text-dim: #978266;
+
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+    --shadow-card: 0 14px 30px rgba(0, 0, 0, 0.42), 0 3px 10px rgba(0, 0, 0, 0.28);
+    --shadow-panel: 0 10px 26px rgba(0, 0, 0, 0.36);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--walnut-deep);
+    color: var(--text-cream);
+    font-family: var(--font-sans);
+    user-select: none;
+  }
+
+  /* Museum dark walnut gallery backdrop with subtle woodgrain & warm spotlight */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 72% 52% at 50% 18%, rgba(214, 167, 82, 0.13) 0%, transparent 65%),
+      radial-gradient(ellipse 85% 65% at 50% 88%, rgba(110, 74, 38, 0.18) 0%, transparent 70%),
+      repeating-linear-gradient(
+        90deg,
+        rgba(255, 224, 178, 0.012) 0px,
+        rgba(255, 224, 178, 0.012) 2px,
+        transparent 2px,
+        transparent 11px
+      ),
+      linear-gradient(180deg, #1b1410 0%, #15100c 52%, #1d1510 100%);
+  }
+
+  /* Subtle archival compass-rose & ink-wash background motif */
+  .bg-watermark {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.065;
+    overflow: hidden;
+  }
+  .bg-watermark svg {
+    width: min(760px, 86vw);
+    height: auto;
+    color: var(--gold-light);
+  }
+
+  #vfxCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+  }
+
+  /* ================= APP SHELL ================= */
+  .app-shell {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100dvh;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 10px 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* ================= TOP HUD ================= */
+  .top-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: linear-gradient(180deg, rgba(46, 34, 25, 0.94), rgba(31, 23, 17, 0.94));
+    border: 1px solid var(--walnut-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-panel), inset 0 1px 0 rgba(246, 224, 165, 0.12);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .hud-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--walnut-border);
+    background: rgba(255, 240, 210, 0.06);
+    color: var(--text-cream);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    white-space: nowrap;
+  }
+  .back-link:hover {
+    background: rgba(214, 167, 82, 0.16);
+    border-color: var(--walnut-border-strong);
+  }
+
+  .deck-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(12, 8, 6, 0.42);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(214, 167, 82, 0.16);
+  }
+
+  .deck-pill {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-warm);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+    white-space: nowrap;
+  }
+  .deck-pill:hover {
+    color: var(--text-cream);
+    background: rgba(214, 167, 82, 0.12);
+  }
+  .deck-pill.active {
+    background: linear-gradient(180deg, #dfba6b, #b78533);
+    color: #21150a;
+    border-color: rgba(255, 236, 185, 0.65);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: rgba(15, 11, 8, 0.48);
+    border: 1px solid rgba(214, 167, 82, 0.22);
+    font-size: 13px;
+    color: var(--text-warm);
+    white-space: nowrap;
+  }
+  .stat-chip strong {
+    color: var(--gold-light);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .heart-icon {
+    display: inline-block;
+    font-size: 14px;
+    line-height: 1;
+    transition: opacity 0.25s ease, transform 0.25s ease, filter 0.25s ease;
+  }
+  .heart-icon.lost {
+    opacity: 0.24;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+  .heart-icon.hurt {
+    animation: heartShake 0.45s ease;
+  }
+  @keyframes heartShake {
+    0%, 100% { transform: scale(1); }
+    25% { transform: scale(1.28) rotate(-12deg); }
+    60% { transform: scale(0.75) rotate(10deg); }
+  }
+
+  .combo-chip strong {
+    color: #ffb85c;
+  }
+
+  .sound-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--walnut-border);
+    background: rgba(255, 240, 210, 0.06);
+    color: var(--text-cream);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    white-space: nowrap;
+  }
+  .sound-btn:hover {
+    background: rgba(214, 167, 82, 0.16);
+    border-color: var(--walnut-border-strong);
+  }
+  .sound-btn.muted {
+    color: var(--text-dim);
+  }
+
+  /* ================= UPPER ACTIVE STAGE ================= */
+  .active-stage {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 8px 2px;
+    position: relative;
+  }
+
+  .active-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    position: relative;
+  }
+
+  /* 3D Flip Container for Active Mystery Card */
+  .mystery-card-scene {
+    width: min(500px, 92vw);
+    height: 184px;
+    perspective: 1200px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .mystery-card-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .mystery-card-inner.flipped {
+    transform: rotateY(180deg);
+  }
+
+  .mystery-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 16px;
+    background: linear-gradient(160deg, var(--parchment-top) 0%, var(--parchment-mid) 56%, var(--parchment-bot) 100%);
+    border: 2px solid var(--gold-mid);
+    box-shadow:
+      var(--shadow-card),
+      inset 0 0 0 4px rgba(156, 112, 38, 0.16),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    color: var(--ink-primary);
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Decorative antique corner accents */
+  .mystery-face::before,
+  .mystery-face::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: rgba(156, 112, 38, 0.55);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .mystery-face::before {
+    top: 7px;
+    left: 7px;
+    border-width: 2px 0 0 2px;
+    border-radius: 3px 0 0 0;
+  }
+  .mystery-face::after {
+    bottom: 7px;
+    right: 7px;
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 3px 0;
+  }
+
+  .mystery-back {
+    transform: rotateY(180deg);
+  }
+  .mystery-back.result-correct {
+    border-color: var(--emerald);
+    box-shadow:
+      0 0 0 3px rgba(73, 184, 133, 0.25),
+      0 14px 32px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 4px rgba(45, 138, 97, 0.14);
+  }
+  .mystery-back.result-wrong {
+    border-color: var(--crimson);
+    box-shadow:
+      0 0 0 3px rgba(239, 103, 95, 0.25),
+      0 14px 32px rgba(0, 0, 0, 0.45),
+      inset 0 0 0 4px rgba(194, 59, 52, 0.14);
+  }
+
+  .mystery-top-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mystery-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3b2c20, #261b13);
+    color: var(--gold-light);
+    border: 1px solid rgba(214, 167, 82, 0.55);
+    letter-spacing: 0.03em;
+  }
+
+  .mystery-step-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .mystery-body {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin: 4px 0;
+  }
+
+  .mystery-medallion {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    background: radial-gradient(circle at 35% 30%, #fff9ea 0%, #ead5a7 72%, #c9a15a 100%);
+    border: 2px solid var(--gold-deep);
+    box-shadow: inset 0 2px 5px rgba(255, 255, 255, 0.75), 0 4px 10px rgba(70, 44, 16, 0.22);
+  }
+
+  .mystery-text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .mystery-title {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.24;
+    margin-bottom: 5px;
+    letter-spacing: 0.02em;
+  }
+
+  .mystery-clue {
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+
+  .mystery-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 26px;
+  }
+
+  .era-hint-reveal {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #6b460f;
+    background: rgba(214, 167, 82, 0.24);
+    border: 1px solid rgba(156, 112, 38, 0.45);
+    padding: 3px 10px;
+    border-radius: 8px;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+  }
+  .era-hint-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .prompt-tip {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  /* Back Face (Revealed Year & Historical Takeaway) */
+  .reveal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .foil-year-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #f7e3ab 0%, #d49f43 48%, #f1d386 100%);
+    color: #261808;
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 14px;
+    border: 1px solid #8a5e18;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72), 0 2px 6px rgba(56, 36, 10, 0.28);
+    letter-spacing: 0.02em;
+  }
+
+  .result-pill {
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .result-pill.correct {
+    background: var(--emerald-bg);
+    color: #176242;
+    border: 1px solid rgba(45, 138, 97, 0.45);
+  }
+  .result-pill.wrong {
+    background: var(--crimson-bg);
+    color: #8f1d18;
+    border: 1px solid rgba(194, 59, 52, 0.45);
+  }
+
+  .reveal-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .reveal-icon {
+    font-size: 26px;
+    line-height: 1;
+  }
+  .reveal-title {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+
+  .reveal-fact {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ink-secondary);
+    background: rgba(156, 112, 38, 0.09);
+    border-left: 3px solid var(--gold-mid);
+    padding: 6px 10px;
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* Side Controls beside Active Card (Era Hint Lifeline & Next button) */
+  .side-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 198px;
+    flex-shrink: 0;
+  }
+
+  .lifeline-btn {
+    appearance: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 11px 14px;
+    border-radius: 13px;
+    border: 1px solid var(--walnut-border-strong);
+    background: linear-gradient(180deg, rgba(61, 45, 31, 0.96), rgba(38, 28, 20, 0.96));
+    color: var(--text-cream);
+    cursor: pointer;
+    box-shadow: var(--shadow-panel);
+    transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    text-align: left;
+  }
+  .lifeline-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(84, 62, 40, 0.98), rgba(50, 36, 24, 0.98));
+    border-color: var(--gold-light);
+  }
+  .lifeline-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .lifeline-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold-light);
+  }
+  .lifeline-charges {
+    font-size: 12px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(214, 167, 82, 0.22);
+    border: 1px solid rgba(214, 167, 82, 0.45);
+    color: var(--gold-light);
+  }
+  .lifeline-sub {
+    font-size: 12px;
+    color: var(--text-warm);
+    line-height: 1.35;
+  }
+
+  .kb-legend {
+    padding: 9px 12px;
+    border-radius: 11px;
+    background: rgba(20, 14, 10, 0.6);
+    border: 1px solid rgba(214, 167, 82, 0.18);
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+  .kb-legend kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(245, 234, 214, 0.12);
+    border: 1px solid rgba(245, 234, 214, 0.22);
+    color: var(--text-cream);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin: 0 2px;
+  }
+
+  /* Feedback Status Banner */
+  .status-banner {
+    min-height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 4px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-warm);
+    background: rgba(34, 25, 19, 0.85);
+    border: 1px solid rgba(214, 167, 82, 0.24);
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  }
+  .status-banner.correct {
+    background: rgba(32, 86, 62, 0.86);
+    border-color: rgba(73, 184, 133, 0.65);
+    color: #e4fff1;
+  }
+  .status-banner.wrong {
+    background: rgba(120, 32, 28, 0.88);
+    border-color: rgba(239, 103, 95, 0.72);
+    color: #ffecea;
+  }
+
+  .continue-inline-btn {
+    appearance: none;
+    border: 1px solid rgba(246, 224, 165, 0.65);
+    background: linear-gradient(180deg, #ebd08c, #c4913b);
+    color: #231507;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 3px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: none;
+  }
+  .continue-inline-btn.visible {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .continue-inline-btn:hover {
+    background: linear-gradient(180deg, #f7e3ab, #d4a149);
+  }
+
+  /* ================= HORIZONTAL TIMELINE ARENA ================= */
+  .timeline-arena {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, rgba(35, 26, 19, 0.84) 0%, rgba(24, 18, 13, 0.92) 100%);
+    border: 1px solid var(--walnut-border);
+    border-radius: 18px;
+    box-shadow: inset 0 1px 0 rgba(246, 224, 165, 0.12), var(--shadow-panel);
+    overflow: hidden;
+  }
+
+  .timeline-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px 6px;
+    border-bottom: 1px solid rgba(214, 167, 82, 0.14);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+  }
+  .timeline-axis-dir {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--gold-light);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .timeline-count-info {
+    color: var(--text-warm);
+  }
+
+  .timeline-viewport-wrap {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    align-items: stretch;
+  }
+
+  .scroll-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 25;
+    width: 36px;
+    height: 62px;
+    border-radius: 12px;
+    border: 1px solid var(--walnut-border-strong);
+    background: rgba(24, 17, 12, 0.86);
+    color: var(--gold-light);
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    transition: background 0.18s ease, opacity 0.2s ease;
+  }
+  .scroll-arrow:hover {
+    background: rgba(65, 48, 32, 0.95);
+  }
+  .scroll-arrow.left { left: 10px; }
+  .scroll-arrow.right { right: 10px; }
+  .scroll-arrow.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .timeline-scroll {
+    flex: 1;
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: flex;
+    align-items: center;
+    padding: 18px 56px 22px;
+    position: relative;
+    scroll-behavior: smooth;
+    cursor: grab;
+  }
+  .timeline-scroll:active {
+    cursor: grabbing;
+  }
+  .timeline-scroll::-webkit-scrollbar {
+    height: 9px;
+  }
+  .timeline-scroll::-webkit-scrollbar-track {
+    background: rgba(12, 9, 6, 0.55);
+    border-radius: 999px;
+    margin: 0 24px;
+  }
+  .timeline-scroll::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #8c6323, #d2a24c, #8c6323);
+    border-radius: 999px;
+    border: 2px solid rgba(18, 13, 9, 0.8);
+  }
+
+  .timeline-track {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 auto;
+    min-height: 290px;
+    padding: 12px 16px;
+  }
+
+  /* Antique Brass Rail running continuously behind cards & slots */
+  .brass-rail {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 8px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, #f3d78e 0%, #b88430 48%, #6d4a16 100%);
+    border-radius: 999px;
+    box-shadow:
+      0 3px 10px rgba(0, 0, 0, 0.55),
+      0 0 18px rgba(214, 167, 82, 0.22);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .brass-rail::before {
+    content: "";
+    position: absolute;
+    inset: -6px 12px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(246, 224, 165, 0.34) 0px,
+      rgba(246, 224, 165, 0.34) 1px,
+      transparent 1px,
+      transparent 22px
+    );
+    pointer-events: none;
+  }
+
+  /* ================= INSERTION SLOTS ================= */
+  .insert-slot {
+    position: relative;
+    z-index: 5;
+    width: 126px;
+    min-height: 196px;
+    border-radius: 14px;
+    border: 2px dashed rgba(226, 186, 108, 0.52);
+    background: linear-gradient(180deg, rgba(46, 34, 22, 0.88), rgba(29, 21, 14, 0.92));
+    color: var(--gold-light);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 12px 8px;
+    cursor: pointer;
+    flex-shrink: 0;
+    text-align: center;
+    transition: width 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+    font-family: var(--font-sans);
+  }
+  .insert-slot:hover:not(:disabled),
+  .insert-slot.focused:not(:disabled) {
+    width: 144px;
+    border-style: solid;
+    border-color: var(--gold-light);
+    background: linear-gradient(180deg, rgba(89, 64, 34, 0.94), rgba(53, 37, 19, 0.96));
+    box-shadow: 0 0 0 3px rgba(230, 185, 96, 0.24), 0 0 24px rgba(230, 185, 96, 0.35);
+    transform: translateY(-4px);
+  }
+  .insert-slot:disabled {
+    cursor: default;
+    opacity: 0.65;
+  }
+  .insert-slot.slot-wrong {
+    border-style: solid;
+    border-color: var(--crimson-light);
+    background: linear-gradient(180deg, rgba(138, 36, 32, 0.92), rgba(86, 20, 18, 0.95));
+    box-shadow: 0 0 22px rgba(239, 103, 95, 0.52);
+    animation: slotShake 0.42s ease;
+  }
+  .insert-slot.slot-target-hint {
+    border-style: solid;
+    border-color: var(--gold-light);
+    background: linear-gradient(180deg, rgba(128, 86, 26, 0.95), rgba(74, 48, 14, 0.96));
+    box-shadow: 0 0 26px rgba(246, 224, 165, 0.6);
+  }
+  @keyframes slotShake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    50% { transform: translateX(6px); }
+    75% { transform: translateX(-4px); }
+  }
+
+  .slot-plus-ring {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f7e3ab 0%, #c99238 100%);
+    color: #241608;
+    font-size: 22px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  .slot-cta {
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--gold-light);
+    letter-spacing: 0.03em;
+  }
+
+  .slot-bounds {
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--text-warm);
+    background: rgba(14, 10, 7, 0.52);
+    border: 1px solid rgba(214, 167, 82, 0.25);
+    border-radius: 8px;
+    padding: 4px 7px;
+    width: 100%;
+    word-break: keep-all;
+  }
+
+  .slot-kbd-hint {
+    font-size: 10.5px;
+    color: var(--gold-mid);
+    opacity: 0;
+    transition: opacity 0.16s ease;
+  }
+  .insert-slot.focused .slot-kbd-hint {
+    opacity: 1;
+  }
+
+  /* ================= PLACED TIMELINE CARDS ================= */
+  .placed-card {
+    position: relative;
+    z-index: 6;
+    width: 196px;
+    min-height: 244px;
+    border-radius: 15px;
+    background: linear-gradient(165deg, var(--parchment-top) 0%, var(--parchment-mid) 60%, var(--parchment-bot) 100%);
+    border: 2px solid var(--parchment-border);
+    box-shadow:
+      var(--shadow-card),
+      inset 0 0 0 3px rgba(156, 112, 38, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    color: var(--ink-primary);
+    padding: 12px 13px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  .placed-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--gold-mid);
+  }
+
+  .placed-card.card-anchor {
+    border-color: var(--gold-mid);
+  }
+
+  .placed-card.newly-correct {
+    border-color: var(--emerald);
+    box-shadow:
+      0 0 0 4px rgba(73, 184, 133, 0.34),
+      0 0 28px rgba(230, 185, 96, 0.52),
+      var(--shadow-card);
+    animation: cardLockIn 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .placed-card.newly-corrected {
+    border-color: var(--crimson);
+    box-shadow:
+      0 0 0 4px rgba(239, 103, 95, 0.35),
+      0 0 24px rgba(239, 103, 95, 0.4),
+      var(--shadow-card);
+    animation: cardLockIn 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes cardLockIn {
+    0% { transform: scale(0.84) translateY(-16px); opacity: 0.4; }
+    65% { transform: scale(1.04) translateY(0); opacity: 1; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .placed-year-ribbon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 10px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #f8e5b2 0%, #d49f42 52%, #f1d488 100%);
+    border: 1px solid #8c6018;
+    color: #241506;
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 2px 5px rgba(56, 36, 10, 0.24);
+  }
+
+  .placed-era-line {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    margin-top: -3px;
+  }
+
+  .placed-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+
+  .placed-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    background: radial-gradient(circle at 35% 30%, #fffaf0 0%, #ebd8ae 75%, #caa25c 100%);
+    border: 1.5px solid var(--gold-deep);
+  }
+
+  .placed-title {
+    font-family: var(--font-serif);
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--ink-primary);
+    line-height: 1.3;
+  }
+
+  .placed-fact {
+    font-size: 11.5px;
+    line-height: 1.42;
+    color: var(--ink-secondary);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .placed-tag {
+    align-self: center;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .placed-tag.anchor {
+    background: rgba(156, 112, 38, 0.16);
+    color: #6c4912;
+    border: 1px solid rgba(156, 112, 38, 0.35);
+  }
+  .placed-tag.correct {
+    background: var(--emerald-bg);
+    color: #196846;
+    border: 1px solid rgba(45, 138, 97, 0.35);
+  }
+  .placed-tag.corrected {
+    background: var(--crimson-bg);
+    color: #93211b;
+    border: 1px solid rgba(194, 59, 52, 0.35);
+  }
+
+  /* Flying Glide Ghost Card (for wrong/correct dramatic glide to true slot) */
+  .glide-ghost {
+    position: fixed;
+    z-index: 80;
+    pointer-events: none;
+    border-radius: 15px;
+    background: linear-gradient(160deg, var(--parchment-top), var(--parchment-bot));
+    border: 2px solid var(--gold-mid);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 24px rgba(230, 185, 96, 0.5);
+    color: var(--ink-primary);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    transition: left 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                width 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                height 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.25s ease;
+  }
+  .glide-ghost.wrong-glide {
+    border-color: var(--crimson-light);
+    box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(239, 103, 95, 0.55);
+  }
+
+  /* Score Float Toast */
+  .score-float {
+    position: fixed;
+    z-index: 75;
+    pointer-events: none;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold-light);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.75);
+    animation: floatScoreUp 0.95s ease-out forwards;
+  }
+  @keyframes floatScoreUp {
+    0% { opacity: 0; transform: translate(-50%, 8px) scale(0.8); }
+    20% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+    100% { opacity: 0; transform: translate(-50%, -46px) scale(0.96); }
+  }
+
+  /* Card Detail Modal (when clicking any placed card to read full historical fact) */
+  .detail-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%) translateY(16px);
+    z-index: 70;
+    width: min(560px, 92vw);
+    background: linear-gradient(180deg, rgba(44, 32, 22, 0.97), rgba(27, 20, 14, 0.98));
+    border: 1px solid var(--gold-mid);
+    border-radius: 14px;
+    padding: 12px 16px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .detail-toast.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    pointer-events: auto;
+  }
+  .detail-toast-close {
+    appearance: none;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-size: 18px;
+    cursor: pointer;
+    padding: 0 4px;
+    margin-left: auto;
+  }
+  .detail-toast-close:hover { color: var(--text-cream); }
+
+  /* ================= OVERLAYS (START & END) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(14, 10, 7, 0.84);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    opacity: 1;
+    transition: opacity 0.24s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .modal-card {
+    width: min(620px, 95vw);
+    max-height: 92dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #2b2017 0%, #1c140e 100%);
+    border: 1.5px solid var(--gold-mid);
+    border-radius: 22px;
+    padding: 26px 30px 26px;
+    box-shadow:
+      0 26px 64px rgba(0, 0, 0, 0.65),
+      inset 0 0 0 5px rgba(214, 167, 82, 0.1),
+      inset 0 1px 0 rgba(246, 224, 165, 0.25);
+    text-align: center;
+    position: relative;
+  }
+
+  .modal-card.end-modal {
+    width: min(920px, 96vw);
+    padding: 22px 26px 24px;
+  }
+
+  .crest-wrap {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-subtitle-en {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: var(--gold-mid);
+    margin-bottom: 4px;
+  }
+
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--gold-light);
+    letter-spacing: 0.04em;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+  }
+
+  .modal-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-warm);
+    max-width: 480px;
+    margin: 0 auto 16px;
+  }
+
+  .rules-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+  .rule-box {
+    background: rgba(15, 11, 8, 0.55);
+    border: 1px solid rgba(214, 167, 82, 0.22);
+    border-radius: 12px;
+    padding: 10px 11px;
+  }
+  .rule-box-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 4px;
+  }
+  .rule-box-text {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--text-warm);
+  }
+
+  .start-deck-picker {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .start-deck-btn {
+    appearance: none;
+    border: 1px solid rgba(214, 167, 82, 0.34);
+    background: rgba(16, 12, 9, 0.55);
+    color: var(--text-warm);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 11px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .start-deck-btn:hover {
+    border-color: var(--gold-light);
+    color: var(--text-cream);
+  }
+  .start-deck-btn.active {
+    background: linear-gradient(180deg, rgba(223, 186, 107, 0.26), rgba(183, 133, 51, 0.2));
+    border-color: var(--gold-light);
+    color: var(--gold-light);
+    box-shadow: inset 0 0 0 1px rgba(246, 224, 165, 0.35);
+  }
+
+  /* STATIC primary CTA button — strictly NO bobbing/floating CSS transform animation */
+  .primary-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 34px;
+    border-radius: 13px;
+    border: 1.5px solid #fae8b8;
+    background: linear-gradient(180deg, #ecd08a 0%, #c69138 100%);
+    color: #211406;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .primary-btn:hover {
+    background: linear-gradient(180deg, #f6e0a5 0%, #d49f43 100%);
+    box-shadow: 0 8px 26px rgba(214, 167, 82, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  }
+
+  .secondary-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: 12px;
+    border: 1px solid var(--walnut-border-strong);
+    background: rgba(255, 240, 210, 0.07);
+    color: var(--text-cream);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+  .secondary-btn:hover {
+    background: rgba(214, 167, 82, 0.16);
+    border-color: var(--gold-light);
+  }
+
+  /* ================= END SCREEN CHRONOLOGICAL SCROLL ================= */
+  .end-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+  .end-stat-box {
+    background: rgba(14, 10, 7, 0.58);
+    border: 1px solid rgba(214, 167, 82, 0.25);
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+  .end-stat-label {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-bottom: 4px;
+  }
+  .end-stat-val {
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold-light);
+  }
+
+  .chronicle-review-label {
+    text-align: left;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold-light);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .chronicle-scroll-strip {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding: 10px 6px 14px;
+    margin-bottom: 18px;
+    background: rgba(12, 9, 6, 0.45);
+    border: 1px solid rgba(214, 167, 82, 0.2);
+    border-radius: 14px;
+    text-align: left;
+  }
+  .chronicle-scroll-strip::-webkit-scrollbar {
+    height: 8px;
+  }
+  .chronicle-scroll-strip::-webkit-scrollbar-thumb {
+    background: linear-gradient(90deg, #8c6323, #d2a24c, #8c6323);
+    border-radius: 999px;
+  }
+
+  .review-card {
+    width: 210px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    background: linear-gradient(165deg, var(--parchment-top), var(--parchment-bot));
+    border: 1.5px solid var(--parchment-border);
+    color: var(--ink-primary);
+    padding: 11px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .review-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .review-year {
+    font-family: var(--font-serif);
+    font-size: 13px;
+    font-weight: 900;
+    padding: 2px 8px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #f8e5b2, #d49f42);
+    color: #241506;
+    border: 1px solid #8c6018;
+  }
+  .review-status {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+  .review-status.anchor { background: rgba(156,112,38,0.16); color: #6c4912; }
+  .review-status.correct { background: var(--emerald-bg); color: #196846; }
+  .review-status.corrected { background: var(--crimson-bg); color: #93211b; }
+
+  .review-title {
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--ink-primary);
+  }
+  .review-era {
+    font-size: 11px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .review-fact {
+    font-size: 11.5px;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ================= RESPONSIVE (MOBILE & COMPACT) ================= */
+  @media (max-width: 960px) {
+    .active-row {
+      flex-direction: column;
+      gap: 8px;
+    }
+    .side-tools {
+      width: min(500px, 94vw);
+      flex-direction: row;
+      align-items: stretch;
+    }
+    .lifeline-btn {
+      flex: 1;
+      padding: 8px 12px;
+    }
+    .kb-legend {
+      display: none;
+    }
+    .mystery-card-scene {
+      height: 162px;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .app-shell {
+      padding: 8px 10px 10px;
+      gap: 7px;
+    }
+    .top-hud {
+      padding: 7px 10px;
+      gap: 7px;
+    }
+    .deck-pills {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+    }
+    .deck-pill {
+      flex: 1;
+      text-align: center;
+      padding: 5px 6px;
+      font-size: 12px;
+    }
+    .stat-chip {
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+    .mystery-card-scene {
+      height: 156px;
+    }
+    .mystery-face {
+      padding: 11px 14px;
+    }
+    .mystery-medallion {
+      width: 50px;
+      height: 50px;
+      font-size: 25px;
+    }
+    .mystery-title {
+      font-size: 18px;
+    }
+    .mystery-clue {
+      font-size: 12.5px;
+    }
+    .placed-card {
+      width: 170px;
+      min-height: 214px;
+      padding: 10px;
+    }
+    .insert-slot {
+      width: 110px;
+      min-height: 174px;
+    }
+    .insert-slot:hover:not(:disabled),
+    .insert-slot.focused:not(:disabled) {
+      width: 122px;
+    }
+    .timeline-scroll {
+      padding: 12px 32px 16px;
+    }
+    .scroll-arrow {
+      width: 28px;
+      height: 48px;
+      font-size: 18px;
+    }
+    .rules-grid {
+      grid-template-columns: 1fr;
+    }
+    .end-stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .modal-card {
+      padding: 20px 18px;
+    }
+    .modal-title {
+      font-size: 24px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<!-- Archival Compass-Rose Watermark -->
+<div class="bg-watermark" aria-hidden="true">
+  <svg viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="200" cy="200" r="186" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 6"/>
+    <circle cx="200" cy="200" r="154" stroke="currentColor" stroke-width="1.5"/>
+    <circle cx="200" cy="200" r="118" stroke="currentColor" stroke-width="0.9" stroke-dasharray="2 5"/>
+    <circle cx="200" cy="200" r="34" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M200 10 L216 172 L390 200 L216 228 L200 390 L184 228 L10 200 L184 172 Z" stroke="currentColor" stroke-width="1.5" fill="currentColor" fill-opacity="0.06"/>
+    <path d="M66 66 L190 178 L334 66 L222 190 L334 334 L210 222 L66 334 L178 210 Z" stroke="currentColor" stroke-width="1"/>
+  </svg>
+</div>
+
+<canvas id="vfxCanvas" aria-hidden="true"></canvas>
+
+<div class="app-shell">
+  <!-- ================= TOP HUD ================= -->
+  <header class="top-hud">
+    <div class="hud-group">
+      <a class="back-link" href="../../index.html">← 返回大厅</a>
+      <nav class="deck-pills" id="hudDeckPills" aria-label="主题卡组选择">
+        <button class="deck-pill active" data-deck="china">🏯 华夏五千年</button>
+        <button class="deck-pill" data-deck="world">🌍 世界大事件</button>
+        <button class="deck-pill" data-deck="tech">✨ 科技发明史</button>
+      </nav>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-chip" id="progressChip">📜 <strong id="progressText">已排 0/10</strong></div>
+      <div class="stat-chip" aria-label="生命值">
+        <span class="hearts-wrap" id="heartsWrap"></span>
+      </div>
+      <div class="stat-chip combo-chip">🔥 连击 <strong id="comboText">x0</strong></div>
+      <div class="stat-chip">🏆 <strong id="scoreText">0</strong></div>
+      <button class="sound-btn" id="soundToggleBtn" type="button" aria-pressed="true">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- ================= UPPER ACTIVE MYSTERY CARD ================= -->
+  <section class="active-stage" aria-label="当前待排历史事件">
+    <div class="active-row">
+      <div class="mystery-card-scene" id="mysteryCardScene">
+        <div class="mystery-card-inner" id="mysteryCardInner">
+          <!-- Front: Mystery Event -->
+          <div class="mystery-face mystery-front">
+            <div class="mystery-top-meta">
+              <span class="mystery-badge">⏳ 年份待揭晓</span>
+              <span class="mystery-step-tag" id="cardStepTag">第 1 / 10 张典藏卡</span>
+            </div>
+            <div class="mystery-body">
+              <div class="mystery-medallion" id="mysteryIcon">📜</div>
+              <div class="mystery-text">
+                <h2 class="mystery-title" id="mysteryTitle">准备展开历史长卷</h2>
+                <p class="mystery-clue" id="mysteryClue">点击下方时间轴中任意「＋ 插在这里」空位，将此事件放入正确年代。</p>
+              </div>
+            </div>
+            <div class="mystery-footer">
+              <span class="era-hint-reveal" id="eraHintReveal">🧭 提示：—</span>
+              <span class="prompt-tip" id="frontPromptTip">请选择时间轴上的插入位置 ↓</span>
+            </div>
+          </div>
+
+          <!-- Back: Revealed Year & Takeaway -->
+          <div class="mystery-face mystery-back" id="mysteryBackFace">
+            <div class="reveal-header">
+              <span class="foil-year-badge" id="revealYearBadge">公元105年 · 东汉</span>
+              <span class="result-pill correct" id="revealResultPill">✓ 排序精准</span>
+            </div>
+            <div class="reveal-title-row">
+              <span class="reveal-icon" id="revealIcon">📄</span>
+              <div class="reveal-title" id="revealTitle">蔡伦改进造纸术</div>
+            </div>
+            <div class="reveal-fact" id="revealFact">历史小记将在此揭晓。</div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-tools">
+        <button class="lifeline-btn" id="eraHintBtn" type="button">
+          <span class="lifeline-top">
+            <span>🧭 时代提示</span>
+            <span class="lifeline-charges" id="hintChargesBadge">3/3</span>
+          </span>
+          <span class="lifeline-sub" id="hintBtnSub">揭晓当前事件所属朝代或世纪</span>
+        </button>
+        <div class="kb-legend">
+          <div><kbd>←</kbd><kbd>→</kbd> 切换插入空位</div>
+          <div><kbd>Enter</kbd> 落牌揭晓 · <kbd>H</kbd> 时代提示</div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="status-banner" id="statusBanner" role="status" aria-live="polite">
+      <span id="statusText">观察锚点年代，选择下方「＋ 插在这里」放置当前事件</span>
+      <button class="continue-inline-btn" id="continueInlineBtn" type="button">下一张 ▶</button>
+    </div>
+  </section>
+
+  <!-- ================= HORIZONTAL TIMELINE ================= -->
+  <main class="timeline-arena" aria-label="历史时间轴">
+    <div class="timeline-header-bar">
+      <div class="timeline-axis-dir">◀ 更早（远古） · 历史长河 · 更晚（近现代） ▶</div>
+      <div class="timeline-count-info" id="timelineCountInfo">时间轴已收录 1 件史事 · 点击已排卡片可重温史记</div>
+    </div>
+
+    <div class="timeline-viewport-wrap">
+      <button class="scroll-arrow left hidden" id="scrollLeftBtn" type="button" aria-label="向左滚动时间轴">‹</button>
+      <div class="timeline-scroll" id="timelineScroll">
+        <div class="timeline-track" id="timelineTrack">
+          <div class="brass-rail" aria-hidden="true"></div>
+          <!-- Cards & Insertion Slots rendered dynamically -->
+        </div>
+      </div>
+      <button class="scroll-arrow right hidden" id="scrollRightBtn" type="button" aria-label="向右滚动时间轴">›</button>
+    </div>
+  </main>
+</div>
+
+<!-- Click-to-inspect Placed Card Historical Detail Bar -->
+<div class="detail-toast" id="detailToast" role="dialog" aria-label="史事详情">
+  <span style="font-size:28px;line-height:1" id="detailIcon">📜</span>
+  <div style="flex:1;min-width:0">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+      <strong style="font-family:var(--font-serif);font-size:16px;color:var(--gold-light)" id="detailTitle">事件名</strong>
+      <span style="font-size:12px;color:#241506;background:linear-gradient(135deg,#f8e5b2,#d49f42);padding:1px 8px;border-radius:999px;font-weight:800" id="detailYear">年份</span>
+      <span style="font-size:12px;color:var(--text-dim)" id="detailEra">时代</span>
+    </div>
+    <p style="font-size:13px;line-height:1.5;color:var(--text-warm)" id="detailFact">历史小记</p>
+  </div>
+  <button class="detail-toast-close" id="detailCloseBtn" type="button" aria-label="关闭详情">✕</button>
+</div>
+
+<!-- ================= START OVERLAY ================= -->
+<div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+  <div class="modal-card">
+    <div class="crest-wrap" aria-hidden="true">
+      <svg viewBox="0 0 100 100" width="82" height="82" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="crestGold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#faecc0"/>
+            <stop offset="50%" stop-color="#d49e40"/>
+            <stop offset="100%" stop-color="#8c5f18"/>
+          </linearGradient>
+        </defs>
+        <circle cx="50" cy="50" r="46" fill="#231912" stroke="url(#crestGold)" stroke-width="2.6"/>
+        <circle cx="50" cy="50" r="39" fill="none" stroke="url(#crestGold)" stroke-width="1" stroke-dasharray="3 3"/>
+        <path d="M50 12 L56 44 L88 50 L56 56 L50 88 L44 56 L12 50 L44 44 Z" fill="url(#crestGold)" opacity="0.92"/>
+        <circle cx="50" cy="50" r="11" fill="#231912" stroke="url(#crestGold)" stroke-width="2"/>
+        <circle cx="50" cy="50" r="4" fill="#faecc0"/>
+      </svg>
+    </div>
+    <div class="modal-subtitle-en">DYNASTY TIMELINE · MUSEUM CHRONICLE</div>
+    <h1 class="modal-title" id="startTitle">历史时间轴排序</h1>
+    <p class="modal-desc">
+      从一枚基准锚点出发，将 10 张年份待揭晓的典藏史事卡准确插入历史长河。翻牌瞬间揭晓真实年代，拼出完整无误的千年编年史！
+    </p>
+
+    <div class="rules-grid">
+      <div class="rule-box">
+        <div class="rule-box-title">⏳ 看线索·判先后</div>
+        <div class="rule-box-text">依据事件线索与已排年代区间，点击任意「＋ 插在这里」空位落牌。</div>
+      </div>
+      <div class="rule-box">
+        <div class="rule-box-title">🧭 时代提示锦囊</div>
+        <div class="rule-box-text">每局拥有 3 次时代提示，落牌前可揭晓所属朝代或世纪缩小范围。</div>
+      </div>
+      <div class="rule-box">
+        <div class="rule-box-title">📜 纠偏归位成卷</div>
+        <div class="rule-box-text">若放错位置将扣 1 颗心并自动滑入真实年代，确保最终时间轴 100% 精准。</div>
+      </div>
+    </div>
+
+    <div class="start-deck-picker" id="startDeckPicker">
+      <button class="start-deck-btn active" data-deck="china" type="button">🏯 华夏五千年（22史事）</button>
+      <button class="start-deck-btn" data-deck="world" type="button">🌍 世界大事件（22史事）</button>
+      <button class="start-deck-btn" data-deck="tech" type="button">✨ 科技发明史（21史事）</button>
+    </div>
+
+    <!-- STATIC primary button (no bobbing/floating CSS transform animation) -->
+    <button class="primary-btn" id="startBtn" type="button">展开时间轴 ▶</button>
+  </div>
+</div>
+
+<!-- ================= END OVERLAY ================= -->
+<div class="overlay hidden" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="modal-card end-modal">
+    <div class="modal-subtitle-en" id="endSubtitle">CHRONICLE ARCHIVE COMPLETED</div>
+    <h2 class="modal-title" id="endTitle">编年长卷告成！</h2>
+    <p class="modal-desc" id="endDesc" style="margin-bottom:8px">你成功理清了历史脉络，以下为本局完整时间轴典藏回顾：</p>
+
+    <div class="end-stats-row">
+      <div class="end-stat-box">
+        <div class="end-stat-label">最终得分</div>
+        <div class="end-stat-val" id="endScore">0</div>
+      </div>
+      <div class="end-stat-box">
+        <div class="end-stat-label">精准排序</div>
+        <div class="end-stat-val" id="endAccuracy">0/10</div>
+      </div>
+      <div class="end-stat-box">
+        <div class="end-stat-label">最高连击</div>
+        <div class="end-stat-val" id="endCombo">x0</div>
+      </div>
+      <div class="end-stat-box">
+        <div class="end-stat-label">史馆评级</div>
+        <div class="end-stat-val" id="endRank">太史令</div>
+      </div>
+    </div>
+
+    <div class="chronicle-review-label">
+      <span id="reviewStripHeading">📜 本局完整时间轴（按真实年份从早到晚排列）</span>
+      <span style="font-size:12px;color:var(--text-dim)">← 左右滑动细读每段历史 →</span>
+    </div>
+    <div class="chronicle-scroll-strip" id="chronicleReviewStrip"></div>
+
+    <div class="end-actions">
+      <button class="primary-btn" id="playAgainBtn" type="button">再来一局（换新题）▶</button>
+      <button class="secondary-btn" id="switchDeckBtn" type="button">切换其他主题</button>
+      <a class="secondary-btn" href="../../index.html">← 返回大厅</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* =========================================================================
+     CURATED HISTORICAL DECKS (Strictly unique years, rigorously accurate)
+     ========================================================================= */
+  const DECKS = {
+    china: {
+      id: "china",
+      name: "🏯 华夏五千年",
+      events: [
+        { year: -1046, title: "武王伐纣", era: "商末周初", icon: "⚔️", clue: "牧野决战定鼎天下，礼乐分封制度随之兴起", fact: "公元前1046年牧野之战后，周武王建立西周，开启了分封制与礼乐文明。" },
+        { year: -551, title: "孔子诞生", era: "春秋时期", icon: "📜", clue: "鲁国陬邑迎来圣哲，后来开创影响深远的儒家学派", fact: "公元前551年孔子生于鲁国，其“仁”“礼”与有教无类思想深刻塑造中华文化。" },
+        { year: -356, title: "商鞅变法", era: "战国中期", icon: "⚖️", clue: "徙木立信推行新政，令秦国迅速跻身强国之列", fact: "公元前356年秦孝公任用商鞅变法，废井田、奖耕战，为秦统一六国奠基。" },
+        { year: -221, title: "秦始皇统一六国", era: "秦朝建立", icon: "👑", clue: "书同文、车同轨，中国首个大一统中央集权帝国诞生", fact: "公元前221年嬴政完成统一大业，称始皇帝并推行郡县制，确立大一统格局。" },
+        { year: -138, title: "张骞出使西域", era: "西汉时期", icon: "🐪", clue: "持汉节西行“凿空”，打通连接东西方的陆上商贸古道", fact: "公元前138年张骞奉汉武帝之命首次出使西域，开辟了举世闻名的丝绸之路。" },
+        { year: 105, title: "蔡伦改进造纸术", era: "东汉时期", icon: "📄", clue: "以树皮麻头旧渔网制成轻薄纸张，极大便利书写传播", fact: "公元105年蔡伦总结前人经验改进造纸工艺，“蔡侯纸”推动人类知识广泛传播。" },
+        { year: 208, title: "赤壁之战", era: "东汉末年", icon: "🔥", clue: "借东风火烧连营，一役奠定魏蜀吴三国鼎立之势", fact: "公元208年孙刘联军在赤壁以弱胜强击败曹操，奠定了三国鼎立的历史格局。" },
+        { year: 383, title: "淝水之战", era: "东晋时期", icon: "🛡️", clue: "风声鹤唳、草木皆兵，江南政权以少胜多力挽狂澜", fact: "公元383年东晋谢玄等人在淝水大败前秦苻坚，保住了江南经济与文化延续。" },
+        { year: 605, title: "隋炀帝开凿大运河", era: "隋朝时期", icon: "⛵", clue: "以洛阳为中心贯通南北水系，连接五大江河航道", fact: "公元605年隋朝下令开凿通济渠等河段，大运河成为南北经济文化交流大动脉。" },
+        { year: 627, title: "贞观之治开启", era: "唐朝初期", icon: "🏮", clue: "唐太宗纳谏如流、轻徭薄赋，盛唐气象由此蔚然成型", fact: "公元627年李世民改元贞观，政治清明、百业兴旺，开创中国古代著名治世。" },
+        { year: 629, title: "玄奘西行取经", era: "唐朝贞观年间", icon: "🧘", clue: "贞观初年孤身西出玉门关，历时十余载求取佛学典籍", fact: "公元629年玄奘西行天竺求法，口述《大唐西域记》，极大促进中印文化交流。" },
+        { year: 755, title: "安史之乱爆发", era: "唐朝中后期", icon: "🐎", clue: "渔阳鼙鼓动地来，强盛帝国自此由盛转衰", fact: "公元755年安禄山、史思明起兵叛乱，持续八年之久，成为唐朝国运的重大转折点。" },
+        { year: 1041, title: "毕昇发明活字印刷", era: "北宋时期", icon: "🔤", clue: "胶泥刻字火烧成印，可拆分反复排版省工高效", fact: "公元1041年前后毕昇发明泥活字印刷术，比欧洲金属活字印刷早约四百年。" },
+        { year: 1271, title: "忽必烈建立元朝", era: "元朝建立", icon: "🏹", clue: "取《易经》“大哉乾元”定国号，并定都大都", fact: "公元1271年忽必烈定国号为大元，随后完成全国统一并开创影响深远的行省制度。" },
+        { year: 1405, title: "郑和首次下西洋", era: "明朝永乐年间", icon: "⚓", clue: "率庞大宝船舰队七下重洋，最远航抵非洲东岸", fact: "公元1405年郑和从刘家港启航，开启人类航海史上规模空前的和平远航壮举。" },
+        { year: 1578, title: "李时珍完成《本草纲目》", era: "明朝中后期", icon: "🌿", clue: "历时近三十载遍访名山，集古代医药本草学之大成", fact: "公元1578年李时珍完成《本草纲目》，收录药物近两千种，被誉为“东方药学巨典”。" },
+        { year: 1662, title: "郑成功收复台湾", era: "清初（17世纪后期）", icon: "🌊", clue: "挥师横渡台湾海峡，驱逐荷兰殖民者光复宝岛", fact: "公元1662年民族英雄郑成功迫使荷兰总督投降，结束荷兰对台湾38年的殖民统治。" },
+        { year: 1839, title: "林则徐虎门销烟", era: "清朝晚前期（19世纪）", icon: "🔥", clue: "海滩挖池灌卤销毁鸦片，彰显禁毒御侮的民族意志", fact: "公元1839年林则徐在虎门当众销毁收缴鸦片，展现了中华民族反抗侵略的决心。" },
+        { year: 1911, title: "辛亥革命爆发", era: "20世纪初", icon: "🌅", clue: "武昌起义一声枪响，终结两千余年封建君主帝制", fact: "1911年武昌起义引发全国响应，推翻清朝统治，开启中国近代共和新纪元。" },
+        { year: 1949, title: "中华人民共和国成立", era: "20世纪中期", icon: "🇨🇳", clue: "天安门城楼庄严宣告，神州大地开启崭新历史纪元", fact: "1949年10月1日开国大典在北京隆重举行，标志着中华人民共和国正式成立。" },
+        { year: 1970, title: "东方红一号卫星发射", era: "20世纪70年代", icon: "🛰️", clue: "太空奏响经典乐曲，中国迈入自主航天大国行列", fact: "1970年4月24日中国成功发射第一颗人造地球卫星东方红一号，拉开航天事业序幕。" },
+        { year: 2003, title: "神舟五号载人飞船", era: "21世纪初", icon: "🚀", clue: "航天员杨利伟遨游浩瀚星海，圆千年飞天梦想", fact: "2003年10月15日神舟五号成功发射并返回，中国成为世界第三个独立载人航天国家。" }
+      ]
+    },
+    world: {
+      id: "world",
+      name: "🌍 世界大事件",
+      events: [
+        { year: -2560, title: "胡夫金字塔建成", era: "古埃及第四王朝", icon: "🔺", clue: "尼罗河畔巍峨巨石陵墓，高踞古代世界七大奇迹之首", fact: "约公元前2560年胡夫金字塔完工，作为人类最高建筑屹立了近四千年。" },
+        { year: -1750, title: "《汉谟拉比法典》颁布", era: "古巴比伦时期", icon: "🗿", clue: "镌刻在黑色玄武岩柱上，现存最早较完整的成文法典", fact: "约公元前1750年古巴比伦国王汉谟拉比颁布法典，成为人类法治史的重要丰碑。" },
+        { year: -776, title: "首届古代奥运会", era: "古希腊时期", icon: "🏛️", clue: "奥林匹亚圣地群雄竞技，催生“神圣休战”传统", fact: "公元前776年古希腊举办首届有史料记载的古代奥运会，奠定奥林匹克精神。" },
+        { year: -44, title: "凯撒遇刺", era: "罗马共和国末期", icon: "🗡️", clue: "元老院内的惊天政变，加速了罗马向帝国体制演变", fact: "公元前44年尤利乌斯·凯撒在元老院遇刺，引发内战并最终催生罗马帝国。" },
+        { year: 1215, title: "英国《大宪章》签署", era: "13世纪（中世纪欧洲）", icon: "📜", clue: "确立“王在法下”原则，限制君主征税与司法特权", fact: "1215年英王约翰被迫签署《大宪章》，成为近代宪政与法治思想的重要源头。" },
+        { year: 1453, title: "君士坦丁堡陷落", era: "15世纪中叶", icon: "🏰", clue: "千年拜占庭帝国落幕，客观推动欧洲寻找东方新航路", fact: "1453年奥斯曼帝国攻陷君士坦丁堡，标志着东罗马帝国灭亡与中世纪渐近尾声。" },
+        { year: 1492, title: "哥伦布抵达美洲", era: "15世纪末", icon: "⛵", clue: "横渡大西洋寻访东方，意外开启新旧大陆交汇时代", fact: "1492年哥伦布船队登上加勒比岛屿，拉开了地理大发现与全球物种交换的序幕。" },
+        { year: 1519, title: "麦哲伦环球航行启程", era: "16世纪初", icon: "🧭", clue: "船队自西班牙扬帆向西，以远航壮举实证地球是圆的", fact: "1519年麦哲伦率队启航，船队历时三年完成人类首次环球航行，证实地圆学说。" },
+        { year: 1687, title: "牛顿发表《自然哲学的数学原理》", era: "17世纪后期", icon: "🍎", clue: "阐述三大运动定律与万有引力，构筑经典力学大厦", fact: "1687年牛顿出版该巨著，用统一数学法则解释天地运动，标志着近代物理学诞生。" },
+        { year: 1776, title: "美国《独立宣言》发表", era: "18世纪后期", icon: "🗽", clue: "费城钟声宣告北美十三州独立，阐述天赋人权理念", fact: "1776年7月4日大陆会议通过《独立宣言》，宣告美利坚合众国正式诞生。" },
+        { year: 1789, title: "法国大革命爆发", era: "18世纪末", icon: "🇫🇷", clue: "巴黎民众攻占巴士底狱，“自由、平等、博爱”响彻欧洲", fact: "1789年7月14日巴士底狱被攻占，随后颁布《人权宣言》，深刻撼动欧洲旧秩序。" },
+        { year: 1859, title: "达尔文出版《物种起源》", era: "19世纪中期", icon: "🦎", clue: "基于环球科考提出自然选择学说，重塑生命演化认知", fact: "1859年达尔文发表《物种起源》，系统阐述生物进化论，引起生物学与思想界巨变。" },
+        { year: 1869, title: "苏伊士运河通航", era: "19世纪下半叶", icon: "🚢", clue: "凿通地中海与红海，大幅缩短欧亚海上贸易航程", fact: "1869年苏伊士运河正式通航，船只无需绕行好望角，成为全球海上航运咽喉。" },
+        { year: 1896, title: "首届现代雅典奥运会", era: "19世纪末", icon: "🏅", clue: "顾拜旦倡议复兴古代盛会，奥林匹克圣火在希腊重燃", fact: "1896年第一届现代奥林匹克运动会在雅典举行，开启全球体育盛事新篇章。" },
+        { year: 1903, title: "莱特兄弟首次动力飞行", era: "20世纪初", icon: "✈️", clue: "海滩腾空十二秒，首次实现人类有动力持续飞行梦想", fact: "1903年12月莱特兄弟驾驶“飞行者一号”试飞成功，正式开启现代航空时代。" },
+        { year: 1914, title: "第一次世界大战爆发", era: "20世纪10年代", icon: "🕊️", clue: "萨拉热窝枪声引燃欧洲火药桶，战火波及全球多洲", fact: "1914年一战爆发，历时四年深刻改写了世界政治版图与现代国际关系格局。" },
+        { year: 1945, title: "联合国成立", era: "20世纪40年代", icon: "🌍", clue: "《联合国宪章》正式生效，致力于维护战后世界和平", fact: "1945年10月24日联合国正式成立，成为二战后最具代表性的全球国际组织。" },
+        { year: 1953, title: "DNA双螺旋结构揭示", era: "20世纪50年代", icon: "🧬", clue: "破译遗传密码载体结构，开启现代分子生物学时代", fact: "1953年沃森与克里克阐明DNA双螺旋结构，揭示了生命遗传信息复制的核心奥秘。" },
+        { year: 1969, title: "阿波罗11号登月", era: "20世纪60年代", icon: "🌕", clue: "“个人一小步，人类一大步”，人类首次踏足地外天体", fact: "1969年7月阿姆斯特朗踏上月球静海，创造了人类深空探索史上的不朽丰碑。" },
+        { year: 1989, title: "蒂姆·伯纳斯-李发明万维网", era: "20世纪80年代末", icon: "🌐", clue: "欧洲核子研究中心构想超文本系统，连接全球信息网络", fact: "1989年蒂姆·伯纳斯-李提出万维网（WWW）方案，彻底重塑了人类获取信息的方式。" },
+        { year: 2001, title: "人类基因组草图发表", era: "21世纪初", icon: "🔬", clue: "多国科学家通力协作，首次绘就人类生命“天书”蓝图", fact: "2001年国际人类基因组计划公布草图，为精准医疗与生命科学研究奠定里程碑。" },
+        { year: 2019, title: "首张黑洞照片发布", era: "21世纪10年代末", icon: "🕳️", clue: "全球多台射电望远镜联动，首次“看见”星系中心巨兽", fact: "2019年事件视界望远镜公布M87星系中心黑洞影像，直接印证广义相对论预言。" }
+      ]
+    },
+    tech: {
+      id: "tech",
+      name: "✨ 科技发明史",
+      events: [
+        { year: 105, title: "蔡伦改进造纸术", era: "东汉时期（2世纪初）", icon: "📄", clue: "轻便廉价的植物纤维纸诞生，替代沉重竹简与昂贵丝帛", fact: "公元105年蔡伦改良造纸工艺，使知识记录与文化传承的成本大幅下降。" },
+        { year: 132, title: "张衡发明候风地动仪", era: "东汉时期（2世纪）", icon: "🐉", clue: "八龙含珠铜尊遥测远方震动，领先世界逾千年", fact: "公元132年张衡研制出候风地动仪，是人类历史上最早的地震方位监测仪器。" },
+        { year: 1041, title: "毕昇发明活字印刷", era: "北宋时期（11世纪）", icon: "🔤", clue: "单字可拆分反复排版，极大提升书籍印制效率", fact: "公元1041年前后毕昇发明泥活字印刷术，是人类印刷史上的革命性突破。" },
+        { year: 1119, title: "指南针用于航海", era: "北宋末期（12世纪初）", icon: "🧭", clue: "《萍洲可谈》记载舟师“晦冥则用指南针”，远洋不再迷航", fact: "公元1119年成书的《萍洲可谈》明确记载指南针用于航海导航，推动世界大航海。" },
+        { year: 1450, title: "古腾堡金属活字印刷机", era: "15世纪中叶", icon: "🖨️", clue: "铅合金活字结合机械压印，掀起欧洲书籍普及浪潮", fact: "约1450年古腾堡制成机械金属活字印刷机，极大加速了文艺复兴与近代科学传播。" },
+        { year: 1609, title: "伽利略改良望远镜", era: "17世纪初", icon: "🔭", clue: "首次指向夜空观测月球环形山与木星卫星，颠覆宇宙观", fact: "1609年伽利略自制高倍折射望远镜观测天体，开启了近代观测天文学大门。" },
+        { year: 1764, title: "珍妮纺纱机问世", era: "18世纪60年代", icon: "🧵", clue: "一轮同时带动多枚纺锭，点燃纺织业机械化浪潮", fact: "1764年哈格里夫斯发明珍妮纺纱机，常被视为第一次工业革命的标志性起点。" },
+        { year: 1769, title: "瓦特改良蒸汽机", era: "18世纪60年代末", icon: "⚙️", clue: "增设独立冷凝器省煤增效，为工厂提供澎湃动力“心脏”", fact: "1769年瓦特取得改良蒸汽机专利，推动人类社会正式跨入“蒸汽时代”。" },
+        { year: 1804, title: "首辆蒸汽火车试跑", era: "19世纪初", icon: "🚂", clue: "铁轨上的钢铁巨兽拉动十吨生铁奔跑，革新陆路运输", fact: "1804年特里维西克在威尔士试运行世界首台铁路蒸汽机车，引领近代铁路革命。" },
+        { year: 1837, title: "莫尔斯电报研制成功", era: "19世纪30年代", icon: "📡", clue: "以点划电流沿导线疾驰，首次打破远距通信时空限制", fact: "1837年莫尔斯制成电磁电报并设计莫尔斯电码，正式开启近代电信时代。" },
+        { year: 1876, title: "贝尔发明电话", era: "19世纪70年代", icon: "☎️", clue: "人类清晰语音首次跨越电线传响，彻底改变远程联络", fact: "1876年亚历山大·贝尔获颁电话专利并完成首次清晰通话，革新现代通讯。" },
+        { year: 1879, title: "爱迪生制成白炽灯泡", era: "19世纪70年代末", icon: "💡", clue: "历经上千次灯丝试验，用稳定电光点亮漫长黑夜", fact: "1879年爱迪生团队研制出可持久发光的碳丝白炽灯，加速现代电力照明普及。" },
+        { year: 1886, title: "本茨造出首辆汽油汽车", era: "19世纪80年代", icon: "🚗", clue: "三轮内燃机车获颁专利，现代汽车工业自此启航", fact: "1886年卡尔·本茨取得“一号专利汽车”证书，被公认为世界第一辆现代汽车。" },
+        { year: 1895, title: "伦琴发现X射线", era: "19世纪90年代", icon: "🩻", clue: "神秘穿透射线照出清晰手骨影像，医学迎来透视之眼", fact: "1895年威廉·伦琴发现X射线并获首届诺贝尔物理学奖，极大推动现代医学影像。" },
+        { year: 1928, title: "弗莱明发现青霉素", era: "20世纪20年代", icon: "💊", clue: "培养皿中一抹青绿霉斑，后来挽救了数以亿计的生命", fact: "1928年亚历山大·弗莱明发现青霉素的抑菌作用，正式开启人类抗生素医疗时代。" },
+        { year: 1946, title: "第一台电子计算机ENIAC", era: "20世纪40年代中期", icon: "🖥️", clue: "占地百余平方米、由近两万只电子管驱动的运算巨兽", fact: "1946年通用电子计算机ENIAC在美公布，标志着人类迈入现代电子计算纪元。" },
+        { year: 1947, title: "晶体管发明", era: "20世纪40年代后期", icon: "🔌", clue: "以微小半导体器件取代笨重电子管，成为现代芯片基石", fact: "1947年贝尔实验室发明晶体管，直接催生了集成电路与现代微电子信息产业。" },
+        { year: 1960, title: "世界首台激光器诞生", era: "20世纪60年代初", icon: "🔦", clue: "红宝石激发出高度相干的猩红光束，誉为“最亮的光”", fact: "1960年西奥多·梅曼造出第一台工作激光器，广泛应用于光纤通信与精密制造。" },
+        { year: 1973, title: "杂交水稻育成", era: "20世纪70年代", icon: "🌾", clue: "攻克三系配套育种难关，大幅提升稻谷单产守护粮仓", fact: "1973年袁隆平等科研人员育成籼型杂交水稻，为中国与世界粮食安全立下奇功。" },
+        { year: 2007, title: "智能手机普及浪潮开启", era: "21世纪00年代后期", icon: "📱", clue: "多点触控屏幕与移动应用生态融合，重塑现代生活", fact: "2007年初代iPhone发布引领智能手机普及，全面开启移动互联网与随身计算时代。" },
+        { year: 2015, title: "首次直接探测到引力波", era: "21世纪10年代中期", icon: "🌌", clue: "捕获亿万光年外双黑洞并合的时空涟漪，倾听宇宙新声", fact: "2015年LIGO激光干涉仪首次直接探测到引力波，开启多信使引力波天文学时代。" }
+      ]
+    }
+  };
+
+  /* =========================================================================
+     WEB AUDIO SYNTHESIZED SOUND ENGINE (Zero External Audio Assets)
+     ========================================================================= */
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+
+    ensureContext() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    }
+
+    toggle() {
+      this.enabled = !this.enabled;
+      if (this.enabled) {
+        this.ensureContext();
+        this.playTick();
+      }
+      return this.enabled;
+    }
+
+    /* Subtle brass click on focus/UI toggle */
+    playTick() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.04);
+      gain.gain.setValueAtTime(0.06, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.05);
+    }
+
+    /* Parchment card flip rustle */
+    playCardFlip() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const length = Math.floor(ctx.sampleRate * 0.16);
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        const env = Math.sin((i / length) * Math.PI);
+        data[i] = (Math.random() * 2 - 1) * env * 0.7;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1900, now);
+      filter.frequency.exponentialRampToValueAtTime(680, now + 0.16);
+      filter.Q.value = 1.4;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.16, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      noise.connect(filter).connect(gain).connect(ctx.destination);
+      noise.start(now);
+    }
+
+    /* Tactile wooden placement knock */
+    playWoodKnock() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(76, now + 0.08);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+
+      const tap = ctx.createOscillator();
+      const tapGain = ctx.createGain();
+      tap.type = "triangle";
+      tap.frequency.setValueAtTime(520, now);
+      tap.frequency.exponentialRampToValueAtTime(260, now + 0.035);
+      tapGain.gain.setValueAtTime(0.11, now);
+      tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      tap.connect(tapGain).connect(ctx.destination);
+      tap.start(now);
+      tap.stop(now + 0.045);
+    }
+
+    /* Shimmering golden harp chord on correct placement */
+    playGoldenChime(combo = 1) {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const semitoneBoost = Math.min(combo - 1, 5);
+      const ratio = Math.pow(2, semitoneBoost / 12);
+      const notes = [523.25, 659.25, 783.99, 1046.5].map(f => f * ratio);
+
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.055;
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        overtone.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        overtone.frequency.setValueAtTime(freq * 2, start);
+
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.11, start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.62);
+
+        const overGain = ctx.createGain();
+        overGain.gain.value = 0.25;
+
+        osc.connect(gain);
+        overtone.connect(overGain).connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(start);
+        overtone.start(start);
+        osc.stop(start + 0.65);
+        overtone.stop(start + 0.65);
+      });
+    }
+
+    /* Soft antique muted error tone */
+    playError() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [250, 196].forEach((freq, idx) => {
+        const start = now + idx * 0.12;
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, start);
+        osc.frequency.exponentialRampToValueAtTime(freq * 0.92, start + 0.22);
+        filter.type = "lowpass";
+        filter.frequency.value = 620;
+        gain.gain.setValueAtTime(0.11, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.24);
+        osc.connect(filter).connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.25);
+      });
+    }
+
+    /* Brass compass chime for Era Hint */
+    playHint() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [587.33, 880].forEach((freq, idx) => {
+        const start = now + idx * 0.07;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.09, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + 0.42);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.44);
+      });
+    }
+
+    /* Victory fanfare arpeggio */
+    playVictory() {
+      const ctx = this.ensureContext();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [392.0, 523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.08;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, start);
+        gain.gain.setValueAtTime(0.001, start);
+        gain.gain.linearRampToValueAtTime(0.12, start + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.78);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 0.8);
+      });
+    }
+  }
+
+  /* =========================================================================
+     LIGHTWEIGHT GOLDEN PARTICLE VFX CANVAS
+     ========================================================================= */
+  const vfxCanvas = document.getElementById("vfxCanvas");
+  const vfxCtx = vfxCanvas.getContext("2d");
+  let particles = [];
+  let vfxAnimId = null;
+
+  function resizeVfxCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    vfxCanvas.width = Math.floor(window.innerWidth * dpr);
+    vfxCanvas.height = Math.floor(window.innerHeight * dpr);
+    vfxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resizeVfxCanvas);
+  resizeVfxCanvas();
+
+  function spawnGoldenBurst(x, y, count = 26) {
+    const palette = ["#fae8b2", "#e2b053", "#ffffff", "#63d29d"];
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const speed = 1.8 + Math.random() * 4.8;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.4,
+        size: 2.2 + Math.random() * 3.8,
+        alpha: 1,
+        decay: 0.018 + Math.random() * 0.016,
+        color: palette[Math.floor(Math.random() * palette.length)]
+      });
+    }
+    if (!vfxAnimId) {
+      vfxAnimId = requestAnimationFrame(tickVfx);
+    }
+  }
+
+  function tickVfx() {
+    vfxCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    particles = particles.filter(p => p.alpha > 0.02);
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.11;
+      p.alpha -= p.decay;
+      vfxCtx.globalAlpha = Math.max(0, p.alpha);
+      vfxCtx.fillStyle = p.color;
+      vfxCtx.beginPath();
+      vfxCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+      vfxCtx.fill();
+    }
+    vfxCtx.globalAlpha = 1;
+    if (particles.length > 0) {
+      vfxAnimId = requestAnimationFrame(tickVfx);
+    } else {
+      vfxAnimId = null;
+    }
+  }
+
+  /* =========================================================================
+     YEAR FORMATTING & HELPERS
+     ========================================================================= */
+  function formatYearFull(year) {
+    if (year < 0) return `公元前${Math.abs(year)}年`;
+    if (year < 1000) return `公元${year}年`;
+    return `${year}年`;
+  }
+
+  function formatYearBound(year) {
+    if (year < 0) return `公元前${Math.abs(year)}年`;
+    return `${year}年`;
+  }
+
+  function shuffleArray(list) {
+    const arr = list.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  /* =========================================================================
+     GAME STATE
+     ========================================================================= */
+  const TOTAL_CHALLENGES = 10;
+  const MAX_HEARTS = 4;
+  const MAX_HINTS = 3;
+
+  const sound = new SoundEngine();
+
+  const state = {
+    deckId: "china",
+    started: false,
+    ended: false,
+    isResolving: false,
+    placedCards: [],      // Sorted chronologically: [{ ...event, status: 'anchor'|'correct'|'corrected', id }]
+    challengeQueue: [],   // 10 challenge events
+    currentIndex: 0,      // 0..9
+    completedCount: 0,    // 0..10 placed challenges
+    correctCount: 0,
+    hearts: MAX_HEARTS,
+    combo: 0,
+    maxCombo: 0,
+    score: 0,
+    hintsLeft: MAX_HINTS,
+    hintUsedOnCurrent: false,
+    focusedSlot: 0,
+    lastPlacedId: null,
+    autoAdvanceTimer: null,
+    canSkipNow: false
+  };
+
+  /* =========================================================================
+     DOM REFERENCES
+     ========================================================================= */
+  const els = {
+    hudDeckPills: document.querySelectorAll("#hudDeckPills .deck-pill"),
+    startDeckBtns: document.querySelectorAll("#startDeckPicker .start-deck-btn"),
+    progressText: document.getElementById("progressText"),
+    heartsWrap: document.getElementById("heartsWrap"),
+    comboText: document.getElementById("comboText"),
+    scoreText: document.getElementById("scoreText"),
+    soundToggleBtn: document.getElementById("soundToggleBtn"),
+
+    mysteryCardScene: document.getElementById("mysteryCardScene"),
+    mysteryCardInner: document.getElementById("mysteryCardInner"),
+    mysteryBackFace: document.getElementById("mysteryBackFace"),
+    cardStepTag: document.getElementById("cardStepTag"),
+    mysteryIcon: document.getElementById("mysteryIcon"),
+    mysteryTitle: document.getElementById("mysteryTitle"),
+    mysteryClue: document.getElementById("mysteryClue"),
+    eraHintReveal: document.getElementById("eraHintReveal"),
+    frontPromptTip: document.getElementById("frontPromptTip"),
+
+    revealYearBadge: document.getElementById("revealYearBadge"),
+    revealResultPill: document.getElementById("revealResultPill"),
+    revealIcon: document.getElementById("revealIcon"),
+    revealTitle: document.getElementById("revealTitle"),
+    revealFact: document.getElementById("revealFact"),
+
+    eraHintBtn: document.getElementById("eraHintBtn"),
+    hintChargesBadge: document.getElementById("hintChargesBadge"),
+    hintBtnSub: document.getElementById("hintBtnSub"),
+
+    statusBanner: document.getElementById("statusBanner"),
+    statusText: document.getElementById("statusText"),
+    continueInlineBtn: document.getElementById("continueInlineBtn"),
+
+    timelineCountInfo: document.getElementById("timelineCountInfo"),
+    timelineScroll: document.getElementById("timelineScroll"),
+    timelineTrack: document.getElementById("timelineTrack"),
+    scrollLeftBtn: document.getElementById("scrollLeftBtn"),
+    scrollRightBtn: document.getElementById("scrollRightBtn"),
+
+    detailToast: document.getElementById("detailToast"),
+    detailIcon: document.getElementById("detailIcon"),
+    detailTitle: document.getElementById("detailTitle"),
+    detailYear: document.getElementById("detailYear"),
+    detailEra: document.getElementById("detailEra"),
+    detailFact: document.getElementById("detailFact"),
+    detailCloseBtn: document.getElementById("detailCloseBtn"),
+
+    startOverlay: document.getElementById("startOverlay"),
+    startBtn: document.getElementById("startBtn"),
+
+    endOverlay: document.getElementById("endOverlay"),
+    endSubtitle: document.getElementById("endSubtitle"),
+    endTitle: document.getElementById("endTitle"),
+    endDesc: document.getElementById("endDesc"),
+    endScore: document.getElementById("endScore"),
+    endAccuracy: document.getElementById("endAccuracy"),
+    endCombo: document.getElementById("endCombo"),
+    endRank: document.getElementById("endRank"),
+    reviewStripHeading: document.getElementById("reviewStripHeading"),
+    chronicleReviewStrip: document.getElementById("chronicleReviewStrip"),
+    playAgainBtn: document.getElementById("playAgainBtn"),
+    switchDeckBtn: document.getElementById("switchDeckBtn")
+  };
+
+  /* =========================================================================
+     HUD & UI RENDERING
+     ========================================================================= */
+  function syncDeckButtons() {
+    els.hudDeckPills.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.deck === state.deckId);
+    });
+    els.startDeckBtns.forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.deck === state.deckId);
+    });
+  }
+
+  function renderHearts(hurtIndex = -1) {
+    els.heartsWrap.innerHTML = "";
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      const span = document.createElement("span");
+      span.className = "heart-icon";
+      span.textContent = "❤️";
+      if (i >= state.hearts) {
+        span.classList.add("lost");
+      }
+      if (i === hurtIndex) {
+        span.classList.add("hurt");
+      }
+      els.heartsWrap.appendChild(span);
+    }
+  }
+
+  function updateHud(hurtHeartIndex = -1) {
+    els.progressText.textContent = `已排 ${state.completedCount}/${TOTAL_CHALLENGES}`;
+    els.comboText.textContent = `x${state.combo}`;
+    els.scoreText.textContent = String(state.score);
+    renderHearts(hurtHeartIndex);
+
+    els.hintChargesBadge.textContent = `${state.hintsLeft}/${MAX_HINTS}`;
+    const hintDisabled = !state.started || state.ended || state.isResolving || state.hintsLeft <= 0 || state.hintUsedOnCurrent;
+    els.eraHintBtn.disabled = hintDisabled;
+    if (state.hintUsedOnCurrent) {
+      els.hintBtnSub.textContent = "本张卡片已揭晓时代提示";
+    } else if (state.hintsLeft <= 0) {
+      els.hintBtnSub.textContent = "本局时代提示已用完";
+    } else {
+      els.hintBtnSub.textContent = "揭晓当前事件所属朝代或世纪";
+    }
+  }
+
+  function setStatus(text, tone = "neutral", showContinue = false) {
+    els.statusBanner.classList.remove("correct", "wrong");
+    if (tone === "correct") els.statusBanner.classList.add("correct");
+    if (tone === "wrong") els.statusBanner.classList.add("wrong");
+    els.statusText.textContent = text;
+    els.continueInlineBtn.classList.toggle("visible", showContinue);
+  }
+
+  function renderActiveCard() {
+    const ev = state.challengeQueue[state.currentIndex];
+    if (!ev) return;
+
+    els.mysteryCardInner.classList.remove("flipped");
+    els.mysteryBackFace.classList.remove("result-correct", "result-wrong");
+    els.cardStepTag.textContent = `第 ${state.currentIndex + 1} / ${TOTAL_CHALLENGES} 张典藏卡`;
+    els.mysteryIcon.textContent = ev.icon;
+    els.mysteryTitle.textContent = ev.title;
+    els.mysteryClue.textContent = ev.clue;
+    els.eraHintReveal.classList.remove("visible");
+    els.eraHintReveal.textContent = `🧭 提示：${ev.era}`;
+    els.frontPromptTip.textContent = "点击下方「＋ 插在这里」落牌 ↓";
+
+    if (state.hintUsedOnCurrent) {
+      els.eraHintReveal.classList.add("visible");
+    }
+  }
+
+  function getSlotBoundLabel(slotIndex) {
+    const cards = state.placedCards;
+    if (cards.length === 0) return "放入时间轴";
+    if (slotIndex === 0) {
+      return `早于 ${formatYearBound(cards[0].year)}`;
+    }
+    if (slotIndex === cards.length) {
+      return `晚于 ${formatYearBound(cards[cards.length - 1].year)}`;
+    }
+    const leftY = formatYearBound(cards[slotIndex - 1].year);
+    const rightY = formatYearBound(cards[slotIndex].year);
+    return `介于 ${leftY} — ${rightY}`;
+  }
+
+  function renderTimeline(options = {}) {
+    const {
+      wrongSlotIndex = -1,
+      targetHintSlotIndex = -1,
+      highlightCardId = null,
+      highlightTone = null
+    } = options;
+
+    const track = els.timelineTrack;
+    track.innerHTML = '<div class="brass-rail" aria-hidden="true"></div>';
+
+    const slotCount = state.placedCards.length + 1;
+    if (state.focusedSlot >= slotCount) state.focusedSlot = slotCount - 1;
+    if (state.focusedSlot < 0) state.focusedSlot = 0;
+
+    for (let i = 0; i < slotCount; i++) {
+      // Insertion Slot
+      const slotBtn = document.createElement("button");
+      slotBtn.type = "button";
+      slotBtn.className = "insert-slot";
+      slotBtn.dataset.slotIndex = String(i);
+      slotBtn.disabled = state.isResolving || state.ended || !state.started;
+
+      if (i === state.focusedSlot && !state.isResolving && state.started && !state.ended) {
+        slotBtn.classList.add("focused");
+      }
+      if (i === wrongSlotIndex) {
+        slotBtn.classList.add("slot-wrong");
+      }
+      if (i === targetHintSlotIndex) {
+        slotBtn.classList.add("slot-target-hint");
+      }
+
+      const boundLabel = getSlotBoundLabel(i);
+      const ctaText = i === wrongSlotIndex
+        ? "✗ 位置偏了"
+        : (i === targetHintSlotIndex ? "↓ 应位于这里" : "＋ 插在这里");
+
+      slotBtn.innerHTML = `
+        <span class="slot-plus-ring">${i === wrongSlotIndex ? "✕" : (i === targetHintSlotIndex ? "↓" : "＋")}</span>
+        <span class="slot-cta">${ctaText}</span>
+        <span class="slot-bounds">${boundLabel}</span>
+        <span class="slot-kbd-hint">按 Enter 落牌</span>
+      `;
+
+      slotBtn.addEventListener("click", () => {
+        if (state.isResolving || state.ended || !state.started) return;
+        state.focusedSlot = i;
+        handleSlotChoice(i);
+      });
+
+      slotBtn.addEventListener("mouseenter", () => {
+        if (state.isResolving || state.ended || !state.started) return;
+        setFocusedSlot(i, false);
+      });
+
+      track.appendChild(slotBtn);
+
+      // Placed Card after this slot
+      if (i < state.placedCards.length) {
+        const card = state.placedCards[i];
+        const cardEl = document.createElement("article");
+        cardEl.className = "placed-card";
+        cardEl.dataset.cardId = card.id;
+        cardEl.tabIndex = 0;
+        cardEl.setAttribute("aria-label", `${formatYearFull(card.year)} ${card.title}`);
+
+        if (card.status === "anchor") cardEl.classList.add("card-anchor");
+        if (card.id === highlightCardId) {
+          cardEl.classList.add(highlightTone === "correct" ? "newly-correct" : "newly-corrected");
+        }
+
+        const tagLabel = card.status === "anchor"
+          ? "⚓ 基准锚点"
+          : (card.status === "correct" ? "✓ 排序精准" : "↺ 已归位");
+        const tagClass = card.status === "anchor"
+          ? "anchor"
+          : (card.status === "correct" ? "correct" : "corrected");
+
+        cardEl.innerHTML = `
+          <div>
+            <div class="placed-year-ribbon">${formatYearFull(card.year)}</div>
+            <div class="placed-era-line" style="margin-top:4px">${card.era}</div>
+          </div>
+          <div class="placed-center">
+            <div class="placed-icon">${card.icon}</div>
+            <div class="placed-title">${card.title}</div>
+          </div>
+          <div class="placed-fact">${card.fact}</div>
+          <span class="placed-tag ${tagClass}">${tagLabel}</span>
+        `;
+
+        cardEl.addEventListener("click", () => openCardDetail(card));
+        track.appendChild(cardEl);
+      }
+    }
+
+    els.timelineCountInfo.textContent = `时间轴已收录 ${state.placedCards.length} 件史事 · 点击任意已排卡片可重温史记`;
+    requestAnimationFrame(updateScrollArrows);
+  }
+
+  function setFocusedSlot(slotIdx, shouldScroll = true) {
+    const slotCount = state.placedCards.length + 1;
+    state.focusedSlot = Math.max(0, Math.min(slotCount - 1, slotIdx));
+    const slotEls = els.timelineTrack.querySelectorAll(".insert-slot");
+    slotEls.forEach((el, idx) => {
+      el.classList.toggle("focused", idx === state.focusedSlot);
+    });
+    if (shouldScroll && slotEls[state.focusedSlot]) {
+      centerElementInTimeline(slotEls[state.focusedSlot]);
+    }
+  }
+
+  function centerElementInTimeline(targetEl) {
+    if (!targetEl) return;
+    const scroller = els.timelineScroll;
+    const scrollerRect = scroller.getBoundingClientRect();
+    const targetRect = targetEl.getBoundingClientRect();
+    const currentScroll = scroller.scrollLeft;
+    const targetCenter = (targetRect.left - scrollerRect.left) + currentScroll + targetRect.width / 2;
+    const desiredScroll = Math.max(0, targetCenter - scroller.clientWidth / 2);
+    scroller.scrollTo({ left: desiredScroll, behavior: "smooth" });
+  }
+
+  function updateScrollArrows() {
+    const scroller = els.timelineScroll;
+    const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+    if (maxScroll <= 12) {
+      els.scrollLeftBtn.classList.add("hidden");
+      els.scrollRightBtn.classList.add("hidden");
+      return;
+    }
+    els.scrollLeftBtn.classList.toggle("hidden", scroller.scrollLeft <= 10);
+    els.scrollRightBtn.classList.toggle("hidden", scroller.scrollLeft >= maxScroll - 10);
+  }
+
+  function spawnFloatingScore(text, x, y) {
+    const el = document.createElement("div");
+    el.className = "score-float";
+    el.textContent = text;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 1000);
+  }
+
+  function openCardDetail(card) {
+    els.detailIcon.textContent = card.icon;
+    els.detailTitle.textContent = card.title;
+    els.detailYear.textContent = formatYearFull(card.year);
+    els.detailEra.textContent = card.era;
+    els.detailFact.textContent = card.fact;
+    els.detailToast.classList.add("visible");
+  }
+
+  function closeCardDetail() {
+    els.detailToast.classList.remove("visible");
+  }
+
+  /* =========================================================================
+     CORE GAMEPLAY LOGIC
+     ========================================================================= */
+  function startNewRun(deckId = state.deckId) {
+    clearTimeout(state.autoAdvanceTimer);
+    document.querySelectorAll(".glide-ghost").forEach(el => el.remove());
+    closeCardDetail();
+
+    state.deckId = deckId;
+    const deck = DECKS[deckId];
+    syncDeckButtons();
+
+    // Draw 11 unique events: pick 1 balanced anchor near the middle of the drawn span + 10 challenge cards
+    const drawn = shuffleArray(deck.events).slice(0, TOTAL_CHALLENGES + 1);
+    const sortedDrawn = drawn.slice().sort((a, b) => a.year - b.year);
+    const anchorPickIdx = Math.floor(sortedDrawn.length / 2);
+    const anchorEvent = sortedDrawn[anchorPickIdx];
+    const remaining = shuffleArray(drawn.filter(ev => ev.year !== anchorEvent.year));
+
+    state.started = true;
+    state.ended = false;
+    state.isResolving = false;
+    state.canSkipNow = false;
+    state.placedCards = [{
+      ...anchorEvent,
+      status: "anchor",
+      id: `card-anchor-${anchorEvent.year}`
+    }];
+    state.challengeQueue = remaining;
+    state.currentIndex = 0;
+    state.completedCount = 0;
+    state.correctCount = 0;
+    state.hearts = MAX_HEARTS;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.score = 0;
+    state.hintsLeft = MAX_HINTS;
+    state.hintUsedOnCurrent = false;
+    state.focusedSlot = 1;
+    state.lastPlacedId = null;
+
+    els.startOverlay.classList.add("hidden");
+    els.endOverlay.classList.add("hidden");
+
+    updateHud();
+    renderActiveCard();
+    renderTimeline();
+    setStatus(`基准锚点已落位：${formatYearFull(anchorEvent.year)} · ${anchorEvent.title}，请放置第 1 张史事卡`, "neutral", false);
+
+    requestAnimationFrame(() => {
+      const anchorEl = els.timelineTrack.querySelector(".placed-card");
+      centerElementInTimeline(anchorEl);
+    });
+  }
+
+  function findTrueChronologicalIndex(year) {
+    for (let i = 0; i < state.placedCards.length; i++) {
+      if (year < state.placedCards[i].year) {
+        return i;
+      }
+    }
+    return state.placedCards.length;
+  }
+
+  function useEraHint() {
+    if (!state.started || state.ended || state.isResolving) return;
+    if (state.hintsLeft <= 0 || state.hintUsedOnCurrent) return;
+
+    state.hintsLeft -= 1;
+    state.hintUsedOnCurrent = true;
+    sound.playHint();
+
+    const ev = state.challengeQueue[state.currentIndex];
+    els.eraHintReveal.textContent = `🧭 提示：${ev.era}`;
+    els.eraHintReveal.classList.add("visible");
+    setStatus(`时代提示已启用：${ev.title} 属于「${ev.era}」`, "neutral", false);
+    updateHud();
+  }
+
+  function animateCardGlide(eventObj, targetCardEl, isWrong) {
+    if (!targetCardEl) return;
+    const fromRect = els.mysteryCardScene.getBoundingClientRect();
+    const toRect = targetCardEl.getBoundingClientRect();
+
+    const ghost = document.createElement("div");
+    ghost.className = "glide-ghost" + (isWrong ? " wrong-glide" : "");
+    ghost.style.left = `${fromRect.left + (fromRect.width - toRect.width) / 2}px`;
+    ghost.style.top = `${fromRect.top}px`;
+    ghost.style.width = `${toRect.width}px`;
+    ghost.style.height = `${Math.min(fromRect.height, toRect.height)}px`;
+    ghost.innerHTML = `
+      <div class="placed-year-ribbon" style="font-size:13px">${formatYearFull(eventObj.year)}</div>
+      <div style="font-size:28px;line-height:1">${eventObj.icon}</div>
+      <div style="font-family:var(--font-serif);font-size:14.5px;font-weight:800">${eventObj.title}</div>
+    `;
+    document.body.appendChild(ghost);
+
+    // Hide the landed card until ghost arrives
+    targetCardEl.style.opacity = "0";
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        ghost.style.left = `${toRect.left}px`;
+        ghost.style.top = `${toRect.top}px`;
+        ghost.style.height = `${toRect.height}px`;
+      });
+    });
+
+    setTimeout(() => {
+      targetCardEl.style.opacity = "1";
+      ghost.style.opacity = "0";
+      sound.playWoodKnock();
+      setTimeout(() => ghost.remove(), 260);
+    }, 560);
+  }
+
+  function handleSlotChoice(chosenSlotIndex) {
+    if (state.isResolving || state.ended || !state.started) return;
+    closeCardDetail();
+    state.isResolving = true;
+    state.canSkipNow = false;
+
+    const ev = state.challengeQueue[state.currentIndex];
+    const trueIndex = findTrueChronologicalIndex(ev.year);
+    const isCorrect = chosenSlotIndex === trueIndex;
+    const newCardId = `card-${ev.year}-${state.currentIndex}`;
+
+    // Populate back face of the 3D card & trigger dramatic flip
+    els.revealYearBadge.textContent = `${formatYearFull(ev.year)} · ${ev.era}`;
+    els.revealIcon.textContent = ev.icon;
+    els.revealTitle.textContent = ev.title;
+    els.revealFact.textContent = ev.fact;
+    els.mysteryBackFace.classList.remove("result-correct", "result-wrong");
+    els.mysteryBackFace.classList.add(isCorrect ? "result-correct" : "result-wrong");
+    els.revealResultPill.className = "result-pill " + (isCorrect ? "correct" : "wrong");
+    els.revealResultPill.textContent = isCorrect ? "✓ 排序精准！" : "✗ 年代偏差";
+
+    sound.playCardFlip();
+    els.mysteryCardInner.classList.add("flipped");
+    updateHud();
+
+    if (isCorrect) {
+      state.completedCount += 1;
+      state.correctCount += 1;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      const gained = 100 + (state.combo - 1) * 25;
+      state.score += gained;
+
+      const cardRecord = { ...ev, status: "correct", id: newCardId };
+      state.placedCards.splice(trueIndex, 0, cardRecord);
+      state.lastPlacedId = newCardId;
+      state.focusedSlot = Math.min(trueIndex + 1, state.placedCards.length);
+
+      setTimeout(() => {
+        sound.playGoldenChime(state.combo);
+        sound.playWoodKnock();
+        updateHud();
+        renderTimeline({ highlightCardId: newCardId, highlightTone: "correct" });
+
+        const placedEl = els.timelineTrack.querySelector(`[data-card-id="${newCardId}"]`);
+        centerElementInTimeline(placedEl);
+
+        setTimeout(() => {
+          if (placedEl) {
+            const rect = placedEl.getBoundingClientRect();
+            spawnGoldenBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.42, 26);
+            spawnFloatingScore(`+${gained}`, rect.left + rect.width / 2, rect.top + 12);
+          }
+        }, 160);
+
+        const comboLabel = state.combo >= 2 ? ` · ${state.combo} 连击！` : "";
+        setStatus(`✓ 精准落位！${formatYearFull(ev.year)} · ${ev.title}（+${gained} 分${comboLabel}）`, "correct", true);
+        state.canSkipNow = true;
+
+        state.autoAdvanceTimer = setTimeout(() => {
+          advanceTurn();
+        }, 2100);
+      }, 420);
+    } else {
+      // Wrong slot: flash crimson on chosen slot, show true year message, glide into true chronological slot
+      const lostHeartIndex = state.hearts - 1;
+      state.hearts = Math.max(0, state.hearts - 1);
+      state.combo = 0;
+      state.completedCount += 1;
+
+      sound.playError();
+      updateHud(lostHeartIndex);
+
+      // Step 1: Flash crimson on the wrong slot & highlight true slot destination
+      renderTimeline({
+        wrongSlotIndex: chosenSlotIndex,
+        targetHintSlotIndex: trueIndex
+      });
+      setStatus(`真实年份：${formatYearFull(ev.year)}，应位于这里`, "wrong", false);
+
+      // Scroll toward the true slot first so glide lands cleanly inside viewport
+      setTimeout(() => {
+        const trueSlotEl = els.timelineTrack.querySelector(`.insert-slot[data-slot-index="${trueIndex}"]`);
+        centerElementInTimeline(trueSlotEl);
+      }, 280);
+
+      // Step 2: Insert card at trueIndex and smoothly glide it into place
+      setTimeout(() => {
+        const cardRecord = { ...ev, status: "corrected", id: newCardId };
+        state.placedCards.splice(trueIndex, 0, cardRecord);
+        state.lastPlacedId = newCardId;
+        state.focusedSlot = Math.min(trueIndex + 1, state.placedCards.length);
+
+        renderTimeline({ highlightCardId: newCardId, highlightTone: "corrected" });
+        const landedEl = els.timelineTrack.querySelector(`[data-card-id="${newCardId}"]`);
+        centerElementInTimeline(landedEl);
+
+        setTimeout(() => {
+          animateCardGlide(ev, landedEl, true);
+        }, 90);
+
+        setTimeout(() => {
+          if (!state.isResolving || state.ended) return;
+          setStatus(`真实年份：${formatYearFull(ev.year)}（${ev.era}），已自动归位至正确年代`, "wrong", true);
+          state.canSkipNow = true;
+        }, 680);
+
+        state.autoAdvanceTimer = setTimeout(() => {
+          advanceTurn();
+        }, 2800);
+      }, 820);
+    }
+  }
+
+  function advanceTurn() {
+    clearTimeout(state.autoAdvanceTimer);
+    document.querySelectorAll(".glide-ghost").forEach(el => el.remove());
+    if (!state.isResolving) return;
+
+    const isVictory = state.completedCount >= TOTAL_CHALLENGES && state.hearts > 0;
+    const isDefeat = state.hearts <= 0;
+
+    if (isVictory || isDefeat) {
+      finishGame(isVictory);
+      return;
+    }
+
+    state.currentIndex += 1;
+    state.isResolving = false;
+    state.canSkipNow = false;
+    state.hintUsedOnCurrent = false;
+
+    updateHud();
+    renderActiveCard();
+    renderTimeline();
+
+    const ev = state.challengeQueue[state.currentIndex];
+    setStatus(`第 ${state.currentIndex + 1}/${TOTAL_CHALLENGES} 张：请判断「${ev.title}」在时间轴中的位置`, "neutral", false);
+  }
+
+  function computeRank(correctCount, isVictory) {
+    if (!isVictory) return "史海行者";
+    if (correctCount === TOTAL_CHALLENGES) return "太史令";
+    if (correctCount >= 8) return "博古通今";
+    if (correctCount >= 6) return "知史明鉴";
+    return "史馆学士";
+  }
+
+  function finishGame(isVictory) {
+    state.ended = true;
+    state.isResolving = false;
+    state.canSkipNow = false;
+    clearTimeout(state.autoAdvanceTimer);
+    updateHud();
+    renderTimeline();
+
+    const deck = DECKS[state.deckId];
+    const rank = computeRank(state.correctCount, isVictory);
+
+    if (isVictory) {
+      sound.playVictory();
+      spawnGoldenBurst(window.innerWidth * 0.5, window.innerHeight * 0.32, 42);
+      els.endSubtitle.textContent = `CHRONICLE COMPLETE · ${deck.name}`;
+      els.endTitle.textContent = state.correctCount === TOTAL_CHALLENGES
+        ? "完美编年 · 史馆宗师！"
+        : "编年长卷告成！";
+      els.endDesc.textContent = `你已完成「${deck.name}」全部 ${TOTAL_CHALLENGES} 张历史事件排序，以下是按真实年份排列的完整时间轴典藏回顾：`;
+    } else {
+      els.endSubtitle.textContent = `ARCHIVE PAUSED · ${deck.name}`;
+      els.endTitle.textContent = "典藏卷轴暂歇";
+      els.endDesc.textContent = `生命值已耗尽，本局共收录 ${state.placedCards.length} 件真实年代史事。先重温下方已归位的时间轴，再来一局突破纪录！`;
+    }
+
+    els.endScore.textContent = String(state.score);
+    els.endAccuracy.textContent = `${state.correctCount}/${TOTAL_CHALLENGES}`;
+    els.endCombo.textContent = `x${state.maxCombo}`;
+    els.endRank.textContent = rank;
+
+    els.reviewStripHeading.textContent = `📜 ${deck.name} · 本局完整时间轴（共 ${state.placedCards.length} 件史事）`;
+    els.chronicleReviewStrip.innerHTML = "";
+
+    state.placedCards.forEach(card => {
+      const item = document.createElement("div");
+      item.className = "review-card";
+      const statusText = card.status === "anchor"
+        ? "⚓ 锚点"
+        : (card.status === "correct" ? "✓ 精准" : "↺ 归位");
+      item.innerHTML = `
+        <div class="review-card-head">
+          <span class="review-year">${formatYearFull(card.year)}</span>
+          <span class="review-status ${card.status}">${statusText}</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px;margin-top:2px">
+          <span style="font-size:20px">${card.icon}</span>
+          <div>
+            <div class="review-title">${card.title}</div>
+            <div class="review-era">${card.era}</div>
+          </div>
+        </div>
+        <div class="review-fact">${card.fact}</div>
+      `;
+      els.chronicleReviewStrip.appendChild(item);
+    });
+
+    els.endOverlay.classList.remove("hidden");
+  }
+
+  /* =========================================================================
+     EVENT LISTENERS & TIMELINE INTERACTIONS
+     ========================================================================= */
+  // Start screen deck picker
+  els.startDeckBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.deckId = btn.dataset.deck;
+      syncDeckButtons();
+      sound.playTick();
+    });
+  });
+
+  // Top HUD deck pills
+  els.hudDeckPills.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetDeck = btn.dataset.deck;
+      state.deckId = targetDeck;
+      syncDeckButtons();
+      sound.playTick();
+      if (state.started) {
+        startNewRun(targetDeck);
+      }
+    });
+  });
+
+  // Start button
+  els.startBtn.addEventListener("click", () => {
+    sound.ensureContext();
+    sound.playTick();
+    startNewRun(state.deckId);
+  });
+
+  // Era Hint lifeline
+  els.eraHintBtn.addEventListener("click", useEraHint);
+
+  // Inline continue button during resolve
+  els.continueInlineBtn.addEventListener("click", () => {
+    if (state.isResolving && state.canSkipNow) {
+      advanceTurn();
+    }
+  });
+
+  // Sound toggle
+  els.soundToggleBtn.addEventListener("click", () => {
+    const enabled = sound.toggle();
+    els.soundToggleBtn.textContent = enabled ? "🔊 音效" : "🔇 静音";
+    els.soundToggleBtn.classList.toggle("muted", !enabled);
+    els.soundToggleBtn.setAttribute("aria-pressed", String(enabled));
+  });
+
+  // Detail toast close
+  els.detailCloseBtn.addEventListener("click", closeCardDetail);
+
+  // End screen buttons
+  els.playAgainBtn.addEventListener("click", () => {
+    sound.playTick();
+    startNewRun(state.deckId);
+  });
+
+  els.switchDeckBtn.addEventListener("click", () => {
+    sound.playTick();
+    const order = ["china", "world", "tech"];
+    const nextIdx = (order.indexOf(state.deckId) + 1) % order.length;
+    startNewRun(order[nextIdx]);
+  });
+
+  // Scroll buttons & mouse-wheel horizontal scrolling
+  els.scrollLeftBtn.addEventListener("click", () => {
+    els.timelineScroll.scrollBy({ left: -340, behavior: "smooth" });
+  });
+  els.scrollRightBtn.addEventListener("click", () => {
+    els.timelineScroll.scrollBy({ left: 340, behavior: "smooth" });
+  });
+  els.timelineScroll.addEventListener("scroll", updateScrollArrows, { passive: true });
+  window.addEventListener("resize", updateScrollArrows);
+
+  els.timelineScroll.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      els.timelineScroll.scrollLeft += e.deltaY * 1.15;
+    }
+  }, { passive: false });
+
+  // Drag-to-scroll on empty track areas
+  let isDragging = false;
+  let dragMoved = false;
+  let dragStartX = 0;
+  let dragStartScroll = 0;
+
+  els.timelineScroll.addEventListener("mousedown", (e) => {
+    if (e.target.closest("button")) return;
+    isDragging = true;
+    dragMoved = false;
+    dragStartX = e.clientX;
+    dragStartScroll = els.timelineScroll.scrollLeft;
+  });
+  window.addEventListener("mousemove", (e) => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    if (Math.abs(dx) > 6) dragMoved = true;
+    if (dragMoved) {
+      els.timelineScroll.scrollLeft = dragStartScroll - dx;
+    }
+  });
+  window.addEventListener("mouseup", () => {
+    isDragging = false;
+  });
+
+  // Keyboard Controls (← / → + Enter, H for Era Hint, Escape to close detail)
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeCardDetail();
+      return;
+    }
+    if (!state.started || state.ended) return;
+
+    if (state.isResolving) {
+      if ((e.key === "Enter" || e.key === " ") && state.canSkipNow) {
+        e.preventDefault();
+        advanceTurn();
+      }
+      return;
+    }
+
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      sound.playTick();
+      setFocusedSlot(state.focusedSlot - 1, true);
+    } else if (e.key === "ArrowRight") {
+      e.preventDefault();
+      sound.playTick();
+      setFocusedSlot(state.focusedSlot + 1, true);
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      handleSlotChoice(state.focusedSlot);
+    } else if (e.key === "h" || e.key === "H") {
+      e.preventDefault();
+      useEraHint();
+    }
+  });
+
+  // Initial HUD render (behind Start Overlay)
+  renderHearts();
+  syncDeckButtons();
+})();
+</script>
+</body>
+</html>

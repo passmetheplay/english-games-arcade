@@ -1,0 +1,3129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>披萨分数厨房 · Fraction Pizza</title>
+<style>
+  :root {
+    --bg-terracotta: #8e321e;
+    --bg-terracotta-deep: #6b2214;
+    --bg-terracotta-warm: #a83e26;
+    --cream: #fdf6e9;
+    --cream-warm: #f6ead4;
+    --cream-deep: #ead5b3;
+    --espresso: #3a1f14;
+    --ink-soft: #6e4736;
+    --tomato: #d9432e;
+    --tomato-dark: #b02d1b;
+    --basil: #3e8e4c;
+    --basil-dark: #2c6e38;
+    --cheese: #f5b93a;
+    --cheese-light: #ffe08a;
+    --crust: #d99444;
+    --wood-light: #cf965b;
+    --wood-mid: #ab723b;
+    --wood-dark: #754821;
+    --gold: #f0a824;
+    --danger: #d93f34;
+    --shadow-soft: 0 10px 28px rgba(48, 16, 8, 0.24);
+    --shadow-card: 0 8px 22px rgba(48, 16, 8, 0.18);
+    --font-display: ui-rounded, 'PingFang SC', 'Hiragino Sans GB', 'SF Pro Rounded', 'Segoe UI', sans-serif;
+    --font-serif: Georgia, 'Songti SC', 'STSong', serif;
+    --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    font-family: var(--font-display);
+    color: var(--espresso);
+    background-color: var(--bg-terracotta-deep);
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(255, 200, 130, 0.14), transparent 45%),
+      radial-gradient(circle at 85% 80%, rgba(255, 160, 90, 0.12), transparent 50%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.025) 0px,
+        rgba(255, 255, 255, 0.025) 2px,
+        transparent 2px,
+        transparent 38px
+      ),
+      linear-gradient(160deg, var(--bg-terracotta-warm) 0%, var(--bg-terracotta) 48%, var(--bg-terracotta-deep) 100%);
+    overflow-x: hidden;
+  }
+
+  /* Checkered linen accent pattern */
+  .gingham-strip {
+    height: 12px;
+    width: 100%;
+    background-color: #fff8ee;
+    background-image:
+      linear-gradient(90deg, rgba(208, 56, 42, 0.78) 50%, transparent 50%),
+      linear-gradient(rgba(208, 56, 42, 0.78) 50%, transparent 50%);
+    background-size: 16px 16px;
+    border-bottom: 2px solid rgba(112, 30, 18, 0.25);
+  }
+
+  /* Top HUD */
+  .hud {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: linear-gradient(180deg, #4b1d12 0%, #3a150d 100%);
+    border-bottom: 3px solid #c9863b;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    color: var(--cream);
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(255, 246, 232, 0.12);
+    border: 1px solid rgba(255, 224, 175, 0.3);
+    color: var(--cream);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    transition: background 0.16s ease, transform 0.12s ease;
+    white-space: nowrap;
+  }
+  .back-btn:hover {
+    background: rgba(255, 246, 232, 0.22);
+  }
+  .back-btn:active {
+    transform: scale(0.97);
+  }
+
+  .stage-pills {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(24, 8, 4, 0.42);
+    border: 1px solid rgba(255, 214, 150, 0.22);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .stage-pill {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: rgba(253, 246, 233, 0.78);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+    white-space: nowrap;
+  }
+  .stage-pill:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+  }
+  .stage-pill.active {
+    background: linear-gradient(180deg, #f5be48 0%, #dc8e1d 100%);
+    color: #3a1a0a;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  .hud-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 246, 232, 0.1);
+    border: 1px solid rgba(255, 224, 175, 0.2);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .heart {
+    display: inline-block;
+    transition: transform 0.22s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+  .heart.lost {
+    opacity: 0.24;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+  .heart.shake {
+    animation: heartPop 0.42s ease;
+  }
+  @keyframes heartPop {
+    0% { transform: scale(1); }
+    30% { transform: scale(1.35) rotate(-10deg); }
+    65% { transform: scale(0.75) rotate(10deg); }
+    100% { transform: scale(0.84); }
+  }
+
+  .combo-pill {
+    background: linear-gradient(180deg, rgba(245, 165, 36, 0.28), rgba(217, 67, 46, 0.28));
+    border-color: rgba(255, 206, 107, 0.45);
+    color: #ffe39b;
+  }
+  .combo-pill.hot {
+    background: linear-gradient(180deg, #f79b26, #d9432e);
+    color: #fff;
+  }
+
+  .sound-btn {
+    appearance: none;
+    border: 1px solid rgba(255, 224, 175, 0.3);
+    background: rgba(255, 246, 232, 0.12);
+    color: var(--cream);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.16s ease;
+    white-space: nowrap;
+  }
+  .sound-btn:hover {
+    background: rgba(255, 246, 232, 0.22);
+  }
+
+  /* Main Kitchen Layout */
+  .kitchen-wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 20px 18px;
+    min-height: calc(100vh - 58px);
+    display: grid;
+    grid-template-columns: 385px 1fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  /* Left Column: Customer & Ticket */
+  .order-column {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .stage-banner {
+    background: linear-gradient(135deg, rgba(58, 22, 12, 0.88), rgba(84, 31, 17, 0.88));
+    border: 1.5px solid rgba(245, 190, 88, 0.4);
+    border-radius: 16px;
+    padding: 11px 14px;
+    color: var(--cream);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: var(--shadow-card);
+  }
+  .stage-banner-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: #ffe094;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .stage-banner-sub {
+    font-size: 12px;
+    color: rgba(253, 246, 233, 0.82);
+    margin-top: 2px;
+  }
+  .rule-chip {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(245, 185, 58, 0.2);
+    border: 1px solid rgba(245, 185, 58, 0.55);
+    color: #ffe294;
+    white-space: nowrap;
+  }
+  .rule-chip.strict {
+    background: rgba(217, 67, 46, 0.28);
+    border-color: rgba(255, 148, 122, 0.65);
+    color: #ffd0c4;
+  }
+
+  .customer-card {
+    background: var(--cream);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: var(--shadow-soft);
+    border: 2px solid #e4c69a;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .customer-top {
+    padding: 14px 16px 10px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: linear-gradient(180deg, #fffaf0 0%, #f9ecd7 100%);
+    border-bottom: 1.5px dashed #dec095;
+  }
+
+  .avatar-frame {
+    width: 82px;
+    height: 82px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6e0, #edd0a1);
+    border: 3px solid #c97d3b;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.08), 0 4px 10px rgba(84, 34, 14, 0.14);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.24s ease;
+  }
+  .avatar-frame.cheer {
+    animation: avatarBounce 0.55s ease;
+  }
+  @keyframes avatarBounce {
+    0%, 100% { transform: scale(1); }
+    35% { transform: scale(1.1) translateY(-5px); }
+    70% { transform: scale(0.96); }
+  }
+
+  .customer-meta {
+    min-width: 0;
+  }
+  .customer-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--espresso);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .customer-tag {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #f2dcc0;
+    color: #7a4222;
+  }
+  .customer-order-no {
+    margin-top: 4px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .ticket-body {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    justify-content: space-between;
+  }
+
+  .speech-bubble {
+    position: relative;
+    background: #ffffff;
+    border: 2px solid #e6cba4;
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 12px rgba(92, 46, 18, 0.07);
+  }
+  .speech-bubble::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 34px;
+    width: 14px;
+    height: 14px;
+    background: #ffffff;
+    border-left: 2px solid #e6cba4;
+    border-top: 2px solid #e6cba4;
+    transform: rotate(45deg);
+  }
+
+  .order-prompt-text {
+    font-size: 16px;
+    line-height: 1.6;
+    font-weight: 700;
+    color: var(--espresso);
+  }
+
+  .order-math-focus {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #fff5df, #fce8c0);
+    border: 1.5px solid #e7bc6c;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-weight: 800;
+    color: #5e2410;
+  }
+
+  /* Stacked fraction typography */
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    vertical-align: middle;
+    line-height: 1;
+    margin: 0 3px;
+    font-family: var(--font-display);
+    font-weight: 900;
+  }
+  .frac .num {
+    padding: 0 4px 2px;
+    border-bottom: 2.2px solid currentColor;
+    font-size: 0.92em;
+  }
+  .frac .den {
+    padding: 2px 4px 0;
+    font-size: 0.92em;
+  }
+  .frac.lg {
+    font-size: 25px;
+    color: var(--tomato-dark);
+  }
+  .frac.md {
+    font-size: 18px;
+    color: var(--tomato-dark);
+  }
+  .math-op {
+    font-size: 24px;
+    font-weight: 900;
+    color: #8c3f1c;
+  }
+  .math-tag-pill {
+    font-size: 12px;
+    font-weight: 800;
+    background: #d9432e;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .math-tag-pill.green {
+    background: var(--basil);
+  }
+
+  /* Chef Hint area */
+  .hint-zone {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hint-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .hint-btn {
+    appearance: none;
+    border: 1.5px solid #d59e3c;
+    background: linear-gradient(180deg, #fff5d6 0%, #f8df9b 100%);
+    color: #63350a;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 800;
+    padding: 8px 14px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 2px 6px rgba(133, 76, 12, 0.14);
+    transition: transform 0.12s ease, filter 0.15s ease;
+  }
+  .hint-btn:hover:not(:disabled) {
+    filter: brightness(1.03);
+    transform: translateY(-1px);
+  }
+  .hint-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+  .hint-btn:disabled {
+    opacity: 0.52;
+    cursor: not-allowed;
+  }
+
+  .hotkey-tip {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    font-weight: 600;
+  }
+
+  .hint-box {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fff9e6;
+    border: 1.5px solid #e6b84c;
+    color: #6b3c0b;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .hint-box.visible {
+    display: block;
+    animation: fadeSlideIn 0.22s ease;
+  }
+
+  /* Progress tracker strip */
+  .progress-card {
+    background: rgba(58, 22, 12, 0.78);
+    border: 1.5px solid rgba(245, 190, 88, 0.3);
+    border-radius: 14px;
+    padding: 10px 14px;
+    color: var(--cream);
+  }
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color: rgba(253, 246, 233, 0.85);
+    margin-bottom: 8px;
+  }
+  .progress-dots {
+    display: grid;
+    grid-template-columns: repeat(15, 1fr);
+    gap: 5px;
+  }
+  .p-dot {
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 246, 232, 0.18);
+    border: 1px solid rgba(255, 224, 175, 0.2);
+    transition: all 0.2s ease;
+  }
+  .p-dot.stage-break {
+    margin-left: 3px;
+  }
+  .p-dot.done {
+    background: #55bd6b;
+    border-color: #82e396;
+  }
+  .p-dot.done-retry {
+    background: #f2b43b;
+    border-color: #ffd882;
+  }
+  .p-dot.current {
+    background: #ffcf56;
+    border-color: #fff2c2;
+    box-shadow: 0 0 8px rgba(255, 207, 86, 0.75);
+  }
+
+  /* Right Column: Pizza Workbench */
+  .workbench-card {
+    background: linear-gradient(180deg, #fcf4e4 0%, #f3e1c3 100%);
+    border-radius: 24px;
+    border: 2.5px solid #dfba86;
+    box-shadow: var(--shadow-soft);
+    padding: 14px 20px 16px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .workbench-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: #3d1b10;
+    color: #fff6e6;
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 4px 10px rgba(58, 24, 12, 0.2);
+  }
+  .live-badge .live-frac {
+    color: #ffd56b;
+    font-size: 19px;
+    font-family: var(--font-mono);
+    letter-spacing: 0.5px;
+  }
+
+  .topping-hint-label {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    background: rgba(255, 255, 255, 0.65);
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid #e2c59a;
+  }
+
+  .clear-btn {
+    appearance: none;
+    border: 1.5px solid #d4ad7d;
+    background: rgba(255, 255, 255, 0.78);
+    color: #6b3b22;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.12s ease;
+  }
+  .clear-btn:hover {
+    background: #fff;
+  }
+  .clear-btn:active {
+    transform: scale(0.96);
+  }
+
+  /* Wooden Pizza Peel Stage */
+  .peel-stage {
+    position: relative;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 0;
+    flex: 1;
+    min-height: 365px;
+  }
+
+  .peel-board {
+    position: relative;
+    width: 396px;
+    height: 396px;
+    max-width: 88vw;
+    max-height: 88vw;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 38% 32%, rgba(255, 236, 198, 0.35), transparent 60%),
+      repeating-linear-gradient(
+        18deg,
+        rgba(117, 72, 33, 0.09) 0px,
+        rgba(117, 72, 33, 0.09) 4px,
+        rgba(232, 186, 128, 0.09) 4px,
+        rgba(232, 186, 128, 0.09) 13px
+      ),
+      radial-gradient(circle at 50% 50%, #d49d62 0%, #b87e45 78%, #8e5a2a 100%);
+    box-shadow:
+      0 14px 28px rgba(72, 34, 12, 0.32),
+      inset 0 3px 6px rgba(255, 236, 198, 0.45),
+      inset 0 -6px 12px rgba(79, 44, 16, 0.42);
+    border: 4px solid #8a5628;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+  }
+
+  /* Wooden handle sticking subtly to right-bottom */
+  .peel-board::after {
+    content: "";
+    position: absolute;
+    right: -54px;
+    bottom: 42px;
+    width: 78px;
+    height: 36px;
+    border-radius: 8px 20px 20px 8px;
+    background: linear-gradient(180deg, #c99056 0%, #9b6532 100%);
+    border: 3px solid #7d4c22;
+    transform: rotate(22deg);
+    z-index: -1;
+    box-shadow: 0 6px 14px rgba(58, 25, 10, 0.25);
+  }
+
+  .peel-board.serving {
+    transform: translateY(-28px) scale(0.92);
+  }
+  .peel-board.shake {
+    animation: boardShake 0.42s ease;
+  }
+  @keyframes boardShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-9px) rotate(-1.2deg); }
+    45% { transform: translateX(9px) rotate(1.2deg); }
+    70% { transform: translateX(-5px); }
+  }
+
+  #pizzaCanvas {
+    width: 372px;
+    height: 372px;
+    max-width: 82vw;
+    max-height: 82vw;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    display: block;
+  }
+
+  /* Floating coin / toast feedback over pizza */
+  .float-toast {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%) translateY(8px);
+    background: rgba(58, 22, 12, 0.94);
+    color: #ffe699;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-size: 13.5px;
+    font-weight: 800;
+    border: 1.5px solid #f0b949;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 10;
+    white-space: nowrap;
+  }
+  .float-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Bottom Controls: Cutter Rack + Serve */
+  .controls-dock {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 2;
+  }
+
+  .cutter-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+
+  .cutter-btn {
+    appearance: none;
+    border: 2px solid #d5ab77;
+    background: linear-gradient(180deg, #fffcf6 0%, #f5e5cc 100%);
+    color: var(--espresso);
+    font-family: inherit;
+    padding: 9px 6px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    box-shadow: 0 3px 0 #c79a63;
+    transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .cutter-btn:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #faebd3 100%);
+    border-color: #c7863b;
+  }
+  .cutter-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #c79a63;
+  }
+  .cutter-btn.active {
+    background: linear-gradient(180deg, #f7c54e 0%, #e09822 100%);
+    border-color: #9e5c0e;
+    color: #3a1908;
+    box-shadow: 0 3px 0 #8d510c, 0 0 0 3px rgba(245, 185, 58, 0.3);
+  }
+  .cutter-btn.hint-glow {
+    border-color: #3e8e4c;
+    box-shadow: 0 3px 0 #2c6e38, 0 0 0 4px rgba(62, 142, 76, 0.32);
+  }
+  .cutter-main {
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .cutter-key {
+    font-size: 10.5px;
+    font-weight: 700;
+    opacity: 0.7;
+    font-family: var(--font-mono);
+  }
+
+  .serve-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .serve-btn {
+    flex: 1;
+    appearance: none;
+    border: none;
+    border-radius: 16px;
+    padding: 13px 22px;
+    background: linear-gradient(180deg, #e75138 0%, #c4301b 100%);
+    color: #fffaf2;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #8c1e10, 0 8px 18px rgba(176, 45, 27, 0.34);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, filter 0.16s ease, box-shadow 0.12s ease;
+  }
+  .serve-btn:hover {
+    filter: brightness(1.06);
+  }
+  .serve-btn:active {
+    transform: translateY(3px);
+    box-shadow: 0 2px 0 #8c1e10, 0 4px 10px rgba(176, 45, 27, 0.28);
+  }
+  .serve-btn .keycap {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+
+  /* Overlays: Start, Feedback Modal, End Summary */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(34, 12, 6, 0.72);
+    backdrop-filter: blur(6px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+  .overlay.hidden {
+    display: none;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 540px;
+    background: var(--cream);
+    border-radius: 24px;
+    border: 3px solid #d9a86c;
+    box-shadow: 0 22px 54px rgba(18, 6, 2, 0.52);
+    overflow: hidden;
+    animation: modalPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.94) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .start-body {
+    padding: 24px 28px 26px;
+    text-align: center;
+  }
+
+  .emblem-wrap {
+    width: 118px;
+    height: 118px;
+    margin: 0 auto 10px;
+  }
+
+  .start-title {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--espresso);
+    letter-spacing: 0.5px;
+  }
+  .start-subtitle {
+    margin: 4px 0 16px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #9e4725;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .stage-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 0 0 18px;
+    text-align: left;
+  }
+  .stage-preview-item {
+    background: #fff9ee;
+    border: 1.5px solid #e6cb9f;
+    border-radius: 14px;
+    padding: 10px 11px;
+  }
+  .stage-preview-item strong {
+    display: block;
+    font-size: 13px;
+    color: var(--tomato-dark);
+    margin-bottom: 3px;
+  }
+  .stage-preview-item span {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+    display: block;
+  }
+
+  .start-tips {
+    font-size: 12.5px;
+    color: var(--ink-soft);
+    background: #f6e7cc;
+    border-radius: 12px;
+    padding: 8px 12px;
+    margin-bottom: 18px;
+    font-weight: 600;
+  }
+
+  /* STATIC primary button - intentionally NO bobbing/floating transform animation */
+  .primary-start-btn {
+    appearance: none;
+    border: none;
+    border-radius: 16px;
+    padding: 14px 36px;
+    background: linear-gradient(180deg, #e75138 0%, #c12e1a 100%);
+    color: #fffaf2;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 0 #8a1d0f, 0 8px 20px rgba(176, 45, 27, 0.32);
+    transition: background 0.15s ease, filter 0.15s ease;
+  }
+  .primary-start-btn:hover {
+    filter: brightness(1.07);
+  }
+  .primary-start-btn:active {
+    filter: brightness(0.95);
+  }
+
+  /* Feedback Modal */
+  .fb-header {
+    padding: 16px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #fff;
+  }
+  .fb-header.ok {
+    background: linear-gradient(135deg, #3c944c 0%, #2a6e37 100%);
+  }
+  .fb-header.err {
+    background: linear-gradient(135deg, #d64636 0%, #a42a1d 100%);
+  }
+  .fb-title {
+    font-size: 20px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fb-reward {
+    font-size: 14px;
+    font-weight: 800;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 5px 12px;
+    border-radius: 999px;
+  }
+
+  .fb-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .fb-message {
+    font-size: 14.5px;
+    line-height: 1.55;
+    font-weight: 700;
+    color: var(--espresso);
+    text-align: center;
+  }
+
+  .breakdown-card {
+    background: #fff9eb;
+    border: 2px solid #e6c485;
+    border-radius: 16px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .breakdown-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #9e5f1c;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 6px;
+  }
+  .breakdown-formula {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--espresso);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  /* Side-by-side pie comparison on wrong answer */
+  .compare-box {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+    background: #fff9ee;
+    border: 2px solid #e7c598;
+    border-radius: 18px;
+    padding: 14px 12px;
+  }
+  .compare-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .compare-caption {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+  .compare-frac {
+    font-size: 18px;
+    font-weight: 900;
+    color: var(--espresso);
+  }
+  .compare-vs {
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--tomato-dark);
+    background: #fde5dc;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #f0b2a3;
+  }
+
+  .fb-action-btn {
+    width: 100%;
+    appearance: none;
+    border: none;
+    border-radius: 14px;
+    padding: 13px 20px;
+    font-family: inherit;
+    font-size: 16px;
+    font-weight: 900;
+    cursor: pointer;
+    color: #fff;
+    background: linear-gradient(180deg, #439b53 0%, #2d733a 100%);
+    box-shadow: 0 4px 0 #1f5329;
+    transition: filter 0.15s ease, transform 0.12s ease;
+  }
+  .fb-action-btn.retry {
+    background: linear-gradient(180deg, #e58e26 0%, #c26d10 100%);
+    box-shadow: 0 4px 0 #8a4b07;
+  }
+  .fb-action-btn:hover {
+    filter: brightness(1.06);
+  }
+  .fb-action-btn:active {
+    transform: translateY(2px);
+  }
+
+  /* End Summary Modal */
+  .summary-card {
+    max-width: 620px;
+    max-height: 92vh;
+    overflow-y: auto;
+  }
+  .summary-header {
+    background: linear-gradient(135deg, #5e2213 0%, #8f311b 100%);
+    color: #fff6e6;
+    padding: 20px 24px 16px;
+    text-align: center;
+  }
+  .summary-rank {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ffd86f, #e59b22);
+    color: #3b1808;
+    font-size: 15px;
+    font-weight: 900;
+  }
+  .summary-body {
+    padding: 18px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .stat-tile {
+    background: #fff9ee;
+    border: 1.5px solid #e5c89b;
+    border-radius: 14px;
+    padding: 10px 8px;
+    text-align: center;
+  }
+  .stat-tile .val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--tomato-dark);
+  }
+  .stat-tile .lbl {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    margin-top: 2px;
+  }
+
+  .cheatsheet {
+    background: #fff9ee;
+    border: 1.5px solid #e5c89b;
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+  .cheatsheet-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--espresso);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cheat-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .cheat-item {
+    background: #ffffff;
+    border: 1px solid #ebd4ae;
+    border-radius: 12px;
+    padding: 8px 9px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    text-align: center;
+  }
+  .cheat-item .c-eq {
+    font-size: 12.5px;
+    font-weight: 900;
+    color: var(--tomato-dark);
+  }
+  .cheat-item .c-note {
+    font-size: 11px;
+    color: var(--ink-soft);
+    line-height: 1.35;
+  }
+
+  .summary-actions {
+    display: flex;
+    gap: 10px;
+  }
+  .summary-actions a,
+  .summary-actions button {
+    flex: 1;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .btn-secondary-link {
+    background: #f0ddc0;
+    color: var(--espresso);
+    border: 1.5px solid #d4b07e;
+  }
+  .btn-replay {
+    border: none;
+    background: linear-gradient(180deg, #e75138 0%, #c12e1a 100%);
+    color: #fff;
+    box-shadow: 0 4px 0 #8a1d0f;
+  }
+
+  /* Responsive Mobile & Narrow Desktop */
+  @media (max-width: 920px) {
+    .kitchen-wrap {
+      grid-template-columns: 1fr;
+      padding: 12px 12px 24px;
+      gap: 14px;
+    }
+    .peel-stage {
+      min-height: 310px;
+    }
+    .peel-board {
+      width: 316px;
+      height: 316px;
+    }
+    .peel-board::after {
+      display: none;
+    }
+    #pizzaCanvas {
+      width: 298px;
+      height: 298px;
+    }
+    .stage-preview-grid {
+      grid-template-columns: 1fr;
+    }
+    .summary-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .cheat-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .stage-pill {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+    .hud-stat {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+    .cutter-main {
+      font-size: 12.5px;
+    }
+    .workbench-top {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .hotkey-tip {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+      <div class="stage-pills" role="tablist" aria-label="难度关卡">
+        <button class="stage-pill active" data-stage="0" type="button">🍕 认识分数</button>
+        <button class="stage-pill" data-stage="1" type="button">⚖️ 等值约分</button>
+        <button class="stage-pill" data-stage="2" type="button">➕ 分数加减</button>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-stat" id="orderProgressHud">订单 1/15</div>
+      <div class="hud-stat" aria-label="生命值">
+        <span class="hearts-wrap" id="heartsHud"></span>
+      </div>
+      <div class="hud-stat combo-pill" id="comboHud">🔥 连击 x0</div>
+      <div class="hud-stat" id="scoreHud">🪙 0</div>
+      <button class="sound-btn" id="soundToggle" type="button" aria-pressed="true">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- Main Kitchen Workbench -->
+  <main class="kitchen-wrap">
+    <!-- Left Column: Stage Info + Customer Order Ticket + Hint + Progress -->
+    <section class="order-column">
+      <div class="stage-banner">
+        <div>
+          <div class="stage-banner-title" id="stageTitle">🍕 阶段一 · 认识分数</div>
+          <div class="stage-banner-sub" id="stageSub">选好切刀份数，点击披萨铺上芝士与配料</div>
+        </div>
+        <span class="rule-chip" id="ruleChip">等值即可</span>
+      </div>
+
+      <article class="customer-card">
+        <div class="gingham-strip"></div>
+        <div class="customer-top">
+          <div class="avatar-frame" id="customerAvatar"></div>
+          <div class="customer-meta">
+            <div class="customer-name">
+              <span id="customerName">玛丽亚奶奶</span>
+              <span class="customer-tag" id="customerTag">老主顾</span>
+            </div>
+            <div class="customer-order-no" id="customerTicketNo">堂食订单 #01 · 意式窑炉披萨</div>
+          </div>
+        </div>
+
+        <div class="ticket-body">
+          <div class="speech-bubble">
+            <div class="order-prompt-text" id="orderPrompt"></div>
+            <div class="order-math-focus" id="orderMathFocus"></div>
+          </div>
+
+          <div class="hint-zone">
+            <div class="hint-row">
+              <button class="hint-btn" id="hintBtn" type="button">💡 厨师提示 (<span id="hintCount">3</span>)</button>
+              <span class="hotkey-tip">快捷键：2/3/4/6/8 切刀 · Enter 上菜</span>
+            </div>
+            <div class="hint-box" id="hintBox"></div>
+          </div>
+        </div>
+      </article>
+
+      <div class="progress-card">
+        <div class="progress-header">
+          <span>今日班次进度</span>
+          <span id="progressSummaryText">已完成 0 / 15 单</span>
+        </div>
+        <div class="progress-dots" id="progressDots"></div>
+      </div>
+    </section>
+
+    <!-- Right Column: Interactive Pizza Peel & Cutter Controls -->
+    <section class="workbench-card">
+      <div class="workbench-top">
+        <div class="live-badge">
+          <span>已选</span>
+          <span class="live-frac" id="liveFractionText">0/4</span>
+        </div>
+        <span class="topping-hint-label" id="toppingGuideLabel">点击披萨切片铺上芝士配料</span>
+        <button class="clear-btn" id="clearSlicesBtn" type="button">↺ 清空切片</button>
+      </div>
+
+      <div class="peel-stage">
+        <div class="float-toast" id="floatToast"></div>
+        <div class="peel-board" id="peelBoard">
+          <canvas id="pizzaCanvas" width="744" height="744" aria-label="互动披萨烤盘"></canvas>
+        </div>
+      </div>
+
+      <div class="controls-dock">
+        <div class="cutter-row" id="cutterRow">
+          <button class="cutter-btn" data-den="2" type="button">
+            <span class="cutter-main">切2份</span>
+            <span class="cutter-key">按键 2</span>
+          </button>
+          <button class="cutter-btn" data-den="3" type="button">
+            <span class="cutter-main">切3份</span>
+            <span class="cutter-key">按键 3</span>
+          </button>
+          <button class="cutter-btn active" data-den="4" type="button">
+            <span class="cutter-main">切4份</span>
+            <span class="cutter-key">按键 4</span>
+          </button>
+          <button class="cutter-btn" data-den="6" type="button">
+            <span class="cutter-main">切6份</span>
+            <span class="cutter-key">按键 6</span>
+          </button>
+          <button class="cutter-btn" data-den="8" type="button">
+            <span class="cutter-main">切8份</span>
+            <span class="cutter-key">按键 8</span>
+          </button>
+        </div>
+
+        <div class="serve-row">
+          <button class="serve-btn" id="serveBtn" type="button">
+            <span>🛎️ 叮！上菜</span>
+            <span class="keycap">Enter</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Start Overlay -->
+  <div class="overlay" id="startOverlay">
+    <div class="modal-card">
+      <div class="gingham-strip"></div>
+      <div class="start-body">
+        <div class="emblem-wrap" id="startEmblem"></div>
+        <h1 class="start-title">披萨分数厨房</h1>
+        <div class="start-subtitle">Fraction Pizza · 意式手工窑炉</div>
+
+        <div class="stage-preview-grid">
+          <div class="stage-preview-item">
+            <strong>🍕 1. 认识分数</strong>
+            <span>选切刀等分披萨，点选切片铺满芝士与辣肠。</span>
+          </div>
+          <div class="stage-preview-item">
+            <strong>⚖️ 2. 等值约分</strong>
+            <span>把 4/6、6/8 化成最少刀数，或按指定份数等值切分。</span>
+          </div>
+          <div class="stage-preview-item">
+            <strong>➕ 3. 分数加减</strong>
+            <span>通分合并或减去食材，一眼看懂分数运算规律！</span>
+          </div>
+        </div>
+
+        <div class="start-tips">
+          共 15 位客人订单 · 4 颗爱心 · 3 次厨师提示 · 支持键盘 <b>2/3/4/6/8</b> 切刀与 <b>Enter</b> 上菜
+        </div>
+
+        <button class="primary-start-btn" id="startGameBtn" type="button">开始烤披萨 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback Overlay -->
+  <div class="overlay hidden" id="feedbackOverlay">
+    <div class="modal-card">
+      <div class="fb-header ok" id="fbHeader">
+        <div class="fb-title" id="fbTitle">🛎️ 完美出炉！</div>
+        <div class="fb-reward" id="fbReward">+100 🪙</div>
+      </div>
+      <div class="fb-body">
+        <div class="fb-message" id="fbMessage"></div>
+        <div id="fbVisualSlot"></div>
+        <button class="fb-action-btn" id="fbActionBtn" type="button">下一单 → (Enter)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shift Summary Overlay -->
+  <div class="overlay hidden" id="summaryOverlay">
+    <div class="modal-card summary-card">
+      <div class="gingham-strip"></div>
+      <div class="summary-header">
+        <div style="font-size:13px;opacity:0.85;font-weight:700;">PIZZERIA SHIFT REPORT · 今日营业结单</div>
+        <h2 style="margin:6px 0 2px;font-size:25px;" id="summaryHeadline">今日烤炉圆满收官！</h2>
+        <div class="summary-rank" id="summaryRank">🌟 米其林三星主厨</div>
+      </div>
+      <div class="summary-body">
+        <div class="summary-stats">
+          <div class="stat-tile">
+            <div class="val" id="sumCompleted">15/15</div>
+            <div class="lbl">完成订单</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val" id="sumAccuracy">100%</div>
+            <div class="lbl">一次通过率</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val" id="sumScore">0</div>
+            <div class="lbl">总金币</div>
+          </div>
+          <div class="stat-tile">
+            <div class="val" id="sumCombo">0</div>
+            <div class="lbl">最高连击</div>
+          </div>
+        </div>
+
+        <div class="cheatsheet">
+          <div class="cheatsheet-title">📖 主厨分数速查小抄</div>
+          <div class="cheat-grid" id="cheatGrid"></div>
+        </div>
+
+        <div class="summary-actions">
+          <a class="btn-secondary-link" href="../../index.html">← 返回大厅</a>
+          <button class="btn-replay" id="replayBtn" type="button">再来一班烤制 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     1. DATA: 3 STAGES · 15 CURATED ORDERS
+     ========================================================= */
+  const STAGES = [
+    {
+      id: 0,
+      name: '🍕 阶段一 · 认识分数',
+      shortName: '认识分数',
+      sub: '选择切刀等分披萨，点击切片铺上芝士和配料',
+      ruleText: '等值即可',
+      strict: false
+    },
+    {
+      id: 1,
+      name: '⚖️ 阶段二 · 等值约分',
+      shortName: '等值约分',
+      sub: '注意客人要求：最少刀数（最简分数）或指定份数装',
+      ruleText: '按指定刀数',
+      strict: true
+    },
+    {
+      id: 2,
+      name: '➕ 阶段三 · 分数加减',
+      shortName: '分数加减',
+      sub: '先算清总分量（异分母先通分），等值分数都算数！',
+      ruleText: '等值即可',
+      strict: false
+    }
+  ];
+
+  const CUSTOMERS = [
+    { name: '玛丽亚奶奶', tag: '邻家老主顾', skin: '#f5cfa8', hair: '#d8d4cf', hairStyle: 'bun', shirt: '#b83c2a', accent: '#f3d69b', glasses: true },
+    { name: '小乐', tag: '放学小学生', skin: '#f7d6b5', hair: '#3b2417', hairStyle: 'cap', shirt: '#3474a8', accent: '#f4c542', glasses: false },
+    { name: '索菲亚', tag: '烘焙师姐姐', skin: '#f2c6a0', hair: '#6b3820', hairStyle: 'waves', shirt: '#3d8750', accent: '#fff4e0', glasses: false },
+    { name: '卢卡', tag: '街头提琴手', skin: '#ecc098', hair: '#2a1c14', hairStyle: 'curly', shirt: '#7a3f78', accent: '#e7b448', glasses: true },
+    { name: '米娅', tag: '爱猫画师', skin: '#fae0c5', hair: '#a94828', hairStyle: 'bob', shirt: '#d96b27', accent: '#ffe7b3', glasses: false }
+  ];
+
+  const ORDERS = [
+    // ---------- Stage 1: 认识分数 (1-5) ----------
+    {
+      id: 1, stage: 0, customerIdx: 0,
+      prompt: '刚出炉的玛格丽特披萨最香啦！请给我烤 <b>1/2</b> 张披萨。',
+      mathTokens: [{ type: 'frac', n: 1, d: 2 }, { type: 'pill', text: '经典芝士', green: true }],
+      targetN: 1, targetD: 2, mode: 'any',
+      hint: '分母是 2，点击「切2份」，再点亮其中 1 块披萨就能得到 1/2！',
+      breakdown: [{ type: 'text', text: '把整张披萨平均切 2 份，取 1 份 = ' }, { type: 'frac', n: 1, d: 2 }],
+      flavor: 'margherita',
+      defaultDen: 4
+    },
+    {
+      id: 2, stage: 0, customerIdx: 1,
+      prompt: '踢完球肚子好饿！请给我来 <b>3/4</b> 张意式辣肠披萨！',
+      mathTokens: [{ type: 'frac', n: 3, d: 4 }, { type: 'pill', text: '意式辣肠' }],
+      targetN: 3, targetD: 4, mode: 'any',
+      hint: '分母是 4，选择「切4份」，然后点击选中 3 块披萨！',
+      breakdown: [{ type: 'text', text: '平均切 4 份，选中 3 份 = ' }, { type: 'frac', n: 3, d: 4 }],
+      flavor: 'pepperoni',
+      defaultDen: 2
+    },
+    {
+      id: 3, stage: 0, customerIdx: 2,
+      prompt: '我和妹妹想分享 <b>2/3</b> 张蘑菇罗勒披萨，麻烦主厨啦！',
+      mathTokens: [{ type: 'frac', n: 2, d: 3 }, { type: 'pill', text: '鲜菇罗勒', green: true }],
+      targetN: 2, targetD: 3, mode: 'any',
+      hint: '分母是 3，先按「切3份」，再点选其中 2 块切片！',
+      breakdown: [{ type: 'text', text: '平均切 3 份，取 2 份 = ' }, { type: 'frac', n: 2, d: 3 }],
+      flavor: 'mushroom',
+      defaultDen: 4
+    },
+    {
+      id: 4, stage: 0, customerIdx: 3,
+      prompt: '排练室伙伴们都在等宵夜，请准备 <b>5/6</b> 张双倍芝士披萨！',
+      mathTokens: [{ type: 'frac', n: 5, d: 6 }, { type: 'pill', text: '双倍芝士' }],
+      targetN: 5, targetD: 6, mode: 'any',
+      hint: '分母是 6，选「切6份」，点亮 5 块（只空出 1 块）就是 5/6！',
+      breakdown: [{ type: 'text', text: '6 份里拿 5 份 = ' }, { type: 'frac', n: 5, d: 6 }],
+      flavor: 'supreme',
+      defaultDen: 4
+    },
+    {
+      id: 5, stage: 0, customerIdx: 4,
+      prompt: '我想切小块慢慢吃，请给我 <b>3/8</b> 张黑橄榄风味披萨～',
+      mathTokens: [{ type: 'frac', n: 3, d: 8 }, { type: 'pill', text: '黑橄榄', green: true }],
+      targetN: 3, targetD: 8, mode: 'any',
+      hint: '分母是 8，先选「切8份」，再点亮任意 3 块小切片！',
+      breakdown: [{ type: 'text', text: '平均切 8 份，选中 3 份 = ' }, { type: 'frac', n: 3, d: 8 }],
+      flavor: 'olive',
+      defaultDen: 4
+    },
+
+    // ---------- Stage 2: 等值约分 (6-10) ----------
+    {
+      id: 6, stage: 1, customerIdx: 0,
+      prompt: '请切出与 <b>2/4</b> 大小相等、而且<b>刀数最少</b>的披萨！',
+      mathTokens: [{ type: 'frac', n: 2, d: 4 }, { type: 'op', text: '=' }, { type: 'pill', text: '刀数最少（最简）' }],
+      targetN: 1, targetD: 2, mode: 'fewest',
+      hint: '2 和 4 都能被 2 整除！约分后分母是 2，选「切2份」即可！',
+      breakdown: [
+        { type: 'frac', n: 2, d: 4 },
+        { type: 'op', text: '=' },
+        { type: 'text', text: '(2÷2)/(4÷2) =' },
+        { type: 'frac', n: 1, d: 2 }
+      ],
+      flavor: 'margherita',
+      defaultDen: 4
+    },
+    {
+      id: 7, stage: 1, customerIdx: 2,
+      prompt: '请切出与 <b>4/6</b> 等值且<b>刀数最少</b>的披萨，大块吃才过瘾！',
+      mathTokens: [{ type: 'frac', n: 4, d: 6 }, { type: 'op', text: '=' }, { type: 'pill', text: '刀数最少（最简）' }],
+      targetN: 2, targetD: 3, mode: 'fewest',
+      hint: '4 和 6 同时除以 2：4÷2=2，6÷2=3，试试选「切3份」！',
+      breakdown: [
+        { type: 'frac', n: 4, d: 6 },
+        { type: 'op', text: '=' },
+        { type: 'text', text: '(4÷2)/(6÷2) =' },
+        { type: 'frac', n: 2, d: 3 }
+      ],
+      flavor: 'mushroom',
+      defaultDen: 6
+    },
+    {
+      id: 8, stage: 1, customerIdx: 1,
+      prompt: '请切出与 <b>6/8</b> 等值且<b>刀数最少</b>的辣肠披萨！',
+      mathTokens: [{ type: 'frac', n: 6, d: 8 }, { type: 'op', text: '=' }, { type: 'pill', text: '刀数最少（最简）' }],
+      targetN: 3, targetD: 4, mode: 'fewest',
+      hint: '6 和 8 的公因数是 2，分子分母同除以 2，分母变成 4！',
+      breakdown: [
+        { type: 'frac', n: 6, d: 8 },
+        { type: 'op', text: '=' },
+        { type: 'text', text: '(6÷2)/(8÷2) =' },
+        { type: 'frac', n: 3, d: 4 }
+      ],
+      flavor: 'pepperoni',
+      defaultDen: 8
+    },
+    {
+      id: 9, stage: 1, customerIdx: 4,
+      prompt: '请切出与 <b>2/6</b> 等值且<b>刀数最少</b>的披萨！',
+      mathTokens: [{ type: 'frac', n: 2, d: 6 }, { type: 'op', text: '=' }, { type: 'pill', text: '刀数最少（最简）' }],
+      targetN: 1, targetD: 3, mode: 'fewest',
+      hint: '把 2/6 约分：分子分母同除以 2，最少只要「切3份」选 1 份！',
+      breakdown: [
+        { type: 'frac', n: 2, d: 6 },
+        { type: 'op', text: '=' },
+        { type: 'text', text: '(2÷2)/(6÷2) =' },
+        { type: 'frac', n: 1, d: 3 }
+      ],
+      flavor: 'olive',
+      defaultDen: 6
+    },
+    {
+      id: 10, stage: 1, customerIdx: 3,
+      prompt: '我们要分给 3 个小朋友，请切出与 <b>1/2</b> 等值的 <b>6 份装</b>披萨！',
+      mathTokens: [{ type: 'frac', n: 1, d: 2 }, { type: 'op', text: '=' }, { type: 'pill', text: '指定 6 份装', green: true }],
+      targetN: 3, targetD: 6, mode: 'exactDen', requiredDen: 6,
+      hint: '客人指定要「切6份」！把 1/2 扩分：分子分母同乘 3，变成 3/6！',
+      breakdown: [
+        { type: 'frac', n: 1, d: 2 },
+        { type: 'op', text: '=' },
+        { type: 'text', text: '(1×3)/(2×3) =' },
+        { type: 'frac', n: 3, d: 6 }
+      ],
+      flavor: 'supreme',
+      defaultDen: 2
+    },
+
+    // ---------- Stage 3: 分数加减 (11-15) ----------
+    {
+      id: 11, stage: 2, customerIdx: 1,
+      prompt: '爸爸吃 <b>1/4</b> + 妈妈吃 <b>2/4</b>，一共要烤多少披萨呢？',
+      mathTokens: [
+        { type: 'frac', n: 1, d: 4 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 2, d: 4 },
+        { type: 'op', text: '= ?' }
+      ],
+      targetN: 3, targetD: 4, mode: 'any',
+      hint: '同分母相加最简单！分母保持 4 不变，分子 1 + 2 = 3，选「切4份」！',
+      breakdown: [
+        { type: 'frac', n: 1, d: 4 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 2, d: 4 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 3, d: 4 }
+      ],
+      flavor: 'pepperoni',
+      defaultDen: 4
+    },
+    {
+      id: 12, stage: 2, customerIdx: 2,
+      prompt: '我要 <b>1/2</b> 培根 + <b>1/4</b> 蘑菇，请合在一起烤成一份！',
+      mathTokens: [
+        { type: 'frac', n: 1, d: 2 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 1, d: 4 },
+        { type: 'op', text: '= ?' }
+      ],
+      targetN: 3, targetD: 4, mode: 'any',
+      hint: '先通分到分母 4：1/2 = 2/4，再加 1/4，一共是 3/4！选「切4份」吧！',
+      breakdown: [
+        { type: 'frac', n: 1, d: 2 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 1, d: 4 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 2, d: 4 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 1, d: 4 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 3, d: 4 }
+      ],
+      flavor: 'supreme',
+      defaultDen: 2
+    },
+    {
+      id: 13, stage: 2, customerIdx: 3,
+      prompt: '请把 <b>1/2</b> 芝士 + <b>1/3</b> 罗勒合并在一张披萨上烤吧！',
+      mathTokens: [
+        { type: 'frac', n: 1, d: 2 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 1, d: 3 },
+        { type: 'op', text: '= ?' }
+      ],
+      targetN: 5, targetD: 6, mode: 'any',
+      hint: '2 和 3 的最小公倍数是 6！先选「切6份」：1/2 = 3/6，1/3 = 2/6，合起来 5/6！',
+      breakdown: [
+        { type: 'frac', n: 1, d: 2 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 1, d: 3 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 3, d: 6 },
+        { type: 'op', text: '+' },
+        { type: 'frac', n: 2, d: 6 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 5, d: 6 }
+      ],
+      flavor: 'margherita',
+      defaultDen: 3
+    },
+    {
+      id: 14, stage: 2, customerIdx: 4,
+      prompt: '烤盘原本有 <b>7/8</b> 张披萨，小猫偷偷叼走了 <b>3/8</b>，还剩多少？',
+      mathTokens: [
+        { type: 'frac', n: 7, d: 8 },
+        { type: 'op', text: '−' },
+        { type: 'frac', n: 3, d: 8 },
+        { type: 'op', text: '= ?' }
+      ],
+      targetN: 1, targetD: 2, displayTargetN: 4, displayTargetD: 8, mode: 'any',
+      hint: '同分母相减：7/8 − 3/8 = 4/8，也等于 1/2！切 8 份选 4 块，或切 2 份选 1 块都对！',
+      breakdown: [
+        { type: 'frac', n: 7, d: 8 },
+        { type: 'op', text: '−' },
+        { type: 'frac', n: 3, d: 8 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 4, d: 8 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 1, d: 2 }
+      ],
+      flavor: 'olive',
+      defaultDen: 8
+    },
+    {
+      id: 15, stage: 2, customerIdx: 0,
+      prompt: '压轴大单！大拼盘有 <b>5/6</b>，拿走 <b>1/3</b> 后剩下的全给我！',
+      mathTokens: [
+        { type: 'frac', n: 5, d: 6 },
+        { type: 'op', text: '−' },
+        { type: 'frac', n: 1, d: 3 },
+        { type: 'op', text: '= ?' }
+      ],
+      targetN: 1, targetD: 2, displayTargetN: 3, displayTargetD: 6, mode: 'any',
+      hint: '把 1/3 通分成 2/6！5/6 − 2/6 = 3/6（也就是 1/2），选「切6份」点 3 块或「切2份」点 1 块都可以！',
+      breakdown: [
+        { type: 'frac', n: 5, d: 6 },
+        { type: 'op', text: '−' },
+        { type: 'frac', n: 1, d: 3 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 5, d: 6 },
+        { type: 'op', text: '−' },
+        { type: 'frac', n: 2, d: 6 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 3, d: 6 },
+        { type: 'op', text: '=' },
+        { type: 'frac', n: 1, d: 2 }
+      ],
+      flavor: 'supreme',
+      defaultDen: 6
+    }
+  ];
+
+  const VALID_DENS = [2, 3, 4, 6, 8];
+
+  /* =========================================================
+     2. WEB AUDIO SYNTHESIZER (ZERO EXTERNAL ASSETS)
+     ========================================================= */
+  const Sound = (() => {
+    let ctx = null;
+    let enabled = true;
+
+    function ensureCtx() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) ctx = new AudioCtx();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function setEnabled(v) {
+      enabled = !!v;
+    }
+
+    function isEnabled() {
+      return enabled;
+    }
+
+    // Pizza cutter wheel zip + wooden board tap
+    function playCut() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+
+      // Metallic wheel slide (bandpass noise)
+      const bufLen = Math.floor(c.sampleRate * 0.12);
+      const buffer = c.createBuffer(1, bufLen, c.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.45));
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buffer;
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(2400, now);
+      filter.frequency.exponentialRampToValueAtTime(900, now + 0.11);
+      filter.Q.value = 3.2;
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0.18, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(c.destination);
+      noise.start(now);
+
+      // Subtle wooden tap
+      const osc = c.createOscillator();
+      const g2 = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(220, now);
+      osc.frequency.exponentialRampToValueAtTime(95, now + 0.06);
+      g2.gain.setValueAtTime(0.14, now);
+      g2.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+      osc.connect(g2);
+      g2.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.07);
+    }
+
+    // Soft cheese/topping pop
+    function playPop(added) {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      if (added) {
+        osc.frequency.setValueAtTime(340, now);
+        osc.frequency.exponentialRampToValueAtTime(690, now + 0.075);
+      } else {
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(250, now + 0.07);
+      }
+      g.gain.setValueAtTime(0.16, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.095);
+    }
+
+    // Counter service bell ding!
+    function playBell() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const freqs = [1568, 3136, 4220];
+      const amps = [0.16, 0.08, 0.045];
+      freqs.forEach((f, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(amps[idx], now);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + (idx === 0 ? 0.72 : 0.36));
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(now);
+        osc.stop(now + 0.75);
+      });
+    }
+
+    // Happy celebratory chord
+    function playSuccess() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.065;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.001, t);
+        g.gain.linearRampToValueAtTime(0.14, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.38);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.4);
+      });
+    }
+
+    // Gentle friendly wrong buzzer
+    function playWrong() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      const notes = [246.94, 196.0];
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.13;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.15, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.19);
+      });
+    }
+
+    function playHint() {
+      const c = ensureCtx();
+      if (!c) return;
+      const now = c.currentTime;
+      [880, 1174.66].forEach((freq, i) => {
+        const t = now + i * 0.075;
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    }
+
+    return { setEnabled, isEnabled, playCut, playPop, playBell, playSuccess, playWrong, playHint };
+  })();
+
+  /* =========================================================
+     3. SVG HELPERS (NO EXTERNAL URLS / NO XMLNS NEEDED IN HTML5)
+     ========================================================= */
+  function renderStartEmblemSVG() {
+    return `
+      <svg viewBox="0 0 120 120" width="118" height="118" aria-hidden="true">
+        <defs>
+          <radialGradient id="embCrust" cx="42%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f5c470"/>
+            <stop offset="72%" stop-color="#d48836"/>
+            <stop offset="100%" stop-color="#a85c1b"/>
+          </radialGradient>
+          <radialGradient id="embCheese" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#ffe794"/>
+            <stop offset="75%" stop-color="#f3b63a"/>
+            <stop offset="100%" stop-color="#d88f1d"/>
+          </radialGradient>
+        </defs>
+        <circle cx="60" cy="60" r="56" fill="#7c2817" stroke="#e5b35d" stroke-width="3.5"/>
+        <circle cx="60" cy="60" r="46" fill="url(#embCrust)" stroke="#8b4614" stroke-width="2"/>
+        <circle cx="60" cy="60" r="37" fill="#c93622"/>
+        <circle cx="60" cy="60" r="33" fill="url(#embCheese)"/>
+        <!-- Slice cuts -->
+        <g stroke="#8e3a16" stroke-width="1.8" stroke-linecap="round" opacity="0.65">
+          <line x1="60" y1="22" x2="60" y2="98"/>
+          <line x1="22" y1="60" x2="98" y2="60"/>
+          <line x1="33" y1="33" x2="87" y2="87"/>
+          <line x1="87" y1="33" x2="33" y2="87"/>
+        </g>
+        <!-- Pepperonis -->
+        <circle cx="46" cy="44" r="6.5" fill="#b8291b" stroke="#801a10" stroke-width="1.2"/>
+        <circle cx="74" cy="45" r="6.5" fill="#b8291b" stroke="#801a10" stroke-width="1.2"/>
+        <circle cx="44" cy="73" r="6.5" fill="#b8291b" stroke="#801a10" stroke-width="1.2"/>
+        <circle cx="74" cy="74" r="6.5" fill="#b8291b" stroke="#801a10" stroke-width="1.2"/>
+        <circle cx="60" cy="59" r="5.5" fill="#b8291b" stroke="#801a10" stroke-width="1.2"/>
+        <!-- Basil leaves -->
+        <ellipse cx="60" cy="36" rx="6" ry="3.2" transform="rotate(-18 60 36)" fill="#3b8d47" stroke="#255f2e" stroke-width="1"/>
+        <ellipse cx="80" cy="60" rx="6" ry="3.2" transform="rotate(24 80 60)" fill="#3b8d47" stroke="#255f2e" stroke-width="1"/>
+        <ellipse cx="42" cy="58" rx="5.5" ry="3" transform="rotate(-32 42 58)" fill="#3b8d47" stroke="#255f2e" stroke-width="1"/>
+        <!-- Little golden sparkles -->
+        <circle cx="24" cy="24" r="2.8" fill="#ffe184"/>
+        <circle cx="96" cy="28" r="2.2" fill="#ffe184"/>
+        <circle cx="94" cy="94" r="2.8" fill="#ffe184"/>
+      </svg>
+    `;
+  }
+
+  function renderCustomerSVG(customer, mood) {
+    // mood: 'waiting' | 'happy' | 'confused'
+    let hairBack = '';
+    let hairFront = '';
+    if (customer.hairStyle === 'bun') {
+      hairBack = `<circle cx="60" cy="20" r="14" fill="${customer.hair}"/>`;
+      hairFront = `<path d="M29 52 C29 26, 91 26, 91 52 C84 39, 72 35, 60 37 C48 35, 36 39, 29 52 Z" fill="${customer.hair}"/>`;
+    } else if (customer.hairStyle === 'cap') {
+      hairFront = `
+        <path d="M28 48 C30 24, 90 24, 92 48 Z" fill="#c93c28"/>
+        <path d="M25 46 Q60 38 98 46 Q94 52 60 49 Q30 51 25 46 Z" fill="#9e2a1a"/>
+        <circle cx="60" cy="33" r="5" fill="#ffe082"/>
+      `;
+    } else if (customer.hairStyle === 'waves') {
+      hairBack = `<path d="M24 52 C20 84, 30 96, 38 96 L82 96 C90 96, 100 84, 96 52 C92 22, 28 22, 24 52 Z" fill="${customer.hair}"/>`;
+      hairFront = `<path d="M28 48 C34 26, 86 26, 92 48 C82 38, 69 36, 58 40 C48 34, 36 38, 28 48 Z" fill="${customer.hair}"/>`;
+    } else if (customer.hairStyle === 'curly') {
+      hairBack = `
+        <circle cx="33" cy="40" r="13" fill="${customer.hair}"/>
+        <circle cx="87" cy="40" r="13" fill="${customer.hair}"/>
+        <circle cx="46" cy="28" r="14" fill="${customer.hair}"/>
+        <circle cx="74" cy="28" r="14" fill="${customer.hair}"/>
+        <circle cx="60" cy="24" r="14" fill="${customer.hair}"/>
+      `;
+    } else {
+      hairBack = `<path d="M26 52 C24 78, 32 88, 40 88 L80 88 C88 88, 96 78, 94 52 C90 24, 30 24, 26 52 Z" fill="${customer.hair}"/>`;
+      hairFront = `<path d="M30 48 C34 28, 86 28, 90 48 L84 42 C72 38, 48 38, 36 42 Z" fill="${customer.hair}"/>`;
+    }
+
+    let eyes = `
+      <circle cx="48" cy="56" r="3.4" fill="#2e1810"/>
+      <circle cx="72" cy="56" r="3.4" fill="#2e1810"/>
+      <circle cx="49.2" cy="54.8" r="1.1" fill="#fff"/>
+      <circle cx="73.2" cy="54.8" r="1.1" fill="#fff"/>
+    `;
+    let mouth = `<path d="M51 69 Q60 76 69 69" fill="none" stroke="#6c2d1d" stroke-width="2.6" stroke-linecap="round"/>`;
+    let extras = '';
+
+    if (mood === 'happy') {
+      eyes = `
+        <path d="M43 56 Q48 50 53 56" fill="none" stroke="#2e1810" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M67 56 Q72 50 77 56" fill="none" stroke="#2e1810" stroke-width="2.8" stroke-linecap="round"/>
+      `;
+      mouth = `<path d="M49 67 Q60 80 71 67 Z" fill="#d44a38" stroke="#6c2d1d" stroke-width="2"/>`;
+      extras = `
+        <text x="14" y="28" font-size="15">✨</text>
+        <text x="92" y="28" font-size="14">⭐</text>
+      `;
+    } else if (mood === 'confused') {
+      eyes = `
+        <circle cx="48" cy="57" r="3.4" fill="#2e1810"/>
+        <circle cx="72" cy="57" r="3.4" fill="#2e1810"/>
+        <path d="M42 49 L53 51" stroke="#4a2618" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M78 49 L67 51" stroke="#4a2618" stroke-width="2.2" stroke-linecap="round"/>
+      `;
+      mouth = `<ellipse cx="60" cy="71" rx="4.5" ry="5.5" fill="#994230"/>`;
+      extras = `<text x="90" y="30" font-size="16" font-weight="900" fill="#c73c28">?</text>`;
+    }
+
+    const glassesSvg = customer.glasses
+      ? `<g fill="none" stroke="#5c361e" stroke-width="2">
+           <circle cx="48" cy="56" r="8.5"/>
+           <circle cx="72" cy="56" r="8.5"/>
+           <line x1="56.5" y1="56" x2="63.5" y2="56"/>
+         </g>`
+      : '';
+
+    return `
+      <svg viewBox="0 0 120 120" width="82" height="82" aria-hidden="true">
+        ${hairBack}
+        <!-- Shoulders / Apron -->
+        <path d="M22 118 C24 92, 40 85, 60 85 C80 85, 96 92, 98 118 Z" fill="${customer.shirt}"/>
+        <path d="M46 86 L60 100 L74 86" fill="${customer.accent}"/>
+        <!-- Neck & Face -->
+        <rect x="52" y="74" width="16" height="16" rx="6" fill="${customer.skin}"/>
+        <circle cx="32" cy="58" r="6" fill="${customer.skin}"/>
+        <circle cx="88" cy="58" r="6" fill="${customer.skin}"/>
+        <circle cx="60" cy="56" r="27" fill="${customer.skin}"/>
+        <!-- Cheeks -->
+        <ellipse cx="42" cy="64" rx="5.2" ry="3.2" fill="#e87a6e" opacity="0.42"/>
+        <ellipse cx="78" cy="64" rx="5.2" ry="3.2" fill="#e87a6e" opacity="0.42"/>
+        ${eyes}
+        ${glassesSvg}
+        ${mouth}
+        ${hairFront}
+        ${extras}
+      </svg>
+    `;
+  }
+
+  function renderPieSVG(num, den, fillColor, size) {
+    const r = 42;
+    const cx = 50;
+    const cy = 50;
+    let wedges = '';
+    for (let i = 0; i < den; i++) {
+      const a0 = -Math.PI / 2 + (i * 2 * Math.PI) / den;
+      const a1 = -Math.PI / 2 + ((i + 1) * 2 * Math.PI) / den;
+      const x0 = cx + r * Math.cos(a0);
+      const y0 = cy + r * Math.sin(a0);
+      const x1 = cx + r * Math.cos(a1);
+      const y1 = cy + r * Math.sin(a1);
+      const largeArc = (a1 - a0) > Math.PI ? 1 : 0;
+      const selected = i < num;
+      const fill = selected ? fillColor : '#f7ead5';
+      const d = `M ${cx} ${cy} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+      wedges += `<path d="${d}" fill="${fill}" stroke="#7c3e18" stroke-width="1.8"/>`;
+    }
+    return `
+      <svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true">
+        <circle cx="50" cy="50" r="47" fill="#d99444" stroke="#8c5019" stroke-width="2.2"/>
+        ${wedges}
+        <circle cx="50" cy="50" r="3" fill="#7c3e18"/>
+      </svg>
+    `;
+  }
+
+  function renderTokensHTML(tokens, sizeClass) {
+    return tokens.map(tk => {
+      if (tk.type === 'frac') {
+        return `<span class="frac ${sizeClass}"><span class="num">${tk.n}</span><span class="den">${tk.d}</span></span>`;
+      }
+      if (tk.type === 'op') {
+        return `<span class="math-op">${tk.text}</span>`;
+      }
+      if (tk.type === 'pill') {
+        return `<span class="math-tag-pill ${tk.green ? 'green' : ''}">${tk.text}</span>`;
+      }
+      return `<span style="font-size:15px;font-weight:800;">${tk.text}</span>`;
+    }).join('');
+  }
+
+  /* =========================================================
+     4. HIGH-DPI CANVAS INTERACTIVE PIZZA RENDERER
+     ========================================================= */
+  const canvas = document.getElementById('pizzaCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // Animation state for each slice
+  let sliceCount = 4;
+  let selectedSlices = [false, false, false, false];
+  let sliceAnim = [0, 0, 0, 0]; // 0 -> 1 spring progress
+  let hoverSlice = -1;
+  let cutFlash = 0; // 0 -> 1 flash when cutter switches
+  let sparkles = [];
+  let currentFlavor = 'margherita';
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const size = Math.max(260, Math.round(rect.width));
+    if (canvas.width !== size * dpr || canvas.height !== size * dpr) {
+      canvas.width = size * dpr;
+      canvas.height = size * dpr;
+    }
+  }
+
+  function spawnSparkles(count) {
+    const w = canvas.width;
+    const cx = w / 2;
+    const cy = w / 2;
+    for (let i = 0; i < count; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = (1.6 + Math.random() * 4.4) * (w / 400);
+      sparkles.push({
+        x: cx + Math.cos(ang) * (w * 0.14 * Math.random()),
+        y: cy + Math.sin(ang) * (w * 0.14 * Math.random()),
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 0.8,
+        size: (3 + Math.random() * 5.5) * (w / 400),
+        life: 1,
+        decay: 0.016 + Math.random() * 0.015,
+        color: i % 3 === 0 ? '#fff2a6' : (i % 3 === 1 ? '#ffc93c' : '#ff7b3b')
+      });
+    }
+  }
+
+  function drawToppingSet(cx, cy, r, a0, a1, animScale, flavor, sliceIdx) {
+    const mid = (a0 + a1) / 2;
+    const span = a1 - a0;
+    const s = Math.min(1.12, animScale);
+
+    // Deterministic seeded helper per slice
+    function polar(distFrac, angleOffsetFrac) {
+      const a = mid + span * angleOffsetFrac;
+      const d = r * distFrac;
+      return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d };
+    }
+
+    const pepCount = sliceCount <= 3 ? 4 : (sliceCount <= 4 ? 3 : (sliceCount === 6 ? 2 : 2));
+    const pepPositions = sliceCount <= 3
+      ? [[0.34, 0], [0.60, -0.22], [0.62, 0.22], [0.46, 0.04]]
+      : sliceCount === 4
+      ? [[0.36, 0], [0.63, -0.18], [0.63, 0.18]]
+      : [[0.40, 0], [0.67, 0.02]];
+
+    // Pepperoni or golden bacon bits
+    if (flavor === 'pepperoni' || flavor === 'supreme' || flavor === 'margherita') {
+      const pRadius = (sliceCount >= 8 ? 0.072 : 0.088) * r * s;
+      for (let i = 0; i < Math.min(pepCount, pepPositions.length); i++) {
+        const pt = polar(pepPositions[i][0], pepPositions[i][1]);
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pRadius, 0, Math.PI * 2);
+        const grad = ctx.createRadialGradient(pt.x - pRadius * 0.25, pt.y - pRadius * 0.25, pRadius * 0.1, pt.x, pt.y, pRadius);
+        grad.addColorStop(0, '#dc4231');
+        grad.addColorStop(0.75, '#b62417');
+        grad.addColorStop(1, '#7e150c');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        // Little fat speckles
+        ctx.fillStyle = 'rgba(255, 224, 195, 0.45)';
+        ctx.beginPath();
+        ctx.arc(pt.x - pRadius * 0.25, pt.y + pRadius * 0.15, pRadius * 0.14, 0, Math.PI * 2);
+        ctx.arc(pt.x + pRadius * 0.28, pt.y - pRadius * 0.2, pRadius * 0.12, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // Sliced cremini mushrooms
+    if (flavor === 'mushroom' || flavor === 'supreme') {
+      const mPos = sliceCount >= 6 ? [[0.54, -0.1]] : [[0.5, -0.2], [0.45, 0.22]];
+      mPos.forEach(([df, af]) => {
+        const pt = polar(df, af);
+        const mr = (sliceCount >= 8 ? 0.068 : 0.082) * r * s;
+        ctx.save();
+        ctx.translate(pt.x, pt.y);
+        ctx.rotate(mid + sliceIdx * 0.7);
+        ctx.fillStyle = '#efe0c8';
+        ctx.strokeStyle = '#9b7b5c';
+        ctx.lineWidth = Math.max(1.2, r * 0.01);
+        ctx.beginPath();
+        ctx.arc(0, -mr * 0.15, mr, Math.PI, 0);
+        ctx.lineTo(mr * 0.35, 0);
+        ctx.lineTo(mr * 0.32, mr * 0.7);
+        ctx.lineTo(-mr * 0.32, mr * 0.7);
+        ctx.lineTo(-mr * 0.35, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // Black olive rings
+    if (flavor === 'olive' || flavor === 'supreme' || flavor === 'pepperoni') {
+      const oPos = sliceCount >= 6 ? [[0.55, 0.12]] : [[0.68, 0], [0.34, 0.18]];
+      oPos.forEach(([df, af]) => {
+        const pt = polar(df, af);
+        const or = (sliceCount >= 8 ? 0.048 : 0.056) * r * s;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, or, 0, Math.PI * 2);
+        ctx.strokeStyle = '#2d2529';
+        ctx.lineWidth = or * 0.65;
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    // Fresh green basil leaf
+    const bPt = polar(sliceCount >= 6 ? 0.56 : 0.48, sliceCount >= 6 ? -0.14 : -0.06);
+    const br = (sliceCount >= 8 ? 0.056 : 0.072) * r * s;
+    ctx.save();
+    ctx.translate(bPt.x, bPt.y);
+    ctx.rotate(mid + 0.55);
+    ctx.beginPath();
+    ctx.ellipse(0, 0, br * 1.15, br * 0.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = '#3c9148';
+    ctx.fill();
+    ctx.strokeStyle = '#235e2c';
+    ctx.lineWidth = Math.max(1, r * 0.008);
+    ctx.stroke();
+    // Leaf vein
+    ctx.beginPath();
+    ctx.moveTo(-br * 0.85, 0);
+    ctx.lineTo(br * 0.85, 0);
+    ctx.strokeStyle = 'rgba(182, 240, 170, 0.65)';
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPizza() {
+    resizeCanvas();
+    const w = canvas.width;
+    const h = canvas.height;
+    const cx = w / 2;
+    const cy = h / 2;
+    const outerR = w * 0.465;
+    const sauceR = outerR * 0.845;
+    const cheeseR = outerR * 0.805;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle flour dust speckles on the peel under pizza
+    ctx.save();
+    ctx.fillStyle = 'rgba(255, 248, 234, 0.25)';
+    for (let i = 0; i < 18; i++) {
+      const a = i * 2.1 + 0.3;
+      const dist = outerR * (0.97 + (i % 3) * 0.032);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist, w * 0.0045, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Soft cast shadow under pizza
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy + w * 0.016, outerR * 1.01, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(54, 24, 8, 0.28)';
+    ctx.fill();
+    ctx.restore();
+
+    // Golden wood-fired crust ring
+    const crustGrad = ctx.createRadialGradient(cx - outerR * 0.18, cy - outerR * 0.18, sauceR * 0.85, cx, cy, outerR);
+    crustGrad.addColorStop(0, '#f3c375');
+    crustGrad.addColorStop(0.68, '#de9947');
+    crustGrad.addColorStop(0.92, '#c07128');
+    crustGrad.addColorStop(1, '#985018');
+    ctx.beginPath();
+    ctx.arc(cx, cy, outerR, 0, Math.PI * 2);
+    ctx.fillStyle = crustGrad;
+    ctx.fill();
+
+    // Wood-fired blister spots around crust rim
+    for (let i = 0; i < 16; i++) {
+      const a = (i * Math.PI * 2) / 16 + 0.18;
+      const dist = outerR * 0.915;
+      ctx.beginPath();
+      ctx.ellipse(
+        cx + Math.cos(a) * dist,
+        cy + Math.sin(a) * dist,
+        outerR * 0.042,
+        outerR * 0.022,
+        a + Math.PI / 2,
+        0,
+        Math.PI * 2
+      );
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(92, 39, 10, 0.36)' : 'rgba(255, 226, 170, 0.28)';
+      ctx.fill();
+    }
+
+    // Draw each slice
+    const step = (Math.PI * 2) / sliceCount;
+    for (let i = 0; i < sliceCount; i++) {
+      const a0 = -Math.PI / 2 + i * step;
+      const a1 = a0 + step;
+      const isSel = !!selectedSlices[i];
+      const targetAnim = isSel ? 1 : 0;
+      sliceAnim[i] += (targetAnim - sliceAnim[i]) * 0.24;
+      if (Math.abs(targetAnim - sliceAnim[i]) < 0.005) sliceAnim[i] = targetAnim;
+      const anim = sliceAnim[i];
+
+      // Slight outward lift when selected or hovered
+      const mid = (a0 + a1) / 2;
+      const lift = (anim * 4.5 + (hoverSlice === i ? 2.5 : 0)) * (w / 400);
+      const ox = Math.cos(mid) * lift;
+      const oy = Math.sin(mid) * lift;
+
+      ctx.save();
+      ctx.translate(ox, oy);
+
+      // Slice base: warm unbaked tomato-dough when unselected, rich melted mozzarella when selected
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, sauceR, a0, a1);
+      ctx.closePath();
+
+      // San Marzano tomato sauce rim
+      ctx.fillStyle = isSel ? '#cf3723' : '#e6ccb0';
+      ctx.fill();
+
+      // Unselected faint dough inner tint so selected slices POP unmistakably
+      if (!isSel) {
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, cheeseR, a0, a1);
+        ctx.closePath();
+        ctx.fillStyle = hoverSlice === i ? '#f8e6cb' : '#f2dfc2';
+        ctx.fill();
+
+        // Subtle dashed outline hint inside unselected slice
+        ctx.save();
+        ctx.strokeStyle = hoverSlice === i ? 'rgba(217, 67, 46, 0.45)' : 'rgba(148, 92, 46, 0.22)';
+        ctx.lineWidth = w * 0.004;
+        ctx.setLineDash([w * 0.012, w * 0.012]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Melted golden mozzarella cheese layer animating in!
+      if (anim > 0.01) {
+        const cR = cheeseR * (0.35 + 0.65 * Math.min(1, anim * 1.05));
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, cR, a0, a1);
+        ctx.closePath();
+        const chGrad = ctx.createRadialGradient(cx, cy, cR * 0.1, cx, cy, cR);
+        chGrad.addColorStop(0, '#ffea9e');
+        chGrad.addColorStop(0.68, '#f7c143');
+        chGrad.addColorStop(1, '#e39e23');
+        ctx.fillStyle = chGrad;
+        ctx.fill();
+
+        // Soft melted cheese gloss bubbles
+        ctx.save();
+        ctx.clip();
+        const b1x = cx + Math.cos(mid - step * 0.14) * cR * 0.52;
+        const b1y = cy + Math.sin(mid - step * 0.14) * cR * 0.52;
+        ctx.beginPath();
+        ctx.arc(b1x, b1y, cR * 0.14, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 248, 214, 0.42)';
+        ctx.fill();
+
+        // Rich toppings pop in with spring scale
+        drawToppingSet(cx, cy, cheeseR, a0, a1, anim, currentFlavor, i);
+        ctx.restore();
+
+        // Golden selection highlight rim
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, sauceR, a0, a1);
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(255, 232, 145, 0.85)';
+        ctx.lineWidth = w * 0.0065;
+        ctx.stroke();
+      }
+
+      ctx.restore();
+    }
+
+    // Crisp cutter division lines across entire pizza
+    ctx.save();
+    for (let i = 0; i < sliceCount; i++) {
+      const a = -Math.PI / 2 + i * step;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + Math.cos(a) * outerR, cy + Math.sin(a) * outerR);
+      ctx.strokeStyle = cutFlash > 0.05
+        ? `rgba(255, 245, 200, ${0.55 + cutFlash * 0.45})`
+        : 'rgba(104, 46, 16, 0.72)';
+      ctx.lineWidth = cutFlash > 0.05 ? w * 0.0095 : w * 0.0065;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+    // Center cutter hub dot
+    ctx.beginPath();
+    ctx.arc(cx, cy, w * 0.015, 0, Math.PI * 2);
+    ctx.fillStyle = '#8b4218';
+    ctx.fill();
+    ctx.restore();
+
+    if (cutFlash > 0) {
+      cutFlash = Math.max(0, cutFlash - 0.07);
+    }
+
+    // Golden cheese sparkles on correct serve
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const sp = sparkles[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vy += 0.08 * (w / 400);
+      sp.life -= sp.decay;
+      if (sp.life <= 0) {
+        sparkles.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = sp.life;
+      ctx.fillStyle = sp.color;
+      ctx.translate(sp.x, sp.y);
+      ctx.rotate(sp.life * 4);
+      const sz = sp.size;
+      ctx.beginPath();
+      ctx.moveTo(0, -sz);
+      ctx.lineTo(sz * 0.35, -sz * 0.35);
+      ctx.lineTo(sz, 0);
+      ctx.lineTo(sz * 0.35, sz * 0.35);
+      ctx.lineTo(0, sz);
+      ctx.lineTo(-sz * 0.35, sz * 0.35);
+      ctx.lineTo(-sz, 0);
+      ctx.lineTo(-sz * 0.35, -sz * 0.35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    requestAnimationFrame(drawPizza);
+  }
+
+  function getSliceAtPoint(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left - rect.width / 2;
+    const y = clientY - rect.top - rect.height / 2;
+    const dist = Math.hypot(x, y);
+    const maxR = rect.width * 0.465;
+    if (dist > maxR || dist < 6) return -1;
+
+    // Angle relative to -PI/2 (12 o'clock), clockwise [0, 2PI)
+    let angle = Math.atan2(y, x) + Math.PI / 2;
+    if (angle < 0) angle += Math.PI * 2;
+    const idx = Math.floor(angle / ((Math.PI * 2) / sliceCount));
+    return Math.min(sliceCount - 1, Math.max(0, idx));
+  }
+
+  /* =========================================================
+     5. GAME STATE & CONTROLLER
+     ========================================================= */
+  const state = {
+    started: false,
+    orderIdx: 0,
+    hearts: 4,
+    maxHearts: 4,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hintsLeft: 3,
+    hintUsedThisOrder: false,
+    wrongOnThisOrder: false,
+    orderResults: new Array(ORDERS.length).fill(null), // 'first' | 'retry' | null
+    feedbackMode: null, // null | 'correct' | 'wrong' | 'gameover' | 'victory'
+    servingLock: false
+  };
+
+  // DOM References
+  const el = {
+    stagePills: document.querySelectorAll('.stage-pill'),
+    orderProgressHud: document.getElementById('orderProgressHud'),
+    heartsHud: document.getElementById('heartsHud'),
+    comboHud: document.getElementById('comboHud'),
+    scoreHud: document.getElementById('scoreHud'),
+    soundToggle: document.getElementById('soundToggle'),
+
+    stageTitle: document.getElementById('stageTitle'),
+    stageSub: document.getElementById('stageSub'),
+    ruleChip: document.getElementById('ruleChip'),
+    customerAvatar: document.getElementById('customerAvatar'),
+    customerName: document.getElementById('customerName'),
+    customerTag: document.getElementById('customerTag'),
+    customerTicketNo: document.getElementById('customerTicketNo'),
+    orderPrompt: document.getElementById('orderPrompt'),
+    orderMathFocus: document.getElementById('orderMathFocus'),
+
+    hintBtn: document.getElementById('hintBtn'),
+    hintCount: document.getElementById('hintCount'),
+    hintBox: document.getElementById('hintBox'),
+    progressDots: document.getElementById('progressDots'),
+    progressSummaryText: document.getElementById('progressSummaryText'),
+
+    liveFractionText: document.getElementById('liveFractionText'),
+    clearSlicesBtn: document.getElementById('clearSlicesBtn'),
+    peelBoard: document.getElementById('peelBoard'),
+    floatToast: document.getElementById('floatToast'),
+    cutterBtns: document.querySelectorAll('.cutter-btn'),
+    serveBtn: document.getElementById('serveBtn'),
+
+    startOverlay: document.getElementById('startOverlay'),
+    startEmblem: document.getElementById('startEmblem'),
+    startGameBtn: document.getElementById('startGameBtn'),
+
+    feedbackOverlay: document.getElementById('feedbackOverlay'),
+    fbHeader: document.getElementById('fbHeader'),
+    fbTitle: document.getElementById('fbTitle'),
+    fbReward: document.getElementById('fbReward'),
+    fbMessage: document.getElementById('fbMessage'),
+    fbVisualSlot: document.getElementById('fbVisualSlot'),
+    fbActionBtn: document.getElementById('fbActionBtn'),
+
+    summaryOverlay: document.getElementById('summaryOverlay'),
+    summaryHeadline: document.getElementById('summaryHeadline'),
+    summaryRank: document.getElementById('summaryRank'),
+    sumCompleted: document.getElementById('sumCompleted'),
+    sumAccuracy: document.getElementById('sumAccuracy'),
+    sumScore: document.getElementById('sumScore'),
+    sumCombo: document.getElementById('sumCombo'),
+    cheatGrid: document.getElementById('cheatGrid'),
+    replayBtn: document.getElementById('replayBtn')
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.floatToast.textContent = msg;
+    el.floatToast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.floatToast.classList.remove('show');
+    }, 1800);
+  }
+
+  function getSelectedCount() {
+    return selectedSlices.reduce((acc, v) => acc + (v ? 1 : 0), 0);
+  }
+
+  function updateLiveFraction() {
+    const sel = getSelectedCount();
+    el.liveFractionText.textContent = `${sel}/${sliceCount}`;
+  }
+
+  function setCutter(den, playSfx = true) {
+    if (!VALID_DENS.includes(den)) return;
+    sliceCount = den;
+    selectedSlices = new Array(den).fill(false);
+    sliceAnim = new Array(den).fill(0);
+    hoverSlice = -1;
+    cutFlash = 1;
+
+    el.cutterBtns.forEach(btn => {
+      const bDen = Number(btn.dataset.den);
+      btn.classList.toggle('active', bDen === den);
+    });
+
+    updateLiveFraction();
+    if (playSfx) Sound.playCut();
+  }
+
+  function toggleSlice(idx) {
+    if (idx < 0 || idx >= sliceCount || state.servingLock) return;
+    selectedSlices[idx] = !selectedSlices[idx];
+    Sound.playPop(selectedSlices[idx]);
+    updateLiveFraction();
+  }
+
+  function renderHearts(justLostIndex = -1) {
+    let html = '';
+    for (let i = 0; i < state.maxHearts; i++) {
+      const lost = i >= state.hearts;
+      const shake = i === justLostIndex;
+      html += `<span class="heart ${lost ? 'lost' : ''} ${shake ? 'shake' : ''}">❤️</span>`;
+    }
+    el.heartsHud.innerHTML = html;
+  }
+
+  function renderProgressDots() {
+    let doneCount = 0;
+    let html = '';
+    for (let i = 0; i < ORDERS.length; i++) {
+      const res = state.orderResults[i];
+      if (res) doneCount++;
+      const cls = [
+        'p-dot',
+        (i === 5 || i === 10) ? 'stage-break' : '',
+        res === 'first' ? 'done' : (res === 'retry' ? 'done-retry' : ''),
+        i === state.orderIdx ? 'current' : ''
+      ].join(' ');
+      html += `<div class="${cls}" title="订单 ${i + 1}"></div>`;
+    }
+    el.progressDots.innerHTML = html;
+    el.progressSummaryText.textContent = `已完成 ${doneCount} / ${ORDERS.length} 单`;
+  }
+
+  function updateHUD() {
+    const order = ORDERS[state.orderIdx];
+    el.orderProgressHud.textContent = `订单 ${state.orderIdx + 1}/${ORDERS.length}`;
+    el.comboHud.textContent = `🔥 连击 x${state.combo}`;
+    el.comboHud.classList.toggle('hot', state.combo >= 3);
+    el.scoreHud.textContent = `🪙 ${state.score}`;
+
+    el.stagePills.forEach(pill => {
+      pill.classList.toggle('active', Number(pill.dataset.stage) === order.stage);
+    });
+
+    el.hintCount.textContent = String(state.hintsLeft);
+    el.hintBtn.disabled = state.hintsLeft <= 0 && !state.hintUsedThisOrder;
+
+    renderProgressDots();
+  }
+
+  function loadOrder(idx, resetBoard = true) {
+    state.orderIdx = idx;
+    state.hintUsedThisOrder = false;
+    state.wrongOnThisOrder = false;
+    state.servingLock = false;
+
+    const order = ORDERS[idx];
+    const stageInfo = STAGES[order.stage];
+    const customer = CUSTOMERS[order.customerIdx];
+    currentFlavor = order.flavor;
+
+    el.stageTitle.textContent = stageInfo.name;
+    el.stageSub.textContent = stageInfo.sub;
+    el.ruleChip.textContent = order.mode === 'fewest'
+      ? '需最少刀数'
+      : (order.mode === 'exactDen' ? `指定切 ${order.requiredDen} 份` : stageInfo.ruleText);
+    el.ruleChip.classList.toggle('strict', order.mode !== 'any');
+
+    el.customerAvatar.innerHTML = renderCustomerSVG(customer, 'waiting');
+    el.customerAvatar.classList.remove('cheer');
+    el.customerName.textContent = customer.name;
+    el.customerTag.textContent = customer.tag;
+    el.customerTicketNo.textContent = `堂食订单 #${String(order.id).padStart(2, '0')} · ${stageInfo.shortName}`;
+
+    el.orderPrompt.innerHTML = order.prompt;
+    el.orderMathFocus.innerHTML = renderTokensHTML(order.mathTokens, 'lg');
+
+    // Reset hint box & cutter hint highlight
+    el.hintBox.classList.remove('visible');
+    el.hintBox.textContent = '';
+    el.cutterBtns.forEach(b => b.classList.remove('hint-glow'));
+
+    if (resetBoard) {
+      setCutter(order.defaultDen || 4, false);
+    }
+
+    updateHUD();
+  }
+
+  function triggerHint() {
+    if (state.feedbackMode || !state.started) return;
+    const order = ORDERS[state.orderIdx];
+    if (!state.hintUsedThisOrder) {
+      if (state.hintsLeft <= 0) {
+        showToast('提示次数已用完啦，相信自己的分数直觉！');
+        return;
+      }
+      state.hintsLeft--;
+      state.hintUsedThisOrder = true;
+    }
+
+    Sound.playHint();
+    el.hintBox.textContent = `👨‍🍳 主厨小抄：${order.hint}`;
+    el.hintBox.classList.add('visible');
+
+    // Highlight suggested denominator button
+    const suggestedDen = order.mode === 'exactDen'
+      ? order.requiredDen
+      : (order.displayTargetD || order.targetD);
+    el.cutterBtns.forEach(b => {
+      b.classList.toggle('hint-glow', Number(b.dataset.den) === suggestedDen);
+    });
+
+    updateHUD();
+  }
+
+  function evaluateServe() {
+    if (state.servingLock || state.feedbackMode || !state.started) return;
+
+    const sel = getSelectedCount();
+    if (sel === 0) {
+      Sound.playWrong();
+      el.peelBoard.classList.remove('shake');
+      void el.peelBoard.offsetWidth;
+      el.peelBoard.classList.add('shake');
+      showToast('还没放配料呢！请先点击披萨切片再上菜～');
+      return;
+    }
+
+    state.servingLock = true;
+    const order = ORDERS[state.orderIdx];
+    const customer = CUSTOMERS[order.customerIdx];
+
+    Sound.playBell();
+    el.peelBoard.classList.add('serving');
+
+    const valueMatches = sel * order.targetD === order.targetN * sliceCount;
+    let isCorrect = false;
+    let failReason = 'value'; // 'value' | 'fewest' | 'exactDen'
+
+    if (valueMatches) {
+      if (order.mode === 'fewest') {
+        if (sliceCount === order.targetD) {
+          isCorrect = true;
+        } else {
+          failReason = 'fewest';
+        }
+      } else if (order.mode === 'exactDen') {
+        if (sliceCount === order.requiredDen) {
+          isCorrect = true;
+        } else {
+          failReason = 'exactDen';
+        }
+      } else {
+        isCorrect = true;
+      }
+    }
+
+    setTimeout(() => {
+      el.peelBoard.classList.remove('serving');
+
+      if (isCorrect) {
+        handleCorrectServe(order, customer, sel, sliceCount);
+      } else {
+        handleWrongServe(order, customer, sel, sliceCount, failReason);
+      }
+    }, 320);
+  }
+
+  function handleCorrectServe(order, customer, sel, den) {
+    Sound.playSuccess();
+    spawnSparkles(34);
+
+    state.combo++;
+    if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+    const earned = 100 + Math.min(state.combo - 1, 5) * 20;
+    state.score += earned;
+    if (!state.orderResults[state.orderIdx]) {
+      state.orderResults[state.orderIdx] = state.wrongOnThisOrder ? 'retry' : 'first';
+    }
+
+    el.customerAvatar.innerHTML = renderCustomerSVG(customer, 'happy');
+    el.customerAvatar.classList.remove('cheer');
+    void el.customerAvatar.offsetWidth;
+    el.customerAvatar.classList.add('cheer');
+    updateHUD();
+
+    const isLast = state.orderIdx === ORDERS.length - 1;
+    state.feedbackMode = isLast ? 'victory' : 'correct';
+
+    el.fbHeader.className = 'fb-header ok';
+    el.fbTitle.textContent = state.combo >= 3 ? `🌟 ${state.combo} 连击！太香了！` : '🛎️ 叮！完美出炉！';
+    el.fbReward.textContent = `+${earned} 🪙`;
+
+    const equivNote = (sel !== order.targetN || den !== order.targetD) && order.mode === 'any'
+      ? `你切出的 <b>${sel}/${den}</b> 与 <b>${order.targetN}/${order.targetD}</b> 完全等值，火候刚刚好！`
+      : `${customer.name}开心地竖起大拇指：“这盘 <b>${sel}/${den}</b> 披萨太地道了！”`;
+
+    el.fbMessage.innerHTML = equivNote;
+    el.fbVisualSlot.innerHTML = `
+      <div class="breakdown-card">
+        <div class="breakdown-label">分数等式拆解 · Fraction Breakdown</div>
+        <div class="breakdown-formula">${renderTokensHTML(order.breakdown, 'md')}</div>
+      </div>
+    `;
+
+    el.fbActionBtn.className = 'fb-action-btn';
+    el.fbActionBtn.textContent = isLast ? '🏆 查看主厨营业报告 (Enter)' : '下一单 → (Enter)';
+    el.feedbackOverlay.classList.remove('hidden');
+  }
+
+  function handleWrongServe(order, customer, sel, den, failReason) {
+    Sound.playWrong();
+    const lostIdx = state.hearts - 1;
+    state.hearts = Math.max(0, state.hearts - 1);
+    state.combo = 0;
+    state.wrongOnThisOrder = true;
+
+    renderHearts(lostIdx);
+    el.customerAvatar.innerHTML = renderCustomerSVG(customer, 'confused');
+    el.peelBoard.classList.remove('shake');
+    void el.peelBoard.offsetWidth;
+    el.peelBoard.classList.add('shake');
+    updateHUD();
+
+    const targetShowN = order.displayTargetN || order.targetN;
+    const targetShowD = order.displayTargetD || order.targetD;
+
+    const playerVal = sel / den;
+    const targetVal = order.targetN / order.targetD;
+    let cmpSym = '≠';
+    if (Math.abs(playerVal - targetVal) < 1e-9) {
+      cmpSym = '=';
+    } else if (playerVal < targetVal) {
+      cmpSym = '<';
+    } else {
+      cmpSym = '>';
+    }
+
+    let msgHtml = '';
+    if (failReason === 'fewest') {
+      msgHtml = `你的 <b>${sel}/${den}</b> 和目标份量一样大，但客人要求<b>刀数最少</b>（最简分数）哦！试试把分母约小到 <b>${order.targetD}</b> 份！`;
+    } else if (failReason === 'exactDen') {
+      msgHtml = `你的 <b>${sel}/${den}</b> 大小没错，但客人指定要 <b>${order.requiredDen} 份装</b>！请先切换「切${order.requiredDen}份」再点选！`;
+    } else {
+      const diffWord = playerVal < targetVal ? '少了一点点' : '多了一点点';
+      msgHtml = `哎呀，你的 <b>${sel}/${den}</b> 比客人要的 <b>${targetShowN}/${targetShowD}</b> ${diffWord}！看看左右两张披萨的面积对比：`;
+    }
+
+    const outOfHearts = state.hearts <= 0;
+    state.feedbackMode = outOfHearts ? 'gameover' : 'wrong';
+
+    el.fbHeader.className = 'fb-header err';
+    el.fbTitle.textContent = outOfHearts ? '💔 爱心用完啦' : '🤔 差一点点，再看看！';
+    el.fbReward.textContent = outOfHearts ? '本班结束' : '爱心 -1';
+    el.fbMessage.innerHTML = msgHtml;
+
+    el.fbVisualSlot.innerHTML = `
+      <div class="compare-box">
+        <div class="compare-side">
+          <div class="compare-caption">你的披萨</div>
+          ${renderPieSVG(sel, den, '#f2b138', 112)}
+          <div class="compare-frac">${sel}/${den}</div>
+        </div>
+        <div class="compare-vs" title="大小对比">${cmpSym}</div>
+        <div class="compare-side">
+          <div class="compare-caption">客人目标${order.mode === 'fewest' ? '（最简）' : ''}</div>
+          ${renderPieSVG(targetShowN, targetShowD, '#e35d3b', 112)}
+          <div class="compare-frac">${targetShowN}/${targetShowD}</div>
+        </div>
+      </div>
+    `;
+
+    el.fbActionBtn.className = outOfHearts ? 'fb-action-btn' : 'fb-action-btn retry';
+    el.fbActionBtn.textContent = outOfHearts ? '📊 查看本班总结 (Enter)' : '↻ 重新切这块披萨 (Enter)';
+    el.feedbackOverlay.classList.remove('hidden');
+  }
+
+  function handleFeedbackAction() {
+    const mode = state.feedbackMode;
+    if (!mode) return;
+    el.feedbackOverlay.classList.add('hidden');
+    state.feedbackMode = null;
+    state.servingLock = false;
+
+    if (mode === 'correct') {
+      loadOrder(state.orderIdx + 1, true);
+    } else if (mode === 'wrong') {
+      // Let player immediately adjust slices on the same order
+      const customer = CUSTOMERS[ORDERS[state.orderIdx].customerIdx];
+      el.customerAvatar.innerHTML = renderCustomerSVG(customer, 'waiting');
+    } else if (mode === 'victory' || mode === 'gameover') {
+      showSummary(mode === 'victory');
+    }
+  }
+
+  function showSummary(isVictory) {
+    const completed = state.orderResults.filter(Boolean).length;
+    const firstTry = state.orderResults.filter(r => r === 'first').length;
+    const acc = completed > 0 ? Math.round((firstTry / completed) * 100) : 0;
+
+    let rank = '🥣 见习披萨学徒';
+    if (isVictory && acc >= 90) rank = '🌟 米其林三星主厨';
+    else if (isVictory && acc >= 75) rank = '👨‍🍳 金牌披萨大师';
+    else if (completed >= 10) rank = '🍕 热情窑炉主厨';
+    else if (completed >= 5) rank = '🔥 成长烤炉副厨';
+
+    el.summaryHeadline.textContent = isVictory
+      ? '今日 15 位客人全部满意离店！'
+      : `本班共完成 ${completed} 位客人订单，下次一定更棒！`;
+    el.summaryRank.textContent = rank;
+    el.sumCompleted.textContent = `${completed}/${ORDERS.length}`;
+    el.sumAccuracy.textContent = `${acc}%`;
+    el.sumScore.textContent = String(state.score);
+    el.sumCombo.textContent = `x${state.maxCombo}`;
+
+    const cheats = [
+      { n: 1, d: 2, eq: '1/2 = 2/4 = 3/6 = 4/8', note: '分子分母同乘或同除，披萨面积不变！' },
+      { n: 2, d: 3, eq: '4/6 = 2/3 · 6/8 = 3/4', note: '约分就是用更少刀数切出同样大的块！' },
+      { n: 5, d: 6, eq: '1/2 + 1/3 = 3/6 + 2/6 = 5/6', note: '异分母加减，先通分成相同刀数再算！' }
+    ];
+    el.cheatGrid.innerHTML = cheats.map(ch => `
+      <div class="cheat-item">
+        ${renderPieSVG(ch.n, ch.d, '#e76838', 68)}
+        <div class="c-eq">${ch.eq}</div>
+        <div class="c-note">${ch.note}</div>
+      </div>
+    `).join('');
+
+    el.summaryOverlay.classList.remove('hidden');
+  }
+
+  function startNewShift(startOrderIdx = 0) {
+    state.started = true;
+    state.hearts = state.maxHearts;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.hintsLeft = 3;
+    state.orderResults = new Array(ORDERS.length).fill(null);
+    state.feedbackMode = null;
+    state.servingLock = false;
+
+    el.startOverlay.classList.add('hidden');
+    el.feedbackOverlay.classList.add('hidden');
+    el.summaryOverlay.classList.add('hidden');
+
+    renderHearts();
+    loadOrder(startOrderIdx, true);
+  }
+
+  /* =========================================================
+     6. EVENT LISTENERS & KEYBOARD SHORTCUTS
+     ========================================================= */
+  // Canvas pointer interactions
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!state.started || state.feedbackMode || state.servingLock) return;
+    const idx = getSliceAtPoint(e.clientX, e.clientY);
+    if (idx !== -1) {
+      toggleSlice(idx);
+    }
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    const idx = getSliceAtPoint(e.clientX, e.clientY);
+    hoverSlice = idx;
+    canvas.style.cursor = idx !== -1 ? 'pointer' : 'default';
+  });
+
+  canvas.addEventListener('pointerleave', () => {
+    hoverSlice = -1;
+  });
+
+  // Cutter buttons
+  el.cutterBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!state.started || state.feedbackMode || state.servingLock) return;
+      setCutter(Number(btn.dataset.den), true);
+    });
+  });
+
+  // Stage quick-jump pills in HUD
+  el.stagePills.forEach(pill => {
+    pill.addEventListener('click', () => {
+      const stageId = Number(pill.dataset.stage);
+      const firstIdx = stageId * 5;
+      if (!state.started) {
+        startNewShift(firstIdx);
+        Sound.playCut();
+        return;
+      }
+      if (state.feedbackMode) {
+        el.feedbackOverlay.classList.add('hidden');
+        state.feedbackMode = null;
+      }
+      el.summaryOverlay.classList.add('hidden');
+      loadOrder(firstIdx, true);
+      Sound.playCut();
+      showToast(`已切换至：${STAGES[stageId].shortName}`);
+    });
+  });
+
+  el.clearSlicesBtn.addEventListener('click', () => {
+    if (!state.started || state.feedbackMode || state.servingLock) return;
+    if (getSelectedCount() > 0) {
+      selectedSlices.fill(false);
+      Sound.playPop(false);
+      updateLiveFraction();
+    }
+  });
+
+  el.hintBtn.addEventListener('click', triggerHint);
+  el.serveBtn.addEventListener('click', evaluateServe);
+  el.fbActionBtn.addEventListener('click', handleFeedbackAction);
+
+  el.startGameBtn.addEventListener('click', () => {
+    Sound.playBell();
+    startNewShift(0);
+  });
+
+  el.replayBtn.addEventListener('click', () => {
+    Sound.playBell();
+    startNewShift(0);
+  });
+
+  el.soundToggle.addEventListener('click', () => {
+    const next = !Sound.isEnabled();
+    Sound.setEnabled(next);
+    el.soundToggle.textContent = next ? '🔊 音效' : '🔇 静音';
+    el.soundToggle.setAttribute('aria-pressed', String(next));
+    if (next) Sound.playPop(true);
+  });
+
+  // Keyboard shortcuts: 2/3/4/6/8 cutter, Enter serve/advance, C clear, H hint
+  window.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const key = e.key;
+
+    if (!state.started) {
+      if (key === 'Enter') {
+        e.preventDefault();
+        Sound.playBell();
+        startNewShift(0);
+      }
+      return;
+    }
+
+    if (!el.summaryOverlay.classList.contains('hidden')) {
+      if (key === 'Enter') {
+        e.preventDefault();
+        Sound.playBell();
+        startNewShift(0);
+      }
+      return;
+    }
+
+    if (state.feedbackMode) {
+      if (key === 'Enter' || key === ' ') {
+        e.preventDefault();
+        handleFeedbackAction();
+      }
+      return;
+    }
+
+    if (['2', '3', '4', '6', '8'].includes(key)) {
+      e.preventDefault();
+      setCutter(Number(key), true);
+    } else if (key === 'Enter') {
+      e.preventDefault();
+      evaluateServe();
+    } else if (key === 'h' || key === 'H') {
+      e.preventDefault();
+      triggerHint();
+    } else if (key === 'c' || key === 'C' || key === 'Backspace') {
+      e.preventDefault();
+      if (getSelectedCount() > 0) {
+        selectedSlices.fill(false);
+        Sound.playPop(false);
+        updateLiveFraction();
+      }
+    }
+  });
+
+  /* =========================================================
+     7. INITIALIZE
+     ========================================================= */
+  el.startEmblem.innerHTML = renderStartEmblemSVG();
+  renderHearts();
+  loadOrder(0, true);
+  requestAnimationFrame(drawPizza);
+})();
+</script>
+</body>
+</html>

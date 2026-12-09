@@ -1,0 +1,3423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>环球护照大冒险 · World Passport</title>
+<style>
+  :root {
+    --navy-950: #091324;
+    --navy-900: #0e1c36;
+    --navy-800: #162b4d;
+    --navy-700: #203d6b;
+    --gold-500: #c89f48;
+    --gold-400: #dfc073;
+    --gold-300: #f2dda2;
+    --paper-100: #fcf8ee;
+    --paper-200: #f4ecda;
+    --paper-300: #e8dcc2;
+    --ink-900: #1a2436;
+    --ink-700: #3d4b63;
+    --ink-500: #66758f;
+    --sky-600: #1d5ba6;
+    --sky-100: #e6f0fb;
+    --emerald-600: #0f7a5a;
+    --emerald-100: #e2f6ef;
+    --crimson-600: #c22937;
+    --crimson-100: #fde9eb;
+    --amber-600: #b86610;
+    --amber-100: #fef3df;
+    --radius-lg: 18px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    --font-serif: "Songti SC", "STSong", Georgia, "Times New Roman", serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: var(--font-sans);
+    color: var(--ink-900);
+    background:
+      radial-gradient(circle at 18% 12%, rgba(45, 96, 168, 0.28), transparent 46%),
+      radial-gradient(circle at 84% 86%, rgba(200, 159, 72, 0.16), transparent 44%),
+      linear-gradient(155deg, #0b1629 0%, #122340 52%, #0a1527 100%);
+    overflow-x: hidden;
+  }
+
+  /* Subtle aviation route grid background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.12;
+    background-image:
+      linear-gradient(rgba(223, 192, 115, 0.25) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(223, 192, 115, 0.25) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ================= TOP HUD ================= */
+  .top-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 18px;
+    background: rgba(9, 19, 36, 0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(223, 192, 115, 0.28);
+    color: #f6efe0;
+    flex-wrap: wrap;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(223, 192, 115, 0.36);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--gold-300);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .back-btn:hover {
+    background: rgba(223, 192, 115, 0.16);
+    border-color: var(--gold-400);
+  }
+
+  .mode-pills {
+    display: inline-flex;
+    align-items: center;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(223, 192, 115, 0.22);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .mode-pill {
+    border: none;
+    background: transparent;
+    color: #cbd5e7;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, color 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .mode-pill:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.09);
+  }
+
+  .mode-pill.active {
+    background: linear-gradient(135deg, #d7b25c, #b98c31);
+    color: #0e1c36;
+    box-shadow: 0 2px 8px rgba(200, 159, 72, 0.32);
+  }
+
+  .hud-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .hud-chip.gold {
+    border-color: rgba(223, 192, 115, 0.35);
+    color: var(--gold-300);
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+
+  .heart-lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+  }
+
+  .hud-toggle {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e9eef8;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    white-space: nowrap;
+  }
+
+  .hud-toggle:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .hud-toggle.off {
+    opacity: 0.55;
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+
+  /* ================= MAIN PASSPORT STAGE ================= */
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 20px 18px;
+  }
+
+  .passport-book {
+    position: relative;
+    width: 100%;
+    max-width: 1140px;
+    min-height: 615px;
+    max-height: 700px;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.05), transparent 38%),
+      repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.015) 0 2px, transparent 2px 6px),
+      linear-gradient(145deg, #162a4c 0%, #0e1c36 55%, #091324 100%);
+    border-radius: 22px;
+    padding: 13px;
+    border: 2px solid rgba(223, 192, 115, 0.45);
+    box-shadow:
+      0 26px 60px rgba(3, 8, 18, 0.65),
+      inset 0 0 0 2px rgba(223, 192, 115, 0.16);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+
+  /* Center binding spine effect */
+  .passport-spine {
+    position: absolute;
+    top: 13px;
+    bottom: 13px;
+    left: 50%;
+    width: 28px;
+    transform: translateX(-50%);
+    pointer-events: none;
+    z-index: 6;
+    background: linear-gradient(
+      90deg,
+      rgba(26, 36, 54, 0) 0%,
+      rgba(26, 36, 54, 0.16) 44%,
+      rgba(26, 36, 54, 0.28) 50%,
+      rgba(26, 36, 54, 0.16) 56%,
+      rgba(26, 36, 54, 0) 100%
+    );
+  }
+
+  .passport-spine::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 50%;
+    width: 1px;
+    border-left: 1px dashed rgba(102, 117, 143, 0.42);
+  }
+
+  .passport-page {
+    position: relative;
+    background:
+      radial-gradient(circle at 80% 15%, rgba(200, 159, 72, 0.08), transparent 42%),
+      radial-gradient(circle at 15% 88%, rgba(29, 91, 166, 0.06), transparent 44%),
+      linear-gradient(180deg, var(--paper-100) 0%, var(--paper-200) 100%);
+    padding: 20px 24px 18px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .passport-page::before {
+    content: "";
+    position: absolute;
+    inset: 9px;
+    border: 1px solid rgba(182, 145, 73, 0.24);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+
+  .page-left {
+    border-radius: 13px 4px 4px 13px;
+    padding-right: 28px;
+    box-shadow: inset -12px 0 22px rgba(32, 46, 72, 0.07);
+  }
+
+  .page-right {
+    border-radius: 4px 13px 13px 4px;
+    padding-left: 28px;
+    box-shadow: inset 12px 0 22px rgba(32, 46, 72, 0.07);
+  }
+
+  /* Subtle background passport compass watermark */
+  .page-watermark {
+    position: absolute;
+    right: 16px;
+    bottom: 14px;
+    width: 160px;
+    height: 160px;
+    opacity: 0.045;
+    pointer-events: none;
+  }
+
+  /* ================= LEFT PAGE: BOARDING QUESTION CARD ================= */
+  .boarding-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px dashed rgba(29, 91, 166, 0.24);
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .boarding-code {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .boarding-kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 1.4px;
+    color: var(--sky-600);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .boarding-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--ink-900);
+  }
+
+  .continent-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #1b3a6d, #265396);
+    color: #fff8e7;
+    font-size: 12.5px;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(27, 58, 109, 0.22);
+    border: 1px solid rgba(223, 192, 115, 0.4);
+  }
+
+  .question-visual-wrap {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.66);
+    border: 1.5px solid rgba(29, 91, 166, 0.16);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 18px rgba(24, 38, 63, 0.06);
+  }
+
+  .flag-frame {
+    width: min(292px, 100%);
+    aspect-ratio: 3 / 2;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow:
+      0 10px 24px rgba(15, 28, 54, 0.2),
+      0 0 0 1px rgba(15, 28, 54, 0.14);
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .flag-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .flag-frame.compact {
+    width: min(230px, 84%);
+  }
+
+  .capital-country-banner {
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  .capital-country-zh {
+    font-size: 27px;
+    font-weight: 900;
+    color: var(--navy-900);
+    letter-spacing: 1px;
+    line-height: 1.2;
+  }
+
+  .capital-country-en {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--ink-500);
+    margin-top: 2px;
+  }
+
+  .landmark-frame {
+    width: min(320px, 100%);
+    aspect-ratio: 16 / 10;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 2px solid rgba(200, 159, 72, 0.45);
+    box-shadow: 0 10px 22px rgba(15, 28, 54, 0.16);
+    background: #eef4fb;
+  }
+
+  .landmark-frame svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .landmark-info {
+    margin-top: 12px;
+    text-align: center;
+    max-width: 420px;
+  }
+
+  .landmark-name {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--navy-900);
+    margin-bottom: 5px;
+  }
+
+  .landmark-clue {
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--ink-700);
+    background: rgba(230, 240, 251, 0.65);
+    border: 1px solid rgba(29, 91, 166, 0.16);
+    border-radius: 9px;
+    padding: 7px 12px;
+  }
+
+  .question-prompt-line {
+    margin-top: 11px;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--sky-600);
+    text-align: center;
+  }
+
+  /* Aviation Hint Box */
+  .hint-zone {
+    position: relative;
+    z-index: 2;
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .hint-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .hint-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(184, 102, 16, 0.45);
+    background: linear-gradient(180deg, #fffaf0, #fcedd2);
+    color: #8f4e08;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+  }
+
+  .hint-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #fff5e1, #fae0b4);
+    box-shadow: 0 3px 10px rgba(184, 102, 16, 0.18);
+  }
+
+  .hint-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .flight-meta-code {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink-500);
+    letter-spacing: 0.8px;
+  }
+
+  .hint-reveal {
+    min-height: 40px;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 12.8px;
+    line-height: 1.45;
+    color: #6b4310;
+    background: rgba(254, 243, 223, 0.9);
+    border: 1px dashed rgba(184, 102, 16, 0.45);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .hint-reveal.empty {
+    background: rgba(255, 255, 255, 0.4);
+    border-color: rgba(102, 117, 143, 0.22);
+    color: var(--ink-500);
+  }
+
+  /* ================= RIGHT PAGE: CHOICES + VISA STAMPS ================= */
+  .right-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    border-bottom: 1.5px dashed rgba(200, 159, 72, 0.4);
+    margin-bottom: 12px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .right-title {
+    font-size: 14.5px;
+    font-weight: 800;
+    color: var(--navy-900);
+  }
+
+  .shortcut-tip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-500);
+    background: rgba(26, 36, 54, 0.06);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+
+  .choices-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+
+  .choice-btn {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 58px;
+    padding: 10px 13px;
+    border-radius: 12px;
+    border: 2px solid rgba(29, 91, 166, 0.22);
+    background: linear-gradient(180deg, #ffffff 0%, #f8f4ea 100%);
+    color: var(--ink-900);
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: 0 3px 0 rgba(22, 43, 77, 0.12);
+    transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  }
+
+  .choice-btn:hover:not(:disabled) {
+    border-color: var(--sky-600);
+    background: #ffffff;
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(29, 91, 166, 0.16);
+  }
+
+  .choice-btn:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 rgba(22, 43, 77, 0.15);
+  }
+
+  .choice-btn:disabled {
+    cursor: default;
+  }
+
+  .choice-key {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: rgba(29, 91, 166, 0.1);
+    border: 1px solid rgba(29, 91, 166, 0.24);
+    color: var(--sky-600);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .choice-text-wrap {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .choice-main {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--navy-900);
+    line-height: 1.2;
+  }
+
+  .choice-sub {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-500);
+    margin-top: 2px;
+    letter-spacing: 0.4px;
+  }
+
+  .choice-btn.correct {
+    border-color: var(--emerald-600);
+    background: linear-gradient(180deg, #effcf7 0%, #daf5ea 100%);
+    box-shadow: 0 0 0 2px rgba(15, 122, 90, 0.18);
+  }
+
+  .choice-btn.correct .choice-key {
+    background: var(--emerald-600);
+    color: #ffffff;
+    border-color: var(--emerald-600);
+  }
+
+  .choice-btn.wrong {
+    border-color: var(--crimson-600);
+    background: linear-gradient(180deg, #fff5f6 0%, #fde3e6 100%);
+    animation: shakeX 0.34s ease;
+  }
+
+  .choice-btn.wrong .choice-key {
+    background: var(--crimson-600);
+    color: #ffffff;
+    border-color: var(--crimson-600);
+  }
+
+  .choice-btn.eliminated {
+    opacity: 0.38;
+    text-decoration: line-through;
+    pointer-events: none;
+  }
+
+  @keyframes shakeX {
+    0%, 100% { transform: translateX(0); }
+    22% { transform: translateX(-6px); }
+    48% { transform: translateX(6px); }
+    74% { transform: translateX(-3px); }
+  }
+
+  /* Postcard Feedback Strip */
+  .postcard-bar {
+    position: relative;
+    z-index: 2;
+    min-height: 82px;
+    border-radius: 12px;
+    padding: 10px 13px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border: 1.5px solid rgba(102, 117, 143, 0.2);
+    background: rgba(255, 255, 255, 0.56);
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .postcard-bar.ok {
+    border-color: rgba(15, 122, 90, 0.45);
+    background: linear-gradient(135deg, rgba(226, 246, 239, 0.96), rgba(255, 253, 246, 0.96));
+  }
+
+  .postcard-bar.err {
+    border-color: rgba(194, 41, 55, 0.42);
+    background: linear-gradient(135deg, rgba(253, 233, 235, 0.96), rgba(255, 252, 248, 0.96));
+  }
+
+  .postcard-copy {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .postcard-headline {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--navy-900);
+    margin-bottom: 3px;
+  }
+
+  .postcard-bar.ok .postcard-headline { color: var(--emerald-600); }
+  .postcard-bar.err .postcard-headline { color: var(--crimson-600); }
+
+  .postcard-detail {
+    font-size: 12.2px;
+    line-height: 1.45;
+    color: var(--ink-700);
+  }
+
+  .next-btn {
+    flex-shrink: 0;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 15px;
+    background: linear-gradient(135deg, #1b437d, #132c54);
+    color: #fdf6e3;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(19, 44, 84, 0.28);
+    transition: filter 0.16s ease;
+    white-space: nowrap;
+  }
+
+  .next-btn:hover {
+    filter: brightness(1.12);
+  }
+
+  .next-btn.hidden {
+    display: none;
+  }
+
+  /* Live Passport Visa Collection Grid */
+  .visa-section {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: rgba(255, 252, 243, 0.72);
+    border: 1.5px solid rgba(182, 145, 73, 0.34);
+    border-radius: 13px;
+    padding: 10px 12px;
+  }
+
+  .visa-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .visa-title {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    color: #826227;
+    text-transform: uppercase;
+  }
+
+  .visa-count {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-700);
+  }
+
+  .visa-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .visa-slot {
+    position: relative;
+    border-radius: 9px;
+    border: 1px dashed rgba(154, 134, 96, 0.36);
+    background: rgba(244, 236, 218, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 76px;
+    overflow: hidden;
+  }
+
+  .visa-slot-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(130, 98, 39, 0.42);
+    letter-spacing: 0.6px;
+  }
+
+  .visa-stamp-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2px;
+  }
+
+  .visa-stamp-wrap.slam {
+    animation: stampSlam 0.38s cubic-bezier(0.22, 1.35, 0.36, 1) both;
+  }
+
+  .visa-stamp-wrap svg {
+    width: 100%;
+    height: 100%;
+    max-width: 108px;
+    max-height: 78px;
+    display: block;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.1));
+  }
+
+  @keyframes stampSlam {
+    0% {
+      opacity: 0;
+      transform: scale(2.1) rotate(-18deg);
+    }
+    65% {
+      opacity: 1;
+      transform: scale(0.92) rotate(var(--stamp-rot, -5deg));
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) rotate(var(--stamp-rot, -5deg));
+    }
+  }
+
+  /* ================= OVERLAYS (START & END) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: rgba(6, 13, 25, 0.78);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+  }
+
+  .overlay.hidden {
+    display: none;
+  }
+
+  /* Start Cover: Gold-Embossed Navy Leather Passport */
+  .passport-cover {
+    position: relative;
+    width: 100%;
+    max-width: 470px;
+    background:
+      radial-gradient(circle at 22% 16%, rgba(255, 255, 255, 0.08), transparent 40%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, #162e57 0%, #0d1d38 56%, #081224 100%);
+    border-radius: 14px 24px 24px 14px;
+    border: 2px solid rgba(223, 192, 115, 0.65);
+    box-shadow:
+      -10px 0 0 #07101f,
+      0 30px 70px rgba(0, 0, 0, 0.65),
+      inset 0 0 0 8px rgba(10, 21, 41, 0.55),
+      inset 0 0 0 10px rgba(223, 192, 115, 0.32);
+    padding: 32px 30px 28px;
+    text-align: center;
+    color: var(--gold-300);
+  }
+
+  .cover-top-label {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 3.5px;
+    color: rgba(242, 221, 162, 0.78);
+    margin-bottom: 10px;
+  }
+
+  .cover-title {
+    font-family: var(--font-serif);
+    font-size: 31px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    background: linear-gradient(180deg, #fff1c2 0%, #dfc073 55%, #b88b32 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 4px;
+  }
+
+  .cover-subtitle {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: rgba(242, 221, 162, 0.8);
+    margin-bottom: 18px;
+  }
+
+  .cover-emblem {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 16px;
+  }
+
+  .cover-desc {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #d8e2f2;
+    margin-bottom: 18px;
+  }
+
+  .cover-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .cover-mode-btn {
+    border: 1px solid rgba(223, 192, 115, 0.34);
+    background: rgba(255, 255, 255, 0.05);
+    color: #e2e9f5;
+    border-radius: 11px;
+    padding: 9px 6px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .cover-mode-btn:hover {
+    background: rgba(223, 192, 115, 0.14);
+  }
+
+  .cover-mode-btn.active {
+    background: linear-gradient(135deg, rgba(223, 192, 115, 0.28), rgba(200, 159, 72, 0.18));
+    border-color: var(--gold-300);
+    color: #fff5d6;
+    box-shadow: inset 0 0 0 1px rgba(242, 221, 162, 0.4);
+  }
+
+  /* STATIC Primary Start Button — NO bobbing/floating CSS transform animation */
+  .start-primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 14px 24px;
+    border-radius: 12px;
+    border: 1.5px solid #f7e6b2;
+    background: linear-gradient(180deg, #e7c879 0%, #c89b3e 100%);
+    color: #0e1c36;
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
+    transition: filter 0.16s ease, box-shadow 0.16s ease;
+    animation: none;
+    transform: none;
+  }
+
+  .start-primary-btn:hover {
+    filter: brightness(1.07);
+    box-shadow: 0 10px 26px rgba(200, 159, 72, 0.35);
+  }
+
+  .cover-chip-bar {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    font-size: 11.5px;
+    color: rgba(223, 192, 115, 0.78);
+    font-family: var(--font-mono);
+  }
+
+  /* End Screen: Full World Visa Page */
+  .end-passport {
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, var(--paper-100) 0%, var(--paper-200) 100%);
+    border-radius: 20px;
+    border: 4px solid var(--navy-900);
+    box-shadow:
+      0 0 0 2px rgba(223, 192, 115, 0.65),
+      0 30px 70px rgba(0, 0, 0, 0.65);
+    padding: 24px 26px;
+    color: var(--ink-900);
+  }
+
+  .end-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 2px dashed rgba(182, 145, 73, 0.45);
+    margin-bottom: 16px;
+  }
+
+  .end-badge {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: var(--sky-600);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .end-title {
+    font-size: 25px;
+    font-weight: 900;
+    color: var(--navy-900);
+  }
+
+  .end-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .end-stat {
+    background: #ffffff;
+    border: 1.5px solid rgba(29, 91, 166, 0.18);
+    border-radius: 12px;
+    padding: 8px 14px;
+    text-align: center;
+    min-width: 86px;
+  }
+
+  .end-stat-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--navy-900);
+  }
+
+  .end-stat-lbl {
+    font-size: 11px;
+    color: var(--ink-500);
+    font-weight: 600;
+  }
+
+  .end-section-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--navy-900);
+    margin: 14px 0 9px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .continent-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .cont-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: rgba(255, 255, 255, 0.72);
+    border: 1px solid rgba(102, 117, 143, 0.24);
+    color: var(--ink-500);
+  }
+
+  .cont-pill.lit {
+    background: var(--emerald-100);
+    border-color: rgba(15, 122, 90, 0.4);
+    color: var(--emerald-600);
+  }
+
+  .end-stamps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1.5px dashed rgba(182, 145, 73, 0.4);
+    border-radius: 14px;
+    padding: 12px;
+    min-height: 98px;
+  }
+
+  .end-stamp-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+  }
+
+  .end-stamp-card svg {
+    width: 114px;
+    height: 82px;
+  }
+
+  .missed-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+    gap: 10px;
+  }
+
+  .missed-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #ffffff;
+    border: 1px solid rgba(194, 41, 55, 0.24);
+    border-radius: 11px;
+    padding: 9px 11px;
+  }
+
+  .missed-flag {
+    width: 54px;
+    height: 36px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 0, 0, 0.14);
+    margin-top: 2px;
+  }
+
+  .missed-flag svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .missed-text {
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-700);
+  }
+
+  .missed-text strong {
+    color: var(--navy-900);
+    font-size: 13px;
+  }
+
+  .perfect-banner {
+    background: linear-gradient(135deg, #e2f6ef, #fff9e7);
+    border: 1.5px solid rgba(15, 122, 90, 0.35);
+    color: var(--emerald-600);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 13.5px;
+    font-weight: 800;
+  }
+
+  .end-actions {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .end-mode-switch {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .end-sec-btn {
+    border: 1.5px solid rgba(29, 91, 166, 0.28);
+    background: #ffffff;
+    color: var(--navy-900);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .end-sec-btn:hover {
+    background: var(--sky-100);
+    border-color: var(--sky-600);
+  }
+
+  .end-primary-btn {
+    border: 1.5px solid #e7c879;
+    background: linear-gradient(135deg, #1b3e73, #0e1c36);
+    color: #fdf4da;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    padding: 11px 24px;
+    border-radius: 11px;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(14, 28, 54, 0.28);
+    transition: filter 0.16s ease;
+  }
+
+  .end-primary-btn:hover {
+    filter: brightness(1.12);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 960px) {
+    .passport-book {
+      grid-template-columns: 1fr;
+      max-height: none;
+      min-height: 0;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .passport-spine {
+      display: none;
+    }
+
+    .page-left, .page-right {
+      border-radius: 13px;
+      padding: 16px;
+      box-shadow: none;
+    }
+
+    .visa-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .top-hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+
+    .mode-pill {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .hud-chip, .hud-toggle {
+      font-size: 12px;
+      padding: 4px 8px;
+    }
+
+    .stage {
+      padding: 10px;
+    }
+
+    .choices-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .visa-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .cover-title {
+      font-size: 25px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HUD -->
+  <header class="top-hud">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+      <div class="mode-pills" role="tablist" aria-label="游戏模式">
+        <button class="mode-pill active" data-mode="flag" role="tab" aria-selected="true">🚩 看旗猜国</button>
+        <button class="mode-pill" data-mode="capital" role="tab" aria-selected="false">🏛️ 国家猜首都</button>
+        <button class="mode-pill" data-mode="landmark" role="tab" aria-selected="false">🗼 地标猜国度</button>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-chip gold" id="hudProgress">✈️ 航段 1/12</div>
+      <div class="hud-chip" aria-label="生命值">
+        <span class="hearts-wrap" id="hudHearts">❤️❤️❤️❤️</span>
+      </div>
+      <div class="hud-chip" id="hudCombo">🔥 连击 0</div>
+      <div class="hud-chip gold" id="hudScore">⭐ 0</div>
+    </div>
+
+    <div class="hud-right">
+      <button class="hud-toggle" id="btnSound" type="button">🔊 音效</button>
+      <button class="hud-toggle" id="btnVoice" type="button">🗣️ 朗读</button>
+    </div>
+  </header>
+
+  <!-- MAIN OPEN TWO-PAGE PASSPORT -->
+  <main class="stage">
+    <section class="passport-book" aria-label="环球护照游戏区">
+      <div class="passport-spine" aria-hidden="true"></div>
+
+      <!-- LEFT PAGE: BOARDING QUESTION CARD -->
+      <div class="passport-page page-left">
+        <svg class="page-watermark" viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="54" fill="none" stroke="#162b4d" stroke-width="2" stroke-dasharray="4 3"/>
+          <circle cx="60" cy="60" r="38" fill="none" stroke="#162b4d" stroke-width="1.5"/>
+          <polygon points="60,8 67,53 112,60 67,67 60,112 53,67 8,60 53,53" fill="#162b4d"/>
+        </svg>
+
+        <div class="boarding-header">
+          <div class="boarding-code">
+            <span class="boarding-kicker" id="boardingKicker">WORLD PASSPORT · FLIGHT WP-101</span>
+            <span class="boarding-title" id="boardingModeTitle">🚩 看旗猜国 · 海关核验</span>
+          </div>
+          <span class="continent-badge" id="continentBadge">🌍 亚洲</span>
+        </div>
+
+        <div class="question-visual-wrap" id="questionVisual">
+          <!-- Dynamically populated with Flag SVG or Landmark SVG -->
+        </div>
+
+        <div class="hint-zone">
+          <div class="hint-controls">
+            <button class="hint-btn" id="btnHint" type="button">🧭 航空提示 (<span id="hintCount">3</span>)</button>
+            <span class="flight-meta-code" id="flightMetaCode">GATE A01 · BOARDING</span>
+          </div>
+          <div class="hint-reveal empty" id="hintReveal">
+            <span>📡</span>
+            <span>需要导航支援时，点击「航空提示」获取大洲坐标与地理线索（每次航程 3 次）。</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PAGE: 4 CHOICES + LIVE PASSPORT VISA COLLECTION -->
+      <div class="passport-page page-right">
+        <div class="right-header">
+          <span class="right-title" id="choicesTitle">请选择对应的目的地国家</span>
+          <span class="shortcut-tip">快捷键 1-4 / Enter</span>
+        </div>
+
+        <div class="choices-grid" id="choicesGrid">
+          <!-- 4 choice stamp buttons -->
+        </div>
+
+        <div class="postcard-bar" id="postcardBar">
+          <div class="postcard-copy">
+            <div class="postcard-headline" id="postcardHeadline">✈️ 航班就绪，等待目的地核验</div>
+            <div class="postcard-detail" id="postcardDetail">答对后立即盖下各国海关入境邮戳，并解锁当地地理明信片！</div>
+          </div>
+          <button class="next-btn hidden" id="btnNext" type="button">下一航段 ✈</button>
+        </div>
+
+        <div class="visa-section">
+          <div class="visa-header">
+            <span class="visa-title">PASSPORT VISAS · 环球签证页</span>
+            <span class="visa-count" id="visaCount">已获印章 0 / 12</span>
+          </div>
+          <div class="visa-grid" id="visaGrid">
+            <!-- 12 live passport slots -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- START OVERLAY: GOLD-EMBOSSED NAVY LEATHER PASSPORT COVER -->
+<div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="coverTitle">
+  <div class="passport-cover">
+    <div class="cover-top-label">INTERNATIONAL GEOGRAPHY EDITION</div>
+    <h1 class="cover-title" id="coverTitle">环球护照大冒险</h1>
+    <div class="cover-subtitle">WORLD PASSPORT</div>
+
+    <div class="cover-emblem" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="112" height="112">
+        <defs>
+          <linearGradient id="goldFoil" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff0bc"/>
+            <stop offset="50%" stop-color="#dfc073"/>
+            <stop offset="100%" stop-color="#b4862d"/>
+          </linearGradient>
+        </defs>
+        <circle cx="60" cy="60" r="52" fill="none" stroke="url(#goldFoil)" stroke-width="2.2" stroke-dasharray="3 3"/>
+        <circle cx="60" cy="60" r="42" fill="none" stroke="url(#goldFoil)" stroke-width="2.4"/>
+        <ellipse cx="60" cy="60" rx="20" ry="42" fill="none" stroke="url(#goldFoil)" stroke-width="1.6"/>
+        <ellipse cx="60" cy="60" rx="34" ry="42" fill="none" stroke="url(#goldFoil)" stroke-width="1.2" opacity="0.7"/>
+        <line x1="18" y1="60" x2="102" y2="60" stroke="url(#goldFoil)" stroke-width="1.6"/>
+        <path d="M24,40 Q60,48 96,40" fill="none" stroke="url(#goldFoil)" stroke-width="1.4"/>
+        <path d="M24,80 Q60,72 96,80" fill="none" stroke="url(#goldFoil)" stroke-width="1.4"/>
+        <path d="M56,28 L64,28 L67,48 L88,58 L88,63 L66,57 L64,74 L72,79 L72,83 L60,79 L48,83 L48,79 L56,74 L54,57 L32,63 L32,58 L53,48 Z" fill="url(#goldFoil)" opacity="0.92"/>
+      </svg>
+    </div>
+
+    <p class="cover-desc">
+      24 国纯矢量国旗 · 经典首都陷阱 · 24 处世界地标明信片。<br/>
+      完成 12 个国际航段，集齐你的专属彩色各国海关入境邮戳！
+    </p>
+
+    <div class="cover-modes" id="coverModes">
+      <button class="cover-mode-btn active" type="button" data-mode="flag">🚩 看旗猜国</button>
+      <button class="cover-mode-btn" type="button" data-mode="capital">🏛️ 国家猜首都</button>
+      <button class="cover-mode-btn" type="button" data-mode="landmark">🗼 地标猜国度</button>
+    </div>
+
+    <button class="start-primary-btn" id="btnStartGame" type="button">领取护照 ▶</button>
+
+    <div class="cover-chip-bar">
+      <span>24 COUNTRIES</span>
+      <span>•</span>
+      <span>12 FLIGHTS</span>
+      <span>•</span>
+      <span>6 CONTINENTS</span>
+    </div>
+  </div>
+</div>
+
+<!-- END OVERLAY: WORLD VISA COLLECTION PAGE -->
+<div class="overlay hidden" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+  <div class="end-passport">
+    <div class="end-header">
+      <div>
+        <div class="end-badge" id="endRankBadge">WORLD PASSPORT · VOYAGE COMPLETE</div>
+        <h2 class="end-title" id="endTitle">环球航程圆满抵达！</h2>
+      </div>
+      <div class="end-stats">
+        <div class="end-stat">
+          <div class="end-stat-val" id="endScore">0</div>
+          <div class="end-stat-lbl">总得分</div>
+        </div>
+        <div class="end-stat">
+          <div class="end-stat-val" id="endStampsNum">0/12</div>
+          <div class="end-stat-lbl">获得签证</div>
+        </div>
+        <div class="end-stat">
+          <div class="end-stat-val" id="endAccuracy">0%</div>
+          <div class="end-stat-lbl">准确率</div>
+        </div>
+        <div class="end-stat">
+          <div class="end-stat-val" id="endMaxCombo">0</div>
+          <div class="end-stat-lbl">最高连击</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="end-section-title">🌍 六大洲航线足迹</div>
+    <div class="continent-pills" id="endContinents"></div>
+
+    <div class="end-section-title">🛂 本次航程环球签证页</div>
+    <div class="end-stamps-grid" id="endStampsGrid"></div>
+
+    <div class="end-section-title" id="missedSectionTitle">🧭 航程错题明信片复盘</div>
+    <div id="endMissedWrap"></div>
+
+    <div class="end-actions">
+      <div class="end-mode-switch">
+        <button class="end-sec-btn" type="button" data-replay-mode="flag">🚩 看旗猜国</button>
+        <button class="end-sec-btn" type="button" data-replay-mode="capital">🏛️ 国家猜首都</button>
+        <button class="end-sec-btn" type="button" data-replay-mode="landmark">🗼 地标猜国度</button>
+      </div>
+      <button class="end-primary-btn" id="btnRestart" type="button">开启新航线 ▶</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* =========================================================================
+     1. 24 COUNTRIES COMPLETE EDUCATIONAL DATASET
+     ========================================================================= */
+  const COUNTRIES = [
+    {
+      code: "CN",
+      name: "中国",
+      enName: "CHINA",
+      capital: "北京",
+      enCapital: "BEIJING",
+      airport: "PEK",
+      continent: "亚洲",
+      landmark: "万里长城",
+      landmarkClue: "蜿蜒万里的古代军事防御工程，盘踞在群山脊梁之上，被称为世界中古奇迹。",
+      hint: "位于东亚，拥有世界最古老的连续文明之一，首都是古都北京。",
+      fact: "中国首都是北京，万里长城全长超过两万公里，是世界文化遗产。",
+      trapCapitals: ["上海", "广州", "西安"],
+      similarFlags: ["TR", "SG", "JP"],
+      stampColor: "crimson",
+      stampShape: "circle"
+    },
+    {
+      code: "JP",
+      name: "日本",
+      enName: "JAPAN",
+      capital: "东京",
+      enCapital: "TOKYO",
+      airport: "HND",
+      continent: "亚洲",
+      landmark: "富士山",
+      landmarkClue: "海拔3776米的完美对称雪顶活火山，常与朱红鸟居和樱花同框。",
+      hint: "东亚太平洋岛国，被称为“日出之国”，国旗中央是鲜红的太阳圆盘。",
+      fact: "日本首都是东京（昔日京都曾为千年古都），富士山是日本最高峰。",
+      trapCapitals: ["京都", "大阪", "横滨"],
+      similarFlags: ["KR", "CN", "SG"],
+      stampColor: "crimson",
+      stampShape: "oval"
+    },
+    {
+      code: "KR",
+      name: "韩国",
+      enName: "SOUTH KOREA",
+      capital: "首尔",
+      enCapital: "SEOUL",
+      airport: "ICN",
+      continent: "亚洲",
+      landmark: "景福宫",
+      landmarkClue: "朝鲜王朝规模最宏大的王宫建筑群，青瓦飞檐背靠北岳山。",
+      hint: "位于朝鲜半岛南部，国旗中央绘有红蓝太极与四角乾坤坎离八卦。",
+      fact: "韩国首都是首尔（原中文译名汉城），汉江穿城而过，景福宫位于市中心。",
+      trapCapitals: ["釜山", "仁川", "济州"],
+      similarFlags: ["JP", "CN", "SG"],
+      stampColor: "indigo",
+      stampShape: "rect"
+    },
+    {
+      code: "US",
+      name: "美国",
+      enName: "UNITED STATES",
+      capital: "华盛顿",
+      enCapital: "WASHINGTON",
+      airport: "IAD",
+      continent: "北美洲",
+      landmark: "自由女神像",
+      landmarkClue: "矗立在港口小岛上的铜绿巨人，右手高举火炬、左手捧着独立法典。",
+      hint: "横跨北美大陆，国旗由13条红白条纹与星群组成；注意：最大城市不是首都！",
+      fact: "陷阱提醒！美国首都是华盛顿哥伦比亚特区，而不是最大城市纽约（自由女神像在纽约）。",
+      trapCapitals: ["纽约", "洛杉矶", "芝加哥"],
+      similarFlags: ["AU", "GB", "GR"],
+      stampColor: "indigo",
+      stampShape: "rect",
+      capitalTrap: true
+    },
+    {
+      code: "GB",
+      name: "英国",
+      enName: "UNITED KINGDOM",
+      capital: "伦敦",
+      enCapital: "LONDON",
+      airport: "LHR",
+      continent: "欧洲",
+      landmark: "大本钟",
+      landmarkClue: "泰晤士河畔议会大厦的哥特式钟楼，四面巨型钟盘敲响百年报时钟声。",
+      hint: "位于欧洲西部的大西洋岛国，国旗俗称“米字旗”，由红白蓝三色十字叠加。",
+      fact: "英国全称大不列颠及北爱尔兰联合王国，首都伦敦的大本钟正式名称为伊丽莎白塔。",
+      trapCapitals: ["曼彻斯特", "爱丁堡", "利物浦"],
+      similarFlags: ["AU", "US", "FR"],
+      stampColor: "indigo",
+      stampShape: "circle"
+    },
+    {
+      code: "FR",
+      name: "法国",
+      enName: "FRANCE",
+      capital: "巴黎",
+      enCapital: "PARIS",
+      airport: "CDG",
+      continent: "欧洲",
+      landmark: "埃菲尔铁塔",
+      landmarkClue: "为1889年世界博览会打造的300米镂空钢铁巨塔，屹立在塞纳河畔。",
+      hint: "西欧浪漫国度，国旗是蓝、白、红三色竖条纹。",
+      fact: "法国首都巴黎被称为“光之城”，埃菲尔铁塔每年吸引全球数百万游客。",
+      trapCapitals: ["马赛", "里昂", "尼斯"],
+      similarFlags: ["IT", "RU", "MX"],
+      stampColor: "indigo",
+      stampShape: "oval"
+    },
+    {
+      code: "DE",
+      name: "德国",
+      enName: "GERMANY",
+      capital: "柏林",
+      enCapital: "BERLIN",
+      airport: "BER",
+      continent: "欧洲",
+      landmark: "勃兰登堡门",
+      landmarkClue: "新古典主义砂岩凯旋门，门顶屹立着驾驶四马战车的胜利女神雕像。",
+      hint: "位于中欧，工业与汽车制造业发达，国旗由黑、红、金三色横条组成。",
+      fact: "德国首都是柏林，勃兰登堡门见证了德国的历史与统一。",
+      trapCapitals: ["慕尼黑", "法兰克福", "汉堡"],
+      similarFlags: ["ES", "RU", "EG"],
+      stampColor: "amber",
+      stampShape: "rect"
+    },
+    {
+      code: "IT",
+      name: "意大利",
+      enName: "ITALY",
+      capital: "罗马",
+      enCapital: "ROME",
+      airport: "FCO",
+      continent: "欧洲",
+      landmark: "罗马斗兽场",
+      landmarkClue: "近两千年前建成的椭圆形多层拱券石造露天剧场，古帝国工程巅峰。",
+      hint: "地中海靴形半岛国家，国旗是绿、白、红三色竖条（不含中央国徽）。",
+      fact: "意大利首都罗马被称为“永恒之城”，境内还环抱着袖珍国梵蒂冈。",
+      trapCapitals: ["米兰", "威尼斯", "佛罗伦萨"],
+      similarFlags: ["MX", "FR", "ES"],
+      stampColor: "emerald",
+      stampShape: "circle"
+    },
+    {
+      code: "ES",
+      name: "西班牙",
+      enName: "SPAIN",
+      capital: "马德里",
+      enCapital: "MADRID",
+      airport: "MAD",
+      continent: "欧洲",
+      landmark: "圣家族大教堂",
+      landmarkClue: "天才建筑师高迪设计的奇幻高塔教堂，修建超过140年仍不断生长。",
+      hint: "位于欧洲伊比利亚半岛，国旗为红黄红宽横条并在左侧绘有王冠国徽。",
+      fact: "西班牙首都是马德里，而著名的圣家族大教堂位于海滨名城巴塞罗那。",
+      trapCapitals: ["巴塞罗那", "塞维利亚", "瓦伦西亚"],
+      similarFlags: ["DE", "IT", "MX"],
+      stampColor: "amber",
+      stampShape: "oval"
+    },
+    {
+      code: "RU",
+      name: "俄罗斯",
+      enName: "RUSSIA",
+      capital: "莫斯科",
+      enCapital: "MOSCOW",
+      airport: "SVO",
+      continent: "欧洲",
+      landmark: "圣瓦西里大教堂",
+      landmarkClue: "红场南端色彩斑斓的洋葱头穹顶教堂，宛如童话世界里的糖果城堡。",
+      hint: "世界陆地面积最大的横跨欧亚国家，国旗由白、蓝、红三色横条组成。",
+      fact: "俄罗斯陆地面积居世界第一，首都莫斯科横跨欧洲东部的莫斯科河。",
+      trapCapitals: ["圣彼得堡", "海参崴", "喀山"],
+      similarFlags: ["FR", "TH", "DE"],
+      stampColor: "crimson",
+      stampShape: "rect"
+    },
+    {
+      code: "CA",
+      name: "加拿大",
+      enName: "CANADA",
+      capital: "渥太华",
+      enCapital: "OTTAWA",
+      airport: "YOW",
+      continent: "北美洲",
+      landmark: "尼亚加拉大瀑布",
+      landmarkClue: "马蹄形巨幅瀑布水幕倾泻而下，水雾腾空数十米，震耳欲聋。",
+      hint: "“枫叶之国”，面积世界第二；注意：多伦多和温哥华都不是首都！",
+      fact: "陷阱提醒！加拿大首都是渥太华，而不是经济中心多伦多或港口名城温哥华。",
+      trapCapitals: ["多伦多", "温哥华", "蒙特利尔"],
+      similarFlags: ["CH", "US", "JP"],
+      stampColor: "crimson",
+      stampShape: "circle",
+      capitalTrap: true
+    },
+    {
+      code: "BR",
+      name: "巴西",
+      enName: "BRAZIL",
+      capital: "巴西利亚",
+      enCapital: "BRASILIA",
+      airport: "BSB",
+      continent: "南美洲",
+      landmark: "里约基督像",
+      landmarkClue: "矗立在驼背山巅张开双臂的巨型白色雕像，俯瞰海湾与热带群山。",
+      hint: "南美洲面积最大国家，拥有亚马孙雨林；首都是一座外形像飞机的规划新城。",
+      fact: "陷阱提醒！巴西首都是1960年新建的内陆城市巴西利亚，而非里约热内卢或圣保罗！",
+      trapCapitals: ["里约热内卢", "圣保罗", "萨尔瓦多"],
+      similarFlags: ["AR", "ZA", "MX"],
+      stampColor: "emerald",
+      stampShape: "oval",
+      capitalTrap: true
+    },
+    {
+      code: "AU",
+      name: "澳大利亚",
+      enName: "AUSTRALIA",
+      capital: "堪培拉",
+      enCapital: "CANBERRA",
+      airport: "CBR",
+      continent: "大洋洲",
+      landmark: "悉尼歌剧院",
+      landmarkClue: "海港半岛上如白色扬帆贝壳般层叠舒展的现代建筑杰作。",
+      hint: "独占整片大陆的南半球国家，国旗绘有米字旗与南十字星座；首都是折中选址的城市。",
+      fact: "经典陷阱！澳大利亚首都是堪培拉，当初为化解悉尼与墨尔本之争而专门规划建立。",
+      trapCapitals: ["悉尼", "墨尔本", "布里斯班"],
+      similarFlags: ["GB", "US", "GR"],
+      stampColor: "teal",
+      stampShape: "circle",
+      capitalTrap: true
+    },
+    {
+      code: "EG",
+      name: "埃及",
+      enName: "EGYPT",
+      capital: "开罗",
+      enCapital: "CAIRO",
+      airport: "CAI",
+      continent: "非洲",
+      landmark: "吉萨金字塔",
+      landmarkClue: "金色沙漠边缘矗立四千五百年的巨大角锥陵墓，与狮身人面像相伴。",
+      hint: "位于非洲东北部、尼罗河下游，红白黑三色国旗中央有一只金色雄鹰。",
+      fact: "埃及首都开罗是非洲最大城市之一，吉萨金字塔群就坐落在开罗近郊。",
+      trapCapitals: ["亚历山大", "卢克索", "阿斯旺"],
+      similarFlags: ["DE", "IN", "TH"],
+      stampColor: "amber",
+      stampShape: "rect"
+    },
+    {
+      code: "IN",
+      name: "印度",
+      enName: "INDIA",
+      capital: "新德里",
+      enCapital: "NEW DELHI",
+      airport: "DEL",
+      continent: "亚洲",
+      landmark: "泰姬陵",
+      landmarkClue: "纯白大理石雕琢的对称穹顶陵寝，四周四座尖塔倒映在长方形水池中。",
+      hint: "南亚次大陆文明古国，橙白绿横条国旗正中是24辐法轮。",
+      fact: "印度首都是新德里（最大商业城市则是孟买），泰姬陵位于阿格拉城。",
+      trapCapitals: ["孟买", "班加罗尔", "加尔各答"],
+      similarFlags: ["EG", "MX", "IT"],
+      stampColor: "amber",
+      stampShape: "circle",
+      capitalTrap: true
+    },
+    {
+      code: "TH",
+      name: "泰国",
+      enName: "THAILAND",
+      capital: "曼谷",
+      enCapital: "BANGKOK",
+      airport: "BKK",
+      continent: "亚洲",
+      landmark: "曼谷大皇宫",
+      landmarkClue: "金碧辉煌的尖顶佛塔与彩瓷飞檐建筑群，毗邻湄南河畔。",
+      hint: "东南亚旅游胜地，国旗由红、白、宽蓝、白、红五道水平条纹对称排列。",
+      fact: "泰国首都曼谷在泰语中拥有世界最长的城市官方全名，被称为“天使之城”。",
+      trapCapitals: ["清迈", "普吉", "芭提雅"],
+      similarFlags: ["RU", "SG", "GR"],
+      stampColor: "violet",
+      stampShape: "oval"
+    },
+    {
+      code: "CH",
+      name: "瑞士",
+      enName: "SWITZERLAND",
+      capital: "伯尔尼",
+      enCapital: "BERN",
+      airport: "BRN",
+      continent: "欧洲",
+      landmark: "马特洪峰",
+      landmarkClue: "阿尔卑斯山脉最具辨识度的金字塔形险峻雪峰，倒映在清澈冰川湖面。",
+      hint: "阿尔卑斯山中的永久中立国，红底中央有一个对称的白色等臂十字。",
+      fact: "陷阱提醒！瑞士的联邦行政中心（事实首都）是伯尔尼，而非金融中心苏黎世或日内瓦！",
+      trapCapitals: ["苏黎世", "日内瓦", "巴塞尔"],
+      similarFlags: ["CA", "SE", "TR"],
+      stampColor: "crimson",
+      stampShape: "rect",
+      capitalTrap: true
+    },
+    {
+      code: "SE",
+      name: "瑞典",
+      enName: "SWEDEN",
+      capital: "斯德哥尔摩",
+      enCapital: "STOCKHOLM",
+      airport: "ARN",
+      continent: "欧洲",
+      landmark: "斯德哥尔摩老城",
+      landmarkClue: "建在14座岛屿之上的北欧水城，鹅卵石广场环绕着温暖鹅黄与砖红尖顶老屋。",
+      hint: "北欧斯堪的纳维亚半岛国家，诺贝尔奖发源地，蓝底配偏左金黄色北欧十字。",
+      fact: "瑞典首都斯德哥尔摩由14座岛屿和50多座桥梁相连，素有“北方威尼斯”之称。",
+      trapCapitals: ["哥德堡", "马尔默", "奥斯陆"],
+      similarFlags: ["GR", "CH", "AR"],
+      stampColor: "teal",
+      stampShape: "circle"
+    },
+    {
+      code: "GR",
+      name: "希腊",
+      enName: "GREECE",
+      capital: "雅典",
+      enCapital: "ATHENS",
+      airport: "ATH",
+      continent: "欧洲",
+      landmark: "帕特农神庙",
+      landmarkClue: "矗立在卫城石灰岩山巅的大理石多立克柱廊神殿，西方古典建筑象征。",
+      hint: "爱琴海畔的奥林匹克发源地，国旗由9条蓝白横纹与左上蓝底白十字构成。",
+      fact: "希腊首都雅典是欧洲最古老的城市之一，现代奥林匹克运动会也发源于此。",
+      trapCapitals: ["塞萨洛尼基", "圣托里尼", "罗德岛"],
+      similarFlags: ["US", "SE", "AR"],
+      stampColor: "indigo",
+      stampShape: "oval"
+    },
+    {
+      code: "TR",
+      name: "土耳其",
+      enName: "TURKEY",
+      capital: "安卡拉",
+      enCapital: "ANKARA",
+      airport: "ESB",
+      continent: "亚洲",
+      landmark: "圣索菲亚大教堂",
+      landmarkClue: "宏伟的巨型红褐穹顶与四座高耸宣礼塔并立，横跨欧亚海峡的历史明珠。",
+      hint: "地跨亚欧两洲（主体位于小亚细亚半岛），红底白星月旗；最大名城伊斯坦布尔不是首都！",
+      fact: "经典陷阱！土耳其首都是安卡拉，而横跨欧亚海峡的伊斯坦布尔是历史古都与最大城市。",
+      trapCapitals: ["伊斯坦布尔", "伊兹密尔", "安塔利亚"],
+      similarFlags: ["SG", "CN", "CH"],
+      stampColor: "crimson",
+      stampShape: "circle",
+      capitalTrap: true
+    },
+    {
+      code: "MX",
+      name: "墨西哥",
+      enName: "MEXICO",
+      capital: "墨西哥城",
+      enCapital: "MEXICO CITY",
+      airport: "MEX",
+      continent: "北美洲",
+      landmark: "奇琴伊察金字塔",
+      landmarkClue: "玛雅文明阶梯式石造羽蛇神庙，春分秋分时阳光会在石阶投下蜿蜒蛇影。",
+      hint: "北美洲南部古文明国度，绿白红竖条国旗中央绘有叼蛇雄鹰立于仙人掌。",
+      fact: "墨西哥首都墨西哥城海拔超过2200米，建在古代阿兹特克湖心城遗址之上。",
+      trapCapitals: ["坎昆", "瓜达拉哈拉", "蒙特雷"],
+      similarFlags: ["IT", "ES", "IN"],
+      stampColor: "emerald",
+      stampShape: "rect"
+    },
+    {
+      code: "AR",
+      name: "阿根廷",
+      enName: "ARGENTINA",
+      capital: "布宜诺斯艾利斯",
+      enCapital: "BUENOS AIRES",
+      airport: "EZE",
+      continent: "南美洲",
+      landmark: "伊瓜苏大瀑布",
+      landmarkClue: "由270余道瀑布组成的马蹄形雨林巨瀑，彩虹常年悬在“魔鬼咽喉”上方。",
+      hint: "南美洲足球与探戈王国，浅蓝、白、浅蓝三色国旗中央有一轮金色“五月太阳”。",
+      fact: "阿根廷首都布宜诺斯艾利斯意为“好空气”，是探戈舞的发源地。",
+      trapCapitals: ["科尔多瓦", "罗萨里奥", "门多萨"],
+      similarFlags: ["SE", "GR", "BR"],
+      stampColor: "teal",
+      stampShape: "oval"
+    },
+    {
+      code: "ZA",
+      name: "南非",
+      enName: "SOUTH AFRICA",
+      capital: "比勒陀利亚",
+      enCapital: "PRETORIA",
+      airport: "JNB",
+      continent: "非洲",
+      landmark: "桌山",
+      landmarkClue: "顶部如刀削般平缓的千米海岸石山，海风拂过时常铺满白色“桌布云”。",
+      hint: "非洲最南端的“彩虹之国”，国旗汇聚红、蓝、绿、黄、黑、白六色Y形拼接。",
+      fact: "冷知识！南非行政首都是比勒陀利亚（另有立法首都开普敦、司法首都布隆方丹），约翰内斯堡虽最大但不是首都。",
+      trapCapitals: ["约翰内斯堡", "德班", "内罗毕"],
+      similarFlags: ["BR", "EG", "MX"],
+      stampColor: "emerald",
+      stampShape: "circle",
+      capitalTrap: true
+    },
+    {
+      code: "SG",
+      name: "新加坡",
+      enName: "SINGAPORE",
+      capital: "新加坡",
+      enCapital: "SINGAPORE",
+      airport: "SIN",
+      continent: "亚洲",
+      landmark: "鱼尾狮公园",
+      landmarkClue: "滨海湾畔向海面喷射水柱的狮首鱼身洁白雕像，背后是船形空中花园摩天楼。",
+      hint: "马来半岛南端的花园城市国家，上红下白国旗左上角绘有白新月与五颗五角星。",
+      fact: "新加坡是城邦国家，国名与首都同名，凭借马六甲海峡区位成为全球航运枢纽。",
+      trapCapitals: ["吉隆坡", "雅加达", "马尼拉"],
+      similarFlags: ["TR", "CN", "JP"],
+      stampColor: "violet",
+      stampShape: "rect"
+    }
+  ];
+
+  const COUNTRY_MAP = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));
+  const ALL_CONTINENTS = ["亚洲", "欧洲", "北美洲", "南美洲", "非洲", "大洋洲"];
+  const TOTAL_FLIGHTS = 12;
+  const MAX_HEARTS = 4;
+  const MAX_HINTS = 3;
+
+  /* =========================================================================
+     2. PURE INLINE VECTOR SVG FLAG RENDERER (24 FLAGS, ZERO EMOJI FLAGS)
+     ========================================================================= */
+  let svgUid = 0;
+
+  function starPoly(cx, cy, rOuter, rInner, points, rotDeg) {
+    const n = points || 5;
+    const rot = ((rotDeg === undefined ? -90 : rotDeg) * Math.PI) / 180;
+    const coords = [];
+    for (let i = 0; i < n * 2; i++) {
+      const r = i % 2 === 0 ? rOuter : rInner;
+      const a = rot + (i * Math.PI) / n;
+      coords.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+    }
+    return coords.join(" ");
+  }
+
+  function renderUnionJackInner(clipId) {
+    return `
+      <g clip-path="url(#${clipId})">
+        <rect width="180" height="120" fill="#012169"/>
+        <path d="M0,0 L180,120 M180,0 L0,120" stroke="#ffffff" stroke-width="24"/>
+        <path d="M0,0 L90,60" stroke="#c8102e" stroke-width="8" transform="translate(0,4)"/>
+        <path d="M180,0 L90,60" stroke="#c8102e" stroke-width="8" transform="translate(-4,0)"/>
+        <path d="M0,120 L90,60" stroke="#c8102e" stroke-width="8" transform="translate(4,0)"/>
+        <path d="M180,120 L90,60" stroke="#c8102e" stroke-width="8" transform="translate(0,-4)"/>
+        <path d="M90,0 L90,120 M0,60 L180,60" stroke="#ffffff" stroke-width="34"/>
+        <path d="M90,0 L90,120 M0,60 L180,60" stroke="#c8102e" stroke-width="20"/>
+      </g>
+    `;
+  }
+
+  function renderFlagSVG(code) {
+    const uid = ++svgUid;
+    const sheenId = `fsh_${code}_${uid}`;
+    const clipId = `fcl_${code}_${uid}`;
+    let body = "";
+
+    switch (code) {
+      case "CN": {
+        const smalls = [
+          [56, 13, 24],
+          [69, 25, 45],
+          [69, 43, -15],
+          [56, 55, 20]
+        ];
+        body = `
+          <rect width="180" height="120" fill="#de2910"/>
+          <polygon points="${starPoly(30, 32, 15, 5.8, 5, -90)}" fill="#ffde00"/>
+          ${smalls.map(([x, y, rot]) => `<polygon points="${starPoly(x, y, 5.2, 2.1, 5, rot)}" fill="#ffde00"/>`).join("")}
+        `;
+        break;
+      }
+      case "JP":
+        body = `
+          <rect width="180" height="120" fill="#ffffff"/>
+          <circle cx="90" cy="60" r="34" fill="#bc002d"/>
+        `;
+        break;
+      case "KR": {
+        const trigram = (cx, cy, ang, bars) => {
+          let g = `<g transform="translate(${cx},${cy}) rotate(${ang})">`;
+          bars.forEach((solid, idx) => {
+            const y = (idx - 1) * 7.2;
+            if (solid) {
+              g += `<rect x="-15" y="${(y - 2.3).toFixed(1)}" width="30" height="4.6" fill="#111111"/>`;
+            } else {
+              g += `<rect x="-15" y="${(y - 2.3).toFixed(1)}" width="13.2" height="4.6" fill="#111111"/>`;
+              g += `<rect x="1.8" y="${(y - 2.3).toFixed(1)}" width="13.2" height="4.6" fill="#111111"/>`;
+            }
+          });
+          return g + "</g>";
+        };
+        body = `
+          <rect width="180" height="120" fill="#ffffff"/>
+          <g transform="translate(90,60) rotate(-33)">
+            <circle cx="0" cy="0" r="28" fill="#0047a0"/>
+            <path d="M-28,0 A28,28 0 0,1 28,0 Z" fill="#cd2e3a"/>
+            <circle cx="-14" cy="0" r="14" fill="#cd2e3a"/>
+            <circle cx="14" cy="0" r="14" fill="#0047a0"/>
+          </g>
+          ${trigram(43, 28, -56, [1, 1, 1])}
+          ${trigram(137, 28, 56, [0, 1, 0])}
+          ${trigram(43, 92, 56, [1, 0, 1])}
+          ${trigram(137, 92, -56, [0, 0, 0])}
+        `;
+        break;
+      }
+      case "US": {
+        const sh = 120 / 13;
+        let stripes = "";
+        for (let i = 0; i < 13; i++) {
+          stripes += `<rect x="0" y="${(i * sh).toFixed(2)}" width="180" height="${(sh + 0.3).toFixed(2)}" fill="${i % 2 === 0 ? "#b22234" : "#ffffff"}"/>`;
+        }
+        let stars = "";
+        for (let r = 0; r < 9; r++) {
+          const cols = r % 2 === 0 ? 6 : 5;
+          const y = 6.2 + r * 6.55;
+          for (let c = 0; c < cols; c++) {
+            const x = (r % 2 === 0 ? 7.2 : 13.4) + c * 12.4;
+            stars += `<polygon points="${starPoly(x, y, 2.7, 1.1, 5, -90)}" fill="#ffffff"/>`;
+          }
+        }
+        body = `
+          ${stripes}
+          <rect x="0" y="0" width="76.5" height="${(sh * 7).toFixed(2)}" fill="#3c3b6e"/>
+          ${stars}
+        `;
+        break;
+      }
+      case "GB":
+        body = renderUnionJackInner(clipId);
+        break;
+      case "FR":
+        body = `
+          <rect x="0" y="0" width="60" height="120" fill="#002395"/>
+          <rect x="60" y="0" width="60" height="120" fill="#ffffff"/>
+          <rect x="120" y="0" width="60" height="120" fill="#ed2939"/>
+        `;
+        break;
+      case "DE":
+        body = `
+          <rect x="0" y="0" width="180" height="40" fill="#111111"/>
+          <rect x="0" y="40" width="180" height="40" fill="#dd0000"/>
+          <rect x="0" y="80" width="180" height="40" fill="#ffce00"/>
+        `;
+        break;
+      case "IT":
+        body = `
+          <rect x="0" y="0" width="60" height="120" fill="#009246"/>
+          <rect x="60" y="0" width="60" height="120" fill="#ffffff"/>
+          <rect x="120" y="0" width="60" height="120" fill="#ce2b37"/>
+        `;
+        break;
+      case "ES":
+        body = `
+          <rect x="0" y="0" width="180" height="30" fill="#aa151b"/>
+          <rect x="0" y="30" width="180" height="60" fill="#f1bf00"/>
+          <rect x="0" y="90" width="180" height="30" fill="#aa151b"/>
+          <g transform="translate(52,60)">
+            <rect x="-15" y="-12" width="4" height="24" rx="1" fill="#d9d9d9" stroke="#8a6c16" stroke-width="0.8"/>
+            <rect x="11" y="-12" width="4" height="24" rx="1" fill="#d9d9d9" stroke="#8a6c16" stroke-width="0.8"/>
+            <path d="M-9,-12 L9,-12 L9,5 C9,12 0,16 0,16 C0,16 -9,12 -9,5 Z" fill="#c8102e" stroke="#8a6c16" stroke-width="1.1"/>
+            <rect x="0" y="-12" width="9" height="10" fill="#f4d03f"/>
+            <rect x="-9" y="-2" width="9" height="10" fill="#f1bf00"/>
+            <circle cx="0" cy="-1" r="3.6" fill="#0047a0" stroke="#f1bf00" stroke-width="0.8"/>
+            <path d="M-8,-14 C-6,-21 6,-21 8,-14 Z" fill="#c8102e" stroke="#8a6c16" stroke-width="1.2"/>
+            <rect x="-9" y="-15" width="18" height="3" rx="1" fill="#f1bf00"/>
+          </g>
+        `;
+        break;
+      case "RU":
+        body = `
+          <rect x="0" y="0" width="180" height="40" fill="#ffffff"/>
+          <rect x="0" y="40" width="180" height="40" fill="#0039a6"/>
+          <rect x="0" y="80" width="180" height="40" fill="#d52b1e"/>
+        `;
+        break;
+      case "CA":
+        body = `
+          <rect x="0" y="0" width="45" height="120" fill="#d80621"/>
+          <rect x="45" y="0" width="90" height="120" fill="#ffffff"/>
+          <rect x="135" y="0" width="45" height="120" fill="#d80621"/>
+          <path d="M90,22 L95.5,35 L104,32 L100.5,48 L113,41 L111,48 L122,49 L117,58 L121,62 L106,72 L108,78 L92,75 L92.6,96 L87.4,96 L88,75 L72,78 L74,72 L59,62 L63,58 L58,49 L69,48 L67,41 L79.5,48 L76,32 L84.5,35 Z" fill="#d80621"/>
+        `;
+        break;
+      case "BR": {
+        const brClip = `brc_${uid}`;
+        body = `
+          <defs><clipPath id="${brClip}"><circle cx="90" cy="60" r="27"/></clipPath></defs>
+          <rect width="180" height="120" fill="#009c3b"/>
+          <polygon points="90,13 165,60 90,107 15,60" fill="#ffdf00"/>
+          <circle cx="90" cy="60" r="27" fill="#002776"/>
+          <g clip-path="url(#${brClip})">
+            <path d="M56,52 Q91,42 125,67" fill="none" stroke="#ffffff" stroke-width="6.5"/>
+            <circle cx="93" cy="43" r="1.7" fill="#ffffff"/>
+            <circle cx="80" cy="66" r="1.5" fill="#ffffff"/>
+            <circle cx="90" cy="70" r="1.8" fill="#ffffff"/>
+            <circle cx="99" cy="65" r="1.5" fill="#ffffff"/>
+            <circle cx="90" cy="78" r="1.5" fill="#ffffff"/>
+            <circle cx="72" cy="72" r="1.3" fill="#ffffff"/>
+            <circle cx="107" cy="73" r="1.3" fill="#ffffff"/>
+          </g>
+        `;
+        break;
+      }
+      case "AU": {
+        const subClip = `auc_${uid}`;
+        body = `
+          <defs><clipPath id="${subClip}"><rect x="0" y="0" width="180" height="120"/></clipPath></defs>
+          <rect width="180" height="120" fill="#00008b"/>
+          <g transform="scale(0.5)">${renderUnionJackInner(subClip)}</g>
+          <polygon points="${starPoly(45, 90, 14.5, 6.2, 7, -90)}" fill="#ffffff"/>
+          <polygon points="${starPoly(135, 22, 7.6, 3.3, 7, -90)}" fill="#ffffff"/>
+          <polygon points="${starPoly(117, 50, 7.6, 3.3, 7, -90)}" fill="#ffffff"/>
+          <polygon points="${starPoly(155, 45, 7.6, 3.3, 7, -90)}" fill="#ffffff"/>
+          <polygon points="${starPoly(135, 97, 7.6, 3.3, 7, -90)}" fill="#ffffff"/>
+          <polygon points="${starPoly(146, 67, 4.4, 1.9, 5, -90)}" fill="#ffffff"/>
+        `;
+        break;
+      }
+      case "EG":
+        body = `
+          <rect x="0" y="0" width="180" height="40" fill="#ce1126"/>
+          <rect x="0" y="40" width="180" height="40" fill="#ffffff"/>
+          <rect x="0" y="80" width="180" height="40" fill="#111111"/>
+          <g transform="translate(90,60)" fill="#c09300">
+            <path d="M0,-13 C3,-13 4,-10 3,-7 L14,-9 C15,-2 13,6 9,10 L5,7 L7,13 L-7,13 L-5,7 L-9,10 C-13,6 -15,-2 -14,-9 L-3,-7 C-4,-10 -3,-13 0,-13 Z"/>
+            <rect x="-4.5" y="-5" width="9" height="11" rx="2" fill="#ffffff" stroke="#c09300" stroke-width="1.4"/>
+            <rect x="-1.5" y="-5" width="3" height="11" fill="#c09300"/>
+          </g>
+        `;
+        break;
+      case "IN": {
+        let spokes = "";
+        for (let i = 0; i < 24; i++) {
+          const a = (i * 15 * Math.PI) / 180;
+          const x2 = (90 + 14.2 * Math.cos(a)).toFixed(2);
+          const y2 = (60 + 14.2 * Math.sin(a)).toFixed(2);
+          spokes += `<line x1="90" y1="60" x2="${x2}" y2="${y2}" stroke="#000080" stroke-width="0.9"/>`;
+        }
+        body = `
+          <rect x="0" y="0" width="180" height="40" fill="#ff9933"/>
+          <rect x="0" y="40" width="180" height="40" fill="#ffffff"/>
+          <rect x="0" y="80" width="180" height="40" fill="#138808"/>
+          <circle cx="90" cy="60" r="15" fill="none" stroke="#000080" stroke-width="2"/>
+          ${spokes}
+          <circle cx="90" cy="60" r="2.6" fill="#000080"/>
+        `;
+        break;
+      }
+      case "TH":
+        body = `
+          <rect x="0" y="0" width="180" height="20" fill="#a51931"/>
+          <rect x="0" y="20" width="180" height="20" fill="#ffffff"/>
+          <rect x="0" y="40" width="180" height="40" fill="#2d2a4a"/>
+          <rect x="0" y="80" width="180" height="20" fill="#ffffff"/>
+          <rect x="0" y="100" width="180" height="20" fill="#a51931"/>
+        `;
+        break;
+      case "CH":
+        body = `
+          <rect width="180" height="120" fill="#da291c"/>
+          <rect x="78" y="24" width="24" height="72" fill="#ffffff"/>
+          <rect x="54" y="48" width="72" height="24" fill="#ffffff"/>
+        `;
+        break;
+      case "SE":
+        body = `
+          <rect width="180" height="120" fill="#006aa7"/>
+          <rect x="52" y="0" width="22" height="120" fill="#fecc00"/>
+          <rect x="0" y="49" width="180" height="22" fill="#fecc00"/>
+        `;
+        break;
+      case "GR": {
+        const gh = 120 / 9;
+        let gStripes = "";
+        for (let i = 0; i < 9; i++) {
+          gStripes += `<rect x="0" y="${(i * gh).toFixed(2)}" width="180" height="${(gh + 0.3).toFixed(2)}" fill="${i % 2 === 0 ? "#0d5eaf" : "#ffffff"}"/>`;
+        }
+        const cw = gh * 5;
+        body = `
+          ${gStripes}
+          <rect x="0" y="0" width="${cw.toFixed(2)}" height="${cw.toFixed(2)}" fill="#0d5eaf"/>
+          <rect x="${(gh * 2).toFixed(2)}" y="0" width="${gh.toFixed(2)}" height="${cw.toFixed(2)}" fill="#ffffff"/>
+          <rect x="0" y="${(gh * 2).toFixed(2)}" width="${cw.toFixed(2)}" height="${gh.toFixed(2)}" fill="#ffffff"/>
+        `;
+        break;
+      }
+      case "TR":
+        body = `
+          <rect width="180" height="120" fill="#e30a17"/>
+          <circle cx="66" cy="60" r="27" fill="#ffffff"/>
+          <circle cx="73.5" cy="60" r="21.5" fill="#e30a17"/>
+          <polygon points="${starPoly(105, 60, 12.5, 4.9, 5, -18)}" fill="#ffffff"/>
+        `;
+        break;
+      case "MX":
+        body = `
+          <rect x="0" y="0" width="60" height="120" fill="#006847"/>
+          <rect x="60" y="0" width="60" height="120" fill="#ffffff"/>
+          <rect x="120" y="0" width="60" height="120" fill="#ce1126"/>
+          <g transform="translate(90,60)">
+            <path d="M-15,4 A16,15 0 0,0 15,4" fill="none" stroke="#1b7a43" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="0" cy="8" rx="6" ry="3.5" fill="#2e8b57"/>
+            <path d="M-2,-11 C4,-11 10,-6 12,1 L4,4 L0,9 L-6,4 L-11,-2 C-9,-8 -6,-11 -2,-11 Z" fill="#6b4423"/>
+            <path d="M-9,-7 C-12,-4 -8,-1 -5,-3" fill="none" stroke="#1b7a43" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="-3" cy="-8" r="1.4" fill="#f1bf00"/>
+          </g>
+        `;
+        break;
+      case "AR": {
+        let rays = "";
+        for (let i = 0; i < 16; i++) {
+          const a = (i * 22.5 * Math.PI) / 180;
+          const r2 = i % 2 === 0 ? 15.5 : 13;
+          const x2 = (90 + r2 * Math.cos(a)).toFixed(2);
+          const y2 = (60 + r2 * Math.sin(a)).toFixed(2);
+          rays += `<line x1="90" y1="60" x2="${x2}" y2="${y2}" stroke="#d99a00" stroke-width="1.7" stroke-linecap="round"/>`;
+        }
+        body = `
+          <rect x="0" y="0" width="180" height="40" fill="#74acdf"/>
+          <rect x="0" y="40" width="180" height="40" fill="#ffffff"/>
+          <rect x="0" y="80" width="180" height="40" fill="#74acdf"/>
+          ${rays}
+          <circle cx="90" cy="60" r="8.2" fill="#f6b40e" stroke="#9e6b00" stroke-width="1"/>
+          <circle cx="87.5" cy="59" r="0.9" fill="#7d5300"/>
+          <circle cx="92.5" cy="59" r="0.9" fill="#7d5300"/>
+          <path d="M87.5,62.5 Q90,64 92.5,62.5" fill="none" stroke="#7d5300" stroke-width="0.9"/>
+        `;
+        break;
+      }
+      case "ZA":
+        body = `
+          <rect x="0" y="0" width="180" height="60" fill="#e03c31"/>
+          <rect x="0" y="60" width="180" height="60" fill="#001489"/>
+          <polygon points="0,0 25,0 82,42 180,42 180,78 82,78 25,120 0,120" fill="#ffffff"/>
+          <polygon points="0,0 14,0 78,48 180,48 180,72 78,72 14,120 0,120" fill="#007749"/>
+          <polygon points="0,14 62,60 0,106" fill="#ffb81c"/>
+          <polygon points="0,24 48,60 0,96" fill="#111111"/>
+        `;
+        break;
+      case "SG": {
+        let sgStars = "";
+        for (let i = 0; i < 5; i++) {
+          const a = ((-90 + i * 72) * Math.PI) / 180;
+          const sx = 59 + 11.2 * Math.cos(a);
+          const sy = 31 + 11.2 * Math.sin(a);
+          sgStars += `<polygon points="${starPoly(sx, sy, 4.4, 1.8, 5, -90)}" fill="#ffffff"/>`;
+        }
+        body = `
+          <rect x="0" y="0" width="180" height="60" fill="#ef3340"/>
+          <rect x="0" y="60" width="180" height="60" fill="#ffffff"/>
+          <circle cx="38" cy="30" r="19" fill="#ffffff"/>
+          <circle cx="45" cy="30" r="17.5" fill="#ef3340"/>
+          ${sgStars}
+        `;
+        break;
+      }
+      default:
+        body = `<rect width="180" height="120" fill="#cccccc"/>`;
+    }
+
+    return `<svg viewBox="0 0 180 120" role="img" aria-label="国旗 ${code}">
+      <defs>
+        <clipPath id="${clipId}"><rect x="0" y="0" width="180" height="120"/></clipPath>
+        <linearGradient id="${sheenId}" x1="0%" y1="0%" x2="100%" y2="25%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.14"/>
+          <stop offset="32%" stop-color="#000000" stop-opacity="0.06"/>
+          <stop offset="64%" stop-color="#ffffff" stop-opacity="0.1"/>
+          <stop offset="100%" stop-color="#000000" stop-opacity="0.1"/>
+        </linearGradient>
+      </defs>
+      <g clip-path="url(#${clipId})">${body}</g>
+      <rect x="0" y="0" width="180" height="120" fill="url(#${sheenId})"/>
+      <rect x="0.75" y="0.75" width="178.5" height="118.5" fill="none" stroke="rgba(15,28,54,0.16)" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  /* =========================================================================
+     3. BESPOKE STYLIZED VECTOR LANDMARK POSTCARD ILLUSTRATIONS (24 COUNTRIES)
+     ========================================================================= */
+  function renderLandmarkSVG(code) {
+    const uid = ++svgUid;
+    const skyId = `lsky_${code}_${uid}`;
+
+    const palettes = {
+      CN: ["#f9d49d", "#fcecc9", "#c76c3f"],
+      JP: ["#f9c6cf", "#fff1e6", "#2c4975"],
+      KR: ["#cde0f5", "#f6efe2", "#345c7d"],
+      US: ["#9fd3ea", "#e8f5fa", "#2b6f6c"],
+      GB: ["#c2d1e8", "#eef3fa", "#3d4c63"],
+      FR: ["#f6c5a7", "#fdf0d5", "#4c5472"],
+      DE: ["#c8daf0", "#f3ede0", "#4b5563"],
+      IT: ["#f5cf9f", "#fdf2dc", "#8c5733"],
+      ES: ["#f8ce9e", "#fcefd4", "#8f5129"],
+      RU: ["#b6d0ec", "#ebf3fc", "#3c5a82"],
+      CA: ["#9bd4f0", "#e3f6fd", "#1c678f"],
+      BR: ["#95d8e8", "#eaf9d9", "#1d7a59"],
+      AU: ["#89ccf2", "#dff3fc", "#1c5b99"],
+      EG: ["#f7be72", "#fde4b0", "#b87428"],
+      IN: ["#f8c7a3", "#fff0dc", "#c98552"],
+      TH: ["#f7d691", "#fff4d1", "#995c1c"],
+      CH: ["#a5d2f2", "#eef7fd", "#3b658a"],
+      SE: ["#b7d6f0", "#f4efe4", "#33587c"],
+      GR: ["#93cef2", "#eaf6ff", "#1f619e"],
+      TR: ["#f5bc92", "#fde9ce", "#7c4738"],
+      MX: ["#a9d7c5", "#f4f2d8", "#2d6e4e"],
+      AR: ["#92d4e8", "#e0f7e5", "#1f7a5c"],
+      ZA: ["#a4d2ee", "#eef5f7", "#2b627f"],
+      SG: ["#9ecdf2", "#e8f4fc", "#1d588f"]
+    };
+    const [c1, c2, ground] = palettes[code] || ["#b8d6f0", "#eef5fc", "#2b5278"];
+
+    let scene = "";
+    switch (code) {
+      case "CN": // Great Wall
+        scene = `
+          <circle cx="212" cy="36" r="16" fill="#e56b4e" opacity="0.82"/>
+          <path d="M0,120 Q50,76 112,92 T260,72 L260,160 L0,160 Z" fill="#6b8e5e"/>
+          <path d="M0,140 Q72,96 142,108 T260,96 L260,160 L0,160 Z" fill="#4f7044"/>
+          <path d="M12,150 Q78,105 138,108 T238,76" fill="none" stroke="#e9dec8" stroke-width="14"/>
+          <path d="M12,150 Q78,105 138,108 T238,76" fill="none" stroke="#c8b89b" stroke-width="14" stroke-dasharray="6 4"/>
+          <rect x="116" y="76" width="32" height="30" rx="2" fill="#ded0b6" stroke="#8e7d62" stroke-width="1.5"/>
+          <rect x="112" y="72" width="40" height="7" fill="#c7b597"/>
+          <rect x="122" y="86" width="6" height="10" rx="3" fill="#5e4c38"/>
+          <rect x="136" y="86" width="6" height="10" rx="3" fill="#5e4c38"/>
+          <rect x="208" y="54" width="24" height="24" rx="2" fill="#ded0b6" stroke="#8e7d62" stroke-width="1.2"/>
+          <rect x="205" y="50" width="30" height="6" fill="#c7b597"/>
+        `;
+        break;
+      case "JP": // Mount Fuji + Torii
+        scene = `
+          <circle cx="195" cy="38" r="18" fill="#e25b68" opacity="0.85"/>
+          <polygon points="18,132 108,42 152,42 242,132" fill="#3a537a"/>
+          <polygon points="84,66 108,42 152,42 176,66 160,62 146,72 130,60 112,72 98,61" fill="#ffffff"/>
+          <rect x="0" y="130" width="260" height="30" fill="#5c82ad"/>
+          <path d="M90,94 L170,94 L166,101 L94,101 Z" fill="#c92a2a"/>
+          <rect x="98" y="106" width="64" height="5" fill="#c92a2a"/>
+          <rect x="108" y="99" width="7" height="44" fill="#c92a2a"/>
+          <rect x="145" y="99" width="7" height="44" fill="#c92a2a"/>
+        `;
+        break;
+      case "KR": // Gyeongbokgung Palace
+        scene = `
+          <path d="M0,124 Q80,68 152,92 T260,82 L260,160 L0,160 Z" fill="#89a5bc"/>
+          <rect x="0" y="128" width="260" height="32" fill="#d9cbb3"/>
+          <rect x="52" y="114" width="156" height="16" fill="#c5b49b"/>
+          <rect x="66" y="88" width="128" height="26" fill="#b44332"/>
+          <path d="M44,90 Q130,64 216,90 L204,95 L56,95 Z" fill="#2c495e"/>
+          <path d="M62,72 Q130,48 198,72 L188,78 L72,78 Z" fill="#2c495e"/>
+          <rect x="78" y="77" width="104" height="11" fill="#3e7b67"/>
+          <rect x="118" y="95" width="24" height="19" fill="#5e251d"/>
+        `;
+        break;
+      case "US": // Statue of Liberty
+        scene = `
+          <circle cx="62" cy="38" r="16" fill="#fff4c4"/>
+          <rect x="0" y="132" width="260" height="28" fill="#2b6f8f"/>
+          <rect x="108" y="114" width="44" height="24" fill="#b4aa97"/>
+          <path d="M114,114 L120,66 L140,66 L146,114 Z" fill="#5aa897"/>
+          <circle cx="130" cy="57" r="9" fill="#67b8a6"/>
+          <path d="M119,53 L113,44 M124,49 L121,39 M130,48 L130,37 M136,49 L139,39 M141,53 L147,44" stroke="#67b8a6" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M138,68 L156,36" stroke="#5aa897" stroke-width="6" stroke-linecap="round"/>
+          <rect x="152" y="28" width="8" height="10" rx="2" fill="#d49f35"/>
+          <path d="M156,16 C161,22 161,28 156,29 C151,28 151,22 156,16 Z" fill="#f59e0b"/>
+        `;
+        break;
+      case "GB": // Big Ben
+        scene = `
+          <rect x="0" y="134" width="260" height="26" fill="#46688a"/>
+          <rect x="34" y="100" width="130" height="36" fill="#bfa172"/>
+          <rect x="150" y="54" width="38" height="82" fill="#c9ac7c" stroke="#8a7048" stroke-width="1.4"/>
+          <polygon points="148,54 169,16 190,54" fill="#3a4c63"/>
+          <rect x="154" y="64" width="30" height="30" rx="3" fill="#fef9e6" stroke="#8a7048" stroke-width="2"/>
+          <circle cx="169" cy="79" r="11.5" fill="#fffdf4" stroke="#3a4c63" stroke-width="1.5"/>
+          <line x1="169" y1="79" x2="169" y2="71" stroke="#1e293b" stroke-width="1.8"/>
+          <line x1="169" y1="79" x2="175" y2="82" stroke="#1e293b" stroke-width="1.6"/>
+        `;
+        break;
+      case "FR": // Eiffel Tower
+        scene = `
+          <circle cx="195" cy="40" r="18" fill="#f7b267" opacity="0.8"/>
+          <rect x="0" y="136" width="260" height="24" fill="#6b8e63"/>
+          <path d="M130,14 L136,56 L152,102 L176,138 L156,138 C150,120 110,120 104,138 L84,138 L108,102 L124,56 Z" fill="#4e4643"/>
+          <rect x="115" y="74" width="30" height="5" fill="#706661"/>
+          <rect x="103" y="102" width="54" height="6" fill="#706661"/>
+          <polygon points="127,44 133,44 139,74 121,74" fill="#f6c5a7" opacity="0.45"/>
+          <polygon points="120,82 140,82 146,102 114,102" fill="#f6c5a7" opacity="0.45"/>
+        `;
+        break;
+      case "DE": // Brandenburg Gate
+        scene = `
+          <rect x="0" y="132" width="260" height="28" fill="#bfb6a4"/>
+          <rect x="52" y="62" width="156" height="16" fill="#d9cca8" stroke="#948464" stroke-width="1.4"/>
+          <rect x="78" y="46" width="104" height="16" fill="#d9cca8" stroke="#948464" stroke-width="1.4"/>
+          <path d="M108,46 L118,30 L142,30 L152,46 Z" fill="#3a6b5c"/>
+          <circle cx="130" cy="24" r="5" fill="#3a6b5c"/>
+          ${[62, 86, 110, 140, 164, 188].map((x) => `<rect x="${x}" y="78" width="10" height="54" fill="#e5d9b8" stroke="#948464" stroke-width="1.2"/>`).join("")}
+        `;
+        break;
+      case "IT": // Colosseum
+        scene = `
+          <rect x="0" y="134" width="260" height="26" fill="#c7a97d"/>
+          <path d="M36,134 L36,62 L176,62 L176,84 L224,84 L224,134 Z" fill="#d9b784" stroke="#8f6d43" stroke-width="1.8"/>
+          ${[48, 72, 96, 120, 144, 168, 192].map((x) => `
+            <path d="M${x},134 L${x},118 A7,7 0 0,1 ${x + 14},118 L${x + 14},134 Z" fill="#6b4d2e"/>
+            <path d="M${x},106 L${x},94 A7,7 0 0,1 ${x + 14},94 L${x + 14},106 Z" fill="#6b4d2e"/>
+          `).join("")}
+          ${[48, 72, 96, 120, 144].map((x) => `<path d="M${x},82 L${x},72 A7,7 0 0,1 ${x + 14},72 L${x + 14},82 Z" fill="#6b4d2e"/>`).join("")}
+        `;
+        break;
+      case "ES": // Sagrada Familia
+        scene = `
+          <rect x="0" y="136" width="260" height="24" fill="#c79e6b"/>
+          <path d="M64,136 L74,40 L84,136 Z" fill="#cf9963"/>
+          <path d="M90,136 L104,22 L118,136 Z" fill="#d9a56e"/>
+          <path d="M142,136 L156,22 L170,136 Z" fill="#d9a56e"/>
+          <path d="M176,136 L186,40 L196,136 Z" fill="#cf9963"/>
+          <rect x="78" y="84" width="104" height="52" fill="#c48a52"/>
+          <polygon points="104,84 130,44 156,84" fill="#b3753d"/>
+          <circle cx="74" cy="36" r="4" fill="#f1bf00"/>
+          <circle cx="104" cy="19" r="5" fill="#f1bf00"/>
+          <circle cx="156" cy="19" r="5" fill="#f1bf00"/>
+          <circle cx="186" cy="36" r="4" fill="#f1bf00"/>
+          <path d="M118,136 L118,108 A12,14 0 0,1 142,108 L142,136 Z" fill="#5e3a1c"/>
+        `;
+        break;
+      case "RU": // St Basil's Cathedral
+        scene = `
+          <rect x="0" y="134" width="260" height="26" fill="#d9e4f2"/>
+          <rect x="58" y="88" width="144" height="46" fill="#c2493b"/>
+          <polygon points="116,88 130,30 144,88" fill="#e5d5b7"/>
+          <circle cx="130" cy="24" r="7" fill="#f0b429"/>
+          <path d="M74,88 C74,64 96,64 96,88 Z" fill="#2a7b6f"/>
+          <path d="M96,88 C96,60 118,60 118,88 Z" fill="#d9534f"/>
+          <path d="M142,88 C142,60 164,60 164,88 Z" fill="#2b5ca8"/>
+          <path d="M164,88 C164,64 186,64 186,88 Z" fill="#e6a82e"/>
+          <circle cx="85" cy="64" r="4" fill="#f0b429"/>
+          <circle cx="107" cy="60" r="4" fill="#f0b429"/>
+          <circle cx="153" cy="60" r="4" fill="#f0b429"/>
+          <circle cx="175" cy="64" r="4" fill="#f0b429"/>
+        `;
+        break;
+      case "CA": // Niagara Falls
+        scene = `
+          <rect x="0" y="52" width="260" height="24" fill="#3b82b8"/>
+          <path d="M0,56 L46,56 L54,132 L0,132 Z" fill="#567a4e"/>
+          <path d="M214,56 L260,56 L260,132 L206,132 Z" fill="#567a4e"/>
+          <path d="M46,66 Q130,86 214,66 L206,134 L54,134 Z" fill="#8fd3f4"/>
+          ${[68, 92, 116, 140, 164, 188].map((x) => `<line x1="${x}" y1="74" x2="${x}" y2="132" stroke="#ffffff" stroke-width="4" stroke-dasharray="14 6" opacity="0.8"/>`).join("")}
+          <ellipse cx="130" cy="134" rx="95" ry="18" fill="#ffffff" opacity="0.82"/>
+          <rect x="0" y="138" width="260" height="22" fill="#2c73a8"/>
+        `;
+        break;
+      case "BR": // Christ the Redeemer
+        scene = `
+          <path d="M0,142 Q66,76 130,88 T260,126 L260,160 L0,160 Z" fill="#2d8659"/>
+          <path d="M40,160 Q130,96 220,160 Z" fill="#1e6b45"/>
+          <rect x="121" y="74" width="18" height="24" fill="#d4cfc4"/>
+          <rect x="125" y="34" width="10" height="40" rx="2" fill="#f7f5f0"/>
+          <rect x="92" y="42" width="76" height="8" rx="3" fill="#f7f5f0"/>
+          <circle cx="130" cy="28" r="6" fill="#f7f5f0"/>
+        `;
+        break;
+      case "AU": // Sydney Opera House
+        scene = `
+          <circle cx="206" cy="36" r="16" fill="#ffdf78"/>
+          <rect x="0" y="122" width="260" height="38" fill="#1e6ba8"/>
+          <rect x="34" y="114" width="192" height="10" fill="#d7cbb8"/>
+          <path d="M46,114 C56,64 90,52 104,114 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M84,114 C96,48 134,36 146,114 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M132,114 C146,58 178,48 190,114 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2"/>
+          <path d="M174,114 C184,78 206,74 214,114 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.2"/>
+        `;
+        break;
+      case "EG": // Great Pyramids of Giza
+        scene = `
+          <circle cx="204" cy="38" r="18" fill="#ffe17d"/>
+          <rect x="0" y="122" width="260" height="38" fill="#d9a152"/>
+          <polygon points="18,128 84,54 150,128" fill="#e0a958"/>
+          <polygon points="84,54 150,128 108,128" fill="#ba8338"/>
+          <polygon points="104,128 164,66 224,128" fill="#e6b365"/>
+          <polygon points="164,66 224,128 184,128" fill="#c28c40"/>
+          <polygon points="182,128 214,94 246,128" fill="#d49b4d"/>
+        `;
+        break;
+      case "IN": // Taj Mahal
+        scene = `
+          <rect x="0" y="128" width="260" height="32" fill="#4f9478"/>
+          <rect x="114" y="128" width="32" height="32" fill="#7ec4e6"/>
+          <rect x="52" y="120" width="156" height="9" fill="#f5efe6"/>
+          <rect x="60" y="64" width="8" height="56" fill="#fcfaf5" stroke="#d9cfc0"/>
+          <rect x="192" y="64" width="8" height="56" fill="#fcfaf5" stroke="#d9cfc0"/>
+          <rect x="82" y="76" width="96" height="44" fill="#ffffff" stroke="#ddd3c5"/>
+          <path d="M104,76 C104,40 156,40 156,76 Z" fill="#ffffff" stroke="#ddd3c5"/>
+          <line x1="130" y1="28" x2="130" y2="42" stroke="#c89f48" stroke-width="2.2"/>
+          <path d="M118,120 L118,96 A12,14 0 0,1 142,96 L142,120 Z" fill="#9ea7b8"/>
+        `;
+        break;
+      case "TH": // Grand Palace Bangkok
+        scene = `
+          <rect x="0" y="132" width="260" height="28" fill="#52825e"/>
+          <rect x="44" y="100" width="172" height="32" fill="#f8f2e4"/>
+          <polygon points="62,100 76,34 90,100" fill="#e6b02e"/>
+          <polygon points="112,100 130,22 148,100" fill="#d4931d"/>
+          <polygon points="170,100 184,38 198,100" fill="#e6b02e"/>
+          <polygon points="36,102 130,68 224,102" fill="#b83227"/>
+          <polygon points="56,102 130,76 204,102" fill="#216b52"/>
+          <rect x="118" y="106" width="24" height="26" fill="#8f2920"/>
+        `;
+        break;
+      case "CH": // Matterhorn
+        scene = `
+          <polygon points="20,132 108,34 146,24 236,132" fill="#5b6e82"/>
+          <polygon points="108,34 146,24 192,132 128,132" fill="#3a4c5e"/>
+          <polygon points="94,54 146,24 166,64 144,54 128,70 112,56" fill="#ffffff"/>
+          <rect x="0" y="128" width="260" height="32" fill="#5698c9"/>
+          <path d="M0,128 Q54,108 112,128 Z" fill="#4f8556"/>
+        `;
+        break;
+      case "SE": // Stockholm Gamla Stan
+        scene = `
+          <rect x="0" y="124" width="260" height="36" fill="#3670a3"/>
+          <rect x="34" y="76" width="38" height="48" fill="#d97b38"/>
+          <polygon points="32,76 53,54 74,76" fill="#7c3a23"/>
+          <rect x="72" y="64" width="44" height="60" fill="#e8b84b"/>
+          <polygon points="70,64 94,40 118,64" fill="#9e472c"/>
+          <rect x="116" y="72" width="40" height="52" fill="#c94f3d"/>
+          <polygon points="114,72 136,52 158,72" fill="#6b2e26"/>
+          <rect x="156" y="68" width="46" height="56" fill="#d9c6a3"/>
+          <polygon points="172,68 179,22 186,68" fill="#2e4d3e"/>
+          ${[44, 58, 82, 98, 126, 140, 168, 186].map((x) => `<rect x="${x}" y="86" width="7" height="11" fill="#fff6d6"/>`).join("")}
+        `;
+        break;
+      case "GR": // Parthenon
+        scene = `
+          <path d="M0,136 Q130,96 260,136 L260,160 L0,160 Z" fill="#b39e7f"/>
+          <rect x="46" y="114" width="168" height="10" fill="#e6dfd1"/>
+          <polygon points="44,64 130,36 216,64" fill="#f3eee4" stroke="#b9af9c" stroke-width="1.5"/>
+          <rect x="50" y="64" width="160" height="9" fill="#e6dfd1"/>
+          ${[58, 80, 102, 124, 146, 168, 190].map((x) => `<rect x="${x}" y="73" width="11" height="41" fill="#fbf8f1" stroke="#c7beac"/>`).join("")}
+        `;
+        break;
+      case "TR": // Hagia Sophia
+        scene = `
+          <rect x="0" y="132" width="260" height="28" fill="#c29c76"/>
+          <rect x="44" y="34" width="9" height="98" fill="#efe4d2"/>
+          <polygon points="44,34 48.5,16 53,34" fill="#4f5d73"/>
+          <rect x="207" y="34" width="9" height="98" fill="#efe4d2"/>
+          <polygon points="207,34 211.5,16 216,34" fill="#4f5d73"/>
+          <path d="M74,84 A56,42 0 0,1 186,84 Z" fill="#b5674b"/>
+          <rect x="64" y="84" width="132" height="48" fill="#dfa982"/>
+          <path d="M116,132 L116,102 A14,14 0 0,1 144,102 L144,132 Z" fill="#6b3e2e"/>
+        `;
+        break;
+      case "MX": // Chichen Itza
+        scene = `
+          <rect x="0" y="132" width="260" height="28" fill="#4f8c54"/>
+          <rect x="42" y="116" width="176" height="16" fill="#d9caa8" stroke="#a69572"/>
+          <rect x="58" y="100" width="144" height="16" fill="#d9caa8" stroke="#a69572"/>
+          <rect x="74" y="84" width="112" height="16" fill="#d9caa8" stroke="#a69572"/>
+          <rect x="90" y="68" width="80" height="16" fill="#d9caa8" stroke="#a69572"/>
+          <rect x="108" y="48" width="44" height="20" fill="#cbb994" stroke="#968563"/>
+          <polygon points="118,132 124,68 136,68 142,132" fill="#b8a682"/>
+          <rect x="124" y="54" width="12" height="14" fill="#5c4d35"/>
+        `;
+        break;
+      case "AR": // Iguazu Falls
+        scene = `
+          <path d="M0,48 Q130,36 260,54 L260,160 L0,160 Z" fill="#2e7d52"/>
+          <path d="M32,68 Q130,52 228,68 L220,136 L40,136 Z" fill="#7bc9eb"/>
+          ${[56, 82, 108, 134, 160, 186, 206].map((x) => `<line x1="${x}" y1="68" x2="${x}" y2="132" stroke="#ffffff" stroke-width="4" stroke-dasharray="12 5" opacity="0.85"/>`).join("")}
+          <path d="M58,118 A72,44 0 0,1 202,118" fill="none" stroke="#f59e0b" stroke-width="3" opacity="0.65"/>
+          <path d="M64,120 A66,40 0 0,1 196,120" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.6"/>
+          <ellipse cx="130" cy="138" rx="92" ry="15" fill="#ffffff" opacity="0.78"/>
+        `;
+        break;
+      case "ZA": // Table Mountain
+        scene = `
+          <rect x="0" y="124" width="260" height="36" fill="#256ea1"/>
+          <polygon points="18,124 58,62 202,62 242,124" fill="#6f7e8a"/>
+          <polygon points="58,62 202,62 190,82 70,82" fill="#8b9aa6"/>
+          <path d="M52,62 Q90,52 130,58 Q170,50 208,62 Q178,72 130,68 Q82,74 52,62 Z" fill="#ffffff" opacity="0.92"/>
+          <rect x="0" y="116" width="260" height="10" fill="#4f855c"/>
+        `;
+        break;
+      case "SG": // Merlion & Marina Bay
+        scene = `
+          <rect x="0" y="124" width="260" height="36" fill="#2673a8"/>
+          <rect x="144" y="54" width="14" height="70" fill="#7c98b6"/>
+          <rect x="168" y="54" width="14" height="70" fill="#7c98b6"/>
+          <rect x="192" y="54" width="14" height="70" fill="#7c98b6"/>
+          <path d="M132,54 Q175,42 222,50 L216,58 L138,58 Z" fill="#3a526e"/>
+          <path d="M54,124 C50,92 58,64 76,56 C90,52 98,64 94,76 C84,82 88,104 94,124 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+          <path d="M92,70 Q124,78 134,124" fill="none" stroke="#a6e3ff" stroke-width="4" stroke-dasharray="6 3"/>
+        `;
+        break;
+      default:
+        scene = `<rect x="0" y="120" width="260" height="40" fill="${ground}"/>`;
+    }
+
+    return `<svg viewBox="0 0 260 160" role="img" aria-label="地标插画">
+      <defs>
+        <linearGradient id="${skyId}" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      <rect width="260" height="160" fill="url(#${skyId})"/>
+      ${scene}
+      <rect x="4" y="4" width="252" height="152" rx="6" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/>
+    </svg>`;
+  }
+
+  /* =========================================================================
+     4. CUSTOM COLORED PASSPORT ENTRY VISA STAMP SVG GENERATOR
+     ========================================================================= */
+  const STAMP_PALETTES = {
+    emerald: { ink: "#0f766e", bg: "rgba(15, 118, 110, 0.08)" },
+    crimson: { ink: "#b91c1c", bg: "rgba(185, 28, 28, 0.08)" },
+    indigo:  { ink: "#3730a3", bg: "rgba(55, 48, 163, 0.08)" },
+    amber:   { ink: "#b45309", bg: "rgba(180, 83, 9, 0.08)" },
+    teal:    { ink: "#0e7490", bg: "rgba(14, 116, 144, 0.08)" },
+    violet:  { ink: "#6d28d9", bg: "rgba(109, 40, 217, 0.08)" }
+  };
+
+  function renderVisaStampSVG(country, dateLabel) {
+    const pal = STAMP_PALETTES[country.stampColor] || STAMP_PALETTES.indigo;
+    const capShort = country.enCapital.length > 11 ? country.airport : country.enCapital;
+    const countryShort = country.enName.length > 12 ? country.enName.slice(0, 12) : country.enName;
+
+    if (country.stampShape === "rect") {
+      return `<svg viewBox="0 0 120 84" role="img" aria-label="${country.name}入境章">
+        <rect x="5" y="6" width="110" height="72" rx="7" fill="${pal.bg}" stroke="${pal.ink}" stroke-width="2.6"/>
+        <rect x="9.5" y="10.5" width="101" height="63" rx="4" fill="none" stroke="${pal.ink}" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="60" y="25" text-anchor="middle" fill="${pal.ink}" font-family="ui-monospace, monospace" font-size="8.5" font-weight="800" letter-spacing="0.8">${capShort} · ${country.airport}</text>
+        <line x1="16" y1="30" x2="104" y2="30" stroke="${pal.ink}" stroke-width="1" opacity="0.65"/>
+        <text x="60" y="48" text-anchor="middle" fill="${pal.ink}" font-family="sans-serif" font-size="14" font-weight="900">${country.name}</text>
+        <line x1="16" y1="54" x2="104" y2="54" stroke="${pal.ink}" stroke-width="1" opacity="0.65"/>
+        <text x="60" y="67" text-anchor="middle" fill="${pal.ink}" font-family="ui-monospace, monospace" font-size="7.5" font-weight="800" letter-spacing="0.9">APPROVED · ${dateLabel}</text>
+      </svg>`;
+    }
+
+    if (country.stampShape === "oval") {
+      return `<svg viewBox="0 0 120 84" role="img" aria-label="${country.name}入境章">
+        <ellipse cx="60" cy="42" rx="54" ry="36" fill="${pal.bg}" stroke="${pal.ink}" stroke-width="2.6"/>
+        <ellipse cx="60" cy="42" rx="48" ry="30" fill="none" stroke="${pal.ink}" stroke-width="1" stroke-dasharray="3 2"/>
+        <text x="60" y="25" text-anchor="middle" fill="${pal.ink}" font-family="ui-monospace, monospace" font-size="7.8" font-weight="800" letter-spacing="0.7">${countryShort}</text>
+        <text x="60" y="46" text-anchor="middle" fill="${pal.ink}" font-family="sans-serif" font-size="14.5" font-weight="900">${country.name}</text>
+        <text x="60" y="61" text-anchor="middle" fill="${pal.ink}" font-family="ui-monospace, monospace" font-size="7.5" font-weight="800">★ ${country.airport} · APPROVED ★</text>
+      </svg>`;
+    }
+
+    return `<svg viewBox="0 0 120 84" role="img" aria-label="${country.name}入境章">
+      <circle cx="60" cy="42" r="37" fill="${pal.bg}" stroke="${pal.ink}" stroke-width="2.6"/>
+      <circle cx="60" cy="42" r="31.5" fill="none" stroke="${pal.ink}" stroke-width="1.1" stroke-dasharray="3 2"/>
+      <text x="60" y="25" text-anchor="middle" fill="${pal.ink}" font-family="ui-monospace, monospace" font-size="7.2" font-weight="800" letter-spacing="0.6">${capShort}</text>
+      <line x1="30" y1="29" x2="90" y2="29" stroke="${pal.ink}" stroke-width="1" opacity="0.65"/>
+      <text x="60" y="47" text-anchor="middle" fill="${pal.ink}" font-family="sans-serif" font-size="14" font-weight="900">${country.name}</text>
+      <line x1="30" y1="53" x2="90" y2="53" stroke="${pal.ink}" stroke-width="1" opacity="0.65"/>
+      <text x="60" y="65" text-anchor="middle" fill="${pal.ink}" font-family="ui-monospace, monospace" font-size="7.2" font-weight="800">APPROVED</text>
+    </svg>`;
+  }
+
+  /* =========================================================================
+     5. WEB AUDIO SFX ENGINE + SPEECH SYNTHESIS
+     ========================================================================= */
+  const SFX = {
+    ctx: null,
+    enabled: true,
+    voiceEnabled: true,
+
+    ensureCtx() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        this.ctx = new AudioCtx();
+      }
+      if (this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+
+    playBoardingChime() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99]; // C5 - E5 - G5 airport chime
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.14);
+        gain.gain.setValueAtTime(0.001, now + i * 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.14 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.14 + 0.55);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.14);
+        osc.stop(now + i * 0.14 + 0.58);
+      });
+    },
+
+    playStampThud() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      // Low rubber stamp thump
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(145, now);
+      osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+
+      // Crisp paper slap noise burst
+      const bufferSize = Math.floor(ctx.sampleRate * 0.06);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1100, now);
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.18, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+
+      // Pleasant confirmation ding right after stamp
+      const ding = ctx.createOscillator();
+      const dGain = ctx.createGain();
+      ding.type = "sine";
+      ding.frequency.setValueAtTime(880, now + 0.08);
+      dGain.gain.setValueAtTime(0.001, now + 0.08);
+      dGain.gain.exponentialRampToValueAtTime(0.11, now + 0.1);
+      dGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+      ding.connect(dGain);
+      dGain.connect(ctx.destination);
+      ding.start(now + 0.08);
+      ding.stop(now + 0.34);
+    },
+
+    playWhoosh() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const duration = 0.24;
+      const bufferSize = Math.floor(ctx.sampleRate * duration);
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(320, now);
+      filter.frequency.exponentialRampToValueAtTime(1400, now + duration * 0.6);
+      filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(0.11, now + 0.07);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      noise.start(now);
+    },
+
+    playBuzzer() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [220, 175].forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(620, now + i * 0.11);
+        osc.frequency.setValueAtTime(freq, now + i * 0.11);
+        gain.gain.setValueAtTime(0.09, now + i * 0.11);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.14);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.11);
+        osc.stop(now + i * 0.11 + 0.15);
+      });
+    },
+
+    playHintPing() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(740, now);
+      osc.frequency.exponentialRampToValueAtTime(1110, now + 0.12);
+      gain.gain.setValueAtTime(0.12, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.26);
+    },
+
+    playCelebration() {
+      const ctx = this.ensureCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+        gain.gain.setValueAtTime(0.001, now + i * 0.1);
+        gain.gain.exponentialRampToValueAtTime(0.15, now + i * 0.1 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.45);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.1);
+        osc.stop(now + i * 0.1 + 0.48);
+      });
+    },
+
+    speak(text) {
+      if (!this.voiceEnabled || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "zh-CN";
+        u.rate = 1.06;
+        u.pitch = 1.02;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  };
+
+  /* =========================================================================
+     6. GAME STATE & DECK BUILDER
+     ========================================================================= */
+  const MODE_META = {
+    flag: {
+      title: "🚩 看旗猜国 · 海关核验",
+      prompt: "请选择这面国旗对应的国家",
+      rightTitle: "核验目的地国家"
+    },
+    capital: {
+      title: "🏛️ 国家猜首都 · 航线调度",
+      prompt: "请选择该国的首都城市",
+      rightTitle: "选择首都降落机场"
+    },
+    landmark: {
+      title: "🗼 地标猜国度 · 环球巡航",
+      prompt: "这处世界地标位于哪个国家？",
+      rightTitle: "选择地标所属国家"
+    }
+  };
+
+  const state = {
+    mode: "flag",
+    started: false,
+    deck: [],
+    index: 0,
+    hearts: MAX_HEARTS,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hintsLeft: MAX_HINTS,
+    hintUsedThisFlight: false,
+    answered: false,
+    currentOptions: [],
+    stamps: [], // array of country objects earned this trip
+    missed: []  // array of { country, mode, chosenLabel }
+  };
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function formatStampDate() {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${m}/${day}`;
+  }
+
+  function buildDeck(mode) {
+    if (mode === "capital") {
+      // Ensure classic educational capital-trap countries appear frequently in every 12-flight trip
+      const traps = shuffle(COUNTRIES.filter((c) => c.capitalTrap));
+      const others = shuffle(COUNTRIES.filter((c) => !c.capitalTrap));
+      const picked = traps.slice(0, 7).concat(others.slice(0, TOTAL_FLIGHTS - 7));
+      return shuffle(picked);
+    }
+    return shuffle(COUNTRIES).slice(0, TOTAL_FLIGHTS);
+  }
+
+  function buildOptions(country, mode) {
+    if (mode === "capital") {
+      const distractors = [];
+      const trapPool = shuffle(country.trapCapitals || []);
+      for (const city of trapPool) {
+        if (city !== country.capital && distractors.length < 3) {
+          distractors.push({ label: city, sub: "热门城市", isCorrect: false });
+        }
+      }
+      if (distractors.length < 3) {
+        const extra = shuffle(COUNTRIES.filter((c) => c.code !== country.code));
+        for (const c of extra) {
+          if (distractors.length >= 3) break;
+          if (!distractors.some((d) => d.label === c.capital)) {
+            distractors.push({ label: c.capital, sub: c.enCapital, isCorrect: false });
+          }
+        }
+      }
+      return shuffle([
+        { label: country.capital, sub: country.enCapital, isCorrect: true },
+        ...distractors.slice(0, 3)
+      ]);
+    }
+
+    // Flag or Landmark mode: pick 3 country distractors, prioritizing visually similar or same-continent countries
+    const pickedCodes = new Set([country.code]);
+    const distractors = [];
+
+    const priorityPool = mode === "flag"
+      ? shuffle((country.similarFlags || []).map((k) => COUNTRY_MAP[k]).filter(Boolean))
+      : shuffle(COUNTRIES.filter((c) => c.code !== country.code && c.continent === country.continent));
+
+    for (const cand of priorityPool) {
+      if (distractors.length >= 2) break;
+      if (!pickedCodes.has(cand.code)) {
+        pickedCodes.add(cand.code);
+        distractors.push(cand);
+      }
+    }
+
+    const rest = shuffle(COUNTRIES.filter((c) => !pickedCodes.has(c.code)));
+    for (const cand of rest) {
+      if (distractors.length >= 3) break;
+      pickedCodes.add(cand.code);
+      distractors.push(cand);
+    }
+
+    return shuffle([country, ...distractors]).map((c) => ({
+      label: c.name,
+      sub: c.enName,
+      code: c.code,
+      isCorrect: c.code === country.code
+    }));
+  }
+
+  /* =========================================================================
+     7. DOM REFERENCES & RENDERING
+     ========================================================================= */
+  const el = {
+    hudProgress: document.getElementById("hudProgress"),
+    hudHearts: document.getElementById("hudHearts"),
+    hudCombo: document.getElementById("hudCombo"),
+    hudScore: document.getElementById("hudScore"),
+    btnSound: document.getElementById("btnSound"),
+    btnVoice: document.getElementById("btnVoice"),
+    modePills: Array.from(document.querySelectorAll(".mode-pill")),
+    coverModeBtns: Array.from(document.querySelectorAll(".cover-mode-btn")),
+    startOverlay: document.getElementById("startOverlay"),
+    btnStartGame: document.getElementById("btnStartGame"),
+    endOverlay: document.getElementById("endOverlay"),
+    btnRestart: document.getElementById("btnRestart"),
+    replayModeBtns: Array.from(document.querySelectorAll("[data-replay-mode]")),
+
+    boardingKicker: document.getElementById("boardingKicker"),
+    boardingModeTitle: document.getElementById("boardingModeTitle"),
+    continentBadge: document.getElementById("continentBadge"),
+    questionVisual: document.getElementById("questionVisual"),
+    btnHint: document.getElementById("btnHint"),
+    hintCount: document.getElementById("hintCount"),
+    flightMetaCode: document.getElementById("flightMetaCode"),
+    hintReveal: document.getElementById("hintReveal"),
+
+    choicesTitle: document.getElementById("choicesTitle"),
+    choicesGrid: document.getElementById("choicesGrid"),
+    postcardBar: document.getElementById("postcardBar"),
+    postcardHeadline: document.getElementById("postcardHeadline"),
+    postcardDetail: document.getElementById("postcardDetail"),
+    btnNext: document.getElementById("btnNext"),
+    visaCount: document.getElementById("visaCount"),
+    visaGrid: document.getElementById("visaGrid"),
+
+    endRankBadge: document.getElementById("endRankBadge"),
+    endTitle: document.getElementById("endTitle"),
+    endScore: document.getElementById("endScore"),
+    endStampsNum: document.getElementById("endStampsNum"),
+    endAccuracy: document.getElementById("endAccuracy"),
+    endMaxCombo: document.getElementById("endMaxCombo"),
+    endContinents: document.getElementById("endContinents"),
+    endStampsGrid: document.getElementById("endStampsGrid"),
+    endMissedWrap: document.getElementById("endMissedWrap"),
+    missedSectionTitle: document.getElementById("missedSectionTitle")
+  };
+
+  function syncModeButtons(mode) {
+    el.modePills.forEach((btn) => {
+      const active = btn.dataset.mode === mode;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    el.coverModeBtns.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.mode === mode);
+    });
+  }
+
+  function renderHUD() {
+    const flightNo = Math.min(state.index + 1, TOTAL_FLIGHTS);
+    el.hudProgress.textContent = `✈️ 航段 ${flightNo}/${TOTAL_FLIGHTS}`;
+    el.hudCombo.textContent = `🔥 连击 ${state.combo}`;
+    el.hudScore.textContent = `⭐ ${state.score}`;
+
+    let heartsHTML = "";
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      heartsHTML += i < state.hearts
+        ? `<span>❤️</span>`
+        : `<span class="heart-lost">❤️</span>`;
+    }
+    el.hudHearts.innerHTML = heartsHTML;
+  }
+
+  function initVisaGrid() {
+    let html = "";
+    for (let i = 0; i < TOTAL_FLIGHTS; i++) {
+      const slotNum = String(i + 1).padStart(2, "0");
+      html += `<div class="visa-slot" id="visaSlot_${i}"><span class="visa-slot-num">VISA ${slotNum}</span></div>`;
+    }
+    el.visaGrid.innerHTML = html;
+    el.visaCount.textContent = `已获印章 0 / ${TOTAL_FLIGHTS}`;
+  }
+
+  function slamVisaStamp(country) {
+    const slotIdx = state.stamps.length - 1;
+    const slot = document.getElementById(`visaSlot_${slotIdx}`);
+    if (!slot) return;
+    const rot = (Math.random() * 14 - 7).toFixed(1);
+    slot.innerHTML = `<div class="visa-stamp-wrap slam" style="--stamp-rot:${rot}deg">${renderVisaStampSVG(country, formatStampDate())}</div>`;
+    el.visaCount.textContent = `已获印章 ${state.stamps.length} / ${TOTAL_FLIGHTS}`;
+  }
+
+  function renderFlight() {
+    const country = state.deck[state.index];
+    const meta = MODE_META[state.mode];
+    state.answered = false;
+    state.hintUsedThisFlight = false;
+    state.currentOptions = buildOptions(country, state.mode);
+
+    renderHUD();
+
+    const flightNum = 101 + state.index * 7;
+    el.boardingKicker.textContent = `WORLD PASSPORT · FLIGHT WP-${flightNum}`;
+    el.boardingModeTitle.textContent = meta.title;
+    el.continentBadge.textContent = `🌍 ${country.continent}`;
+    el.flightMetaCode.textContent = `FLIGHT ${state.index + 1}/${TOTAL_FLIGHTS} · GATE ${String.fromCharCode(65 + (state.index % 6))}${state.index + 1}`;
+    el.choicesTitle.textContent = meta.rightTitle;
+
+    // Render left visual card
+    if (state.mode === "flag") {
+      el.questionVisual.innerHTML = `
+        <div class="flag-frame">${renderFlagSVG(country.code)}</div>
+        <div class="question-prompt-line">${meta.prompt}</div>
+      `;
+    } else if (state.mode === "capital") {
+      el.questionVisual.innerHTML = `
+        <div class="flag-frame compact">${renderFlagSVG(country.code)}</div>
+        <div class="capital-country-banner">
+          <div class="capital-country-zh">${country.name}</div>
+          <div class="capital-country-en">${country.enName}</div>
+        </div>
+        <div class="question-prompt-line">${meta.prompt}</div>
+      `;
+    } else {
+      el.questionVisual.innerHTML = `
+        <div class="landmark-frame">${renderLandmarkSVG(country.code)}</div>
+        <div class="landmark-info">
+          <div class="landmark-name">📍 ${country.landmark}</div>
+          <div class="landmark-clue">${country.landmarkClue}</div>
+        </div>
+      `;
+    }
+
+    // Hint bar reset
+    el.hintCount.textContent = String(state.hintsLeft);
+    el.btnHint.disabled = state.hintsLeft <= 0;
+    el.hintReveal.className = "hint-reveal empty";
+    el.hintReveal.innerHTML = `<span>📡</span><span>点击「航空提示」获取大洲坐标、地理线索，并排除 1 个干扰项。</span>`;
+
+    // Render 4 choices
+    el.choicesGrid.innerHTML = state.currentOptions
+      .map((opt, idx) => `
+        <button class="choice-btn" type="button" data-idx="${idx}">
+          <span class="choice-key">${idx + 1}</span>
+          <span class="choice-text-wrap">
+            <span class="choice-main">${opt.label}</span>
+            <span class="choice-sub">${opt.sub}</span>
+          </span>
+        </button>
+      `)
+      .join("");
+
+    el.choicesGrid.querySelectorAll(".choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => handleChoice(Number(btn.dataset.idx)));
+    });
+
+    // Reset postcard feedback bar
+    el.postcardBar.className = "postcard-bar";
+    el.postcardHeadline.textContent = `✈️ 第 ${state.index + 1} 航段已登机，请核验通关信息`;
+    el.postcardDetail.textContent = "答对即可在右侧签证页盖下专属入境邮戳，解锁当地地理明信片！";
+    el.btnNext.classList.add("hidden");
+
+    // Speak prompt if voice enabled
+    if (state.started) {
+      if (state.mode === "flag") {
+        SFX.speak(`第${state.index + 1}航段，请看国旗猜国家`);
+      } else if (state.mode === "capital") {
+        SFX.speak(`${country.name}的首都是哪里？`);
+      } else {
+        SFX.speak(`${country.landmark}位于哪个国家？`);
+      }
+    }
+  }
+
+  /* =========================================================================
+     8. GAMEPLAY ACTIONS
+     ========================================================================= */
+  function startNewTrip(mode) {
+    if (mode) state.mode = mode;
+    syncModeButtons(state.mode);
+    state.started = true;
+    state.deck = buildDeck(state.mode);
+    state.index = 0;
+    state.hearts = MAX_HEARTS;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.hintsLeft = MAX_HINTS;
+    state.stamps = [];
+    state.missed = [];
+
+    el.startOverlay.classList.add("hidden");
+    el.endOverlay.classList.add("hidden");
+
+    initVisaGrid();
+    SFX.playBoardingChime();
+    renderFlight();
+  }
+
+  function handleHint() {
+    if (state.answered || state.hintUsedThisFlight || state.hintsLeft <= 0) return;
+    const country = state.deck[state.index];
+    state.hintsLeft -= 1;
+    state.hintUsedThisFlight = true;
+
+    el.hintCount.textContent = String(state.hintsLeft);
+    el.btnHint.disabled = true;
+
+    // Eliminate 1 wrong option
+    const wrongBtns = Array.from(el.choicesGrid.querySelectorAll(".choice-btn")).filter((btn) => {
+      const opt = state.currentOptions[Number(btn.dataset.idx)];
+      return !opt.isCorrect;
+    });
+    if (wrongBtns.length > 0) {
+      const target = wrongBtns[Math.floor(Math.random() * wrongBtns.length)];
+      target.classList.add("eliminated");
+      target.disabled = true;
+    }
+
+    el.hintReveal.className = "hint-reveal";
+    el.hintReveal.innerHTML = `<span>🧭</span><span><strong>【${country.continent}】</strong>${country.hint}</span>`;
+    SFX.playHintPing();
+  }
+
+  function handleChoice(idx) {
+    if (state.answered) return;
+    const opt = state.currentOptions[idx];
+    if (!opt) return;
+    const buttons = Array.from(el.choicesGrid.querySelectorAll(".choice-btn"));
+    if (buttons[idx] && buttons[idx].classList.contains("eliminated")) return;
+
+    state.answered = true;
+    el.btnHint.disabled = true;
+    const country = state.deck[state.index];
+
+    buttons.forEach((btn, i) => {
+      btn.disabled = true;
+      if (state.currentOptions[i].isCorrect) {
+        btn.classList.add("correct");
+      } else if (i === idx) {
+        btn.classList.add("wrong");
+      }
+    });
+
+    if (opt.isCorrect) {
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      const bonus = (state.combo - 1) * 20;
+      const gained = (state.hintUsedThisFlight ? 80 : 100) + bonus;
+      state.score += gained;
+      state.stamps.push(country);
+
+      SFX.playStampThud();
+      slamVisaStamp(country);
+
+      el.postcardBar.className = "postcard-bar ok";
+      el.postcardHeadline.textContent = `🛂 签证核准！+${gained} 分 ｜ ${country.name} · 首都 ${country.capital} · ${country.continent}`;
+      el.postcardDetail.textContent = `📮 地理明信片（${country.landmark}）：${country.fact}`;
+      SFX.speak(`答对了！${country.name}，首都${country.capital}`);
+    } else {
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      state.missed.push({
+        country,
+        mode: state.mode,
+        chosenLabel: opt.label
+      });
+
+      SFX.playBuzzer();
+
+      el.postcardBar.className = "postcard-bar err";
+      el.postcardHeadline.textContent = `⚠️ 航线偏航！正确答案：${state.mode === "capital" ? country.capital : country.name}（${country.continent}）`;
+      el.postcardDetail.textContent = `📮 地理明信片（${country.landmark}）：${country.fact}`;
+      SFX.speak(`正确答案是${state.mode === "capital" ? country.capital : country.name}`);
+    }
+
+    renderHUD();
+
+    const isGameOver = state.hearts <= 0 || state.index >= TOTAL_FLIGHTS - 1;
+    el.btnNext.textContent = isGameOver ? "查看环球签证页 ▶" : "下一航段 ✈";
+    el.btnNext.classList.remove("hidden");
+  }
+
+  function advanceFlight() {
+    if (!state.answered) return;
+    if (state.hearts <= 0 || state.index >= TOTAL_FLIGHTS - 1) {
+      showEndScreen();
+      return;
+    }
+    state.index += 1;
+    SFX.playWhoosh();
+    renderFlight();
+  }
+
+  function showEndScreen() {
+    const completed = state.hearts > 0;
+    const totalAttempted = state.stamps.length + state.missed.length;
+    const acc = totalAttempted > 0 ? Math.round((state.stamps.length / totalAttempted) * 100) : 0;
+
+    let rank = "实习飞行员";
+    if (state.stamps.length === TOTAL_FLIGHTS) rank = "环球传奇外交官";
+    else if (state.stamps.length >= 9) rank = "洲际黄金机长";
+    else if (state.stamps.length >= 6) rank = "国际航线副驾";
+
+    el.endRankBadge.textContent = `PASSPORT LOG · 称号：${rank}`;
+    el.endTitle.textContent = completed
+      ? (state.stamps.length === TOTAL_FLIGHTS ? "🏆 完美环球！12 枚签证全部集齐" : "✈️ 环球航程圆满抵达！")
+      : "🛬 燃油耗尽，紧急备降复盘";
+
+    el.endScore.textContent = String(state.score);
+    el.endStampsNum.textContent = `${state.stamps.length}/${TOTAL_FLIGHTS}`;
+    el.endAccuracy.textContent = `${acc}%`;
+    el.endMaxCombo.textContent = String(state.maxCombo);
+
+    // Continent coverage badges
+    const contCounts = {};
+    ALL_CONTINENTS.forEach((c) => { contCounts[c] = 0; });
+    state.stamps.forEach((c) => {
+      contCounts[c.continent] = (contCounts[c.continent] || 0) + 1;
+    });
+    el.endContinents.innerHTML = ALL_CONTINENTS.map((cont) => {
+      const n = contCounts[cont] || 0;
+      return `<span class="cont-pill ${n > 0 ? "lit" : ""}">${n > 0 ? "✓" : "○"} ${cont} (${n})</span>`;
+    }).join("");
+
+    // Collected stamps showcase
+    if (state.stamps.length === 0) {
+      el.endStampsGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#66758f;padding:24px 0;font-size:13.5px;">本次航程暂未获得海关签证章，再试一次开启新航线吧！</div>`;
+    } else {
+      const stampDate = formatStampDate();
+      el.endStampsGrid.innerHTML = state.stamps.map((c, idx) => {
+        const rot = ((idx % 5) - 2) * 3;
+        return `<div class="end-stamp-card" style="transform:rotate(${rot}deg)">${renderVisaStampSVG(c, stampDate)}</div>`;
+      }).join("");
+    }
+
+    // Missed destinations review
+    if (state.missed.length === 0) {
+      el.missedSectionTitle.textContent = "🌟 航程完美通关";
+      el.endMissedWrap.innerHTML = `<div class="perfect-banner">零失误完美通关！你已精准掌握本航程全部 ${TOTAL_FLIGHTS} 个国家与地理坐标，试试切换其他模式继续收集签证吧！</div>`;
+    } else {
+      el.missedSectionTitle.textContent = `🧭 航程错题明信片复盘（${state.missed.length} 处）`;
+      el.endMissedWrap.innerHTML = `<div class="missed-list">${state.missed.map(({ country }) => `
+        <div class="missed-item">
+          <div class="missed-flag">${renderFlagSVG(country.code)}</div>
+          <div class="missed-text">
+            <strong>${country.name} · 首都：${country.capital}</strong><br/>
+            <span>${country.continent} ｜ 地标：${country.landmark}</span><br/>
+            <span>${country.fact}</span>
+          </div>
+        </div>
+      `).join("")}</div>`;
+    }
+
+    el.endOverlay.classList.remove("hidden");
+    SFX.playCelebration();
+  }
+
+  /* =========================================================================
+     9. EVENT LISTENERS & KEYBOARD CONTROLS
+     ========================================================================= */
+  el.btnStartGame.addEventListener("click", () => startNewTrip(state.mode));
+  el.btnRestart.addEventListener("click", () => startNewTrip(state.mode));
+  el.btnHint.addEventListener("click", handleHint);
+  el.btnNext.addEventListener("click", advanceFlight);
+
+  el.coverModeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.mode = btn.dataset.mode;
+      syncModeButtons(state.mode);
+    });
+  });
+
+  el.modePills.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextMode = btn.dataset.mode;
+      if (state.started) {
+        startNewTrip(nextMode);
+      } else {
+        state.mode = nextMode;
+        syncModeButtons(nextMode);
+      }
+    });
+  });
+
+  el.replayModeBtns.forEach((btn) => {
+    btn.addEventListener("click", () => startNewTrip(btn.dataset.replayMode));
+  });
+
+  el.btnSound.addEventListener("click", () => {
+    SFX.enabled = !SFX.enabled;
+    el.btnSound.textContent = SFX.enabled ? "🔊 音效" : "🔇 音效";
+    el.btnSound.classList.toggle("off", !SFX.enabled);
+  });
+
+  el.btnVoice.addEventListener("click", () => {
+    SFX.voiceEnabled = !SFX.voiceEnabled;
+    if (!SFX.voiceEnabled && "speechSynthesis" in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+    el.btnVoice.textContent = SFX.voiceEnabled ? "🗣️ 朗读" : "🔇 朗读";
+    el.btnVoice.classList.toggle("off", !SFX.voiceEnabled);
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!state.started) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        startNewTrip(state.mode);
+      }
+      return;
+    }
+    if (!el.endOverlay.classList.contains("hidden")) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        startNewTrip(state.mode);
+      }
+      return;
+    }
+
+    if (e.key >= "1" && e.key <= "4") {
+      handleChoice(Number(e.key) - 1);
+    } else if (e.key === "h" || e.key === "H") {
+      handleHint();
+    } else if ((e.key === "Enter" || e.key === " ") && state.answered) {
+      e.preventDefault();
+      advanceFlight();
+    }
+  });
+
+  // Initial background preview render behind start cover
+  state.deck = buildDeck(state.mode);
+  initVisaGrid();
+  renderFlight();
+})();
+</script>
+</body>
+</html>

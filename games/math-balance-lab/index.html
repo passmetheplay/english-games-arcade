@@ -1,0 +1,2812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>天平解方程 · Algebra Balance</title>
+<style>
+  :root {
+    --bg-deep: #07191c;
+    --bg-teal: #0e2a2f;
+    --bg-panel: #112f34;
+    --bg-panel-hi: #163b41;
+    --brass-bright: #f7d98b;
+    --brass: #d9a74a;
+    --brass-mid: #b3802c;
+    --brass-dark: #6d4b14;
+    --emerald: #2fd696;
+    --emerald-deep: #137a55;
+    --emerald-glow: rgba(47, 214, 150, 0.35);
+    --copper: #e06d53;
+    --copper-dark: #8c3322;
+    --parchment: #f5ebd4;
+    --parchment-2: #e7d8b5;
+    --ink: #271f14;
+    --ink-soft: #5f4f38;
+    --text-main: #f6efe0;
+    --text-muted: #9eb9b5;
+    --border-brass: rgba(217, 167, 74, 0.36);
+    --shadow-deep: 0 12px 32px rgba(0, 0, 0, 0.45);
+    --font-serif: "Songti SC", "STSong", "Georgia", "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-mono: "SF Mono", "Menlo", "Consolas", monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: var(--bg-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background:
+      radial-gradient(ellipse 90% 60% at 50% 0%, rgba(217, 167, 74, 0.12), transparent 60%),
+      radial-gradient(circle at 20% 80%, rgba(47, 214, 150, 0.08), transparent 45%),
+      linear-gradient(180deg, #0b2327 0%, #07181b 100%);
+  }
+
+  /* Blueprint Grid Background Overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(217, 167, 74, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217, 167, 74, 0.055) 1px, transparent 1px),
+      linear-gradient(rgba(217, 167, 74, 0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217, 167, 74, 0.025) 1px, transparent 1px);
+    background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+    z-index: 0;
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    min-height: 54px;
+    background: linear-gradient(180deg, rgba(16, 44, 49, 0.96), rgba(9, 27, 31, 0.96));
+    border-bottom: 1.5px solid var(--border-brass);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+    flex-wrap: wrap;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--brass-bright);
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(217, 167, 74, 0.1);
+    border: 1px solid rgba(217, 167, 74, 0.35);
+    transition: background 0.16s, border-color 0.16s;
+    white-space: nowrap;
+  }
+  .btn-back:hover {
+    background: rgba(217, 167, 74, 0.22);
+    border-color: var(--brass-bright);
+  }
+
+  .chapter-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(6, 20, 23, 0.65);
+    padding: 3px;
+    border-radius: 10px;
+    border: 1px solid rgba(217, 167, 74, 0.22);
+  }
+
+  .chapter-pill {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.16s;
+    white-space: nowrap;
+    font-family: var(--font-sans);
+  }
+  .chapter-pill:hover {
+    color: var(--brass-bright);
+    background: rgba(217, 167, 74, 0.1);
+  }
+  .chapter-pill.active {
+    color: #1c1306;
+    background: linear-gradient(180deg, var(--brass-bright), var(--brass));
+    border-color: #fff2cc;
+    box-shadow: 0 2px 8px rgba(217, 167, 74, 0.35);
+  }
+
+  .hud-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: rgba(6, 20, 23, 0.6);
+    border: 1px solid rgba(217, 167, 74, 0.22);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .hud-stat strong {
+    color: var(--brass-bright);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .hud-stat.stars strong {
+    color: #ffd95e;
+  }
+
+  .hud-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: rgba(22, 59, 65, 0.9);
+    border: 1px solid rgba(217, 167, 74, 0.35);
+    color: var(--text-main);
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font-sans);
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+  .hud-btn:hover {
+    background: rgba(34, 83, 90, 0.95);
+    border-color: var(--brass-bright);
+  }
+  .hud-btn:active {
+    transform: translateY(1px);
+  }
+  .hud-btn.muted {
+    color: var(--text-muted);
+    border-color: rgba(158, 185, 181, 0.25);
+  }
+
+  /* ==================== MAIN LAB WORKSPACE ==================== */
+  .workspace {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 292px;
+    gap: 14px;
+    width: 100%;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 12px 16px 14px;
+    min-height: 0;
+  }
+
+  @media (min-width: 961px) {
+    body {
+      height: 100vh;
+      overflow: hidden;
+    }
+    .workspace {
+      height: calc(100vh - 54px);
+    }
+  }
+
+  .lab-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    min-width: 0;
+  }
+
+  /* ==================== EQUATION STRIP ==================== */
+  .equation-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px;
+    border-radius: 14px;
+    background:
+      linear-gradient(180deg, rgba(22, 57, 62, 0.95), rgba(12, 34, 38, 0.98));
+    border: 1.5px solid var(--border-brass);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 200, 0.14),
+      0 6px 20px rgba(0, 0, 0, 0.3);
+    position: relative;
+  }
+
+  .eq-meta-left {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 120px;
+  }
+  .eq-chapter-tag {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--emerald);
+    font-weight: 700;
+  }
+  .eq-level-name {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .eq-display {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-family: var(--font-serif);
+    font-size: clamp(28px, 3.6vw, 40px);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #fff8e7;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+    transition: transform 0.22s ease;
+    line-height: 1.1;
+  }
+  .eq-display.pulse {
+    transform: scale(1.045);
+  }
+  .eq-display.solved {
+    color: var(--emerald);
+    text-shadow: 0 0 22px rgba(47, 214, 150, 0.55);
+  }
+
+  .eq-x {
+    display: inline-block;
+    font-style: italic;
+    color: #ffe07a;
+    text-shadow: 0 0 14px rgba(247, 217, 139, 0.55);
+    padding: 0 2px;
+  }
+  .eq-op {
+    color: var(--brass);
+    margin: 0 4px;
+    font-weight: 600;
+  }
+  .eq-eq {
+    color: var(--brass-bright);
+    margin: 0 8px;
+    font-weight: 700;
+  }
+  .eq-neg {
+    color: #ff9f89;
+  }
+
+  .eq-meta-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    min-width: 120px;
+  }
+  .eq-par-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(217, 167, 74, 0.14);
+    border: 1px solid rgba(217, 167, 74, 0.34);
+    font-size: 11.5px;
+    color: var(--brass-bright);
+    font-weight: 600;
+  }
+  .eq-balance-pill {
+    font-size: 11.5px;
+    color: var(--emerald);
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  /* ==================== BALANCE SCALE STAGE ==================== */
+  .scale-stage {
+    position: relative;
+    flex: 1;
+    min-height: 290px;
+    border-radius: 16px;
+    background:
+      radial-gradient(ellipse 75% 75% at 50% 42%, rgba(28, 76, 82, 0.58), rgba(8, 25, 29, 0.92)),
+      repeating-linear-gradient(0deg, rgba(217, 167, 74, 0.04) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(217, 167, 74, 0.04) 0 1px, transparent 1px 28px);
+    border: 1.5px solid var(--border-brass);
+    box-shadow:
+      inset 0 0 40px rgba(0, 0, 0, 0.45),
+      inset 0 1px 0 rgba(247, 217, 139, 0.16);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 8px;
+  }
+
+  /* Vintage brass corner brackets */
+  .corner-rivet {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border-color: rgba(217, 167, 74, 0.55);
+    border-style: solid;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .corner-rivet.tl { top: 8px; left: 8px; border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+  .corner-rivet.tr { top: 8px; right: 8px; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+  .corner-rivet.bl { bottom: 8px; left: 8px; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+  .corner-rivet.br { bottom: 8px; right: 8px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+  .scale-rig {
+    position: relative;
+    width: 760px;
+    height: 400px;
+    flex-shrink: 0;
+    user-select: none;
+  }
+
+  .scale-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .scale-stage.victory-glow {
+    border-color: var(--emerald);
+    box-shadow:
+      inset 0 0 56px rgba(47, 214, 150, 0.24),
+      0 0 28px rgba(47, 214, 150, 0.25);
+  }
+
+  /* Pan Cargo Overlay Containers */
+  .pan-cargo-anchor {
+    position: absolute;
+    width: 0;
+    height: 0;
+    z-index: 5;
+    pointer-events: none;
+    will-change: left, top, transform;
+    transform: scale(var(--rig-scale, 1));
+    transform-origin: center center;
+  }
+
+  .pan-cargo {
+    position: absolute;
+    left: 50%;
+    bottom: 6px;
+    transform: translateX(-50%);
+    width: 224px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    padding: 0 4px;
+  }
+
+  .pan-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 5px;
+    max-width: 218px;
+  }
+
+  .pan-readout {
+    position: absolute;
+    left: 50%;
+    top: 22px;
+    transform: translateX(-50%);
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: rgba(7, 22, 26, 0.88);
+    border: 1px solid rgba(217, 167, 74, 0.45);
+    color: var(--brass-bright);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+  }
+  .pan-readout.zero-val {
+    color: var(--text-muted);
+    border-color: rgba(158, 185, 181, 0.3);
+  }
+
+  /* Golden Mystery Gift Box (x) */
+  .x-box {
+    position: relative;
+    width: 44px;
+    height: 46px;
+    border-radius: 7px;
+    background:
+      linear-gradient(145deg, #fff1b8 0%, #f0bf52 30%, #c68923 78%, #8f5b0d 100%);
+    border: 1.5px solid #fff3c9;
+    box-shadow:
+      inset 0 2px 4px rgba(255, 255, 255, 0.55),
+      inset 0 -3px 6px rgba(96, 56, 5, 0.55),
+      0 4px 12px rgba(240, 191, 82, 0.42),
+      0 2px 5px rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: itemPopIn 0.28s cubic-bezier(0.22, 1.3, 0.36, 1);
+  }
+
+  /* Vertical brass ribbon & clasp on x box */
+  .x-box::before {
+    content: "";
+    position: absolute;
+    inset: 0 17px;
+    background: linear-gradient(90deg, rgba(255, 248, 220, 0.32), rgba(140, 82, 12, 0.22));
+    pointer-events: none;
+  }
+
+  .x-lid {
+    position: absolute;
+    top: -6px;
+    left: -3px;
+    right: -3px;
+    height: 11px;
+    border-radius: 4px 4px 2px 2px;
+    background: linear-gradient(180deg, #fff5cf 0%, #e4b142 65%, #a87119 100%);
+    border: 1.5px solid #fff6d6;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+    transform-origin: left bottom;
+    transition: transform 0.55s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  .x-lid::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 5px;
+    border-radius: 5px 5px 0 0;
+    border: 1.5px solid #fff4c8;
+    border-bottom: none;
+    background: rgba(247, 217, 139, 0.6);
+  }
+
+  .x-label {
+    position: relative;
+    z-index: 2;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 25px;
+    font-weight: 700;
+    color: #3d2100;
+    text-shadow: 0 1px 0 rgba(255, 246, 214, 0.75);
+    line-height: 1;
+    margin-top: 3px;
+  }
+
+  .x-reveal {
+    position: absolute;
+    left: 50%;
+    top: -4px;
+    transform: translate(-50%, 6px) scale(0.4);
+    opacity: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #3df2ad, #149967);
+    border: 1.5px solid #d9ffef;
+    color: #05261a;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 0 20px rgba(47, 214, 150, 0.85);
+    transition: all 0.55s cubic-bezier(0.2, 1.35, 0.35, 1);
+    z-index: 6;
+  }
+
+  .x-box.opened {
+    box-shadow:
+      0 0 26px rgba(47, 214, 150, 0.75),
+      0 0 42px rgba(247, 217, 139, 0.65);
+  }
+  .x-box.opened .x-lid {
+    transform: rotate(-42deg) translate(-2px, -9px);
+  }
+  .x-box.opened .x-reveal {
+    opacity: 1;
+    transform: translate(-50%, -32px) scale(1.08);
+  }
+
+  /* Engraved Brass Weight Blocks (+5, +2, +1, -1) */
+  .w-block {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    color: #2c1a04;
+    text-shadow: 0 1px 0 rgba(255, 240, 195, 0.65);
+    border-radius: 5px 5px 4px 4px;
+    animation: itemPopIn 0.26s cubic-bezier(0.22, 1.28, 0.36, 1);
+  }
+
+  .w-block::before {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 42%;
+    height: 4px;
+    border-radius: 3px 3px 0 0;
+    background: linear-gradient(180deg, #fce39f, #b57e27);
+    border: 1px solid rgba(255, 244, 208, 0.65);
+    border-bottom: none;
+  }
+
+  .w-block.w5 {
+    width: 44px;
+    height: 36px;
+    font-size: 16px;
+    background: linear-gradient(160deg, #f7d98c 0%, #c89135 55%, #845916 100%);
+    border: 1.5px solid #fae5ad;
+    box-shadow: inset 0 1px 3px rgba(255, 250, 224, 0.5), 0 3px 7px rgba(0, 0, 0, 0.42);
+  }
+
+  .w-block.w2 {
+    width: 34px;
+    height: 30px;
+    font-size: 14px;
+    background: linear-gradient(160deg, #f1cf7a 0%, #bf8830 55%, #7d5314 100%);
+    border: 1.5px solid #f4daa0;
+    box-shadow: inset 0 1px 2px rgba(255, 250, 224, 0.45), 0 3px 6px rgba(0, 0, 0, 0.4);
+  }
+
+  .w-block.w1 {
+    width: 27px;
+    height: 25px;
+    font-size: 12.5px;
+    background: linear-gradient(160deg, #ecd084 0%, #b7812c 60%, #764d13 100%);
+    border: 1.2px solid #f1d99b;
+    box-shadow: inset 0 1px 2px rgba(255, 250, 224, 0.4), 0 2px 5px rgba(0, 0, 0, 0.38);
+  }
+
+  /* Negative Counterweight (-1, -5): Crimson-Copper Buoyant Block */
+  .w-block.wneg {
+    width: 30px;
+    height: 26px;
+    font-size: 12.5px;
+    color: #fff3ed;
+    text-shadow: 0 1px 2px rgba(66, 13, 6, 0.75);
+    background: linear-gradient(160deg, #f18c73 0%, #c94c34 55%, #7c2415 100%);
+    border: 1.3px solid #ffc0ae;
+    box-shadow:
+      inset 0 1px 2px rgba(255, 224, 214, 0.4),
+      0 0 10px rgba(224, 109, 83, 0.35),
+      0 2px 5px rgba(0, 0, 0, 0.4);
+  }
+  .w-block.wneg::before {
+    background: linear-gradient(180deg, #ffb4a1, #a63722);
+    border-color: rgba(255, 210, 198, 0.65);
+  }
+  .w-block.wneg5 {
+    width: 40px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  .pan-empty-tag {
+    font-size: 11.5px;
+    color: rgba(158, 185, 181, 0.55);
+    border: 1px dashed rgba(158, 185, 181, 0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 4px;
+  }
+
+  @keyframes itemPopIn {
+    0% { opacity: 0; transform: translateY(-12px) scale(0.76); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* Flying Twin Operation Tokens */
+  .fx-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 12;
+    overflow: hidden;
+  }
+
+  .fly-token {
+    position: absolute;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    color: #1c1205;
+    background: linear-gradient(180deg, #fff2be, #e0a73d);
+    border: 1.5px solid #fff8dc;
+    box-shadow: 0 4px 16px rgba(240, 191, 82, 0.65);
+    transform: translate(-50%, -50%);
+    transition: left 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.42s ease,
+                transform 0.42s ease;
+    white-space: nowrap;
+  }
+  .fly-token.op-div {
+    background: linear-gradient(180deg, #98ffda, #2fd696);
+    border-color: #e2fff4;
+    box-shadow: 0 4px 16px rgba(47, 214, 150, 0.6);
+  }
+  .fly-token.op-sub {
+    background: linear-gradient(180deg, #ffd1c2, #e06d53);
+    color: #fff8f5;
+    border-color: #ffe5dd;
+    box-shadow: 0 4px 16px rgba(224, 109, 83, 0.55);
+  }
+
+  /* Toast & Mentor Guidance Banner inside Scale Stage */
+  .stage-toast {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 18;
+    max-width: min(92%, 520px);
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: rgba(11, 31, 35, 0.94);
+    border: 1.5px solid var(--brass);
+    color: #fff4d6;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+  }
+  .stage-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .stage-toast.warn {
+    border-color: var(--copper);
+    background: rgba(48, 20, 15, 0.95);
+    color: #ffdcd3;
+  }
+  .stage-toast.hint {
+    border-color: var(--emerald);
+    background: rgba(10, 44, 34, 0.95);
+    color: #d6fff0;
+  }
+
+  /* Confetti Canvas */
+  #confettiCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  /* ==================== OPERATION DOCK ==================== */
+  .op-dock {
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(17, 47, 52, 0.96), rgba(10, 29, 33, 0.98));
+    border: 1.5px solid var(--border-brass);
+    padding: 10px 14px 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .dock-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .dock-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--brass-bright);
+    letter-spacing: 0.03em;
+  }
+  .dock-subtitle {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .dock-utils {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .util-btn {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 700;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    border: 1px solid rgba(217, 167, 74, 0.38);
+    background: rgba(25, 65, 72, 0.9);
+    color: var(--text-main);
+    transition: all 0.15s;
+  }
+  .util-btn:hover:not(:disabled) {
+    border-color: var(--brass-bright);
+    background: rgba(34, 86, 94, 0.95);
+  }
+  .util-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+  .util-btn.hint-btn {
+    border-color: rgba(47, 214, 150, 0.45);
+    background: rgba(16, 68, 54, 0.85);
+    color: #c8ffea;
+  }
+  .util-btn.hint-btn:hover:not(:disabled) {
+    border-color: var(--emerald);
+    background: rgba(22, 92, 72, 0.95);
+  }
+
+  .op-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .op-btn {
+    appearance: none;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 8px;
+    border-radius: 10px;
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    font-weight: 800;
+    cursor: pointer;
+    color: #fff6e0;
+    background: linear-gradient(180deg, #214e55 0%, #15363c 100%);
+    border: 1.5px solid rgba(217, 167, 74, 0.48);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 198, 0.2),
+      0 3px 0 #091d20,
+      0 5px 12px rgba(0, 0, 0, 0.3);
+    transition: transform 0.1s, background 0.15s, border-color 0.15s, box-shadow 0.15s, opacity 0.18s;
+  }
+  .op-btn:hover {
+    background: linear-gradient(180deg, #2a626b 0%, #1a434a 100%);
+    border-color: var(--brass-bright);
+  }
+  .op-btn:active {
+    transform: translateY(2px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 240, 198, 0.15),
+      0 1px 0 #091d20;
+  }
+
+  .op-btn .op-tag {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  .op-btn .op-val {
+    font-family: var(--font-mono);
+    font-size: 15.5px;
+    color: var(--brass-bright);
+  }
+
+  .op-btn.type-add {
+    border-color: rgba(247, 217, 139, 0.52);
+  }
+  .op-btn.type-sub .op-val {
+    color: #ffab96;
+  }
+  .op-btn.type-var {
+    background: linear-gradient(180deg, #43371a 0%, #2a220f 100%);
+    border-color: rgba(247, 217, 139, 0.62);
+  }
+  .op-btn.type-var:hover {
+    background: linear-gradient(180deg, #574822 0%, #382d14 100%);
+  }
+  .op-btn.type-var .op-val {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 17px;
+    color: #ffe384;
+  }
+  .op-btn.type-div {
+    background: linear-gradient(180deg, #16483e 0%, #0f322c 100%);
+    border-color: rgba(47, 214, 150, 0.45);
+  }
+  .op-btn.type-div:hover {
+    background: linear-gradient(180deg, #1d5d50 0%, #14423a 100%);
+    border-color: var(--emerald);
+  }
+  .op-btn.type-div .op-val {
+    color: #7effcb;
+  }
+
+  /* Soft visual indicator when division/action isn't currently clean, still clickable for educational feedback */
+  .op-btn.soft-muted {
+    opacity: 0.58;
+  }
+  .op-btn.soft-muted:hover {
+    opacity: 0.85;
+  }
+
+  /* Hint Glow Ring */
+  .op-btn.hint-glow {
+    opacity: 1 !important;
+    border-color: #6cffc8 !important;
+    box-shadow:
+      0 0 0 2px rgba(47, 214, 150, 0.55),
+      0 0 22px rgba(47, 214, 150, 0.72),
+      0 3px 0 #091d20 !important;
+    animation: hintPulse 1.15s ease-in-out infinite;
+  }
+  @keyframes hintPulse {
+    0%, 100% { box-shadow: 0 0 0 2px rgba(47, 214, 150, 0.55), 0 0 18px rgba(47, 214, 150, 0.65), 0 3px 0 #091d20; }
+    50% { box-shadow: 0 0 0 4px rgba(108, 255, 200, 0.85), 0 0 28px rgba(47, 214, 150, 0.95), 0 3px 0 #091d20; }
+  }
+
+  /* ==================== RIGHT PANEL: STEP TAPE & LEVEL MAP ==================== */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .tape-card {
+    flex: 1;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+    background: linear-gradient(180deg, #f6edd8 0%, #ebdcc0 100%);
+    border: 2px solid var(--brass);
+    box-shadow:
+      inset 0 0 24px rgba(138, 97, 32, 0.14),
+      0 10px 24px rgba(0, 0, 0, 0.35);
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .tape-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 13px;
+    background: linear-gradient(180deg, #dfcca2, #d4bc8c);
+    border-bottom: 1.5px dashed rgba(109, 75, 20, 0.45);
+  }
+  .tape-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #3a270c;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tape-count {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #6a4c1d;
+    background: rgba(255, 248, 232, 0.65);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .tape-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background-image: repeating-linear-gradient(
+      180deg,
+      transparent 0px,
+      transparent 27px,
+      rgba(138, 97, 32, 0.09) 27px,
+      rgba(138, 97, 32, 0.09) 28px
+    );
+  }
+
+  .tape-step-op {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 1px 0 1px 14px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #7c5218;
+  }
+  .tape-step-op .arrow-line {
+    color: #b3802c;
+    font-weight: 900;
+  }
+  .tape-op-badge {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: rgba(179, 128, 44, 0.18);
+    border: 1px solid rgba(179, 128, 44, 0.4);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #5c3a0b;
+  }
+
+  .tape-eq-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 9px;
+    border-radius: 8px;
+    background: rgba(255, 252, 242, 0.72);
+    border: 1px solid rgba(138, 97, 32, 0.22);
+    font-family: var(--font-serif);
+    font-size: 16px;
+    font-weight: 700;
+    color: #271a09;
+  }
+  .tape-eq-row.current {
+    background: #fffdf6;
+    border-color: #b3802c;
+    box-shadow: 0 2px 8px rgba(138, 97, 32, 0.15);
+  }
+  .tape-eq-row.solved {
+    background: #e4faef;
+    border-color: #199465;
+    color: #0b4a32;
+  }
+  .tape-eq-tag {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #7e6540;
+    white-space: nowrap;
+  }
+  .tape-eq-row.solved .tape-eq-tag {
+    color: #117a53;
+  }
+
+  /* Compact 12-Level Navigator Card */
+  .levels-card {
+    border-radius: 14px;
+    background: linear-gradient(180deg, rgba(17, 47, 52, 0.95), rgba(10, 29, 33, 0.98));
+    border: 1.5px solid var(--border-brass);
+    padding: 10px 12px;
+  }
+  .levels-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brass-bright);
+  }
+  .levels-head span:last-child {
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .levels-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+  }
+  .lvl-dot {
+    appearance: none;
+    border: 1px solid rgba(217, 167, 74, 0.28);
+    background: rgba(7, 23, 27, 0.72);
+    border-radius: 7px;
+    padding: 5px 2px;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    font-family: var(--font-sans);
+    transition: all 0.14s;
+  }
+  .lvl-dot:hover {
+    border-color: var(--brass-bright);
+    color: var(--brass-bright);
+  }
+  .lvl-dot.active {
+    background: linear-gradient(180deg, rgba(217, 167, 74, 0.3), rgba(140, 96, 26, 0.32));
+    border-color: var(--brass-bright);
+    color: #fff6db;
+  }
+  .lvl-dot.done {
+    border-color: rgba(47, 214, 150, 0.45);
+    color: #d6fff0;
+  }
+  .lvl-stars {
+    font-size: 9px;
+    letter-spacing: 0.5px;
+    color: #ffd75c;
+    min-height: 11px;
+  }
+
+  /* ==================== START OVERLAY ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: radial-gradient(circle at 50% 35%, rgba(14, 44, 49, 0.88), rgba(5, 16, 19, 0.95));
+    backdrop-filter: blur(6px);
+    transition: opacity 0.28s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .start-card {
+    width: 100%;
+    max-width: 520px;
+    border-radius: 20px;
+    padding: 28px 28px 26px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(217, 167, 74, 0.16), transparent 62%),
+      linear-gradient(180deg, #13373d 0%, #0b2226 100%);
+    border: 2px solid var(--brass);
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(255, 243, 204, 0.25);
+  }
+
+  .emblem-wrap {
+    width: 108px;
+    height: 108px;
+    margin: 0 auto 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .start-subtitle {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--emerald);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .start-title {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 800;
+    color: var(--brass-bright);
+    text-shadow: 0 2px 14px rgba(217, 167, 74, 0.35);
+    margin-bottom: 10px;
+  }
+
+  .start-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #cfe0dd;
+    margin-bottom: 18px;
+  }
+
+  .start-pillars {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .pillar {
+    padding: 10px 8px;
+    border-radius: 10px;
+    background: rgba(6, 20, 23, 0.62);
+    border: 1px solid rgba(217, 167, 74, 0.24);
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .pillar strong {
+    display: block;
+    color: var(--brass-bright);
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  /* STATIC primary start button — zero bobbing/floating transform animation */
+  .btn-primary-static {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 220px;
+    padding: 13px 28px;
+    border-radius: 12px;
+    border: 2px solid #fff3c7;
+    background: linear-gradient(180deg, #f8dc91 0%, #d49b39 58%, #ab751c 100%);
+    color: #211404;
+    font-family: var(--font-sans);
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    box-shadow:
+      0 6px 22px rgba(217, 167, 74, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    transition: filter 0.16s ease, box-shadow 0.16s ease;
+  }
+  .btn-primary-static:hover {
+    filter: brightness(1.07);
+    box-shadow:
+      0 8px 28px rgba(247, 217, 139, 0.56),
+      inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  }
+
+  /* ==================== VICTORY MODAL ==================== */
+  .victory-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(5, 17, 20, 0.68);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.26s ease;
+  }
+  .victory-overlay.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .victory-card {
+    width: 100%;
+    max-width: 440px;
+    border-radius: 18px;
+    padding: 24px 24px 22px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(47, 214, 150, 0.22), transparent 60%),
+      linear-gradient(180deg, #12373c 0%, #0a2226 100%);
+    border: 2px solid var(--emerald);
+    box-shadow:
+      0 20px 55px rgba(0, 0, 0, 0.62),
+      0 0 36px rgba(47, 214, 150, 0.22);
+    transform: translateY(10px) scale(0.96);
+    transition: transform 0.28s cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+  .victory-overlay.show .victory-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .victory-badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(47, 214, 150, 0.16);
+    border: 1px solid rgba(47, 214, 150, 0.45);
+    color: #82ffd0;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .victory-answer {
+    font-family: var(--font-serif);
+    font-size: 40px;
+    font-weight: 800;
+    color: var(--brass-bright);
+    text-shadow: 0 0 22px rgba(247, 217, 139, 0.45);
+    margin: 4px 0 10px;
+  }
+
+  .victory-stars {
+    font-size: 32px;
+    letter-spacing: 6px;
+    margin-bottom: 12px;
+    color: #ffd859;
+    text-shadow: 0 0 14px rgba(255, 216, 89, 0.55);
+  }
+  .victory-stars .star-dim {
+    color: rgba(255, 255, 255, 0.18);
+    text-shadow: none;
+  }
+
+  .victory-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .v-stat {
+    padding: 8px 6px;
+    border-radius: 10px;
+    background: rgba(6, 20, 23, 0.6);
+    border: 1px solid rgba(217, 167, 74, 0.25);
+  }
+  .v-stat span {
+    display: block;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 2px;
+  }
+  .v-stat strong {
+    font-size: 16px;
+    color: var(--brass-bright);
+  }
+
+  .victory-summary {
+    font-family: var(--font-serif);
+    font-size: 13.5px;
+    color: #d9ece8;
+    background: rgba(6, 20, 23, 0.55);
+    border: 1px dashed rgba(217, 167, 74, 0.35);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 18px;
+    line-height: 1.5;
+  }
+
+  .victory-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .btn-secondary {
+    appearance: none;
+    padding: 11px 16px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(217, 167, 74, 0.42);
+    background: rgba(20, 56, 62, 0.9);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: var(--font-sans);
+  }
+  .btn-secondary:hover {
+    border-color: var(--brass-bright);
+  }
+
+  /* ==================== RESPONSIVE MOBILE ==================== */
+  @media (max-width: 960px) {
+    .workspace {
+      grid-template-columns: 1fr;
+      padding: 10px 10px 18px;
+    }
+    .scale-stage {
+      min-height: 260px;
+      height: 46vw;
+      max-height: 360px;
+    }
+    .side-panel {
+      flex-direction: column;
+    }
+    .tape-card {
+      max-height: 240px;
+    }
+    .hud {
+      padding: 8px 10px;
+      gap: 6px;
+    }
+    .hud-center {
+      order: 3;
+      width: 100%;
+      justify-content: center;
+    }
+    .equation-strip {
+      flex-wrap: wrap;
+      padding: 8px 12px;
+    }
+    .eq-meta-left, .eq-meta-right {
+      min-width: auto;
+    }
+    .eq-display {
+      order: -1;
+      width: 100%;
+      font-size: 30px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid rgba(217, 167, 74, 0.18);
+    }
+  }
+
+  @media (max-width: 520px) {
+    .op-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .start-pillars {
+      grid-template-columns: 1fr;
+    }
+    .chapter-pill {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+    .hud-stat {
+      padding: 4px 7px;
+      font-size: 11.5px;
+    }
+    .hud-btn {
+      padding: 5px 8px;
+      font-size: 11.5px;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="btn-back" href="../../index.html" aria-label="返回大厅">← 返回大厅</a>
+      <div class="chapter-pills" role="tablist" aria-label="章节切换">
+        <button class="chapter-pill active" data-chapter="0" type="button">入门一步</button>
+        <button class="chapter-pill" data-chapter="1" type="button">两步方程</button>
+        <button class="chapter-pill" data-chapter="2" type="button">双边含 x</button>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-stat">关卡 <strong id="hudLevel">1/12</strong></div>
+      <div class="hud-stat">步数 <strong id="hudMoves">0</strong></div>
+      <div class="hud-stat stars">★ <strong id="hudStars">0/36</strong></div>
+      <div class="hud-stat">得分 <strong id="hudScore">0</strong></div>
+    </div>
+
+    <div class="hud-right">
+      <button class="hud-btn" id="btnReset" type="button">↺ 重置本题</button>
+      <button class="hud-btn" id="btnSound" type="button">🔊 音效</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="workspace">
+    <section class="lab-main">
+      <!-- Live Equation Strip -->
+      <div class="equation-strip">
+        <div class="eq-meta-left">
+          <span class="eq-chapter-tag" id="eqChapterTag">第 1 章 · 入门一步</span>
+          <span class="eq-level-name" id="eqLevelName">实验 01：初识等式平衡</span>
+        </div>
+
+        <div class="eq-display" id="eqDisplay" aria-live="polite">
+          <span class="eq-x">x</span><span class="eq-op">+</span><span>3</span><span class="eq-eq">=</span><span>7</span>
+        </div>
+
+        <div class="eq-meta-right">
+          <span class="eq-par-badge" id="eqParBadge">★3 目标：≤ 2 步</span>
+          <span class="eq-balance-pill" id="eqBalancePill">⚖️ 天平已校准平衡</span>
+        </div>
+      </div>
+
+      <!-- Interactive Balance Scale Stage -->
+      <div class="scale-stage" id="scaleStage">
+        <span class="corner-rivet tl"></span>
+        <span class="corner-rivet tr"></span>
+        <span class="corner-rivet bl"></span>
+        <span class="corner-rivet br"></span>
+
+        <div class="stage-toast" id="stageToast" role="status" aria-live="polite"></div>
+
+        <div class="scale-rig" id="scaleRig">
+          <svg class="scale-svg" id="scaleSvg" viewBox="0 0 760 400" aria-label="精密黄铜天平">
+            <defs>
+              <linearGradient id="brassVertical" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#875a16" />
+                <stop offset="28%" stop-color="#f6da8e" />
+                <stop offset="52%" stop-color="#d59e3c" />
+                <stop offset="78%" stop-color="#f2cf78" />
+                <stop offset="100%" stop-color="#6e470e" />
+              </linearGradient>
+              <linearGradient id="brassHorizontal" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fff0c1" />
+                <stop offset="32%" stop-color="#e3b14a" />
+                <stop offset="70%" stop-color="#a8731e" />
+                <stop offset="100%" stop-color="#63400c" />
+              </linearGradient>
+              <linearGradient id="panDishGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#fae29e" />
+                <stop offset="45%" stop-color="#cb9432" />
+                <stop offset="100%" stop-color="#6c470f" />
+              </linearGradient>
+              <radialGradient id="emeraldJewel" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#a9ffe0" />
+                <stop offset="45%" stop-color="#2fd696" />
+                <stop offset="100%" stop-color="#0b5c3e" />
+              </radialGradient>
+              <radialGradient id="baseGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="rgba(247,217,139,0.22)" />
+                <stop offset="100%" stop-color="rgba(247,217,139,0)" />
+              </radialGradient>
+            </defs>
+
+            <!-- Soft ambient floor glow -->
+            <ellipse cx="380" cy="368" rx="220" ry="22" fill="url(#baseGlow)" />
+
+            <!-- Calibration Arc behind top needle -->
+            <path d="M 318 86 A 74 74 0 0 1 442 86" fill="none" stroke="rgba(217,167,74,0.45)" stroke-width="3" stroke-linecap="round" />
+            <g stroke="rgba(247,217,139,0.55)" stroke-width="1.5">
+              <line x1="380" y1="64" x2="380" y2="76" stroke="#2fd696" stroke-width="2.5" />
+              <line x1="354" y1="68" x2="357" y2="77" />
+              <line x1="406" y1="68" x2="403" y2="77" />
+              <line x1="332" y1="78" x2="337" y2="85" />
+              <line x1="428" y1="78" x2="423" y2="85" />
+            </g>
+            <circle cx="380" cy="60" r="4" fill="#2fd696" id="centerBalanceLamp" />
+
+            <!-- Ornate Pedestal Base & Fluted Pillar -->
+            <path d="M 275 372 L 485 372 L 472 356 L 288 356 Z" fill="url(#brassHorizontal)" stroke="#fff0c1" stroke-opacity="0.35" stroke-width="1" />
+            <path d="M 304 356 Q 380 330 456 356 Z" fill="url(#brassHorizontal)" stroke="#5c3a09" stroke-width="1" />
+            <rect x="366" y="138" width="28" height="210" rx="5" fill="url(#brassVertical)" />
+            <rect x="358" y="330" width="44" height="14" rx="4" fill="url(#brassHorizontal)" />
+            <rect x="358" y="156" width="44" height="12" rx="4" fill="url(#brassHorizontal)" />
+            <!-- Decorative emerald inlay on pillar -->
+            <rect x="375" y="196" width="10" height="106" rx="5" fill="rgba(11, 92, 62, 0.85)" stroke="#f6da8e" stroke-width="1" />
+            <!-- Finial Crown -->
+            <path d="M 366 138 L 380 112 L 394 138 Z" fill="url(#brassVertical)" />
+
+            <!-- Rotating Beam Group (Pivot at 380, 128) -->
+            <g id="beamGroup" transform="rotate(0 380 128)">
+              <!-- Pointer needle -->
+              <polygon points="380,74 375,124 385,124" fill="url(#brassVertical)" stroke="#5e3d0a" stroke-width="0.8" />
+              <!-- Ornate Main Crossbeam -->
+              <path d="M 150 128 Q 265 112 380 118 Q 495 112 610 128 Q 495 139 380 137 Q 265 139 150 128 Z"
+                    fill="url(#brassHorizontal)" stroke="#fff3c7" stroke-opacity="0.45" stroke-width="1.2" />
+              <!-- Filigree rings on beam -->
+              <circle cx="248" cy="127" r="5" fill="#0d292d" stroke="#f7d98b" stroke-width="1.6" />
+              <circle cx="512" cy="127" r="5" fill="#0d292d" stroke="#f7d98b" stroke-width="1.6" />
+              <!-- Left & Right Hook Rings -->
+              <circle cx="156" cy="128" r="7" fill="url(#brassHorizontal)" stroke="#fff2c2" stroke-width="1.2" />
+              <circle cx="604" cy="128" r="7" fill="url(#brassHorizontal)" stroke="#fff2c2" stroke-width="1.2" />
+            </g>
+
+            <!-- Center Pivot Medallion (stays fixed on top of beam) -->
+            <circle cx="380" cy="128" r="15" fill="url(#brassHorizontal)" stroke="#fff4cc" stroke-width="1.5" />
+            <circle cx="380" cy="128" r="8" fill="url(#emeraldJewel)" stroke="#fff3c8" stroke-width="1.2" />
+
+            <!-- Left Suspension Chains + Pan Dish (updated geometrically via JS) -->
+            <g id="leftPanGroup">
+              <line id="lChainL" x1="156" y1="134" x2="72" y2="278" stroke="#e4b756" stroke-width="2.2" stroke-dasharray="4 2" />
+              <line id="lChainC" x1="156" y1="134" x2="156" y2="278" stroke="rgba(228,183,86,0.55)" stroke-width="1.5" />
+              <line id="lChainR" x1="156" y1="134" x2="240" y2="278" stroke="#e4b756" stroke-width="2.2" stroke-dasharray="4 2" />
+              <g id="leftDish" transform="translate(156, 278)">
+                <rect x="-106" y="-4" width="212" height="8" rx="4" fill="url(#brassHorizontal)" stroke="#fff2c4" stroke-opacity="0.55" stroke-width="1" />
+                <path d="M -98 4 Q 0 30 98 4 Z" fill="url(#panDishGrad)" stroke="#6c470f" stroke-width="1" />
+                <circle cx="0" cy="19" r="4" fill="#f7d98b" />
+              </g>
+            </g>
+
+            <!-- Right Suspension Chains + Pan Dish (updated geometrically via JS) -->
+            <g id="rightPanGroup">
+              <line id="rChainL" x1="604" y1="134" x2="520" y2="278" stroke="#e4b756" stroke-width="2.2" stroke-dasharray="4 2" />
+              <line id="rChainC" x1="604" y1="134" x2="604" y2="278" stroke="rgba(228,183,86,0.55)" stroke-width="1.5" />
+              <line id="rChainR" x1="604" y1="134" x2="688" y2="278" stroke="#e4b756" stroke-width="2.2" stroke-dasharray="4 2" />
+              <g id="rightDish" transform="translate(604, 278)">
+                <rect x="-106" y="-4" width="212" height="8" rx="4" fill="url(#brassHorizontal)" stroke="#fff2c4" stroke-opacity="0.55" stroke-width="1" />
+                <path d="M -98 4 Q 0 30 98 4 Z" fill="url(#panDishGrad)" stroke="#6c470f" stroke-width="1" />
+                <circle cx="0" cy="19" r="4" fill="#f7d98b" />
+              </g>
+            </g>
+          </svg>
+
+          <!-- Synchronized HTML Pan Cargo Anchors -->
+          <div class="pan-cargo-anchor" id="leftPanAnchor" style="left: 20.526%; top: 69.5%;">
+            <div class="pan-cargo" id="leftPanCargo"></div>
+            <div class="pan-readout" id="leftPanReadout">x + 3</div>
+          </div>
+
+          <div class="pan-cargo-anchor" id="rightPanAnchor" style="left: 79.474%; top: 69.5%;">
+            <div class="pan-cargo" id="rightPanCargo"></div>
+            <div class="pan-readout" id="rightPanReadout">7</div>
+          </div>
+
+          <div class="fx-layer" id="fxLayer"></div>
+        </div>
+
+        <canvas id="confettiCanvas"></canvas>
+      </div>
+
+      <!-- Operation Dock -->
+      <div class="op-dock" aria-label="天平同步操作台">
+        <div class="dock-header">
+          <div class="dock-title">
+            <span>⚗️ 等式同步操作台</span>
+            <span class="dock-subtitle">· 每次操作同时作用于天平左右两盘，保持恒等平衡</span>
+          </div>
+          <div class="dock-utils">
+            <button class="util-btn" id="btnUndo" type="button" disabled>↩️ 撤销一步</button>
+            <button class="util-btn hint-btn" id="btnHint" type="button">💡 导师提示 (<span id="hintCount">3</span>)</button>
+          </div>
+        </div>
+
+        <div class="op-grid" id="opGrid">
+          <button class="op-btn type-sub" data-op="sub1" type="button"><span class="op-tag">两边</span><span class="op-val">-1</span></button>
+          <button class="op-btn type-add" data-op="add1" type="button"><span class="op-tag">两边</span><span class="op-val">+1</span></button>
+          <button class="op-btn type-sub" data-op="sub2" type="button"><span class="op-tag">两边</span><span class="op-val">-2</span></button>
+          <button class="op-btn type-sub" data-op="sub5" type="button"><span class="op-tag">两边</span><span class="op-val">-5</span></button>
+          <button class="op-btn type-var" data-op="subx" type="button"><span class="op-tag">两边</span><span class="op-val">-x</span></button>
+          <button class="op-btn type-div" data-op="div2" type="button"><span class="op-tag">两边</span><span class="op-val">÷2</span></button>
+          <button class="op-btn type-div" data-op="div3" type="button"><span class="op-tag">两边</span><span class="op-val">÷3</span></button>
+          <button class="op-btn type-div" data-op="div4" type="button"><span class="op-tag">两边</span><span class="op-val">÷4</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Vintage Step Tape + 12-Level Progress -->
+    <aside class="side-panel">
+      <div class="tape-card">
+        <div class="tape-header">
+          <span class="tape-title">📜 解题步骤纸带</span>
+          <span class="tape-count" id="tapeCount">0 步</span>
+        </div>
+        <div class="tape-body" id="tapeBody"></div>
+      </div>
+
+      <div class="levels-card">
+        <div class="levels-head">
+          <span>🧭 12 关实验进度</span>
+          <span id="levelsDoneCount">已解 0/12</span>
+        </div>
+        <div class="levels-grid" id="levelsGrid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== START OVERLAY ==================== -->
+  <div class="overlay" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="start-card">
+      <div class="emblem-wrap" aria-hidden="true">
+        <svg viewBox="0 0 120 120" width="108" height="108">
+          <defs>
+            <linearGradient id="embBrass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff2c4" />
+              <stop offset="48%" stop-color="#d8a23f" />
+              <stop offset="100%" stop-color="#7c5312" />
+            </linearGradient>
+            <radialGradient id="embEmerald" cx="40%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#2ca87c" />
+              <stop offset="65%" stop-color="#0f5343" />
+              <stop offset="100%" stop-color="#072823" />
+            </radialGradient>
+          </defs>
+          <!-- Outer vintage brass octagonal crest -->
+          <polygon points="60,4 98,20 116,60 98,100 60,116 22,100 4,60 22,20"
+                   fill="url(#embEmerald)" stroke="url(#embBrass)" stroke-width="4" />
+          <circle cx="60" cy="60" r="46" fill="none" stroke="rgba(247,217,139,0.45)" stroke-width="1.2" stroke-dasharray="3 3" />
+          <!-- Miniature ornate balance scale -->
+          <rect x="44" y="88" width="32" height="6" rx="3" fill="url(#embBrass)" />
+          <rect x="57" y="34" width="6" height="55" rx="3" fill="url(#embBrass)" />
+          <path d="M 26 42 Q 60 34 94 42 Q 60 47 26 42 Z" fill="url(#embBrass)" />
+          <circle cx="60" cy="41" r="6" fill="#2fd696" stroke="#fff2c4" stroke-width="1.8" />
+          <!-- Left Pan with x -->
+          <line x1="30" y1="43" x2="22" y2="66" stroke="#f2cf78" stroke-width="1.6" />
+          <line x1="30" y1="43" x2="38" y2="66" stroke="#f2cf78" stroke-width="1.6" />
+          <path d="M 18 66 Q 30 75 42 66 Z" fill="url(#embBrass)" />
+          <rect x="24" y="55" width="12" height="11" rx="2" fill="#f7d98b" stroke="#6c450d" stroke-width="1" />
+          <text x="30" y="64" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="10" font-weight="700" fill="#3a2103">x</text>
+          <!-- Right Pan with brass weight -->
+          <line x1="90" y1="43" x2="82" y2="66" stroke="#f2cf78" stroke-width="1.6" />
+          <line x1="90" y1="43" x2="98" y2="66" stroke="#f2cf78" stroke-width="1.6" />
+          <path d="M 78 66 Q 90 75 102 66 Z" fill="url(#embBrass)" />
+          <rect x="84" y="56" width="12" height="10" rx="2" fill="#e0ad48" stroke="#6c450d" stroke-width="1" />
+          <text x="90" y="64" text-anchor="middle" font-family="monospace" font-size="8" font-weight="700" fill="#3a2103">5</text>
+        </svg>
+      </div>
+
+      <div class="start-subtitle">VINTAGE ALGEBRA LABORATORY</div>
+      <h1 class="start-title" id="startTitle">天平解方程</h1>
+      <p class="start-desc">
+        等式就像一架精密的黄铜天平。对左右两盘<strong>同时</strong>加减或等分砝码，天平始终保持水平平衡——亲手拆解 12 道方程，揭开神秘金盒 <strong style="color:#ffe07a;font-style:italic;">x</strong> 的重量！
+      </p>
+
+      <div class="start-pillars">
+        <div class="pillar">
+          <strong>⚖️ 同步操作</strong>
+          左右同加同减、同除系数，眼见为实
+        </div>
+        <div class="pillar">
+          <strong>📜 步骤纸带</strong>
+          自动生成标准课本代数化简过程
+        </div>
+        <div class="pillar">
+          <strong>✨ 三章进阶</strong>
+          从一步方程到双边含 x，12 关全掌握
+        </div>
+      </div>
+
+      <button class="btn-primary-static" id="btnStart" type="button">校准天平 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== VICTORY MODAL ==================== -->
+  <div class="victory-overlay" id="victoryOverlay" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="victory-card">
+      <div class="victory-badge" id="victoryBadge">✨ 方程破解成功</div>
+      <div class="victory-answer" id="victoryTitle">x = 4</div>
+      <div class="victory-stars" id="victoryStars">★★★</div>
+
+      <div class="victory-stats">
+        <div class="v-stat">
+          <span>使用步数</span>
+          <strong id="vMoves">2 步</strong>
+        </div>
+        <div class="v-stat">
+          <span>三星目标</span>
+          <strong id="vPar">≤ 2 步</strong>
+        </div>
+        <div class="v-stat">
+          <span>本关得分</span>
+          <strong id="vPoints">+300</strong>
+        </div>
+      </div>
+
+      <div class="victory-summary" id="victorySummary"></div>
+
+      <div class="victory-actions">
+        <button class="btn-secondary" id="btnReplayLevel" type="button">↺ 重玩本关</button>
+        <button class="btn-primary-static" id="btnNextLevel" type="button" style="min-width:168px;padding:11px 22px;font-size:15.5px;">下一关 ▶</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== 12 PROGRESSIVE LEVELS ==================== */
+  const CHAPTERS = [
+    { id: 0, name: "入门一步", tag: "第 1 章 · 入门一步", startIdx: 0, endIdx: 3 },
+    { id: 1, name: "两步方程", tag: "第 2 章 · 两步方程", startIdx: 4, endIdx: 7 },
+    { id: 2, name: "双边含 x", tag: "第 3 章 · 双边含 x", startIdx: 8, endIdx: 11 }
+  ];
+
+  // Each equation: lx * x + lc = rx * x + rc
+  const LEVELS = [
+    { id: 1,  chapter: 0, title: "实验 01：移去多余砝码",   lx: 1, lc:  3, rx: 0, rc:  7, answer: 4, par: 2 },
+    { id: 2,  chapter: 0, title: "实验 02：整五快速配平",   lx: 1, lc:  5, rx: 0, rc: 12, answer: 7, par: 1 },
+    { id: 3,  chapter: 0, title: "实验 03：抵消负重砝码",   lx: 1, lc: -2, rx: 0, rc:  6, answer: 8, par: 2 },
+    { id: 4,  chapter: 0, title: "实验 04：等分求单个 x",   lx: 2, lc:  0, rx: 0, rc: 10, answer: 5, par: 1 },
+    { id: 5,  chapter: 1, title: "实验 05：先减后除两步法", lx: 2, lc:  1, rx: 0, rc:  9, answer: 4, par: 2 },
+    { id: 6,  chapter: 1, title: "实验 06：偶数天平巧化简", lx: 2, lc:  4, rx: 0, rc: 12, answer: 4, par: 3 },
+    { id: 7,  chapter: 1, title: "实验 07：三倍未知量",     lx: 3, lc:  2, rx: 0, rc: 14, answer: 4, par: 2 },
+    { id: 8,  chapter: 1, title: "实验 08：负常数与三倍数", lx: 3, lc: -3, rx: 0, rc:  9, answer: 4, par: 4 },
+    { id: 9,  chapter: 2, title: "实验 09：双边同消一个 x", lx: 2, lc:  3, rx: 1, rc:  8, answer: 5, par: 3 },
+    { id: 10, chapter: 2, title: "实验 10：移项合并两步走", lx: 3, lc:  1, rx: 1, rc:  9, answer: 4, par: 3 },
+    { id: 11, chapter: 2, title: "实验 11：四倍对两倍",     lx: 4, lc:  2, rx: 2, rc: 10, answer: 4, par: 4 },
+    { id: 12, chapter: 2, title: "实验 12：大师天平终极考", lx: 3, lc:  5, rx: 1, rc: 13, answer: 4, par: 3 }
+  ];
+
+  const OPERATIONS = {
+    sub1: { key: "sub1", label: "两边 -1", short: "-1", type: "sub", deltaC: -1 },
+    add1: { key: "add1", label: "两边 +1", short: "+1", type: "add", deltaC:  1 },
+    sub2: { key: "sub2", label: "两边 -2", short: "-2", type: "sub", deltaC: -2 },
+    sub5: { key: "sub5", label: "两边 -5", short: "-5", type: "sub", deltaC: -5 },
+    subx: { key: "subx", label: "两边 -x", short: "-x", type: "var", deltaX: -1 },
+    div2: { key: "div2", label: "两边 ÷2", short: "÷2", type: "div", divisor: 2 },
+    div3: { key: "div3", label: "两边 ÷3", short: "÷3", type: "div", divisor: 3 },
+    div4: { key: "div4", label: "两边 ÷4", short: "÷4", type: "div", divisor: 4 }
+  };
+
+  /* ==================== WEB AUDIO SFX ENGINE ==================== */
+  const SFX = (function () {
+    let ctx = null;
+    let enabled = true;
+
+    function ensure() {
+      if (!enabled) return null;
+      if (!ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        ctx = new AudioCtx();
+      }
+      if (ctx.state === "suspended") {
+        ctx.resume().catch(function () {});
+      }
+      return ctx;
+    }
+
+    function playTone(freq, startOffset, duration, type, gainPeak, endFreq) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime + startOffset;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = type || "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(g);
+      g.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playNoiseWhoosh(duration, startFreq, endFreq, peak) {
+      const c = ensure();
+      if (!c) return;
+      const sampleRate = c.sampleRate;
+      const len = Math.max(1, Math.floor(sampleRate * duration));
+      const buf = c.createBuffer(1, len, sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * 0.5;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.Q.value = 2.4;
+      const now = c.currentTime;
+      filter.frequency.setValueAtTime(startFreq, now);
+      filter.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(peak, now + duration * 0.35);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(c.destination);
+      src.start(now);
+      src.stop(now + duration + 0.02);
+    }
+
+    return {
+      isEnabled: function () { return enabled; },
+      setEnabled: function (v) { enabled = !!v; },
+      click: function () {
+        playTone(760, 0, 0.055, "triangle", 0.09, 520);
+      },
+      whoosh: function () {
+        playNoiseWhoosh(0.24, 420, 1450, 0.085);
+      },
+      brassClink: function () {
+        // Metallic brass resonance pair
+        playTone(1046.5, 0.02, 0.34, "sine", 0.11);
+        playTone(1568, 0.02, 0.24, "triangle", 0.055);
+        playTone(2349, 0.02, 0.16, "sine", 0.03);
+      },
+      error: function () {
+        playTone(210, 0, 0.12, "sawtooth", 0.075, 165);
+        playTone(175, 0.11, 0.14, "triangle", 0.07, 130);
+      },
+      undo: function () {
+        playTone(620, 0, 0.09, "triangle", 0.08, 440);
+      },
+      hint: function () {
+        playTone(880, 0, 0.18, "sine", 0.09);
+        playTone(1318.5, 0.08, 0.28, "sine", 0.09);
+      },
+      victory: function () {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (n, idx) {
+          playTone(n, idx * 0.09, 0.45, "triangle", 0.11);
+          playTone(n * 2, idx * 0.09 + 0.01, 0.32, "sine", 0.045);
+        });
+        playTone(1318.5, 0.36, 0.65, "sine", 0.085);
+      }
+    };
+  })();
+
+  /* ==================== PERSISTENCE ==================== */
+  const STORAGE_KEY = "math_balance_lab_v1";
+  let progress = { stars: {}, bestMoves: {}, score: 0 };
+
+  function loadProgress() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === "object") {
+          progress.stars = parsed.stars || {};
+          progress.bestMoves = parsed.bestMoves || {};
+          progress.score = Number(parsed.score) || 0;
+        }
+      }
+    } catch (e) {}
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    } catch (e) {}
+  }
+
+  /* ==================== GAME STATE ==================== */
+  let currentLevelIdx = 0;
+  let state = { lx: 1, lc: 3, rx: 0, rc: 7 };
+  let history = []; // [{ state, opLabel, opShort }]
+  let hintsLeft = 3;
+  let activeHintOp = null;
+  let solved = false;
+  let toastTimer = null;
+  let victoryTimer = null;
+
+  /* ==================== SCALE SPRING PHYSICS ==================== */
+  const beamPhysics = {
+    angle: 0,       // degrees
+    vel: 0,         // deg/sec
+    panSwing: 0,    // gentle chain pendulum angle
+    panSwingVel: 0,
+    lastTs: 0
+  };
+
+  function kickBeam(impulseDeg) {
+    beamPhysics.vel += impulseDeg;
+    beamPhysics.panSwingVel -= impulseDeg * 0.42;
+  }
+
+  /* ==================== DOM REFERENCES ==================== */
+  const dom = {
+    chapterPills: Array.from(document.querySelectorAll(".chapter-pill")),
+    hudLevel: document.getElementById("hudLevel"),
+    hudMoves: document.getElementById("hudMoves"),
+    hudStars: document.getElementById("hudStars"),
+    hudScore: document.getElementById("hudScore"),
+    btnReset: document.getElementById("btnReset"),
+    btnSound: document.getElementById("btnSound"),
+    eqChapterTag: document.getElementById("eqChapterTag"),
+    eqLevelName: document.getElementById("eqLevelName"),
+    eqDisplay: document.getElementById("eqDisplay"),
+    eqParBadge: document.getElementById("eqParBadge"),
+    eqBalancePill: document.getElementById("eqBalancePill"),
+    scaleStage: document.getElementById("scaleStage"),
+    scaleRig: document.getElementById("scaleRig"),
+    beamGroup: document.getElementById("beamGroup"),
+    centerBalanceLamp: document.getElementById("centerBalanceLamp"),
+    lChainL: document.getElementById("lChainL"),
+    lChainC: document.getElementById("lChainC"),
+    lChainR: document.getElementById("lChainR"),
+    leftDish: document.getElementById("leftDish"),
+    rChainL: document.getElementById("rChainL"),
+    rChainC: document.getElementById("rChainC"),
+    rChainR: document.getElementById("rChainR"),
+    rightDish: document.getElementById("rightDish"),
+    leftPanAnchor: document.getElementById("leftPanAnchor"),
+    rightPanAnchor: document.getElementById("rightPanAnchor"),
+    leftPanCargo: document.getElementById("leftPanCargo"),
+    rightPanCargo: document.getElementById("rightPanCargo"),
+    leftPanReadout: document.getElementById("leftPanReadout"),
+    rightPanReadout: document.getElementById("rightPanReadout"),
+    fxLayer: document.getElementById("fxLayer"),
+    stageToast: document.getElementById("stageToast"),
+    confettiCanvas: document.getElementById("confettiCanvas"),
+    btnUndo: document.getElementById("btnUndo"),
+    btnHint: document.getElementById("btnHint"),
+    hintCount: document.getElementById("hintCount"),
+    opButtons: Array.from(document.querySelectorAll(".op-btn")),
+    tapeCount: document.getElementById("tapeCount"),
+    tapeBody: document.getElementById("tapeBody"),
+    levelsDoneCount: document.getElementById("levelsDoneCount"),
+    levelsGrid: document.getElementById("levelsGrid"),
+    startOverlay: document.getElementById("startOverlay"),
+    btnStart: document.getElementById("btnStart"),
+    victoryOverlay: document.getElementById("victoryOverlay"),
+    victoryBadge: document.getElementById("victoryBadge"),
+    victoryTitle: document.getElementById("victoryTitle"),
+    victoryStars: document.getElementById("victoryStars"),
+    vMoves: document.getElementById("vMoves"),
+    vPar: document.getElementById("vPar"),
+    vPoints: document.getElementById("vPoints"),
+    victorySummary: document.getElementById("victorySummary"),
+    btnReplayLevel: document.getElementById("btnReplayLevel"),
+    btnNextLevel: document.getElementById("btnNextLevel")
+  };
+
+  /* ==================== ALGEBRA FORMATTING & VALIDATION ==================== */
+  function formatSidePlain(xCoeff, constant) {
+    let out = "";
+    if (xCoeff !== 0) {
+      if (xCoeff === 1) out = "x";
+      else if (xCoeff === -1) out = "-x";
+      else out = xCoeff + "x";
+    }
+    if (constant !== 0) {
+      if (!out) {
+        out = String(constant);
+      } else if (constant > 0) {
+        out += " + " + constant;
+      } else {
+        out += " - " + Math.abs(constant);
+      }
+    }
+    return out || "0";
+  }
+
+  function formatSideHTML(xCoeff, constant) {
+    let html = "";
+    if (xCoeff !== 0) {
+      if (xCoeff === 1) html = '<span class="eq-x">x</span>';
+      else if (xCoeff === -1) html = '<span class="eq-neg">-</span><span class="eq-x">x</span>';
+      else html = "<span>" + xCoeff + '</span><span class="eq-x">x</span>';
+    }
+    if (constant !== 0) {
+      if (!html) {
+        html = constant < 0
+          ? '<span class="eq-neg">' + constant + "</span>"
+          : "<span>" + constant + "</span>";
+      } else if (constant > 0) {
+        html += '<span class="eq-op">+</span><span>' + constant + "</span>";
+      } else {
+        html += '<span class="eq-op eq-neg">-</span><span class="eq-neg">' + Math.abs(constant) + "</span>";
+      }
+    }
+    return html || "<span>0</span>";
+  }
+
+  function formatEquationPlain(st) {
+    return formatSidePlain(st.lx, st.lc) + " = " + formatSidePlain(st.rx, st.rc);
+  }
+
+  function isSolvedState(st) {
+    return st.lx === 1 && st.lc === 0 && st.rx === 0;
+  }
+
+  function validateOperation(st, opKey) {
+    const op = OPERATIONS[opKey];
+    if (!op) return { ok: false, reason: "未知操作" };
+
+    if (op.type === "add" || op.type === "sub") {
+      const nextLc = st.lc + op.deltaC;
+      const nextRc = st.rc + op.deltaC;
+      if (Math.abs(nextLc) > 30 || Math.abs(nextRc) > 30) {
+        return { ok: false, reason: "砝码超出天平最大量程啦，撤销一步或往回调整吧！" };
+      }
+      return {
+        ok: true,
+        next: { lx: st.lx, lc: nextLc, rx: st.rx, rc: nextRc }
+      };
+    }
+
+    if (op.type === "var") {
+      if (st.rx <= 0) {
+        if (st.lx === 1) {
+          return { ok: false, reason: "左边只剩 1 个 x 啦，留住它，先消除常数砝码吧！" };
+        }
+        return { ok: false, reason: "右边已经没有 x 了，先消常数或用除法求出单个 x 吧！" };
+      }
+      return {
+        ok: true,
+        next: { lx: st.lx - 1, lc: st.lc, rx: st.rx - 1, rc: st.rc }
+      };
+    }
+
+    if (op.type === "div") {
+      const d = op.divisor;
+      if (st.lx === 1 && st.rx === 0) {
+        return { ok: false, reason: "x 的系数已经是 1 啦，直接消去常数项即可！" };
+      }
+      const clean = (st.lx % d === 0) && (st.lc % d === 0) && (st.rx % d === 0) && (st.rc % d === 0);
+      if (!clean) {
+        if (st.lc !== 0) {
+          return { ok: false, reason: "两边先消掉常数项，再除以系数会更整洁哦！" };
+        }
+        if (st.rx > 0) {
+          return { ok: false, reason: "两边不能同时被 " + d + " 整除，先用「两边 -x」消掉右边的 x 吧！" };
+        }
+        if (st.lx !== d && st.lx >= 2 && st.lx <= 4 && st.rc % st.lx === 0) {
+          return {
+            ok: false,
+            reason: "两边不能同时被 " + d + " 整除，试试除以 x 的系数 ÷" + st.lx + " 吧！"
+          };
+        }
+        return {
+          ok: false,
+          reason: "两边不能同时被 " + d + " 整除，换一个操作试试吧！"
+        };
+      }
+      return {
+        ok: true,
+        next: { lx: st.lx / d, lc: st.lc / d, rx: st.rx / d, rc: st.rc / d }
+      };
+    }
+
+    return { ok: false, reason: "无法执行该操作" };
+  }
+
+  function getRecommendedHint(st) {
+    if (isSolvedState(st)) return null;
+
+    // 1. If right side has x, eliminate x from both sides first
+    if (st.rx > 0) {
+      return {
+        op: "subx",
+        message: "💡 导师提示：天平两边都有 x，先点击「两边 -x」把右边的 x 消掉！"
+      };
+    }
+
+    // 2. If left side has positive constant
+    if (st.lc > 0) {
+      if (st.lc >= 5) {
+        return {
+          op: "sub5",
+          message: "💡 导师提示：左边多了 +" + st.lc + "，先用「两边 -5」快速减重！"
+        };
+      }
+      if (st.lc >= 2) {
+        return {
+          op: "sub2",
+          message: "💡 导师提示：左边多了 +" + st.lc + "，点击「两边 -2」消去常数项！"
+        };
+      }
+      return {
+        op: "sub1",
+        message: "💡 导师提示：左边只多出 +1，点击「两边 -1」就能孤立 x 项！"
+      };
+    }
+
+    // 3. If left side has negative constant
+    if (st.lc < 0) {
+      // Clever shortcut if every term is cleanly divisible by lx (e.g. 3x - 3 = 9)
+      if (st.lx >= 2 && st.lx <= 4 && st.lc % st.lx === 0 && st.rc % st.lx === 0) {
+        const divKey = "div" + st.lx;
+        return {
+          op: divKey,
+          message: "💡 导师巧算：两边每一项都能被 " + st.lx + " 整除，点击「两边 ÷" + st.lx + "」一步化简！"
+        };
+      }
+      return {
+        op: "add1",
+        message: "💡 导师提示：左边有负砝码 " + st.lc + "，点击「两边 +1」将其抵消！"
+      };
+    }
+
+    // 4. Left constant is 0, rx is 0, lx > 1 -> divide!
+    if (st.lx >= 2 && st.lx <= 4 && st.rc % st.lx === 0) {
+      const key = "div" + st.lx;
+      return {
+        op: key,
+        message: "💡 导师提示：左边有 " + st.lx + " 个相同的 x，点击「两边 ÷" + st.lx + "」求出单个 x！"
+      };
+    }
+    for (let d = 2; d <= 4; d++) {
+      if (st.lx % d === 0 && st.rc % d === 0) {
+        return {
+          op: "div" + d,
+          message: "💡 导师提示：两边都能被 " + d + " 整除，点击「两边 ÷" + d + "」化简！"
+        };
+      }
+    }
+    return null;
+  }
+
+  /* ==================== WEIGHT DECOMPOSITION ==================== */
+  function decomposeWeights(val) {
+    const blocks = [];
+    if (val > 0) {
+      let rem = val;
+      while (rem >= 5) { blocks.push({ v: 5, cls: "w5", text: "+5" }); rem -= 5; }
+      while (rem >= 2) { blocks.push({ v: 2, cls: "w2", text: "+2" }); rem -= 2; }
+      while (rem >= 1) { blocks.push({ v: 1, cls: "w1", text: "+1" }); rem -= 1; }
+    } else if (val < 0) {
+      let rem = Math.abs(val);
+      // Use individual -1 copper blocks up to 5, or group -5 if player over-subtracts deeply
+      if (rem > 6) {
+        while (rem >= 5) { blocks.push({ v: -5, cls: "wneg wneg5", text: "-5" }); rem -= 5; }
+      }
+      while (rem >= 1) { blocks.push({ v: -1, cls: "wneg", text: "-1" }); rem -= 1; }
+    }
+    return blocks;
+  }
+
+  function renderPanCargo(container, readoutEl, xCount, cVal, isLeft) {
+    container.innerHTML = "";
+    const hasAnything = xCount > 0 || cVal !== 0;
+
+    if (!hasAnything) {
+      const empty = document.createElement("div");
+      empty.className = "pan-empty-tag";
+      empty.textContent = "空盘 (0)";
+      container.appendChild(empty);
+    } else {
+      const weights = decomposeWeights(cVal);
+      if (weights.length > 0) {
+        const wRow = document.createElement("div");
+        wRow.className = "pan-row";
+        weights.forEach(function (w) {
+          const el = document.createElement("div");
+          el.className = "w-block " + w.cls;
+          el.textContent = w.text;
+          wRow.appendChild(el);
+        });
+        container.appendChild(wRow);
+      }
+
+      if (xCount > 0) {
+        const xRow = document.createElement("div");
+        xRow.className = "pan-row";
+        for (let i = 0; i < xCount; i++) {
+          const box = document.createElement("div");
+          box.className = "x-box";
+          if (solved && isLeft && xCount === 1 && cVal === 0) {
+            box.classList.add("opened");
+          }
+          const lid = document.createElement("div");
+          lid.className = "x-lid";
+          const lbl = document.createElement("span");
+          lbl.className = "x-label";
+          lbl.textContent = "x";
+          const rev = document.createElement("div");
+          rev.className = "x-reveal";
+          rev.textContent = "x = " + LEVELS[currentLevelIdx].answer;
+          box.appendChild(lid);
+          box.appendChild(lbl);
+          box.appendChild(rev);
+          xRow.appendChild(box);
+        }
+        container.appendChild(xRow);
+      }
+    }
+
+    readoutEl.textContent = formatSidePlain(xCount, cVal);
+    readoutEl.classList.toggle("zero-val", !hasAnything);
+  }
+
+  /* ==================== FLYING TWIN OPERATION ANIMATION ==================== */
+  function spawnTwinTokens(op, sourceBtn) {
+    const rigRect = dom.scaleRig.getBoundingClientRect();
+    let startX = rigRect.width * 0.5;
+    let startY = rigRect.height * 0.94;
+    if (sourceBtn) {
+      const btnRect = sourceBtn.getBoundingClientRect();
+      startX = (btnRect.left + btnRect.width / 2) - rigRect.left;
+      startY = Math.min(rigRect.height + 16, (btnRect.top + btnRect.height / 2) - rigRect.top);
+    }
+
+    const targets = [
+      { x: rigRect.width * (156 / 760), y: rigRect.height * (232 / 400) },
+      { x: rigRect.width * (604 / 760), y: rigRect.height * (232 / 400) }
+    ];
+
+    targets.forEach(function (t) {
+      const tok = document.createElement("div");
+      tok.className = "fly-token" + (op.type === "div" ? " op-div" : op.type === "sub" ? " op-sub" : "");
+      tok.textContent = op.short;
+      tok.style.left = startX + "px";
+      tok.style.top = startY + "px";
+      tok.style.opacity = "1";
+      dom.fxLayer.appendChild(tok);
+
+      // Force layout before transition
+      void tok.offsetWidth;
+      tok.style.left = t.x + "px";
+      tok.style.top = t.y + "px";
+      tok.style.transform = "translate(-50%, -50%) scale(1.15)";
+
+      setTimeout(function () {
+        tok.style.opacity = "0";
+        tok.style.transform = "translate(-50%, -75%) scale(0.75)";
+      }, 310);
+
+      setTimeout(function () {
+        if (tok.parentNode) tok.parentNode.removeChild(tok);
+      }, 620);
+    });
+  }
+
+  /* ==================== TOAST HELPER ==================== */
+  function showToast(msg, kind, durationMs) {
+    if (toastTimer) clearTimeout(toastTimer);
+    dom.stageToast.textContent = msg;
+    dom.stageToast.className = "stage-toast show" + (kind ? " " + kind : "");
+    toastTimer = setTimeout(function () {
+      dom.stageToast.classList.remove("show");
+    }, durationMs || 2600);
+  }
+
+  /* ==================== RENDERING ==================== */
+  function renderEquation(animatePulse) {
+    dom.eqDisplay.innerHTML =
+      formatSideHTML(state.lx, state.lc) +
+      '<span class="eq-eq">=</span>' +
+      formatSideHTML(state.rx, state.rc);
+
+    dom.eqDisplay.classList.toggle("solved", solved);
+
+    if (animatePulse) {
+      dom.eqDisplay.classList.remove("pulse");
+      void dom.eqDisplay.offsetWidth;
+      dom.eqDisplay.classList.add("pulse");
+      setTimeout(function () {
+        dom.eqDisplay.classList.remove("pulse");
+      }, 220);
+    }
+  }
+
+  function renderTape() {
+    dom.tapeBody.innerHTML = "";
+    const moves = history.length - 1;
+    dom.tapeCount.textContent = moves + " 步";
+
+    history.forEach(function (entry, idx) {
+      if (idx > 0) {
+        const opDiv = document.createElement("div");
+        opDiv.className = "tape-step-op";
+        opDiv.innerHTML =
+          '<span class="arrow-line">↓</span><span class="tape-op-badge">' +
+          entry.opLabel +
+          "</span>";
+        dom.tapeBody.appendChild(opDiv);
+      }
+
+      const row = document.createElement("div");
+      const isLast = idx === history.length - 1;
+      const isSolvedRow = isLast && solved;
+      row.className = "tape-eq-row" + (isSolvedRow ? " solved" : isLast ? " current" : "");
+
+      const eqSpan = document.createElement("span");
+      eqSpan.textContent = formatEquationPlain(entry.state);
+
+      const tag = document.createElement("span");
+      tag.className = "tape-eq-tag";
+      if (idx === 0) tag.textContent = "初始";
+      else if (isSolvedRow) tag.textContent = "✓ 解出";
+      else tag.textContent = "第 " + idx + " 步";
+
+      row.appendChild(eqSpan);
+      row.appendChild(tag);
+      dom.tapeBody.appendChild(row);
+    });
+
+    dom.tapeBody.scrollTop = dom.tapeBody.scrollHeight;
+  }
+
+  function renderButtons() {
+    dom.btnUndo.disabled = history.length <= 1 || solved;
+    dom.btnHint.disabled = hintsLeft <= 0 || solved;
+    dom.hintCount.textContent = String(hintsLeft);
+
+    dom.opButtons.forEach(function (btn) {
+      const key = btn.getAttribute("data-op");
+      const check = validateOperation(state, key);
+      btn.classList.toggle("soft-muted", !check.ok || solved);
+      btn.classList.toggle("hint-glow", !solved && activeHintOp === key);
+    });
+  }
+
+  function renderHUD() {
+    const lvl = LEVELS[currentLevelIdx];
+    const chap = CHAPTERS[lvl.chapter];
+    const moves = history.length - 1;
+
+    dom.hudLevel.textContent = lvl.id + "/" + LEVELS.length;
+    dom.hudMoves.textContent = String(moves);
+
+    let totalStars = 0;
+    let doneCount = 0;
+    LEVELS.forEach(function (item) {
+      const s = progress.stars[item.id] || 0;
+      totalStars += s;
+      if (s > 0) doneCount++;
+    });
+
+    dom.hudStars.textContent = totalStars + "/" + (LEVELS.length * 3);
+    dom.hudScore.textContent = String(progress.score);
+    dom.levelsDoneCount.textContent = "已解 " + doneCount + "/" + LEVELS.length;
+
+    dom.eqChapterTag.textContent = chap.tag;
+    dom.eqLevelName.textContent = lvl.title;
+    dom.eqParBadge.textContent = "★3 目标：≤ " + lvl.par + " 步";
+    dom.eqBalancePill.textContent = solved ? "✨ 未知砝码已揭晓" : "⚖️ 天平已校准平衡";
+
+    dom.chapterPills.forEach(function (pill) {
+      const cid = Number(pill.getAttribute("data-chapter"));
+      pill.classList.toggle("active", cid === lvl.chapter);
+    });
+
+    renderLevelGrid();
+  }
+
+  function renderLevelGrid() {
+    dom.levelsGrid.innerHTML = "";
+    LEVELS.forEach(function (lvl, idx) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const s = progress.stars[lvl.id] || 0;
+      btn.className = "lvl-dot" + (idx === currentLevelIdx ? " active" : "") + (s > 0 ? " done" : "");
+      btn.title = "第 " + lvl.id + " 关：" + formatEquationPlain(lvl);
+
+      const num = document.createElement("span");
+      num.textContent = String(lvl.id);
+
+      const st = document.createElement("span");
+      st.className = "lvl-stars";
+      st.textContent = s > 0 ? "★".repeat(s) : "···";
+
+      btn.appendChild(num);
+      btn.appendChild(st);
+      btn.addEventListener("click", function () {
+        SFX.click();
+        loadLevel(idx);
+      });
+      dom.levelsGrid.appendChild(btn);
+    });
+  }
+
+  function renderAll(animateEq) {
+    renderEquation(animateEq);
+    renderPanCargo(dom.leftPanCargo, dom.leftPanReadout, state.lx, state.lc, true);
+    renderPanCargo(dom.rightPanCargo, dom.rightPanReadout, state.rx, state.rc, false);
+    renderTape();
+    renderButtons();
+    renderHUD();
+    dom.scaleStage.classList.toggle("victory-glow", solved);
+  }
+
+  /* ==================== LEVEL LIFECYCLE ==================== */
+  function loadLevel(idx) {
+    if (victoryTimer) { clearTimeout(victoryTimer); victoryTimer = null; }
+    dom.victoryOverlay.classList.remove("show");
+
+    currentLevelIdx = Math.max(0, Math.min(LEVELS.length - 1, idx));
+    const lvl = LEVELS[currentLevelIdx];
+    state = { lx: lvl.lx, lc: lvl.lc, rx: lvl.rx, rc: lvl.rc };
+    history = [{ state: { ...state }, opLabel: "初始", opShort: "" }];
+    hintsLeft = 3;
+    activeHintOp = null;
+    solved = false;
+
+    kickBeam(18);
+    renderAll(true);
+  }
+
+  function applyOperation(opKey, sourceBtn) {
+    if (solved) return;
+    const op = OPERATIONS[opKey];
+    const res = validateOperation(state, opKey);
+
+    if (!res.ok) {
+      SFX.error();
+      kickBeam(op.type === "div" ? -14 : 12);
+      showToast(res.reason, "warn", 2800);
+      return;
+    }
+
+    SFX.whoosh();
+    setTimeout(function () { SFX.brassClink(); }, 180);
+
+    activeHintOp = null;
+    spawnTwinTokens(op, sourceBtn);
+
+    state = res.next;
+    history.push({ state: { ...state }, opLabel: op.label, opShort: op.short });
+
+    // Alternating subtle equilibrium ripple as both pans receive identical operations
+    const dir = (history.length % 2 === 0 ? 1 : -1);
+    kickBeam(dir * (op.type === "div" ? 26 : 19));
+
+    if (isSolvedState(state)) {
+      solved = true;
+      handleVictory();
+    } else {
+      renderAll(true);
+    }
+  }
+
+  function undoStep() {
+    if (history.length <= 1 || solved) return;
+    SFX.undo();
+    history.pop();
+    state = { ...history[history.length - 1].state };
+    activeHintOp = null;
+    kickBeam(-14);
+    renderAll(true);
+  }
+
+  function requestHint() {
+    if (solved || hintsLeft <= 0) return;
+    const rec = getRecommendedHint(state);
+    if (!rec) return;
+
+    // Don't charge again if the exact same hint is already active
+    if (activeHintOp !== rec.op) {
+      hintsLeft--;
+      activeHintOp = rec.op;
+    }
+    SFX.hint();
+    showToast(rec.message, "hint", 3400);
+    renderButtons();
+  }
+
+  function handleVictory() {
+    const lvl = LEVELS[currentLevelIdx];
+    const moves = history.length - 1;
+    let stars = 1;
+    if (moves <= lvl.par) stars = 3;
+    else if (moves <= lvl.par + 2) stars = 2;
+
+    const gainedScore = stars * 100 + Math.max(0, (lvl.par + 3 - moves) * 20);
+    const prevStars = progress.stars[lvl.id] || 0;
+    if (stars > prevStars) {
+      progress.stars[lvl.id] = stars;
+    }
+    if (!progress.bestMoves[lvl.id] || moves < progress.bestMoves[lvl.id]) {
+      progress.bestMoves[lvl.id] = moves;
+    }
+    progress.score += gainedScore;
+    saveProgress();
+
+    renderAll(true);
+    SFX.victory();
+    burstConfetti();
+
+    // Let the player enjoy the golden x box popping open before showing the victory card
+    victoryTimer = setTimeout(function () {
+      const isFinal = currentLevelIdx === LEVELS.length - 1;
+      dom.victoryBadge.textContent = isFinal ? "🏆 12 关实验全部通关！" : "✨ 实验 " + lvl.id + " 破解成功";
+      dom.victoryTitle.textContent = "x = " + lvl.answer;
+      dom.victoryStars.innerHTML =
+        "★".repeat(stars) + '<span class="star-dim">' + "★".repeat(3 - stars) + "</span>";
+      dom.vMoves.textContent = moves + " 步";
+      dom.vPar.textContent = "≤ " + lvl.par + " 步";
+      dom.vPoints.textContent = "+" + gainedScore;
+
+      const chainText = history.map(function (h, i) {
+        return i === 0 ? formatEquationPlain(h.state) : ("(" + h.opShort + ") → " + formatEquationPlain(h.state));
+      }).join(" ");
+      dom.victorySummary.textContent = chainText;
+
+      dom.btnNextLevel.textContent = isFinal ? "重新挑战第 1 关 ▶" : "下一关 ▶";
+      dom.victoryOverlay.classList.add("show");
+    }, 820);
+  }
+
+  /* ==================== SCALE RIG FIT & ANIMATION LOOP ==================== */
+  function fitScaleRig() {
+    const rect = dom.scaleStage.getBoundingClientRect();
+    const padW = 16;
+    const padH = 16;
+    const availW = Math.max(240, rect.width - padW);
+    const availH = Math.max(160, rect.height - padH);
+    const ratio = 760 / 400;
+    let w = availW;
+    let h = w / ratio;
+    if (h > availH) {
+      h = availH;
+      w = h * ratio;
+    }
+    dom.scaleRig.style.width = Math.round(w) + "px";
+    dom.scaleRig.style.height = Math.round(h) + "px";
+    dom.scaleRig.style.setProperty("--rig-scale", (w / 760).toFixed(4));
+
+    // Keep confetti canvas sharp
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dom.confettiCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    dom.confettiCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  }
+
+  function updateScaleGeometry(angleDeg, swingDeg) {
+    const rad = angleDeg * Math.PI / 180;
+    const pivotX = 380;
+    const pivotY = 128;
+    const armLen = 224; // 380 - 156 = 224
+    const chainLen = 148;
+
+    const cosA = Math.cos(rad);
+    const sinA = Math.sin(rad);
+
+    // Beam endpoints
+    const lHookX = pivotX - armLen * cosA;
+    const lHookY = pivotY - armLen * sinA;
+    const rHookX = pivotX + armLen * cosA;
+    const rHookY = pivotY + armLen * sinA;
+
+    const swingOffset = Math.sin(swingDeg * Math.PI / 180) * 14;
+
+    const lPanX = lHookX + swingOffset;
+    const lPanY = lHookY + chainLen;
+    const rPanX = rHookX + swingOffset;
+    const rPanY = rHookY + chainLen;
+
+    dom.beamGroup.setAttribute("transform", "rotate(" + angleDeg.toFixed(3) + " 380 128)");
+
+    // Update left chains & dish
+    dom.lChainL.setAttribute("x1", lHookX.toFixed(1));
+    dom.lChainL.setAttribute("y1", (lHookY + 5).toFixed(1));
+    dom.lChainL.setAttribute("x2", (lPanX - 84).toFixed(1));
+    dom.lChainL.setAttribute("y2", lPanY.toFixed(1));
+
+    dom.lChainC.setAttribute("x1", lHookX.toFixed(1));
+    dom.lChainC.setAttribute("y1", (lHookY + 5).toFixed(1));
+    dom.lChainC.setAttribute("x2", lPanX.toFixed(1));
+    dom.lChainC.setAttribute("y2", lPanY.toFixed(1));
+
+    dom.lChainR.setAttribute("x1", lHookX.toFixed(1));
+    dom.lChainR.setAttribute("y1", (lHookY + 5).toFixed(1));
+    dom.lChainR.setAttribute("x2", (lPanX + 84).toFixed(1));
+    dom.lChainR.setAttribute("y2", lPanY.toFixed(1));
+
+    dom.leftDish.setAttribute("transform", "translate(" + lPanX.toFixed(1) + "," + lPanY.toFixed(1) + ")");
+
+    // Update right chains & dish
+    dom.rChainL.setAttribute("x1", rHookX.toFixed(1));
+    dom.rChainL.setAttribute("y1", (rHookY + 5).toFixed(1));
+    dom.rChainL.setAttribute("x2", (rPanX - 84).toFixed(1));
+    dom.rChainL.setAttribute("y2", rPanY.toFixed(1));
+
+    dom.rChainC.setAttribute("x1", rHookX.toFixed(1));
+    dom.rChainC.setAttribute("y1", (rHookY + 5).toFixed(1));
+    dom.rChainC.setAttribute("x2", rPanX.toFixed(1));
+    dom.rChainC.setAttribute("y2", rPanY.toFixed(1));
+
+    dom.rChainR.setAttribute("x1", rHookX.toFixed(1));
+    dom.rChainR.setAttribute("y1", (rHookY + 5).toFixed(1));
+    dom.rChainR.setAttribute("x2", (rPanX + 84).toFixed(1));
+    dom.rChainR.setAttribute("y2", rPanY.toFixed(1));
+
+    dom.rightDish.setAttribute("transform", "translate(" + rPanX.toFixed(1) + "," + rPanY.toFixed(1) + ")");
+
+    // Sync HTML pan cargo overlays
+    dom.leftPanAnchor.style.left = (lPanX / 760 * 100).toFixed(3) + "%";
+    dom.leftPanAnchor.style.top = (lPanY / 400 * 100).toFixed(3) + "%";
+    dom.rightPanAnchor.style.left = (rPanX / 760 * 100).toFixed(3) + "%";
+    dom.rightPanAnchor.style.top = (rPanY / 400 * 100).toFixed(3) + "%";
+
+    // Center equilibrium lamp glows bright emerald when settled near 0 deg
+    const balanced = Math.abs(angleDeg) < 0.8;
+    dom.centerBalanceLamp.setAttribute("fill", balanced ? "#2fd696" : "#f7d98b");
+  }
+
+  /* ==================== CONFETTI ENGINE ==================== */
+  let particles = [];
+
+  function burstConfetti() {
+    const w = dom.confettiCanvas.width;
+    const h = dom.confettiCanvas.height;
+    const colors = ["#f7d98b", "#2fd696", "#fff4cf", "#d9a74a", "#6cffc8", "#ff9e7d"];
+    const origins = [
+      { x: w * 0.30, y: h * 0.56 },
+      { x: w * 0.50, y: h * 0.34 },
+      { x: w * 0.70, y: h * 0.56 }
+    ];
+
+    origins.forEach(function (orig) {
+      for (let i = 0; i < 34; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 2.1;
+        const speed = 2.6 + Math.random() * 5.8;
+        particles.push({
+          x: orig.x,
+          y: orig.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          size: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.24,
+          life: 1.0,
+          decay: 0.009 + Math.random() * 0.008
+        });
+      }
+    });
+  }
+
+  function stepConfetti() {
+    const ctx = dom.confettiCanvas.getContext("2d");
+    if (!ctx) return;
+    const w = dom.confettiCanvas.width;
+    const h = dom.confettiCanvas.height;
+    ctx.clearRect(0, 0, w, h);
+    if (particles.length === 0) return;
+
+    const next = [];
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.vx *= 0.992;
+      p.rot += p.vrot;
+      p.life -= p.decay;
+      if (p.life > 0 && p.y < h + 20) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+        ctx.restore();
+        next.push(p);
+      }
+    }
+    particles = next;
+  }
+
+  function animationLoop(ts) {
+    if (!beamPhysics.lastTs) beamPhysics.lastTs = ts;
+    const dt = Math.min(0.04, (ts - beamPhysics.lastTs) / 1000);
+    beamPhysics.lastTs = ts;
+
+    // Harmonic spring-damper back to equilibrium (0 deg)
+    const stiffness = 62;
+    const damping = 6.4;
+    const acc = -stiffness * beamPhysics.angle - damping * beamPhysics.vel;
+    beamPhysics.vel += acc * dt;
+    beamPhysics.angle += beamPhysics.vel * dt;
+    if (Math.abs(beamPhysics.angle) < 0.01 && Math.abs(beamPhysics.vel) < 0.02) {
+      beamPhysics.angle = 0;
+      beamPhysics.vel = 0;
+    }
+
+    // Gentle pendulum sway for hanging pans
+    const pAcc = -48 * beamPhysics.panSwing - 5.2 * beamPhysics.panSwingVel;
+    beamPhysics.panSwingVel += pAcc * dt;
+    beamPhysics.panSwing += beamPhysics.panSwingVel * dt;
+
+    updateScaleGeometry(beamPhysics.angle, beamPhysics.panSwing);
+    stepConfetti();
+
+    requestAnimationFrame(animationLoop);
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  dom.btnStart.addEventListener("click", function () {
+    SFX.brassClink();
+    dom.startOverlay.classList.add("hidden");
+    kickBeam(22);
+    fitScaleRig();
+  });
+
+  dom.chapterPills.forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      const cid = Number(pill.getAttribute("data-chapter"));
+      SFX.click();
+      loadLevel(CHAPTERS[cid].startIdx);
+    });
+  });
+
+  dom.btnReset.addEventListener("click", function () {
+    SFX.undo();
+    loadLevel(currentLevelIdx);
+    showToast("已重置本关天平与砝码", "", 1500);
+  });
+
+  dom.btnSound.addEventListener("click", function () {
+    const next = !SFX.isEnabled();
+    SFX.setEnabled(next);
+    dom.btnSound.textContent = next ? "🔊 音效" : "🔇 静音";
+    dom.btnSound.classList.toggle("muted", !next);
+    if (next) SFX.click();
+  });
+
+  dom.btnUndo.addEventListener("click", undoStep);
+  dom.btnHint.addEventListener("click", requestHint);
+
+  dom.opButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyOperation(btn.getAttribute("data-op"), btn);
+    });
+  });
+
+  dom.btnReplayLevel.addEventListener("click", function () {
+    SFX.click();
+    loadLevel(currentLevelIdx);
+  });
+
+  dom.btnNextLevel.addEventListener("click", function () {
+    SFX.click();
+    const nextIdx = (currentLevelIdx + 1) % LEVELS.length;
+    loadLevel(nextIdx);
+  });
+
+  // Keyboard shortcuts for snappy desktop play
+  window.addEventListener("keydown", function (e) {
+    if (!dom.startOverlay.classList.contains("hidden")) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        dom.btnStart.click();
+      }
+      return;
+    }
+    if (dom.victoryOverlay.classList.contains("show")) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        dom.btnNextLevel.click();
+      }
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z") {
+      e.preventDefault();
+      undoStep();
+    } else if (e.key.toLowerCase() === "h") {
+      requestHint();
+    } else if (e.key.toLowerCase() === "r") {
+      loadLevel(currentLevelIdx);
+    }
+  });
+
+  window.addEventListener("resize", fitScaleRig);
+
+  /* ==================== BOOT ==================== */
+  loadProgress();
+  loadLevel(0);
+  fitScaleRig();
+  requestAnimationFrame(animationLoop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,3476 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>穿越穿帮侦探 · Time Detective</title>
+<style>
+  :root {
+    --ink-deep: #07101f;
+    --ink-base: #0c182c;
+    --ink-mid: #12223d;
+    --ink-card: #152847;
+    --ink-card-hover: #1b3258;
+    --ink-border: rgba(235, 190, 102, 0.28);
+
+    --amber-bright: #ffe4a3;
+    --amber-glow: #f5b951;
+    --amber-gold: #d49434;
+    --amber-dark: #8c5c17;
+
+    --parchment: #f8f0dc;
+    --parchment-soft: #efe3c6;
+    --parchment-ink: #241911;
+    --parchment-muted: #665441;
+
+    --cinnabar: #c92a2a;
+    --cinnabar-bright: #e03131;
+    --cinnabar-deep: #861818;
+
+    --jade: #16a34a;
+    --jade-soft: #34d399;
+    --jade-bg: rgba(22, 163, 74, 0.14);
+
+    --text-main: #f6efe0;
+    --text-sub: #c6d0e1;
+    --text-dim: #8a9ab5;
+
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "SimSun", Georgia, serif;
+    --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    min-height: 100%;
+    background-color: var(--ink-deep);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(ellipse 68% 42% at 50% 6%, rgba(245, 185, 81, 0.14) 0%, rgba(212, 148, 52, 0.04) 48%, transparent 74%),
+      radial-gradient(circle at 12% 78%, rgba(30, 64, 118, 0.34) 0%, transparent 45%),
+      radial-gradient(circle at 88% 72%, rgba(201, 42, 42, 0.11) 0%, transparent 42%),
+      linear-gradient(180deg, #091326 0%, #07101f 55%, #0a162a 100%);
+  }
+
+  /* ==================== TOP HUD ==================== */
+  .hud {
+    height: 54px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: linear-gradient(180deg, rgba(18, 34, 61, 0.96) 0%, rgba(9, 19, 38, 0.98) 100%);
+    border-bottom: 1.5px solid rgba(245, 185, 81, 0.36);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    z-index: 30;
+    gap: 8px;
+  }
+
+  .hud-left, .hud-center, .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    text-decoration: none;
+    color: var(--amber-bright);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: rgba(245, 185, 81, 0.11);
+    border: 1px solid rgba(245, 185, 81, 0.32);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
+    font-family: inherit;
+  }
+
+  .hud-btn:hover {
+    background: rgba(245, 185, 81, 0.22);
+    border-color: var(--amber-glow);
+  }
+
+  .hud-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(12, 24, 44, 0.9);
+    color: var(--amber-bright);
+    border: 1px solid rgba(245, 185, 81, 0.34);
+    border-radius: 8px;
+    padding: 6px 26px 6px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    background-image: linear-gradient(45deg, transparent 50%, #f5b951 50%), linear-gradient(135deg, #f5b951 50%, transparent 50%);
+    background-position: calc(100% - 13px) 50%, calc(100% - 8px) 50%;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
+  }
+
+  .hud-select:focus {
+    outline: none;
+    border-color: var(--amber-glow);
+  }
+
+  .hud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(7, 16, 31, 0.72);
+    border: 1px solid rgba(245, 185, 81, 0.24);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    white-space: nowrap;
+  }
+
+  .hud-pill .label {
+    color: var(--text-dim);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  .hud-pill .val {
+    color: var(--amber-bright);
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .heart {
+    transition: transform 0.25s ease, opacity 0.25s ease, filter 0.25s ease;
+  }
+
+  .heart.lost {
+    opacity: 0.24;
+    filter: grayscale(1);
+    transform: scale(0.84);
+  }
+
+  .combo-pill {
+    background: rgba(201, 42, 42, 0.18);
+    border-color: rgba(245, 185, 81, 0.38);
+    transition: transform 0.18s ease, opacity 0.18s ease;
+  }
+
+  .combo-pill.hot {
+    background: rgba(201, 42, 42, 0.34);
+    border-color: var(--amber-glow);
+    box-shadow: 0 0 12px rgba(245, 185, 81, 0.25);
+  }
+
+  /* ==================== MAIN STAGE ==================== */
+  .main-stage {
+    flex: 1;
+    width: 100%;
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 14px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    position: relative;
+  }
+
+  /* ==================== SCENE HEADER CARD ==================== */
+  .case-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, rgba(21, 40, 71, 0.94) 0%, rgba(12, 24, 44, 0.96) 100%);
+    border: 1.5px solid rgba(245, 185, 81, 0.35);
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 228, 163, 0.12);
+  }
+
+  .case-banner::before,
+  .case-banner::after {
+    content: "";
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--amber-glow);
+    border-style: solid;
+    pointer-events: none;
+    opacity: 0.72;
+  }
+  .case-banner::before {
+    top: 6px; left: 6px;
+    border-width: 2px 0 0 2px;
+    border-radius: 2px 0 0 0;
+  }
+  .case-banner::after {
+    bottom: 6px; right: 6px;
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 2px 0;
+  }
+
+  .case-meta-col {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .era-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dossier-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--cinnabar-bright) 0%, var(--cinnabar-deep) 100%);
+    color: #fff6e6;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    box-shadow: 0 2px 8px rgba(201, 42, 42, 0.36);
+  }
+
+  .era-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(245, 185, 81, 0.14);
+    border: 1px solid rgba(245, 185, 81, 0.45);
+    color: var(--amber-bright);
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+  }
+
+  .case-blurb {
+    font-size: 14px;
+    line-height: 1.5;
+    color: #e9eef7;
+  }
+
+  .case-blurb strong {
+    color: var(--amber-glow);
+    font-weight: 800;
+  }
+
+  .case-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .lantern-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border-radius: 11px;
+    border: 1.5px solid rgba(245, 185, 81, 0.58);
+    background: linear-gradient(180deg, rgba(245, 185, 81, 0.24) 0%, rgba(140, 92, 23, 0.26) 100%);
+    color: var(--amber-bright);
+    font-size: 13.5px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    box-shadow: 0 4px 14px rgba(245, 185, 81, 0.15);
+    white-space: nowrap;
+  }
+
+  .lantern-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(245, 185, 81, 0.36) 0%, rgba(140, 92, 23, 0.36) 100%);
+    border-color: var(--amber-bright);
+  }
+
+  .lantern-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .lantern-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(7, 16, 31, 0.72);
+    border: 1px solid rgba(245, 185, 81, 0.45);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--amber-glow);
+  }
+
+  /* ==================== SCENE STAGE & 6 ARTIFACT CARDS ==================== */
+  .scene-stage {
+    position: relative;
+    flex: 1;
+    border-radius: 16px;
+    padding: 18px;
+    background: linear-gradient(180deg, rgba(13, 27, 50, 0.9) 0%, rgba(8, 17, 33, 0.96) 100%);
+    border: 1.5px solid rgba(245, 185, 81, 0.26);
+    box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48), inset 0 0 50px rgba(245, 185, 81, 0.05);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .scene-backdrop {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.36;
+  }
+
+  .scene-backdrop svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .lantern-sweep {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 224, 140, 0.34) 0%, rgba(245, 185, 81, 0.08) 42%, transparent 72%);
+  }
+
+  .lantern-sweep.active {
+    animation: lanternPulse 0.7s ease-out forwards;
+  }
+
+  @keyframes lanternPulse {
+    0% { opacity: 0; transform: scale(0.82); }
+    35% { opacity: 1; transform: scale(1.02); }
+    100% { opacity: 0; transform: scale(1.12); }
+  }
+
+  .toast-bar {
+    position: relative;
+    z-index: 2;
+    min-height: 28px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .scene-subtitle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12.5px;
+    color: var(--text-dim);
+  }
+
+  .scene-subtitle .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--amber-glow);
+    box-shadow: 0 0 8px var(--amber-glow);
+  }
+
+  .feedback-toast {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .feedback-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .feedback-toast.warn {
+    background: rgba(201, 42, 42, 0.22);
+    border: 1px solid rgba(224, 49, 49, 0.55);
+    color: #ffd1d1;
+  }
+
+  .feedback-toast.info {
+    background: rgba(245, 185, 81, 0.18);
+    border: 1px solid rgba(245, 185, 81, 0.55);
+    color: var(--amber-bright);
+  }
+
+  .feedback-toast.ok {
+    background: rgba(22, 163, 74, 0.22);
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    color: #bbf7d0;
+  }
+
+  .artifacts-grid {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .artifact-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 15px 15px 14px;
+    border-radius: 13px;
+    text-align: left;
+    background: linear-gradient(165deg, rgba(23, 43, 76, 0.94) 0%, rgba(14, 28, 52, 0.97) 100%);
+    border: 1.5px solid rgba(245, 185, 81, 0.28);
+    color: var(--text-main);
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, opacity 0.22s ease, transform 0.14s ease;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+    min-height: 186px;
+    overflow: hidden;
+  }
+
+  .artifact-card:hover:not(:disabled) {
+    border-color: var(--amber-glow);
+    background: linear-gradient(165deg, rgba(31, 56, 98, 0.96) 0%, rgba(18, 35, 64, 0.98) 100%);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(245, 185, 81, 0.35), 0 0 22px rgba(245, 185, 81, 0.14);
+    transform: translateY(-2px);
+  }
+
+  .artifact-card:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  .artifact-card:disabled {
+    cursor: default;
+  }
+
+  .card-top-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .card-index {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: rgba(245, 185, 81, 0.14);
+    border: 1px solid rgba(245, 185, 81, 0.34);
+    color: var(--amber-bright);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 800;
+  }
+
+  .card-cat {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(138, 154, 181, 0.14);
+    border: 1px solid rgba(138, 154, 181, 0.24);
+    color: var(--text-sub);
+  }
+
+  .card-visual-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .art-medallion {
+    width: 58px;
+    height: 58px;
+    flex-shrink: 0;
+    border-radius: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 32% 28%, rgba(255, 228, 163, 0.24) 0%, rgba(212, 148, 52, 0.1) 52%, rgba(7, 16, 31, 0.55) 100%);
+    border: 1.5px solid rgba(245, 185, 81, 0.34);
+    font-size: 30px;
+    line-height: 1;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    position: relative;
+  }
+
+  .art-medallion svg {
+    width: 34px;
+    height: 34px;
+  }
+
+  .card-title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .card-title {
+    font-family: var(--font-serif);
+    font-size: 17.5px;
+    font-weight: 800;
+    color: var(--parchment);
+    line-height: 1.28;
+    margin-bottom: 3px;
+  }
+
+  .card-clue-tag {
+    font-size: 11.5px;
+    color: var(--amber-glow);
+    opacity: 0.88;
+    font-weight: 600;
+  }
+
+  .card-desc {
+    font-size: 12.8px;
+    line-height: 1.52;
+    color: var(--text-sub);
+  }
+
+  .card-status-note {
+    margin-top: auto;
+    width: 100%;
+    padding-top: 6px;
+    border-top: 1px dashed rgba(245, 185, 81, 0.16);
+    font-size: 11.5px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .artifact-card:hover:not(:disabled) .inspect-cue {
+    color: var(--amber-bright);
+  }
+
+  /* Card states */
+  .artifact-card.dimmed {
+    opacity: 0.36;
+    filter: saturate(0.55);
+    border-color: rgba(138, 154, 181, 0.22);
+    background: rgba(10, 20, 38, 0.72);
+    transform: none;
+  }
+
+  .artifact-card.verified-authentic {
+    border-color: rgba(52, 211, 153, 0.52);
+    background: linear-gradient(165deg, rgba(16, 48, 44, 0.82) 0%, rgba(11, 29, 34, 0.92) 100%);
+    opacity: 0.78;
+  }
+
+  .artifact-card.verified-authentic .card-status-note {
+    color: var(--jade-soft);
+    font-weight: 700;
+  }
+
+  .artifact-card.shake {
+    animation: cardShake 0.38s ease;
+  }
+
+  @keyframes cardShake {
+    0%, 100% { transform: translateX(0); }
+    22% { transform: translateX(-6px); }
+    48% { transform: translateX(6px); }
+    74% { transform: translateX(-4px); }
+  }
+
+  .artifact-card.caught {
+    border-color: #f87171;
+    background: linear-gradient(165deg, rgba(64, 20, 28, 0.94) 0%, rgba(34, 14, 24, 0.98) 100%);
+    box-shadow: 0 0 0 2px rgba(224, 49, 49, 0.55), 0 0 34px rgba(224, 49, 49, 0.34);
+    opacity: 1;
+    z-index: 3;
+  }
+
+  /* Magnifying glass pulse ring */
+  .mag-pulse {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 110px;
+    height: 110px;
+    margin: -55px 0 0 -55px;
+    border-radius: 50%;
+    border: 3px solid var(--amber-glow);
+    box-shadow: 0 0 22px rgba(245, 185, 81, 0.7);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  .artifact-card.caught .mag-pulse {
+    animation: magPulseAnim 0.65s ease-out forwards;
+  }
+
+  @keyframes magPulseAnim {
+    0% { opacity: 0.95; transform: scale(0.45); }
+    70% { opacity: 0.6; transform: scale(1.65); }
+    100% { opacity: 0; transform: scale(2.05); }
+  }
+
+  /* Red Wax Seal Stamp */
+  .wax-seal {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%);
+    border: 2px solid #fecaca;
+    color: #fff5f5;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.8px;
+    box-shadow: 0 6px 18px rgba(153, 27, 27, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    transform: rotate(-8deg) scale(2.2);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 5;
+  }
+
+  .artifact-card.caught .wax-seal {
+    animation: sealSlam 0.34s cubic-bezier(0.22, 1.32, 0.36, 1) forwards;
+  }
+
+  @keyframes sealSlam {
+    0% { opacity: 0; transform: rotate(-16deg) scale(2.4); }
+    65% { opacity: 1; transform: rotate(-7deg) scale(0.92); }
+    100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+  }
+
+  /* ==================== PROGRESS PIP STRIP ==================== */
+  .progress-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    border-radius: 11px;
+    background: rgba(12, 24, 44, 0.85);
+    border: 1px solid rgba(245, 185, 81, 0.22);
+  }
+
+  .pip-list {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .case-pip {
+    width: 26px;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(138, 154, 181, 0.2);
+    border: 1px solid rgba(138, 154, 181, 0.25);
+    transition: all 0.2s ease;
+  }
+
+  .case-pip.current {
+    width: 34px;
+    background: var(--amber-glow);
+    border-color: var(--amber-bright);
+    box-shadow: 0 0 10px rgba(245, 185, 81, 0.55);
+  }
+
+  .case-pip.done {
+    background: var(--jade);
+    border-color: var(--jade-soft);
+  }
+
+  .key-hints {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+
+  .key-hints kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: rgba(245, 185, 81, 0.12);
+    border: 1px solid rgba(245, 185, 81, 0.3);
+    color: var(--amber-bright);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    margin: 0 2px;
+  }
+
+  /* ==================== OVERLAYS & MODALS ==================== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(4, 10, 20, 0.82);
+    backdrop-filter: blur(7px);
+    -webkit-backdrop-filter: blur(7px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease;
+  }
+
+  .overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  /* Start Overlay */
+  .start-card {
+    width: 100%;
+    max-width: 600px;
+    border-radius: 20px;
+    padding: 28px 30px 26px;
+    text-align: center;
+    background:
+      radial-gradient(ellipse 80% 45% at 50% 0%, rgba(245, 185, 81, 0.18) 0%, transparent 65%),
+      linear-gradient(180deg, #132544 0%, #0a1529 100%);
+    border: 1.5px solid rgba(245, 185, 81, 0.45);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 228, 163, 0.22);
+    position: relative;
+  }
+
+  .emblem-badge {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle, rgba(255, 224, 140, 0.28) 0%, rgba(212, 148, 52, 0.12) 54%, rgba(10, 21, 41, 0.9) 100%);
+    border: 2px solid rgba(245, 185, 81, 0.62);
+    box-shadow: 0 0 38px rgba(245, 185, 81, 0.32), inset 0 0 20px rgba(255, 228, 163, 0.18);
+  }
+
+  .start-kicker {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(201, 42, 42, 0.22);
+    border: 1px solid rgba(224, 49, 49, 0.55);
+    color: #fecaca;
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    margin-bottom: 10px;
+  }
+
+  .start-title {
+    font-family: var(--font-serif);
+    font-size: 34px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    letter-spacing: 2px;
+    text-shadow: 0 2px 18px rgba(245, 185, 81, 0.28);
+    margin-bottom: 4px;
+  }
+
+  .start-en {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2.5px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
+  .start-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--text-sub);
+    margin-bottom: 18px;
+  }
+
+  .start-rules {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .rule-box {
+    padding: 10px 9px;
+    border-radius: 11px;
+    background: rgba(7, 16, 31, 0.56);
+    border: 1px solid rgba(245, 185, 81, 0.22);
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.42;
+  }
+
+  .rule-box strong {
+    display: block;
+    color: var(--amber-bright);
+    font-size: 13px;
+    margin-bottom: 2px;
+  }
+
+  .era-picker-wrap {
+    margin-bottom: 20px;
+  }
+
+  .era-picker-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  .era-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .era-pill {
+    padding: 6px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 185, 81, 0.34);
+    background: rgba(7, 16, 31, 0.65);
+    color: var(--text-sub);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  }
+
+  .era-pill.active {
+    background: rgba(245, 185, 81, 0.24);
+    border-color: var(--amber-glow);
+    color: var(--amber-bright);
+  }
+
+  /* STATIC primary CTA button: NO bobbing/floating animation */
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 34px;
+    border-radius: 12px;
+    border: 1.5px solid #ffe6a8;
+    background: linear-gradient(180deg, #f3b549 0%, #c8801e 100%);
+    color: #1c1004;
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    cursor: pointer;
+    font-family: inherit;
+    box-shadow: 0 8px 24px rgba(212, 148, 52, 0.38), inset 0 1px 0 rgba(255, 250, 232, 0.65);
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+    animation: none;
+  }
+
+  .primary-btn:hover {
+    background: linear-gradient(180deg, #fbc560 0%, #d88f27 100%);
+    box-shadow: 0 10px 30px rgba(245, 185, 81, 0.5), inset 0 1px 0 rgba(255, 250, 232, 0.78);
+  }
+
+  .secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 11px 20px;
+    border-radius: 11px;
+    border: 1px solid rgba(245, 185, 81, 0.4);
+    background: rgba(245, 185, 81, 0.1);
+    color: var(--amber-bright);
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    font-family: inherit;
+    transition: background 0.15s ease, border-color 0.15s ease;
+  }
+
+  .secondary-btn:hover {
+    background: rgba(245, 185, 81, 0.2);
+    border-color: var(--amber-glow);
+  }
+
+  /* ==================== KNOWLEDGE CARD MODAL ==================== */
+  .knowledge-card {
+    width: 100%;
+    max-width: 650px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #fbf4e3 0%, #f1e3c4 100%);
+    color: var(--parchment-ink);
+    border: 2px solid #c9923b;
+    box-shadow: 0 26px 64px rgba(0, 0, 0, 0.72), 0 0 0 4px rgba(12, 24, 44, 0.88);
+    overflow: hidden;
+    transform: translateY(22px) scale(0.97);
+    transition: transform 0.26s cubic-bezier(0.2, 0.9, 0.25, 1);
+  }
+
+  .overlay.open .knowledge-card {
+    transform: translateY(0) scale(1);
+  }
+
+  .kc-header {
+    padding: 16px 22px;
+    background: linear-gradient(135deg, #132645 0%, #0b172c 100%);
+    color: var(--parchment);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 2px solid #c9923b;
+  }
+
+  .kc-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .kc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(201, 42, 42, 0.25);
+    border: 1.5px solid #f87171;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    flex-shrink: 0;
+  }
+
+  .kc-seal-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 5px;
+    background: var(--cinnabar);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    margin-bottom: 3px;
+  }
+
+  .kc-item-name {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--amber-bright);
+  }
+
+  .kc-score-badge {
+    padding: 6px 12px;
+    border-radius: 10px;
+    background: rgba(245, 185, 81, 0.16);
+    border: 1px solid rgba(245, 185, 81, 0.45);
+    color: var(--amber-bright);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .kc-body {
+    padding: 18px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .era-compare {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: 11px;
+    background: rgba(139, 92, 23, 0.1);
+    border: 1px solid rgba(139, 92, 23, 0.26);
+  }
+
+  .era-col {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .era-col-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--parchment-muted);
+  }
+
+  .era-col-val {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--parchment-ink);
+  }
+
+  .era-col.real .era-col-val {
+    color: var(--cinnabar-deep);
+  }
+
+  .era-arrow {
+    font-size: 18px;
+    font-weight: 900;
+    color: #b45309;
+  }
+
+  .kc-explanation {
+    font-size: 15px;
+    line-height: 1.72;
+    color: #2b1d12;
+    background: rgba(255, 255, 255, 0.56);
+    padding: 13px 15px;
+    border-radius: 11px;
+    border-left: 4px solid var(--cinnabar);
+  }
+
+  /* Optional Bonus Trivia Box */
+  .bonus-box {
+    padding: 12px 14px;
+    border-radius: 11px;
+    background: rgba(18, 34, 61, 0.08);
+    border: 1px dashed rgba(18, 34, 61, 0.3);
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .bonus-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #152847;
+  }
+
+  .bonus-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #d97706;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  .bonus-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .bonus-choice {
+    padding: 8px 9px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(18, 34, 61, 0.24);
+    background: #fffdf7;
+    color: #1f2937;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: border-color 0.14s ease, background 0.14s ease;
+    line-height: 1.3;
+  }
+
+  .bonus-choice:hover:not(:disabled) {
+    border-color: #d97706;
+    background: #fffbeb;
+  }
+
+  .bonus-choice.correct {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #14532d;
+  }
+
+  .bonus-choice.wrong {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #7f1d1d;
+  }
+
+  .bonus-result {
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 18px;
+    color: #14532d;
+  }
+
+  .bonus-result.miss {
+    color: #991b1b;
+  }
+
+  .kc-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 4px;
+  }
+
+  .kc-hint-key {
+    font-size: 12px;
+    color: var(--parchment-muted);
+  }
+
+  /* ==================== ENCYCLOPEDIA & END SCREEN MODALS ==================== */
+  .modal-sheet {
+    width: 100%;
+    max-width: 820px;
+    max-height: 88vh;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #12233f 0%, #091325 100%);
+    border: 1.5px solid rgba(245, 185, 81, 0.44);
+    box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .sheet-header {
+    padding: 16px 22px;
+    border-bottom: 1px solid rgba(245, 185, 81, 0.28);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: rgba(7, 16, 31, 0.55);
+  }
+
+  .sheet-title {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 900;
+    color: var(--amber-bright);
+  }
+
+  .sheet-body {
+    padding: 18px 22px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .rank-hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 18px 20px;
+    border-radius: 14px;
+    background: radial-gradient(ellipse at 15% 50%, rgba(245, 185, 81, 0.2) 0%, rgba(12, 24, 44, 0.9) 65%);
+    border: 1.5px solid rgba(245, 185, 81, 0.42);
+  }
+
+  .rank-badge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .rank-medal {
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(245, 185, 81, 0.3) 0%, rgba(140, 92, 23, 0.3) 100%);
+    border: 2px solid var(--amber-glow);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    flex-shrink: 0;
+  }
+
+  .rank-name {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    font-weight: 900;
+    color: var(--amber-bright);
+    margin-bottom: 3px;
+  }
+
+  .rank-sub {
+    font-size: 13px;
+    color: var(--text-sub);
+  }
+
+  .end-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+
+  .stat-tile {
+    padding: 11px 10px;
+    border-radius: 11px;
+    text-align: center;
+    background: rgba(7, 16, 31, 0.62);
+    border: 1px solid rgba(245, 185, 81, 0.22);
+  }
+
+  .stat-num {
+    font-family: var(--font-mono);
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--amber-bright);
+  }
+
+  .stat-lbl {
+    font-size: 11.5px;
+    color: var(--text-dim);
+    margin-top: 2px;
+  }
+
+  .timeline-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .timeline-heading h3 {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    color: var(--amber-bright);
+  }
+
+  .timeline-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .tl-card {
+    padding: 12px 13px;
+    border-radius: 11px;
+    background: rgba(15, 31, 56, 0.85);
+    border: 1px solid rgba(245, 185, 81, 0.24);
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .tl-card.locked {
+    opacity: 0.56;
+    border-style: dashed;
+  }
+
+  .tl-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .tl-item {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--parchment);
+  }
+
+  .tl-real-era {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(201, 42, 42, 0.25);
+    border: 1px solid rgba(248, 113, 113, 0.45);
+    color: #fecaca;
+    white-space: nowrap;
+  }
+
+  .tl-case-era {
+    font-size: 11.5px;
+    color: var(--amber-glow);
+  }
+
+  .tl-fact {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--text-sub);
+  }
+
+  .sheet-footer {
+    padding: 14px 22px;
+    border-top: 1px solid rgba(245, 185, 81, 0.24);
+    background: rgba(7, 16, 31, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+  }
+
+  /* ==================== RESPONSIVE ==================== */
+  @media (max-width: 960px) {
+    .hud {
+      height: auto;
+      flex-wrap: wrap;
+      padding: 8px 12px;
+    }
+    .hud-center {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      padding-top: 4px;
+      border-top: 1px solid rgba(245, 185, 81, 0.14);
+    }
+    .artifacts-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .artifact-card {
+      min-height: 162px;
+      padding: 12px;
+    }
+    .case-banner {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .case-actions {
+      width: 100%;
+      justify-content: flex-end;
+    }
+    .timeline-list {
+      grid-template-columns: 1fr;
+    }
+    .end-stats {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .key-hints {
+      display: none;
+    }
+  }
+
+  @media (max-width: 580px) {
+    .main-stage {
+      padding: 10px 10px 14px;
+    }
+    .scene-stage {
+      padding: 12px;
+    }
+    .start-card {
+      padding: 20px 16px;
+    }
+    .start-title {
+      font-size: 27px;
+    }
+    .start-rules {
+      grid-template-columns: 1fr;
+    }
+    .era-badge {
+      font-size: 13px;
+    }
+    .art-medallion {
+      width: 46px;
+      height: 46px;
+      font-size: 24px;
+    }
+    .card-title {
+      font-size: 15px;
+    }
+    .card-desc {
+      font-size: 12px;
+    }
+    .bonus-choices {
+      grid-template-columns: 1fr;
+    }
+    .rank-hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .era-compare {
+      grid-template-columns: 1fr;
+      text-align: left;
+    }
+    .era-arrow {
+      display: none;
+    }
+    .hud-select {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ==================== TOP HUD ==================== -->
+  <header class="hud">
+    <div class="hud-left">
+      <a class="hud-btn" href="../../index.html" title="返回游戏大厅">← 返回大厅</a>
+      <select id="eraFilterSelect" class="hud-select" aria-label="按时代筛选卷宗" title="切换朝代卷宗">
+        <option value="all">全部卷宗 (12)</option>
+        <option value="ancient">先秦两汉 (4)</option>
+        <option value="medieval">魏晋盛唐 (4)</option>
+        <option value="late">宋元明清 (4)</option>
+      </select>
+      <div class="hud-pill" aria-live="polite">
+        <span class="label">卷宗</span>
+        <span class="val" id="hudProgress">1/12</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-pill" title="剩余生命值">
+        <span class="hearts-wrap" id="hudHearts" aria-label="生命值"></span>
+      </div>
+      <div class="hud-pill combo-pill" id="hudComboPill" title="连续破案连击">
+        <span>🔥</span>
+        <span class="label">连击</span>
+        <span class="val" id="hudCombo">x0</span>
+      </div>
+      <div class="hud-pill" title="当前探案积分">
+        <span class="label">积分</span>
+        <span class="val" id="hudScore">0</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button type="button" class="hud-btn" id="btnSound" aria-pressed="true">🔊 音效</button>
+      <button type="button" class="hud-btn" id="btnEncyclopedia">📖 穿越百科</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN PLAY STAGE ==================== -->
+  <main class="main-stage">
+    <section class="case-banner" aria-label="当前历史卷宗信息">
+      <div class="case-meta-col">
+        <div class="era-row">
+          <span class="dossier-tag" id="caseTag">卷宗 01</span>
+          <span class="era-badge" id="caseEraLocation">盛唐 · 公元742年 · 长安西市夜酒楼</span>
+        </div>
+        <p class="case-blurb" id="caseBlurb"></p>
+      </div>
+      <div class="case-actions">
+        <button type="button" class="lantern-btn" id="btnLanternHint" title="使用提灯提示，排除3件属于本朝的真品 (快捷键 H)">
+          <span>🔦 提灯提示</span>
+          <span class="lantern-count" id="hintCharges">3</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="scene-stage" aria-label="历史场景证物勘查台">
+      <div class="scene-backdrop" id="sceneBackdrop" aria-hidden="true"></div>
+      <div class="lantern-sweep" id="lanternSweep" aria-hidden="true"></div>
+
+      <div class="toast-bar">
+        <div class="scene-subtitle">
+          <span class="dot"></span>
+          <span id="stageHintText">点击场景中【1件】不属于该朝代的穿帮物件</span>
+        </div>
+        <div class="feedback-toast" id="feedbackToast" role="status" aria-live="polite"></div>
+      </div>
+
+      <div class="artifacts-grid" id="artifactsGrid"></div>
+    </section>
+
+    <footer class="progress-strip">
+      <div class="pip-list" id="pipList" aria-label="破案进度"></div>
+      <div class="key-hints">
+        快捷键：<kbd>1</kbd>–<kbd>6</kbd> 指认证物 · <kbd>H</kbd> 提灯提示 · <kbd>Enter</kbd> 下一卷宗
+      </div>
+    </footer>
+  </main>
+
+  <!-- ==================== START OVERLAY ==================== -->
+  <div class="overlay open" id="startOverlay" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+    <div class="start-card">
+      <div class="emblem-badge" aria-hidden="true">
+        <svg viewBox="0 0 96 96" width="84" height="84" fill="none">
+          <defs>
+            <radialGradient id="lanternGlowGrad" cx="50%" cy="46%" r="48%">
+              <stop offset="0%" stop-color="#fff4c4" stop-opacity="0.95"/>
+              <stop offset="55%" stop-color="#f5b951" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#f5b951" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffe7aa"/>
+              <stop offset="55%" stop-color="#d49434"/>
+              <stop offset="100%" stop-color="#8b5a14"/>
+            </linearGradient>
+          </defs>
+          <circle cx="42" cy="48" r="36" fill="url(#lanternGlowGrad)"/>
+          <!-- Antique Detective Lantern -->
+          <path d="M36 16 C36 11, 48 11, 48 16" stroke="url(#brassGrad)" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M29 24 L55 24 L50 17 L34 17 Z" fill="url(#brassGrad)"/>
+          <rect x="27" y="24" width="30" height="4" rx="2" fill="#ffe5a3"/>
+          <path d="M30 28 L54 28 L51 64 L33 64 Z" fill="rgba(255, 224, 130, 0.25)" stroke="url(#brassGrad)" stroke-width="2.4"/>
+          <path d="M42 36 C45 41, 47 45, 45 50 C43.5 53.5, 40.5 53.5, 39 50 C37 45, 39 41, 42 36 Z" fill="#fff6cc"/>
+          <path d="M42 41 C43.8 44, 44.2 47, 42 50 C39.8 47, 40.2 44, 42 41 Z" fill="#f59e0b"/>
+          <line x1="36" y1="28" x2="37" y2="64" stroke="url(#brassGrad)" stroke-width="1.6" opacity="0.8"/>
+          <line x1="48" y1="28" x2="47" y2="64" stroke="url(#brassGrad)" stroke-width="1.6" opacity="0.8"/>
+          <rect x="28" y="64" width="28" height="5" rx="2.2" fill="url(#brassGrad)"/>
+          <rect x="31" y="69" width="22" height="4" rx="2" fill="#8b5a14"/>
+          <!-- Brass Magnifying Glass -->
+          <circle cx="62" cy="54" r="15" fill="rgba(14, 30, 56, 0.72)" stroke="url(#brassGrad)" stroke-width="4"/>
+          <circle cx="62" cy="54" r="11" stroke="#ffe7aa" stroke-width="1" opacity="0.55"/>
+          <path d="M55 48 A9 9 0 0 1 66 46" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+          <line x1="73" y1="65" x2="84" y2="76" stroke="url(#brassGrad)" stroke-width="5.5" stroke-linecap="round"/>
+          <line x1="73" y1="65" x2="84" y2="76" stroke="#5b340a" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="start-kicker">时空鉴史局 · 机密卷宗</div>
+      <h1 class="start-title" id="startTitle">穿越穿帮侦探</h1>
+      <div class="start-en">TIME DETECTIVE · 历史防穿帮特勤</div>
+
+      <p class="start-desc">
+        时空裂缝频现！12宗经典历史现场混入了不该出现的“穿越物件”。<br/>
+        提灯潜入盛唐夜市、战国军营、北宋瓦子与康熙书房，盖下朱砂印章锁定穿帮！
+      </p>
+
+      <div class="start-rules">
+        <div class="rule-box">
+          <strong>🔍 六物辨真伪</strong>
+          每案含5件本朝真品与1件穿帮异物，点选即刻盖章锁定
+        </div>
+        <div class="rule-box">
+          <strong>🔦 3次提灯提示</strong>
+          拿不准时点亮提灯，自动排除3件本朝真品缩小范围
+        </div>
+        <div class="rule-box">
+          <strong>📜 破案即科普</strong>
+          即时揭秘真实传入朝代，还可答延伸考据题赢 +50 加分
+        </div>
+      </div>
+
+      <div class="era-picker-wrap">
+        <div class="era-picker-label">选择巡查卷宗范围：</div>
+        <div class="era-pills" id="startEraPills">
+          <button type="button" class="era-pill active" data-era="all">全部12宗卷宗</button>
+          <button type="button" class="era-pill" data-era="ancient">先秦两汉 (4宗)</button>
+          <button type="button" class="era-pill" data-era="medieval">魏晋盛唐 (4宗)</button>
+          <button type="button" class="era-pill" data-era="late">宋元明清 (4宗)</button>
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" id="btnStartGame">提灯探案 ▶</button>
+    </div>
+  </div>
+
+  <!-- ==================== KNOWLEDGE REVEAL MODAL ==================== -->
+  <div class="overlay" id="knowledgeOverlay" role="dialog" aria-modal="true" aria-labelledby="kcItemName">
+    <div class="knowledge-card">
+      <div class="kc-header">
+        <div class="kc-title-group">
+          <div class="kc-icon" id="kcIcon">🦞</div>
+          <div>
+            <div class="kc-seal-pill">🕵️ 穿帮锁定 · 历史科普</div>
+            <div class="kc-item-name" id="kcItemName">麻辣小龙虾配辣椒油</div>
+          </div>
+        </div>
+        <div class="kc-score-badge" id="kcScoreDelta">+100 分</div>
+      </div>
+
+      <div class="kc-body">
+        <div class="era-compare">
+          <div class="era-col">
+            <span class="era-col-label">案发现场朝代</span>
+            <span class="era-col-val" id="kcCaseEra">盛唐 · 公元742年</span>
+          </div>
+          <div class="era-arrow" aria-hidden="true">⇄</div>
+          <div class="era-col real">
+            <span class="era-col-label">真实出现 / 传入时代</span>
+            <span class="era-col-val" id="kcTrueEra">明末（辣椒）/ 20世纪（小龙虾）</span>
+          </div>
+        </div>
+
+        <div class="kc-explanation" id="kcExplanation"></div>
+
+        <div class="bonus-box" id="bonusBox">
+          <div class="bonus-head">
+            <span id="bonusQuestion">延伸考据题</span>
+            <span class="bonus-tag" id="bonusTag">可选加分 +50</span>
+          </div>
+          <div class="bonus-choices" id="bonusChoices"></div>
+          <div class="bonus-result" id="bonusResult"></div>
+        </div>
+
+        <div class="kc-footer">
+          <span class="kc-hint-key">按 <strong>Enter</strong> 可直接进入下一宗</span>
+          <button type="button" class="primary-btn" id="btnNextCase">下一宗卷宗 ▶</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ENCYCLOPEDIA MODAL ==================== -->
+  <div class="overlay" id="encyOverlay" role="dialog" aria-modal="true" aria-labelledby="encyTitle">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title" id="encyTitle">📖 穿越百科 · 防穿帮历史年表</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="hud-btn" id="btnToggleRevealAll">显示全部词条</button>
+          <button type="button" class="hud-btn" id="btnCloseEncy">✕ 关闭</button>
+        </div>
+      </div>
+      <div class="sheet-body">
+        <div style="font-size:13px;color:var(--text-sub);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <span>已破获并收录卷宗：<strong style="color:var(--amber-bright);" id="encyCount">0 / 12</strong></span>
+          <span>每破获一宗案件，对应历史考据会自动解锁归档</span>
+        </div>
+        <div class="timeline-list" id="encyList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== END SCREEN MODAL ==================== -->
+  <div class="overlay" id="endOverlay" role="dialog" aria-modal="true" aria-labelledby="endRankTitle">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2 class="sheet-title">🏛️ 时空鉴史局 · 结案嘉奖令</h2>
+        <span style="font-size:12.5px;color:var(--amber-glow);font-weight:700;" id="endModeLabel">全部卷宗</span>
+      </div>
+      <div class="sheet-body">
+        <div class="rank-hero">
+          <div class="rank-badge-wrap">
+            <div class="rank-medal" id="endMedal">🏆</div>
+            <div>
+              <div class="rank-name" id="endRankTitle">神探狄仁杰</div>
+              <div class="rank-sub" id="endRankDesc">火眼金睛，洞悉千年时空破绽！</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;color:var(--text-dim);">最终探案积分</div>
+            <div style="font-family:var(--font-mono);font-size:32px;font-weight:900;color:var(--amber-bright);" id="endFinalScore">0</div>
+          </div>
+        </div>
+
+        <div class="end-stats">
+          <div class="stat-tile">
+            <div class="stat-num" id="statSolved">12/12</div>
+            <div class="stat-lbl">破获卷宗</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statAcc">100%</div>
+            <div class="stat-lbl">指认准确率</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statMaxCombo">12</div>
+            <div class="stat-lbl">最高连击</div>
+          </div>
+          <div class="stat-tile">
+            <div class="stat-num" id="statBonus">0</div>
+            <div class="stat-lbl">考据加分题</div>
+          </div>
+        </div>
+
+        <div class="timeline-heading">
+          <h3>📜 《防穿帮历史年表》全12项考据汇总</h3>
+          <span style="font-size:12px;color:var(--text-dim);">按卷宗总览真实登场时代</span>
+        </div>
+        <div class="timeline-list" id="endTimelineList"></div>
+      </div>
+      <div class="sheet-footer">
+        <a class="secondary-btn" href="../../index.html">← 返回大厅</a>
+        <button type="button" class="primary-btn" id="btnReplay">再探一局 ▶</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================== 12 RIGOROUSLY VERIFIED HISTORICAL CASES ==================== */
+  const CASES = [
+    {
+      id: 1,
+      eraGroup: 'medieval',
+      eraShort: '盛唐 · 公元742年',
+      eraBadge: '盛唐 · 公元742年 · 长安西市夜酒楼',
+      blurb: '诗仙刚落座，店小二端上满桌佳肴，长安夜市灯火通明。请找出其中【1件】不属于盛唐的穿帮物件！',
+      backdrop: 'tang-tavern',
+      trueEra: '明末（辣椒）/ 20世纪（小龙虾）',
+      explanation: '辣椒原产美洲，直到明朝末年才传入中国；小龙虾（克氏原螯虾）更是20世纪30年代才引入中国。盛唐长安的酒楼里绝对吃不到麻辣小龙虾！',
+      bonus: {
+        question: '唐代还没有辣椒，当时人们给菜肴提辣主要使用什么香料？',
+        choices: ['花椒与茱萸', '朝天椒与灯笼椒', '黑胡椒配小米辣'],
+        answerIndex: 0,
+        note: '唐代人常用本土花椒、姜、茱萸及西域传来的胡椒调味。'
+      },
+      items: [
+        {
+          name: '胡饼',
+          icon: '🫓',
+          category: '饮食',
+          clue: '西市烤炉现烙',
+          desc: '撒满胡麻的焦香烤面饼，盛唐长安街头人手一张的国民美食。',
+          authenticNote: '胡饼在汉唐长安极为风靡，白居易曾写下“胡麻饼样学京都”。',
+          isAnachronism: false
+        },
+        {
+          name: '葡萄美酒',
+          icon: '🍷',
+          category: '饮品',
+          clue: '胡姬斟满玉杯',
+          desc: '色泽深红醇香的西域葡萄酒，盛唐诗人与酒肆最爱畅饮。',
+          authenticNote: '唐太宗时期便已在宫廷酿造葡萄酒，唐诗常咏“葡萄美酒夜光杯”。',
+          isAnachronism: false
+        },
+        {
+          name: '唐三彩执壶',
+          icon: '🏺',
+          category: '器物',
+          clue: '黄绿白釉彩陶',
+          desc: '釉彩斑斓、线条丰满的盛唐彩釉陶器，极具大唐开放气度。',
+          authenticNote: '唐三彩正是盛唐手工业工艺的标志性名品。',
+          isAnachronism: false
+        },
+        {
+          name: '曲项琵琶',
+          icon: '🪕',
+          category: '乐舞',
+          clue: '酒楼乐师弹奏',
+          desc: '斜抱怀中的四弦曲项琵琶，伴着西域乐曲响彻长安夜市。',
+          authenticNote: '琵琶是盛唐燕乐核心乐器，长安酒肆极常见。',
+          isAnachronism: false
+        },
+        {
+          name: '卷轴诗稿',
+          icon: '📜',
+          category: '文书',
+          clue: '墨迹未干长卷',
+          desc: '以麻纸装裱的书画长卷，诗人醉后挥毫题诗展卷吟诵。',
+          authenticNote: '唐代诗文多用纸质卷轴装帧，完全符合时代。',
+          isAnachronism: false
+        },
+        {
+          name: '麻辣小龙虾配辣椒油',
+          icon: '🦞',
+          category: '饮食',
+          clue: '红油滚烫鲜辣',
+          desc: '满盆红亮辣椒油与干红辣椒爆炒的小龙虾，香气辣得呛鼻。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 2,
+      eraGroup: 'ancient',
+      eraShort: '战国 · 公元前260年',
+      eraBadge: '战国 · 公元前260年 · 秦国函谷关军营',
+      blurb: '函谷关外寒风呼啸，秦军大营篝火熊熊，将士正清点军资与战报。请找出【1件】穿越进战国军营的穿帮物件！',
+      backdrop: 'warring-camp',
+      trueEra: '东汉公元105年（蔡伦改纸）/ 唐代始盛宣纸',
+      explanation: '东汉公元105年蔡伦才改进造纸术使纸张普及，传统宣纸更迟至唐代才闻名天下。战国时期书写军令与家书靠的是竹简、木牍或缣帛！',
+      bonus: {
+        question: '成语“韦编三绝”中，用来串连竹简的“韦”是指什么材质？',
+        choices: ['熟牛皮绳', '细铜丝', '桑蚕丝线'],
+        answerIndex: 0,
+        note: '古人用柔韧的熟牛皮条（韦）把竹简编连成册。'
+      },
+      items: [
+        {
+          name: '青铜长剑',
+          icon: '🗡️',
+          category: '兵器',
+          clue: '秦军制式佩剑',
+          desc: '铸工精密的修长青铜剑，剑格锋利，寒光凛冽。',
+          authenticNote: '战国秦军大量装备精良青铜剑，兵马俑坑中即有出土。',
+          isAnachronism: false
+        },
+        {
+          name: '竹简军令',
+          icon: '🎋',
+          category: '文书',
+          clue: '麻绳编联削竹',
+          desc: '削制规整的细长竹片，墨书调兵军令，卷起便由驿卒急送。',
+          authenticNote: '竹简木牍是战国至秦汉最普遍的书写载体。',
+          isAnachronism: false
+        },
+        {
+          name: '双轮木战车',
+          icon: '🛞',
+          category: '军备',
+          clue: '驷马牵引列阵',
+          desc: '包覆革甲的木质战车与高头战马，整齐列阵于关城之内。',
+          authenticNote: '战国时期虽步骑兴起，战车仍是重要军力编成。',
+          isAnachronism: false
+        },
+        {
+          name: '陶釜煮粟',
+          icon: '🍲',
+          category: '军粮',
+          clue: '篝火熬煮小米',
+          desc: '架在石灶上的灰陶大釜，正咕嘟咕嘟煮着脱壳小米（粟）。',
+          authenticNote: '粟（小米）是北方先秦秦汉军民最核心的主粮。',
+          isAnachronism: false
+        },
+        {
+          name: '烽火高台',
+          icon: '🔥',
+          category: '通信',
+          clue: '关隘制高预警',
+          desc: '夯土筑成的高台备足柴草狼粪，昼燃烟、夜举火传递敌情。',
+          authenticNote: '先秦边关早已广泛建立烽燧报警制度。',
+          isAnachronism: false
+        },
+        {
+          name: '宣纸家书',
+          icon: '✉️',
+          category: '文书',
+          clue: '雪白柔韧纸笺',
+          desc: '一封叠得工整的雪白宣纸家书，字迹洇染柔和，装在纸封里。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 3,
+      eraGroup: 'late',
+      eraShort: '北宋 · 公元1080年',
+      eraBadge: '北宋 · 公元1080年 · 汴京瓦子茶肆',
+      blurb: '东京汴梁瓦子勾栏昼夜喧闹，市民围坐品茶看戏听书。请找出【1件】不属于北宋的穿帮物件！',
+      backdrop: 'song-river',
+      trueEra: '清朝乾隆年间（18世纪中叶）',
+      explanation: '《红楼梦》由清代作家曹雪芹创作于乾隆年间，比北宋元丰年间足足晚了600多年！北宋瓦子里的说书人讲的多是三国故事、五代史或市井公案。',
+      bonus: {
+        question: '北宋汴京瓦子勾栏中，最受市民追捧的说书题材之一是？',
+        choices: ['说三分（三国故事）', '百回本《西游记》', '《聊斋志异》'],
+        answerIndex: 0,
+        note: '《东京梦华录》明确记载北宋汴京有专门“说三分”的艺人。'
+      },
+      items: [
+        {
+          name: '交子纸币',
+          icon: '💴',
+          category: '货币',
+          clue: '雕版印制钞券',
+          desc: '盖有官印的纸质货币，商旅携带远行比背沉重铜钱省力得多。',
+          authenticNote: '交子诞生于北宋四川并由官府发行，是世界最早的纸币。',
+          isAnachronism: false
+        },
+        {
+          name: '蹴鞠皮球',
+          icon: '⚽',
+          category: '娱乐',
+          clue: '熟皮缝制充气',
+          desc: '十二片熟牛皮缝合、内塞猪膀胱充气的鞠球，瓦子空地上正踢得火热。',
+          authenticNote: '北宋蹴鞠极度风靡，甚至有专门的“齐云社”球会。',
+          isAnachronism: false
+        },
+        {
+          name: '雕版话本',
+          icon: '📖',
+          category: '书籍',
+          clue: '汴京书坊印本',
+          desc: '雕版刷印的线装小册，记录着说话人的精彩故事底本。',
+          authenticNote: '北宋雕版印刷业空前繁荣，市井话本开始流行。',
+          isAnachronism: false
+        },
+        {
+          name: '青瓷点茶',
+          icon: '🍵',
+          category: '饮品',
+          clue: '茶筅击拂雪沫',
+          desc: '茶博士沸水注盏、以竹筅疾速击拂，青瓷盏中浮起细密白沫。',
+          authenticNote: '点茶与斗茶是两宋最具代表性的茶文化风尚。',
+          isAnachronism: false
+        },
+        {
+          name: '汴河画舫',
+          icon: '⛵',
+          category: '交通',
+          clue: '虹桥下游船往来',
+          desc: '窗外汴河碧波荡漾，雕梁画栋的游船与漕船穿行桥洞。',
+          authenticNote: '汴河漕运与游船画舫正是北宋汴京繁华的真实写照。',
+          isAnachronism: false
+        },
+        {
+          name: '说书人讲《红楼梦》',
+          icon: '🎭',
+          category: '演艺',
+          clue: '惊堂木拍案开讲',
+          desc: '醒木一拍，说书人正绘声绘色讲起“贾宝玉初见林黛玉”的桥段。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 4,
+      eraGroup: 'ancient',
+      eraShort: '西汉 · 公元前110年',
+      eraBadge: '西汉 · 公元前110年 · 丝绸之路河西驿站',
+      blurb: '张骞凿空西域后商旅络绎不绝，大漠落日下的驿站驼铃叮当。请找出【1件】不属于西汉的穿帮物件！',
+      backdrop: 'silk-road',
+      trueEra: '明朝万历二十一年（1593年）',
+      explanation: '红薯（番薯）原产美洲，直到明朝万历年间（1593年）才由福建商人陈振龙从吕宋引入中国福建！西汉河西走廊的驿站里绝闻不到烤红薯香。',
+      bonus: {
+        question: '古代带“胡”字的作物多为汉唐西域传入，那么带“番”字（如番薯）通常表示？',
+        choices: ['明清时期经海路传入', '先秦本土培育', '商周草原传入'],
+        answerIndex: 0,
+        note: '历史小规律：胡（汉唐西域）→ 番（明清海路）→ 洋（清末近代）。'
+      },
+      items: [
+        {
+          name: '丝绸锦缎',
+          icon: '🧣',
+          category: '贸易',
+          clue: '汉代彩绘织锦',
+          desc: '成匹捆扎的云气纹丝锦，色泽华美，正待商队运往安息大秦。',
+          authenticNote: '丝绸是西汉丝绸之路最核心的大宗外销珍品。',
+          isAnachronism: false
+        },
+        {
+          name: '骆驼商队',
+          icon: '🐪',
+          category: '交通',
+          clue: '驮货穿行戈壁',
+          desc: '颈系铜铃的双峰骆驼正停靠驿站饮水，背上满载丝帛与香料。',
+          authenticNote: '双峰驼是丝绸之路商队翻越沙漠戈壁的标配运输力。',
+          isAnachronism: false
+        },
+        {
+          name: '五铢铜钱',
+          icon: '🪙',
+          category: '货币',
+          clue: '方孔圆钱通宝',
+          desc: '汉武帝元狩五年新铸的五铢钱，形制规整，商旅结算清脆作响。',
+          authenticNote: '公元前118年汉武帝颁行五铢钱，公元前110年早已全国通行。',
+          isAnachronism: false
+        },
+        {
+          name: '葡萄与苜蓿',
+          icon: '🍇',
+          category: '物产',
+          clue: '西域新引良种',
+          desc: '张骞出使带回的葡萄架枝叶繁茂，旁侧马厩囤满新鲜苜蓿牧草。',
+          authenticNote: '《史记》记载张骞通西域后，汉庭广泛引种葡萄与苜蓿。',
+          isAnachronism: false
+        },
+        {
+          name: '漆器耳杯',
+          icon: '🥣',
+          category: '器物',
+          clue: '朱黑云纹酒具',
+          desc: '红黑彩绘、轻巧雅致的木胎漆耳杯，驿馆正用来盛酒待客。',
+          authenticNote: '漆耳杯是西汉最经典的高级日常酒食器，马王堆即有大量出土。',
+          isAnachronism: false
+        },
+        {
+          name: '烤红薯摊位',
+          icon: '🍠',
+          category: '饮食',
+          clue: '铁炉炭烤焦香',
+          desc: '驿站门前支起热腾腾的烤红薯摊，掰开金黄流蜜、甜香四溢。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 5,
+      eraGroup: 'medieval',
+      eraShort: '三国 · 公元234年',
+      eraBadge: '三国 · 公元234年 · 诸葛亮五丈原军帐',
+      blurb: '五丈原秋风萧瑟，蜀汉中军大帐烛火通明，丞相正筹划北伐军务。请找出【1件】穿越进军帐的穿帮物件！',
+      backdrop: 'three-kingdoms',
+      trueEra: '明朝万历传入 / 清末民初普及食用',
+      explanation: '西红柿（番茄）原产南美洲，明朝万历年间才作为观赏植物传入中国，直到清末民初才真正普及食用。三国军帐里绝对端不出番茄炒蛋！',
+      bonus: {
+        question: '下面哪种蔬果与番茄一样，都是原产美洲、明清时期才传入中国的？',
+        choices: ['南瓜', '黄瓜', '大蒜'],
+        answerIndex: 0,
+        note: '黄瓜、大蒜早在西汉就经西域传入，而南瓜与番茄均为明代美洲传入作物。'
+      },
+      items: [
+        {
+          name: '羽扇纶巾',
+          icon: '🪶',
+          category: '服饰',
+          clue: '名士儒将风度',
+          desc: '案旁摆放洁白羽扇与青丝纶巾，是汉末三国名士雅装象征。',
+          authenticNote: '羽扇纶巾在东汉末至三国魏晋士大夫间十分流行。',
+          isAnachronism: false
+        },
+        {
+          name: '帛画行军地图',
+          icon: '🗺️',
+          category: '军务',
+          clue: '细帛手绘关隘',
+          desc: '铺展在长案上的丝帛地图，精细标绘渭水南北山川与粮道。',
+          authenticNote: '秦汉三国军事地图常用轻便耐折的缣帛绘制。',
+          isAnachronism: false
+        },
+        {
+          name: '铜鼎炭炉',
+          icon: '🔥',
+          category: '器物',
+          clue: '青铜暖炉驱寒',
+          desc: '帐中燃烧着木炭的青铜三足炉，散发阵阵暖意抵御关中秋寒。',
+          authenticNote: '青铜炭炉、染炉在汉魏时期广泛用于室内取暖与温食。',
+          isAnachronism: false
+        },
+        {
+          name: '木牛流马图纸',
+          icon: '📐',
+          category: '军备',
+          clue: '山地运粮机关',
+          desc: '墨绘的木质独轮运粮车构造草图，专为蜀道险峻山路设计。',
+          authenticNote: '《三国志》明载诸葛亮北伐期间作木牛流马运送军粮。',
+          isAnachronism: false
+        },
+        {
+          name: '蜀锦战旗',
+          icon: '🚩',
+          category: '仪仗',
+          clue: '益州锦缎绣字',
+          desc: '以巴蜀名产蜀锦裁制绣字的汉军旗帜，迎风猎猎作响。',
+          authenticNote: '蜀锦是蜀汉重要经济支柱与皇家军政用料。',
+          isAnachronism: false
+        },
+        {
+          name: '一盘番茄炒鸡蛋',
+          icon: '🍅',
+          category: '饮食',
+          clue: '红黄鲜亮家常菜',
+          desc: '亲兵刚端来夜宵——热气腾腾的西红柿炒鸡蛋，酸甜开胃。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 6,
+      eraGroup: 'medieval',
+      eraShort: '东晋 · 公元353年',
+      eraBadge: '东晋 · 公元353年 · 会稽兰亭曲水流觞',
+      blurb: '永和九年暮春，王羲之与四十二位名士雅集兰亭，临溪赋诗饮酒。请找出【1件】破坏雅集的穿帮物件！',
+      backdrop: 'lanting-stream',
+      trueEra: '明朝嘉靖年间（16世纪中叶）',
+      explanation: '玉米（玉蜀黍）原产美洲，直到明朝嘉靖年间才传入中国，早期还被称为“御麦”。东晋永和九年的兰亭溪畔绝不可能啃着烤玉米棒！',
+      bonus: {
+        question: '兰亭雅集举行“曲水流觞”修禊活动，对应中国古代哪一个春季传统节日？',
+        choices: ['上巳节（三月初三）', '重阳节（九月初九）', '中元节（七月十五）'],
+        answerIndex: 0,
+        note: '古代农历三月初三“上巳节”有临水祓禊、曲水流觞的雅俗。'
+      },
+      items: [
+        {
+          name: '毛笔与墨锭',
+          icon: '🖌️',
+          category: '文房',
+          clue: '松烟墨香挥毫',
+          desc: '案头备妥鼠须毛笔与漆黑墨锭，供名士酒酣耳热时题诗作序。',
+          authenticNote: '东晋书法艺术登峰造极，毛笔墨锭正是王羲之挥毫标配。',
+          isAnachronism: false
+        },
+        {
+          name: '丝绢席垫',
+          icon: '🧺',
+          category: '陈设',
+          clue: '溪畔铺席而坐',
+          desc: '曲水两岸铺设织工素雅的丝绢坐席，名士席地列坐畅叙幽情。',
+          authenticNote: '魏晋时期尚以席地跪坐为主，溪畔雅集必铺席垫。',
+          isAnachronism: false
+        },
+        {
+          name: '漆木羽觞杯',
+          icon: '🍶',
+          category: '器物',
+          clue: '双耳轻浮溪面',
+          desc: '两侧带耳的椭圆漆酒杯，盛满清酒顺着蜿蜒清溪漂流而下。',
+          authenticNote: '羽觞轻巧能浮水，正是“曲水流觞”的主角酒杯。',
+          isAnachronism: false
+        },
+        {
+          name: '七弦古琴',
+          icon: '🎼',
+          category: '乐艺',
+          clue: '茂林修竹清音',
+          desc: '竹影之下名士轻抚七弦琴，清谈玄理与琴声相映成趣。',
+          authenticNote: '抚琴与清谈是东晋名士风度的经典写照。',
+          isAnachronism: false
+        },
+        {
+          name: '宽袖长袍',
+          icon: '👘',
+          category: '服饰',
+          clue: '飘逸魏晋广袖',
+          desc: '交领宽袖的素雅长袍，衣袂随暮春清风舒展飘逸。',
+          authenticNote: '褒衣博带的宽袖长袍是东晋士族最具辨识度的装束。',
+          isAnachronism: false
+        },
+        {
+          name: '烤玉米棒',
+          icon: '🌽',
+          category: '饮食',
+          clue: '金黄饱满焦香',
+          desc: '竹签串着一根烤得金黄冒油的甜玉米棒，摆在雅集果盘正中。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 7,
+      eraGroup: 'late',
+      eraShort: '明初 · 公元1405年',
+      eraBadge: '明初 · 公元1405年 · 郑和宝船甲板',
+      blurb: '永乐三年扬帆下西洋，巨型宝船舰队乘风破浪驶向浩瀚大洋。请找出【1件】不属于明初航海的穿帮物件！',
+      backdrop: 'ming-ship',
+      trueEra: '16世纪欧洲发明怀表 / 现代才称北京时间',
+      explanation: '便携发条机械怀表16世纪初才在欧洲发明，“北京时间”更是现代标准时区概念！明初宝船在海上主要靠燃更香、沙漏与观星来掌握时间。',
+      bonus: {
+        question: '明代航海日志常用“一更”记录航行时间，一昼夜分十更，一更约等于？',
+        choices: ['约2.4小时', '约15分钟', '约12小时'],
+        answerIndex: 0,
+        note: '古人燃香计时，一昼夜24小时分为10更，每更约2.4小时。'
+      },
+      items: [
+        {
+          name: '水罗盘指南针',
+          icon: '🧭',
+          category: '航海',
+          clue: '针浮水碗定方位',
+          desc: '红漆木盘标注二十四山方位，磁针轻浮水面稳稳指向南北。',
+          authenticNote: '指南针早在宋代即用于航海，明代已发展出成熟针路技术。',
+          isAnachronism: false
+        },
+        {
+          name: '乌木牵星板',
+          icon: '⭐',
+          category: '航海',
+          clue: '测北极星定纬度',
+          desc: '十二块大小不等的乌木星板，夜间贴近眼角测算星辰高度。',
+          authenticNote: '《郑和航海图》中详细记载了“过洋牵星术”的使用方法。',
+          isAnachronism: false
+        },
+        {
+          name: '永乐青花瓷器',
+          icon: '🏺',
+          category: '货品',
+          clue: '景德镇官窑珍品',
+          desc: '发色浓艳雅致的青花梅瓶与大盘，妥帖装箱用于赏赐与贸易。',
+          authenticNote: '永乐青花瓷是郑和下西洋最受海外欢迎的大明国货。',
+          isAnachronism: false
+        },
+        {
+          name: '丝绸与茶叶',
+          icon: '🍵',
+          category: '货品',
+          clue: '满舱江南名产',
+          desc: '密封防潮的茶叶木箱与江南苏杭锦缎，远销南洋与印度洋诸国。',
+          authenticNote: '丝绸、瓷器与茶叶构成明代海上贸易三大支柱。',
+          isAnachronism: false
+        },
+        {
+          name: '明军火铳护卫',
+          icon: '🛡️',
+          category: '武备',
+          clue: '铜管火器防海盗',
+          desc: '甲板水师将士手持铜制手铳与腰刀，严密护卫舰队航道。',
+          authenticNote: '明初火器发达，神机营与水师均大量列装铜火铳。',
+          isAnachronism: false
+        },
+        {
+          name: '怀表看北京时间',
+          icon: '⌚',
+          category: '计时',
+          clue: '翻盖机械金属表',
+          desc: '大副从衣袋掏出锃亮黄铜怀表，念叨着“现在是北京时间八点整”。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 8,
+      eraGroup: 'medieval',
+      eraShort: '盛唐 · 公元750年',
+      eraBadge: '盛唐 · 公元750年 · 长安太白书斋',
+      blurb: '夜雨润长安，书斋内灯影摇红，文人墨客在此研墨赋诗、对弈品茗。请找出【1件】不属于唐代书斋的穿帮物件！',
+      backdrop: 'tang-study',
+      trueEra: '北宋（毕昇活字）/ 清康熙（《全唐诗》）',
+      explanation: '双重穿帮！北宋庆历年间毕昇才发明活字印刷术，唐代以手抄和雕版为主；而且《全唐诗》是清朝康熙年间编纂的，唐代人绝不可能读到自己的“全集”！',
+      bonus: {
+        question: '现存世界上最早标有确切刻印日期的唐代雕版印刷品是？',
+        choices: ['咸通九年《金刚经》', '《永乐大典》', '《四库全书》'],
+        answerIndex: 0,
+        note: '唐咸通九年（公元868年）印制的《金刚经》卷子现藏于敦煌遗书系列。'
+      },
+      items: [
+        {
+          name: '宣州毛笔',
+          icon: '🖌️',
+          category: '文房',
+          clue: '紫毫兔毛名笔',
+          desc: '宣州名匠扎制的紫毫毛笔，笔锋劲健，落纸如行云流水。',
+          authenticNote: '宣笔在唐代享誉天下，白居易曾作《紫毫笔》盛赞。',
+          isAnachronism: false
+        },
+        {
+          name: '端砚与墨块',
+          icon: '🪨',
+          category: '文房',
+          clue: '端溪石砚细润',
+          desc: '岭南端溪出产的紫石名砚，注水研磨松烟墨块，发墨如油。',
+          authenticNote: '端砚始采于唐代初期，已为唐代文人所珍重。',
+          isAnachronism: false
+        },
+        {
+          name: '卷轴诗稿',
+          icon: '📜',
+          category: '典籍',
+          clue: '手抄题诗长卷',
+          desc: '书案上展开一卷手抄乐府古风诗稿，旁有朱笔圈点批注。',
+          authenticNote: '唐代书籍诗稿主要采用卷轴装手写流传。',
+          isAnachronism: false
+        },
+        {
+          name: '越窑青瓷茶盏',
+          icon: '🍵',
+          category: '茶器',
+          clue: '如冰似玉秘色瓷',
+          desc: '温润翠绿的越窑青瓷盏，盛着炙烤煎煮的唐代饼茶汤。',
+          authenticNote: '陆羽《茶经》推崇越窑青瓷为唐代最佳茶具之一。',
+          isAnachronism: false
+        },
+        {
+          name: '围棋棋盘',
+          icon: '⚫',
+          category: '雅艺',
+          clue: '十九路手谈对弈',
+          desc: '硬木棋坪纵横十九道，黑白棋子错落有致，正待友人对弈。',
+          authenticNote: '唐代围棋已定型为十九路，宫廷与文人皆酷爱手谈。',
+          isAnachronism: false
+        },
+        {
+          name: '活字印刷《全唐诗》',
+          icon: '📚',
+          category: '典籍',
+          clue: '全套九百卷精印',
+          desc: '书架赫然立着一套活字排版印刷的《全唐诗》，收录近五万首唐诗。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 9,
+      eraGroup: 'ancient',
+      eraShort: '秦朝 · 公元前215年',
+      eraBadge: '秦朝 · 公元前215年 · 咸阳东市闹市',
+      blurb: '大秦书同文、车同轨，国都咸阳市集商贩云集、酒旗招展。请找出【1件】穿越进秦朝闹市的穿帮物件！',
+      backdrop: 'qin-market',
+      trueEra: '明朝中后期（16世纪）',
+      explanation: '花生（落花生）原产南美洲，直到明朝中后期（16世纪）才随海外贸易传入中国东南沿海！秦朝咸阳的酒肆里，百姓下酒绝对吃不到炒花生米。',
+      bonus: {
+        question: '秦朝百姓穿麻布衣衫，那么棉花在中国大规模种植普及始于哪个时期？',
+        choices: ['宋元至明代', '西周春秋时期', '秦朝统一之时'],
+        answerIndex: 0,
+        note: '棉花在宋末元初经黄道婆革新纺织技术后，才在明代真正普及全国。'
+      },
+      items: [
+        {
+          name: '秦半两铜钱',
+          icon: '🪙',
+          category: '货币',
+          clue: '外圆内方篆文',
+          desc: '钱面铸有“半两”二字的统一铜钱，市集买菜沽酒通行无阻。',
+          authenticNote: '秦始皇统一全国货币，废六国旧币而行半两钱。',
+          isAnachronism: false
+        },
+        {
+          name: '小篆官府告示',
+          icon: '🪵',
+          category: '政务',
+          clue: '木牍颁行标准字',
+          desc: '市楼墙上悬挂着线条圆匀规整的小篆告示，明示度量衡法令。',
+          authenticNote: '小篆正是秦朝推行“书同文”的官方标准字体。',
+          isAnachronism: false
+        },
+        {
+          name: '咸阳石板官道',
+          icon: '🛣️',
+          category: '城建',
+          clue: '车轨划一宽阔',
+          desc: '宽阔规整的咸阳都城主街，两旁市肆整齐，车辙间距一律相同。',
+          authenticNote: '秦修驰道并统一车轨，咸阳城建规划严整。',
+          isAnachronism: false
+        },
+        {
+          name: '麻布衣衫',
+          icon: '👕',
+          category: '服饰',
+          clue: '素朴葛麻右衽',
+          desc: '市集百姓身穿粗麻与葛布裁制的交领深衣与短褐，脚蹬麻鞋。',
+          authenticNote: '秦代尚无棉布普及，普通百姓普遍穿着麻布、葛布衣物。',
+          isAnachronism: false
+        },
+        {
+          name: '陶罐米酒',
+          icon: '🏺',
+          category: '饮品',
+          clue: '拍泥启封浊酒',
+          desc: '酒肆柜台摆满大肚灰陶酒罐，舀出一碗香甜微醺的发酵米酒。',
+          authenticNote: '秦汉时期酿造发酵米酒、浊酒极为普遍，盛于陶罐瓮中。',
+          isAnachronism: false
+        },
+        {
+          name: '炒花生米下酒',
+          icon: '🥜',
+          category: '饮食',
+          clue: '油炸五香酥脆',
+          desc: '酒保端上一碟刚炒得焦香酥脆的五香花生米，招呼客官配酒。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 10,
+      eraGroup: 'ancient',
+      eraShort: '西汉 · 公元前100年',
+      eraBadge: '西汉 · 公元前100年 · 长安太学讲堂',
+      blurb: '五经博士正在长安太学授业解惑，众学子正襟危坐、诵读典籍。请找出【1件】不属于西汉太学的穿帮物件！',
+      backdrop: 'han-academy',
+      trueEra: '13世纪末意大利发明 / 明代传入中国',
+      explanation: '光学眼镜直到13世纪末才在意大利发明，明朝中后期传入中国，最初被古人称作“叆叇（ài dài）”。西汉太学博士再眼花也戴不上老花眼镜！',
+      bonus: {
+        question: '汉武帝采纳了哪位儒学大家的建议，兴办太学并设立五经博士？',
+        choices: ['董仲舒', '司马迁', '桑弘羊'],
+        answerIndex: 0,
+        note: '董仲舒提出“兴太学、置明师”等主张，促成西汉太学设立。'
+      },
+      items: [
+        {
+          name: '隶书竹简',
+          icon: '🎋',
+          category: '典籍',
+          clue: '蚕头燕尾汉隶',
+          desc: '学子案前摊开一卷工整舒展的隶书竹简，细心核对经文字句。',
+          authenticNote: '隶书是汉代最通行的官方与学术书体，竹简为主要书册。',
+          isAnachronism: false
+        },
+        {
+          name: '《诗经》讲堂',
+          icon: '📜',
+          category: '课程',
+          clue: '五经博士授业',
+          desc: '讲坛之上博士朗声讲解《诗经·关雎》，台下学子齐声诵读。',
+          authenticNote: '汉武帝设五经博士，《诗经》正是太学核心必修经典。',
+          isAnachronism: false
+        },
+        {
+          name: '汉服曲裾深衣',
+          icon: '👘',
+          category: '服饰',
+          clue: '端庄交领儒服',
+          desc: '太学生皆着宽缘交领曲裾袍服，衣襟层层绕身，端庄肃穆。',
+          authenticNote: '曲裾深衣是西汉时期最经典的士人与儒生礼服形制。',
+          isAnachronism: false
+        },
+        {
+          name: '玉佩与儒冠',
+          icon: '💎',
+          category: '礼仪',
+          clue: '君子佩玉明礼',
+          desc: '博士头戴进贤冠、腰悬温润玉佩，步履从容间佩玉叮当。',
+          authenticNote: '西汉儒生重冠带佩玉礼制，“君子无故玉不去身”。',
+          isAnachronism: false
+        },
+        {
+          name: '青铜油灯照明',
+          icon: '🕯️',
+          category: '器物',
+          clue: '精巧虹管收烟',
+          desc: '讲堂高台燃着精美的青铜雁鱼灯与油灯，火光柔和且可收烟。',
+          authenticNote: '西汉青铜灯具工艺极高，长信宫灯、雁鱼灯均属汉代杰作。',
+          isAnachronism: false
+        },
+        {
+          name: '戴老花眼镜读经',
+          icon: '👓',
+          category: '穿戴',
+          clue: '镜架架在鼻梁',
+          desc: '老博士嫌竹简字小，从容戴上一副透明玻璃老花眼镜凑近细读。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 11,
+      eraGroup: 'late',
+      eraShort: '元代 · 公元1290年',
+      eraBadge: '元代 · 公元1290年 · 大都勾栏戏园',
+      blurb: '元大都戏园锣鼓铿锵，南北商旅与市民济济一堂看戏吃菜。请找出【1件】不属于元代戏园的穿帮物件！',
+      backdrop: 'yuan-theater',
+      trueEra: '明末清初（17世纪）',
+      explanation: '土豆（马铃薯）原产南美洲安第斯山脉，直到明末清初（17世纪）才传入中国并逐步推广。元大都戏园馆子里能吃牛肉、羊肉，但绝没有土豆炖牛肉！',
+      bonus: {
+        question: '《窦娥冤》作者关汉卿位列“元曲四大家”，下列哪位也同属元曲四大家？',
+        choices: ['马致远（《汉宫秋》）', '汤显祖（《牡丹亭》）', '孔尚任（《桃花扇》）'],
+        answerIndex: 0,
+        note: '元曲四大家为关汉卿、马致远、郑光祖、白朴；汤显祖为明代，孔尚任为清代。'
+      },
+      items: [
+        {
+          name: '杂剧《窦娥冤》',
+          icon: '🎭',
+          category: '戏曲',
+          clue: '台上演艺正酣',
+          desc: '戏台正上演关汉卿名作《窦娥冤》，唱念做打引得满堂喝彩。',
+          authenticNote: '关汉卿活跃于金末元初，元杂剧正是大都最火的市民艺术。',
+          isAnachronism: false
+        },
+        {
+          name: '元青花瓷酒瓶',
+          icon: '🏺',
+          category: '器物',
+          clue: '钴蓝纹饰大气',
+          desc: '雅座茶几上摆着白地蓝花的景德镇青花瓷瓶，纹饰豪放饱满。',
+          authenticNote: '元代景德镇已烧制出成熟精湛的青花瓷器。',
+          isAnachronism: false
+        },
+        {
+          name: '蒙古皮质马靴',
+          icon: '👢',
+          category: '服饰',
+          clue: '耐穿厚底长靴',
+          desc: '大都看客服饰多元，不少商旅与骑士脚蹬挺括耐穿的皮质马靴。',
+          authenticNote: '元大都融合草原与中原文化，蒙古马靴在街头极为常见。',
+          isAnachronism: false
+        },
+        {
+          name: '纸钞宝钞',
+          icon: '💵',
+          category: '货币',
+          clue: '中统元宝交钞',
+          desc: '看客掏出桑皮纸印制的官方宝钞，爽快付了茶钱与戏票钱。',
+          authenticNote: '元朝在全国大力推行纸币（中统钞、至元钞），为世界金融史奇观。',
+          isAnachronism: false
+        },
+        {
+          name: '琵琶与三弦',
+          icon: '🪕',
+          category: '乐器',
+          clue: '戏班乐队伴奏',
+          desc: '台侧乐师弹拨三弦与琵琶，配合笛鼓烘托北曲高亢激越的唱腔。',
+          authenticNote: '三弦在元代兴起并与琵琶、笛鼓同为元杂剧核心伴奏乐器。',
+          isAnachronism: false
+        },
+        {
+          name: '土豆炖牛肉',
+          icon: '🥔',
+          category: '饮食',
+          clue: '沙糯土豆浓汤',
+          desc: '伙计端上一大砂锅热腾腾的土豆炖牛肉，土豆块炖得金黄绵软。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    },
+    {
+      id: 12,
+      eraGroup: 'late',
+      eraShort: '清初 · 公元1685年',
+      eraBadge: '清初 · 公元1685年 · 紫禁城康熙御书房',
+      blurb: '紫禁城书房静谧庄严，康熙帝正夜读批阅奏折、研习天文历算。请找出【1件】不属于清初书房的穿帮物件！',
+      backdrop: 'qing-study',
+      trueEra: '1879年（晚清光绪年间）',
+      explanation: '托马斯·爱迪生直到1879年（清光绪五年）才改良出实用白炽电灯泡，比康熙二十四年晚了将近200年！康熙夜读批折靠的是宫廷明蜡与琉璃宫灯。',
+      bonus: {
+        question: '康熙皇帝曾延请哪位西洋传教士执掌钦天监，并向其学习几何与天文？',
+        choices: ['南怀仁（比利时）', '马可·波罗（意大利）', '利玛窦（明万历）'],
+        answerIndex: 0,
+        note: '比利时学者南怀仁深受康熙器重，主持修历并制造北京古观象台仪器。'
+      },
+      items: [
+        {
+          name: '宣纸洒金折扇',
+          icon: '🪭',
+          category: '雅玩',
+          clue: '御题诗画扇面',
+          desc: '湘妃竹骨配洒金宣纸扇面，收展自如，是明清文人宫廷常备之物。',
+          authenticNote: '折扇在明清两代风靡宫廷与士林，宣纸折扇尤为名贵。',
+          isAnachronism: false
+        },
+        {
+          name: '景德镇五彩瓷瓶',
+          icon: '🏺',
+          category: '陈设',
+          clue: '康熙官窑名品',
+          desc: '多宝格上陈列着釉彩明艳、画工细腻的景德镇五彩瓷观音瓶。',
+          authenticNote: '康熙五彩瓷被誉为清代彩瓷巅峰之作之一。',
+          isAnachronism: false
+        },
+        {
+          name: '浑天仪模型',
+          icon: '🌐',
+          category: '科学',
+          clue: '钦天监天文仪',
+          desc: '黄铜铸造的精密浑天仪与天球仪模型，供皇帝研习天文历算。',
+          authenticNote: '康熙酷爱天文数学，亲自督造多件铜制天文观测仪器。',
+          isAnachronism: false
+        },
+        {
+          name: '朱批奏折文书',
+          icon: '📜',
+          category: '政务',
+          clue: '朱砂御笔批复',
+          desc: '黄绫包封的折子摊于御案，上方留有朱砂红笔写就的亲批御旨。',
+          authenticNote: '奏折制度正是由康熙朝开创并逐步完善的清代核心政务文书。',
+          isAnachronism: false
+        },
+        {
+          name: '铜质镇纸',
+          icon: '📏',
+          category: '文房',
+          clue: '鎏金瑞兽压纸',
+          desc: '一对沉甸甸的鎏金铜镇纸，稳稳压住御案上展开的宣纸长卷。',
+          authenticNote: '铜、玉、木质镇纸是清代宫廷书房的标准案头文房器。',
+          isAnachronism: false
+        },
+        {
+          name: '爱迪生电灯泡',
+          icon: '💡',
+          category: '照明',
+          clue: '钨丝玻璃白炽灯',
+          desc: '天花板垂下一根电线，亮着一颗明晃晃的玻璃螺口白炽电灯泡。',
+          authenticNote: '',
+          isAnachronism: true
+        }
+      ]
+    }
+  ];
+
+  /* ==================== ATMOSPHERIC SCENE SVG BACKDROPS ==================== */
+  function getSceneBackdropSVG(type) {
+    const commonGlow = '<defs><radialGradient id="bgMoon" cx="78%" cy="22%" r="36%"><stop offset="0%" stop-color="#ffe5a3" stop-opacity="0.38"/><stop offset="100%" stop-color="#ffe5a3" stop-opacity="0"/></radialGradient></defs><rect width="1000" height="460" fill="url(#bgMoon)"/>';
+    switch (type) {
+      case 'tang-tavern':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <circle cx="810" cy="86" r="36" fill="#ffe5a3" opacity="0.28"/>
+          <path d="M0 370 L1000 370 L1000 460 L0 460 Z" fill="#081325"/>
+          <path d="M40 250 Q170 215 300 250 L280 270 L60 270 Z" fill="#183056"/>
+          <path d="M680 230 Q830 185 975 230 L955 252 L700 252 Z" fill="#183056"/>
+          <ellipse cx="140" cy="300" rx="16" ry="22" fill="#e03131" opacity="0.55"/>
+          <ellipse cx="220" cy="300" rx="16" ry="22" fill="#f5b951" opacity="0.5"/>
+          <ellipse cx="780" cy="285" rx="18" ry="24" fill="#e03131" opacity="0.55"/>
+          <ellipse cx="870" cy="285" rx="18" ry="24" fill="#f5b951" opacity="0.5"/>
+        </svg>`;
+      case 'warring-camp':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M0 340 L180 260 L340 330 L520 245 L720 325 L880 255 L1000 320 L1000 460 L0 460 Z" fill="#0b1a33"/>
+          <rect x="760" y="165" width="76" height="120" fill="#1a3154"/>
+          <path d="M748 165 L848 165 L848 182 L748 182 Z" fill="#23406d"/>
+          <path d="M798 162 C784 125, 818 110, 804 70 C826 98, 832 130, 810 162 Z" fill="#f59e0b" opacity="0.5"/>
+          <path d="M120 350 L210 265 L300 350 Z" fill="#162b4c"/>
+        </svg>`;
+      case 'song-river':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M260 355 Q500 210 740 355" stroke="#2c4e80" stroke-width="24" fill="none"/>
+          <path d="M240 355 Q500 230 760 355" stroke="#f5b951" stroke-width="2" opacity="0.45" fill="none"/>
+          <path d="M0 365 Q250 345 500 365 T1000 365 L1000 460 L0 460 Z" fill="#0b203f"/>
+          <path d="M90 398 Q180 390 270 398 M640 412 Q760 402 880 412" stroke="#ffe5a3" stroke-width="2" opacity="0.28" fill="none"/>
+        </svg>`;
+      case 'silk-road':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <circle cx="790" cy="95" r="34" fill="#ffe5a3" opacity="0.34"/>
+          <path d="M0 330 Q220 250 470 320 T1000 290 L1000 460 L0 460 Z" fill="#182a45"/>
+          <path d="M0 380 Q320 315 620 375 T1000 355 L1000 460 L0 460 Z" fill="#0d1b31"/>
+        </svg>`;
+      case 'three-kingdoms':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M0 20 L500 110 L1000 20 L1000 0 L0 0 Z" fill="#1b3358" opacity="0.65"/>
+          <path d="M90 460 L210 175 L340 460 Z" fill="#132746"/>
+          <path d="M670 460 L810 165 L940 460 Z" fill="#132746"/>
+          <line x1="210" y1="120" x2="210" y2="210" stroke="#f5b951" stroke-width="3" opacity="0.5"/>
+          <path d="M210 124 L276 142 L210 162 Z" fill="#c92a2a" opacity="0.55"/>
+        </svg>`;
+      case 'lanting-stream':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M0 380 C240 310, 380 430, 620 360 C790 310, 880 350, 1000 320 L1000 460 L0 460 Z" fill="#0d2542"/>
+          <line x1="95" y1="40" x2="88" y2="430" stroke="#2c5960" stroke-width="7" opacity="0.55"/>
+          <line x1="128" y1="70" x2="122" y2="430" stroke="#2c5960" stroke-width="5" opacity="0.45"/>
+          <line x1="895" y1="30" x2="902" y2="430" stroke="#2c5960" stroke-width="7" opacity="0.55"/>
+          <path d="M92 140 Q145 120 168 152 Q128 155 92 140 Z" fill="#34d399" opacity="0.32"/>
+          <path d="M896 160 Q838 140 818 174 Q862 175 896 160 Z" fill="#34d399" opacity="0.32"/>
+        </svg>`;
+      case 'ming-ship':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M180 340 L260 110 L390 140 L345 340 Z" fill="#1e3a63" opacity="0.72"/>
+          <path d="M450 340 L530 70 L700 110 L640 340 Z" fill="#234574" opacity="0.75"/>
+          <path d="M0 355 Q125 325 250 355 T500 355 T750 355 T1000 355 L1000 460 L0 460 Z" fill="#0b2140"/>
+          <path d="M0 392 Q125 366 250 392 T500 392 T750 392 T1000 392 L1000 460 L0 460 Z" fill="#08172e"/>
+        </svg>`;
+      case 'tang-study':
+      case 'qing-study':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <circle cx="500" cy="210" r="155" stroke="#f5b951" stroke-width="2" opacity="0.28" fill="none"/>
+          <rect x="65" y="70" width="160" height="310" rx="6" stroke="#f5b951" stroke-width="1.5" opacity="0.24" fill="rgba(245,185,81,0.04)"/>
+          <rect x="775" y="70" width="160" height="310" rx="6" stroke="#f5b951" stroke-width="1.5" opacity="0.24" fill="rgba(245,185,81,0.04)"/>
+          <line x1="65" y1="175" x2="225" y2="175" stroke="#f5b951" opacity="0.22"/>
+          <line x1="65" y1="275" x2="225" y2="275" stroke="#f5b951" opacity="0.22"/>
+          <line x1="775" y1="175" x2="935" y2="175" stroke="#f5b951" opacity="0.22"/>
+          <line x1="775" y1="275" x2="935" y2="275" stroke="#f5b951" opacity="0.22"/>
+        </svg>`;
+      case 'qin-market':
+      case 'han-academy':
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M70 190 L500 90 L930 190 L880 212 L120 212 Z" fill="#172d50"/>
+          <rect x="165" y="212" width="26" height="220" fill="#132543"/>
+          <rect x="809" y="212" width="26" height="220" fill="#132543"/>
+          <rect x="0" y="388" width="1000" height="72" fill="#091529"/>
+        </svg>`;
+      default:
+        return `<svg viewBox="0 0 1000 460" preserveAspectRatio="none">${commonGlow}
+          <path d="M120 170 Q500 105 880 170 L850 198 L150 198 Z" fill="#1b3154"/>
+          <rect x="160" y="198" width="20" height="230" fill="#8b2626" opacity="0.45"/>
+          <rect x="820" y="198" width="20" height="230" fill="#8b2626" opacity="0.45"/>
+          <rect x="0" y="385" width="1000" height="75" fill="#091529"/>
+        </svg>`;
+    }
+  }
+
+  /* ==================== WEB AUDIO SFX ENGINE ==================== */
+  const SFX = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        this.ctx = new AC();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+      return this.ctx;
+    },
+    playScan() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(1040, now + 0.18);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.11, now + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.29);
+    },
+    playStamp() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      // Deep wax seal thud
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(165, now);
+      osc.frequency.exponentialRampToValueAtTime(44, now + 0.14);
+      gain.gain.setValueAtTime(0.32, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.19);
+      // Crisp percussive snap
+      const bufSize = Math.floor(ctx.sampleRate * 0.06);
+      const buf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufSize * 0.25));
+      }
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = 1100;
+      const nGain = ctx.createGain();
+      nGain.gain.setValueAtTime(0.18, now);
+      nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(ctx.destination);
+      noise.start(now);
+    },
+    playChime() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.065;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.11, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.36);
+      });
+    },
+    playBonus() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [880, 1174.66].forEach((freq, idx) => {
+        const t = now + idx * 0.075;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.13, t + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.26);
+      });
+    },
+    playBuzzer() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      [210, 165].forEach((freq, idx) => {
+        const t = now + idx * 0.095;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, t);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 640;
+        gain.gain.setValueAtTime(0.12, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      });
+    },
+    playVictory() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5];
+      notes.forEach((freq, idx) => {
+        const t = now + idx * 0.09;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.13, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.52);
+      });
+    }
+  };
+
+  /* ==================== GAME STATE ==================== */
+  const MAX_HEARTS = 4;
+  const MAX_HINTS = 3;
+
+  const state = {
+    eraFilter: 'all',
+    deck: [],
+    currentIndex: 0,
+    currentItems: [],
+    hearts: MAX_HEARTS,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    hintsLeft: MAX_HINTS,
+    hintUsedThisCase: false,
+    solvedIds: new Set(),
+    sessionSolved: 0,
+    totalClicks: 0,
+    correctClicks: 0,
+    bonusSolved: 0,
+    locked: false,
+    knowledgeOpen: false,
+    encyRevealAll: false,
+    started: false,
+    toastTimer: null
+  };
+
+  /* ==================== DOM REFS ==================== */
+  const el = {
+    eraFilterSelect: document.getElementById('eraFilterSelect'),
+    hudProgress: document.getElementById('hudProgress'),
+    hudHearts: document.getElementById('hudHearts'),
+    hudComboPill: document.getElementById('hudComboPill'),
+    hudCombo: document.getElementById('hudCombo'),
+    hudScore: document.getElementById('hudScore'),
+    btnSound: document.getElementById('btnSound'),
+    btnEncyclopedia: document.getElementById('btnEncyclopedia'),
+
+    caseTag: document.getElementById('caseTag'),
+    caseEraLocation: document.getElementById('caseEraLocation'),
+    caseBlurb: document.getElementById('caseBlurb'),
+    btnLanternHint: document.getElementById('btnLanternHint'),
+    hintCharges: document.getElementById('hintCharges'),
+
+    sceneBackdrop: document.getElementById('sceneBackdrop'),
+    lanternSweep: document.getElementById('lanternSweep'),
+    stageHintText: document.getElementById('stageHintText'),
+    feedbackToast: document.getElementById('feedbackToast'),
+    artifactsGrid: document.getElementById('artifactsGrid'),
+    pipList: document.getElementById('pipList'),
+
+    startOverlay: document.getElementById('startOverlay'),
+    startEraPills: document.getElementById('startEraPills'),
+    btnStartGame: document.getElementById('btnStartGame'),
+
+    knowledgeOverlay: document.getElementById('knowledgeOverlay'),
+    kcIcon: document.getElementById('kcIcon'),
+    kcItemName: document.getElementById('kcItemName'),
+    kcScoreDelta: document.getElementById('kcScoreDelta'),
+    kcCaseEra: document.getElementById('kcCaseEra'),
+    kcTrueEra: document.getElementById('kcTrueEra'),
+    kcExplanation: document.getElementById('kcExplanation'),
+    bonusQuestion: document.getElementById('bonusQuestion'),
+    bonusTag: document.getElementById('bonusTag'),
+    bonusChoices: document.getElementById('bonusChoices'),
+    bonusResult: document.getElementById('bonusResult'),
+    btnNextCase: document.getElementById('btnNextCase'),
+
+    encyOverlay: document.getElementById('encyOverlay'),
+    encyCount: document.getElementById('encyCount'),
+    encyList: document.getElementById('encyList'),
+    btnToggleRevealAll: document.getElementById('btnToggleRevealAll'),
+    btnCloseEncy: document.getElementById('btnCloseEncy'),
+
+    endOverlay: document.getElementById('endOverlay'),
+    endModeLabel: document.getElementById('endModeLabel'),
+    endMedal: document.getElementById('endMedal'),
+    endRankTitle: document.getElementById('endRankTitle'),
+    endRankDesc: document.getElementById('endRankDesc'),
+    endFinalScore: document.getElementById('endFinalScore'),
+    statSolved: document.getElementById('statSolved'),
+    statAcc: document.getElementById('statAcc'),
+    statMaxCombo: document.getElementById('statMaxCombo'),
+    statBonus: document.getElementById('statBonus'),
+    endTimelineList: document.getElementById('endTimelineList'),
+    btnReplay: document.getElementById('btnReplay')
+  };
+
+  /* ==================== HELPERS ==================== */
+  function shuffle(arr) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function formatBlurb(text) {
+    return text.replace(/【([^】]+)】/g, '<strong>【$1】</strong>');
+  }
+
+  function eraFilterLabel(code) {
+    if (code === 'ancient') return '先秦两汉卷宗 (4宗)';
+    if (code === 'medieval') return '魏晋盛唐卷宗 (4宗)';
+    if (code === 'late') return '宋元明清卷宗 (4宗)';
+    return '全部时空卷宗 (12宗)';
+  }
+
+  function showToast(msg, tone) {
+    if (state.toastTimer) {
+      clearTimeout(state.toastTimer);
+    }
+    el.feedbackToast.textContent = msg;
+    el.feedbackToast.className = 'feedback-toast show ' + (tone || 'info');
+    state.toastTimer = setTimeout(() => {
+      el.feedbackToast.classList.remove('show');
+    }, 3200);
+  }
+
+  /* ==================== HUD & PROGRESS RENDER ==================== */
+  function renderHUD() {
+    const total = state.deck.length || CASES.length;
+    const shownIdx = Math.min(state.currentIndex + 1, total);
+    el.hudProgress.textContent = shownIdx + '/' + total;
+
+    let heartsHTML = '';
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      const lost = i >= state.hearts;
+      heartsHTML += `<span class="heart${lost ? ' lost' : ''}">❤️</span>`;
+    }
+    el.hudHearts.innerHTML = heartsHTML;
+
+    el.hudCombo.textContent = 'x' + state.combo;
+    el.hudComboPill.classList.toggle('hot', state.combo >= 2);
+    el.hudScore.textContent = String(state.score);
+
+    el.hintCharges.textContent = String(state.hintsLeft);
+    el.btnLanternHint.disabled = state.locked || state.hintUsedThisCase || state.hintsLeft <= 0;
+  }
+
+  function renderPips() {
+    el.pipList.innerHTML = '';
+    state.deck.forEach((c, idx) => {
+      const pip = document.createElement('div');
+      pip.className = 'case-pip';
+      if (idx < state.currentIndex) {
+        pip.classList.add('done');
+      } else if (idx === state.currentIndex) {
+        pip.classList.add('current');
+      }
+      pip.title = '卷宗 ' + (idx + 1) + '：' + c.eraShort;
+      el.pipList.appendChild(pip);
+    });
+  }
+
+  /* ==================== GAME FLOW ==================== */
+  function buildDeck(eraCode) {
+    if (eraCode === 'all') {
+      return CASES.slice();
+    }
+    return CASES.filter((c) => c.eraGroup === eraCode);
+  }
+
+  function startNewRun(eraCode) {
+    state.eraFilter = eraCode || state.eraFilter;
+    el.eraFilterSelect.value = state.eraFilter;
+    state.deck = buildDeck(state.eraFilter);
+    state.currentIndex = 0;
+    state.hearts = MAX_HEARTS;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.hintsLeft = MAX_HINTS;
+    state.hintUsedThisCase = false;
+    state.sessionSolved = 0;
+    state.totalClicks = 0;
+    state.correctClicks = 0;
+    state.bonusSolved = 0;
+    state.locked = false;
+    state.knowledgeOpen = false;
+    state.started = true;
+
+    el.startOverlay.classList.remove('open');
+    el.endOverlay.classList.remove('open');
+    el.knowledgeOverlay.classList.remove('open');
+
+    loadCase(0);
+  }
+
+  function loadCase(idx) {
+    const current = state.deck[idx];
+    if (!current) {
+      showEndScreen(true);
+      return;
+    }
+
+    state.currentIndex = idx;
+    state.hintUsedThisCase = false;
+    state.locked = false;
+    state.knowledgeOpen = false;
+    state.currentItems = shuffle(current.items);
+
+    const numStr = String(idx + 1).padStart(2, '0');
+    el.caseTag.textContent = '卷宗 ' + numStr;
+    el.caseEraLocation.textContent = current.eraBadge;
+    el.caseBlurb.innerHTML = formatBlurb(current.blurb);
+    el.sceneBackdrop.innerHTML = getSceneBackdropSVG(current.backdrop);
+    el.stageHintText.textContent = '仔细检视下列6件场景证物，找出【1件】穿越穿帮物件';
+    el.feedbackToast.classList.remove('show');
+
+    renderArtifacts();
+    renderHUD();
+    renderPips();
+  }
+
+  function renderArtifacts() {
+    el.artifactsGrid.innerHTML = '';
+    state.currentItems.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'artifact-card';
+      btn.dataset.index = String(idx);
+      btn.innerHTML = `
+        <div class="mag-pulse" aria-hidden="true"></div>
+        <div class="wax-seal" aria-hidden="true">🕵️ 穿帮锁定！</div>
+        <div class="card-top-row">
+          <span class="card-index">${idx + 1}</span>
+          <span class="card-cat">${item.category}</span>
+        </div>
+        <div class="card-visual-row">
+          <div class="art-medallion" aria-hidden="true">${item.icon}</div>
+          <div class="card-title-wrap">
+            <div class="card-title">${item.name}</div>
+            <div class="card-clue-tag">${item.clue}</div>
+          </div>
+        </div>
+        <p class="card-desc">${item.desc}</p>
+        <div class="card-status-note">
+          <span class="status-left">案发现场证物</span>
+          <span class="inspect-cue">🔍 点击指认</span>
+        </div>
+      `;
+      btn.addEventListener('click', () => handleArtifactClick(idx, btn));
+      el.artifactsGrid.appendChild(btn);
+    });
+  }
+
+  function handleArtifactClick(itemIdx, cardEl) {
+    if (state.locked || state.knowledgeOpen || !state.started) return;
+    if (cardEl.disabled) return;
+
+    const currentCase = state.deck[state.currentIndex];
+    const item = state.currentItems[itemIdx];
+    state.totalClicks += 1;
+
+    if (item.isAnachronism) {
+      state.locked = true;
+      state.correctClicks += 1;
+      state.combo += 1;
+      if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+      state.sessionSolved += 1;
+      state.solvedIds.add(currentCase.id);
+
+      const baseGain = 100;
+      const comboGain = (state.combo - 1) * 20;
+      const totalGain = baseGain + comboGain;
+      state.score += totalGain;
+
+      cardEl.classList.add('caught');
+      cardEl.disabled = true;
+      const leftNote = cardEl.querySelector('.status-left');
+      const cue = cardEl.querySelector('.inspect-cue');
+      if (leftNote) leftNote.textContent = '已盖朱砂印章';
+      if (cue) cue.textContent = '🚨 时空违禁物';
+
+      // Disable other cards cleanly
+      el.artifactsGrid.querySelectorAll('.artifact-card').forEach((c) => {
+        c.disabled = true;
+      });
+
+      SFX.playStamp();
+      setTimeout(() => SFX.playChime(), 160);
+      showToast('🕵️ 穿帮锁定！+' + totalGain + ' 分' + (comboGain > 0 ? '（含连击加成 +' + comboGain + '）' : ''), 'ok');
+      renderHUD();
+
+      // Slide open the crisp historical knowledge card right after the seal slams
+      setTimeout(() => {
+        openKnowledgeCard(currentCase, item, totalGain);
+      }, 460);
+    } else {
+      // Authentic item clicked
+      state.hearts = Math.max(0, state.hearts - 1);
+      state.combo = 0;
+
+      cardEl.disabled = true;
+      cardEl.classList.add('verified-authentic', 'shake');
+      const leftNote = cardEl.querySelector('.status-left');
+      const cue = cardEl.querySelector('.inspect-cue');
+      if (leftNote) leftNote.textContent = '✓ 确属本朝真品';
+      if (cue) cue.textContent = '非穿帮';
+      setTimeout(() => cardEl.classList.remove('shake'), 400);
+
+      SFX.playBuzzer();
+      showToast('✗ 误判真品：' + item.authenticNote, 'warn');
+      renderHUD();
+
+      if (state.hearts <= 0) {
+        state.locked = true;
+        // Briefly reveal the real anachronism before end screen
+        el.artifactsGrid.querySelectorAll('.artifact-card').forEach((c, idx) => {
+          c.disabled = true;
+          if (state.currentItems[idx].isAnachronism) {
+            c.classList.add('caught');
+          }
+        });
+        setTimeout(() => showEndScreen(false), 1250);
+      }
+    }
+  }
+
+  /* ==================== LANTERN HINT (DIMS 3 AUTHENTIC ITEMS) ==================== */
+  function useLanternHint() {
+    if (state.locked || state.hintUsedThisCase || state.hintsLeft <= 0 || !state.started) return;
+
+    const cards = Array.from(el.artifactsGrid.querySelectorAll('.artifact-card'));
+    const authenticCandidates = [];
+    state.currentItems.forEach((item, idx) => {
+      if (!item.isAnachronism && !cards[idx].disabled) {
+        authenticCandidates.push(idx);
+      }
+    });
+
+    if (authenticCandidates.length === 0) return;
+
+    state.hintsLeft -= 1;
+    state.hintUsedThisCase = true;
+
+    const toDim = shuffle(authenticCandidates).slice(0, 3);
+    toDim.forEach((idx) => {
+      const card = cards[idx];
+      card.classList.add('dimmed');
+      card.disabled = true;
+      const leftNote = card.querySelector('.status-left');
+      const cue = card.querySelector('.inspect-cue');
+      if (leftNote) leftNote.textContent = '✓ 提灯验真 · 时代相符';
+      if (cue) cue.textContent = '已排除';
+    });
+
+    el.lanternSweep.classList.remove('active');
+    void el.lanternSweep.offsetWidth;
+    el.lanternSweep.classList.add('active');
+
+    SFX.playScan();
+    showToast('🔦 提灯已排除 ' + toDim.length + ' 件本朝真品，请从余下可疑物中锁定穿帮！', 'info');
+    el.stageHintText.textContent = '提灯已缩小范围，请从高亮证物中指认穿帮物件！';
+    renderHUD();
+  }
+
+  /* ==================== KNOWLEDGE CARD MODAL ==================== */
+  function openKnowledgeCard(caseObj, anachronismItem, scoreGain) {
+    state.knowledgeOpen = true;
+
+    el.kcIcon.textContent = anachronismItem.icon;
+    el.kcItemName.textContent = anachronismItem.name;
+    el.kcScoreDelta.textContent = '+' + scoreGain + ' 分';
+    el.kcCaseEra.textContent = caseObj.eraShort;
+    el.kcTrueEra.textContent = caseObj.trueEra;
+    el.kcExplanation.textContent = caseObj.explanation;
+
+    // Bonus trivia quiz (optional +50)
+    el.bonusQuestion.textContent = '🎯 延伸考据：' + caseObj.bonus.question;
+    el.bonusTag.textContent = '可选加分 +50';
+    el.bonusTag.style.background = '#d97706';
+    el.bonusResult.textContent = '';
+    el.bonusResult.className = 'bonus-result';
+    el.bonusChoices.innerHTML = '';
+
+    const indexedChoices = caseObj.bonus.choices.map((text, idx) => ({
+      text,
+      isCorrect: idx === caseObj.bonus.answerIndex
+    }));
+    const shuffledChoices = shuffle(indexedChoices);
+
+    shuffledChoices.forEach((choiceObj) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bonus-choice';
+      btn.textContent = choiceObj.text;
+      btn.addEventListener('click', () => {
+        const allBtns = el.bonusChoices.querySelectorAll('.bonus-choice');
+        allBtns.forEach((b) => { b.disabled = true; });
+        if (choiceObj.isCorrect) {
+          btn.classList.add('correct');
+          state.score += 50;
+          state.bonusSolved += 1;
+          el.bonusTag.textContent = '✓ 已得 +50';
+          el.bonusTag.style.background = '#16a34a';
+          el.bonusResult.textContent = '答对啦 +50 分！' + caseObj.bonus.note;
+          el.bonusResult.className = 'bonus-result';
+          SFX.playBonus();
+          renderHUD();
+        } else {
+          btn.classList.add('wrong');
+          allBtns.forEach((b, i) => {
+            if (shuffledChoices[i].isCorrect) b.classList.add('correct');
+          });
+          el.bonusTag.textContent = '已揭晓';
+          el.bonusTag.style.background = '#6b7280';
+          el.bonusResult.textContent = '差一点！' + caseObj.bonus.note;
+          el.bonusResult.className = 'bonus-result miss';
+          SFX.playBuzzer();
+        }
+      });
+      el.bonusChoices.appendChild(btn);
+    });
+
+    const isLast = state.currentIndex >= state.deck.length - 1;
+    el.btnNextCase.textContent = isLast ? '查看结案嘉奖令 ▶' : '下一宗卷宗 ▶';
+
+    el.knowledgeOverlay.classList.add('open');
+  }
+
+  function advanceToNextCase() {
+    if (!state.knowledgeOpen) return;
+    el.knowledgeOverlay.classList.remove('open');
+    state.knowledgeOpen = false;
+
+    if (state.currentIndex + 1 < state.deck.length) {
+      loadCase(state.currentIndex + 1);
+    } else {
+      showEndScreen(true);
+    }
+  }
+
+  /* ==================== ENCYCLOPEDIA MODAL ==================== */
+  function renderTimelineCards(container, revealAll) {
+    container.innerHTML = '';
+    CASES.forEach((c) => {
+      const anom = c.items.find((it) => it.isAnachronism);
+      const unlocked = revealAll || state.solvedIds.has(c.id);
+      const card = document.createElement('div');
+      card.className = 'tl-card' + (unlocked ? '' : ' locked');
+
+      if (unlocked) {
+        card.innerHTML = `
+          <div class="tl-top">
+            <span class="tl-item">${anom.icon} ${anom.name}</span>
+            <span class="tl-real-era">${c.trueEra}</span>
+          </div>
+          <div class="tl-case-era">误入卷宗 #${String(c.id).padStart(2, '0')}：${c.eraBadge}</div>
+          <div class="tl-fact">${c.explanation}</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <div class="tl-top">
+            <span class="tl-item">🔒 卷宗 #${String(c.id).padStart(2, '0')} · 尚未破获</span>
+            <span class="tl-real-era" style="background:rgba(138,154,181,0.18);border-color:rgba(138,154,181,0.35);color:var(--text-dim);">待考据</span>
+          </div>
+          <div class="tl-case-era">${c.eraBadge}</div>
+          <div class="tl-fact">破获此宗案件后自动解锁完整防穿帮历史档案，也可点击上方“显示全部词条”直接查阅。</div>
+        `;
+      }
+      container.appendChild(card);
+    });
+  }
+
+  function openEncyclopedia() {
+    el.encyCount.textContent = state.solvedIds.size + ' / ' + CASES.length;
+    el.btnToggleRevealAll.textContent = state.encyRevealAll ? '仅看已破获' : '显示全部词条';
+    renderTimelineCards(el.encyList, state.encyRevealAll);
+    el.encyOverlay.classList.add('open');
+  }
+
+  /* ==================== END SCREEN ==================== */
+  function showEndScreen(clearedAll) {
+    state.locked = true;
+    state.knowledgeOpen = false;
+    el.knowledgeOverlay.classList.remove('open');
+
+    const totalCases = state.deck.length;
+    const acc = state.totalClicks > 0 ? Math.round((state.correctClicks / state.totalClicks) * 100) : 0;
+
+    let medal = '🕯️';
+    let rankTitle = '提灯学徒';
+    let rankDesc = '时空线索尚待磨砺，读读下方《防穿帮历史年表》再战一局！';
+
+    if (clearedAll && acc >= 90) {
+      medal = '🏆';
+      rankTitle = '神探狄仁杰 · 时空大司寇';
+      rankDesc = '目光如炬、学贯古今，任何穿越破绽都逃不过你的法眼！';
+    } else if (clearedAll && acc >= 70) {
+      medal = '🎖️';
+      rankTitle = '时空巡查使 · 鉴史名捕';
+      rankDesc = '历史功底扎实，稳稳守护了中华上下五千年的时空秩序！';
+    } else if (clearedAll || state.sessionSolved >= Math.ceil(totalCases / 2)) {
+      medal = '🔍';
+      rankTitle = '时空督察员 · 考据新秀';
+      rankDesc = '已识破多数穿越玄机，再接再厉即可荣膺神探徽章！';
+    }
+
+    el.endModeLabel.textContent = eraFilterLabel(state.eraFilter);
+    el.endMedal.textContent = medal;
+    el.endRankTitle.textContent = rankTitle;
+    el.endRankDesc.textContent = rankDesc;
+    el.endFinalScore.textContent = String(state.score);
+    el.statSolved.textContent = state.sessionSolved + '/' + totalCases;
+    el.statAcc.textContent = acc + '%';
+    el.statMaxCombo.textContent = String(state.maxCombo);
+    el.statBonus.textContent = String(state.bonusSolved);
+
+    // Always display complete 12-item timeline at end screen
+    renderTimelineCards(el.endTimelineList, true);
+    el.endOverlay.classList.add('open');
+
+    if (clearedAll) {
+      SFX.playVictory();
+    } else {
+      SFX.playBuzzer();
+    }
+  }
+
+  /* ==================== EVENT BINDINGS ==================== */
+  el.startEraPills.addEventListener('click', (e) => {
+    const pill = e.target.closest('.era-pill');
+    if (!pill) return;
+    el.startEraPills.querySelectorAll('.era-pill').forEach((p) => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.eraFilter = pill.dataset.era || 'all';
+    el.eraFilterSelect.value = state.eraFilter;
+  });
+
+  el.btnStartGame.addEventListener('click', () => {
+    SFX.playScan();
+    startNewRun(state.eraFilter);
+  });
+
+  el.eraFilterSelect.addEventListener('change', () => {
+    const nextEra = el.eraFilterSelect.value;
+    el.startEraPills.querySelectorAll('.era-pill').forEach((p) => {
+      p.classList.toggle('active', p.dataset.era === nextEra);
+    });
+    if (state.started) {
+      startNewRun(nextEra);
+    } else {
+      state.eraFilter = nextEra;
+    }
+  });
+
+  el.btnLanternHint.addEventListener('click', useLanternHint);
+  el.btnNextCase.addEventListener('click', advanceToNextCase);
+
+  el.btnSound.addEventListener('click', () => {
+    SFX.enabled = !SFX.enabled;
+    el.btnSound.textContent = SFX.enabled ? '🔊 音效' : '🔇 静音';
+    el.btnSound.setAttribute('aria-pressed', String(SFX.enabled));
+    if (SFX.enabled) SFX.playScan();
+  });
+
+  el.btnEncyclopedia.addEventListener('click', openEncyclopedia);
+  el.btnCloseEncy.addEventListener('click', () => el.encyOverlay.classList.remove('open'));
+  el.btnToggleRevealAll.addEventListener('click', () => {
+    state.encyRevealAll = !state.encyRevealAll;
+    el.btnToggleRevealAll.textContent = state.encyRevealAll ? '仅看已破获' : '显示全部词条';
+    renderTimelineCards(el.encyList, state.encyRevealAll);
+  });
+
+  el.encyOverlay.addEventListener('click', (e) => {
+    if (e.target === el.encyOverlay) el.encyOverlay.classList.remove('open');
+  });
+
+  el.btnReplay.addEventListener('click', () => {
+    SFX.playScan();
+    startNewRun(state.eraFilter);
+  });
+
+  // Keyboard shortcuts: 1-6 pick card, H hint, Enter next/start, Esc close encyclopedia
+  document.addEventListener('keydown', (e) => {
+    if (el.encyOverlay.classList.contains('open')) {
+      if (e.key === 'Escape') el.encyOverlay.classList.remove('open');
+      return;
+    }
+    if (el.startOverlay.classList.contains('open')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        SFX.playScan();
+        startNewRun(state.eraFilter);
+      }
+      return;
+    }
+    if (state.knowledgeOpen) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        advanceToNextCase();
+      }
+      return;
+    }
+    if (el.endOverlay.classList.contains('open')) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startNewRun(state.eraFilter);
+      }
+      return;
+    }
+    if (e.key >= '1' && e.key <= '6') {
+      const idx = Number(e.key) - 1;
+      const card = el.artifactsGrid.querySelector(`.artifact-card[data-index="${idx}"]`);
+      if (card && !card.disabled) {
+        card.click();
+      }
+    } else if (e.key === 'h' || e.key === 'H') {
+      useLanternHint();
+    }
+  });
+
+  // Initialize background preview behind Start Overlay
+  state.deck = buildDeck('all');
+  loadCase(0);
+})();
+</script>
+</body>
+</html>

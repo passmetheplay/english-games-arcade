@@ -1,0 +1,2683 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>神州版图拼拼乐 · China Geo Radar</title>
+<style>
+  :root {
+    --ocean-deep: #081523;
+    --ocean-mid: #0e2337;
+    --ocean-light: #16334d;
+    --panel-bg: rgba(11, 26, 42, 0.88);
+    --panel-card: rgba(16, 36, 56, 0.92);
+    --panel-border: rgba(214, 179, 106, 0.28);
+    --gold: #d6b36a;
+    --gold-bright: #f5da93;
+    --gold-dim: rgba(214, 179, 106, 0.16);
+    --emerald: #1f8a73;
+    --emerald-bright: #32d2a8;
+    --emerald-deep: #0f4c42;
+    --coral: #e56b6f;
+    --ivory: #f6efe0;
+    --ivory-muted: #b8c6d4;
+    --ivory-dim: #7c93aa;
+
+    /* 7 Geographic Regions — Soft Morandi Cartography Palette */
+    --reg-dongbei: #527a94;
+    --reg-dongbei-dark: #3a5c73;
+    --reg-huabei: #9b8462;
+    --reg-huabei-dark: #786446;
+    --reg-huadong: #4e877e;
+    --reg-huadong-dark: #37665f;
+    --reg-huazhong: #9e6c62;
+    --reg-huazhong-dark: #7a4f47;
+    --reg-huanan: #a4707a;
+    --reg-huanan-dark: #80515a;
+    --reg-xinan: #618264;
+    --reg-xinan-dark: #476349;
+    --reg-xibei: #777096;
+    --reg-xibei-dark: #585275;
+
+    --font-serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --radius-lg: 16px;
+    --radius-md: 12px;
+    --radius-sm: 8px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(ellipse at 35% 28%, #153450 0%, #0b1c2d 55%, #06101b 100%);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Subtle Silk-Scroll & Mountain Contour Ambient Backdrop */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(214, 179, 106, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 82% 85%, rgba(50, 210, 168, 0.06) 0%, transparent 45%),
+      repeating-linear-gradient(0deg, rgba(214, 179, 106, 0.025) 0px, rgba(214, 179, 106, 0.025) 1px, transparent 1px, transparent 36px),
+      repeating-linear-gradient(90deg, rgba(214, 179, 106, 0.025) 0px, rgba(214, 179, 106, 0.025) 1px, transparent 1px, transparent 36px);
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 10px 14px 12px;
+    gap: 10px;
+  }
+
+  /* ================= TOP HUD ================= */
+  .hud-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(245, 218, 147, 0.14);
+    backdrop-filter: blur(10px);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(214, 179, 106, 0.3);
+    color: var(--ivory);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    white-space: nowrap;
+  }
+  .back-btn:hover {
+    background: rgba(214, 179, 106, 0.18);
+    border-color: var(--gold-bright);
+  }
+
+  .brand-mini {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .brand-mini h1 {
+    font-family: var(--font-serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold-bright);
+    white-space: nowrap;
+  }
+  .brand-mini span {
+    font-size: 11px;
+    color: var(--ivory-dim);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .mode-pills {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(6, 16, 28, 0.6);
+    padding: 3px;
+    border-radius: 999px;
+    border: 1px solid rgba(214, 179, 106, 0.2);
+  }
+
+  .mode-pill {
+    border: none;
+    background: transparent;
+    color: var(--ivory-muted);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .mode-pill:hover {
+    color: var(--ivory);
+    background: rgba(255, 255, 255, 0.06);
+  }
+  .mode-pill.active {
+    background: linear-gradient(135deg, #217b68 0%, #15584b 100%);
+    color: var(--gold-bright);
+    box-shadow: 0 2px 10px rgba(31, 138, 115, 0.45), inset 0 1px 0 rgba(245, 218, 147, 0.3);
+  }
+
+  .hud-stats {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(6, 16, 28, 0.56);
+    border: 1px solid rgba(214, 179, 106, 0.22);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ivory);
+    white-space: nowrap;
+  }
+  .stat-chip .label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ivory-dim);
+  }
+  .stat-chip .val-gold {
+    color: var(--gold-bright);
+  }
+  .stat-chip .val-emerald {
+    color: var(--emerald-bright);
+  }
+
+  .hearts-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 14px;
+    letter-spacing: 1px;
+  }
+  .heart-icon {
+    color: #ef6f73;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .heart-icon.lost {
+    opacity: 0.22;
+    filter: grayscale(1);
+    transform: scale(0.85);
+  }
+
+  .hud-toggles {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .toggle-btn {
+    border: 1px solid rgba(214, 179, 106, 0.26);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ivory-muted);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 9px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .toggle-btn:hover {
+    border-color: var(--gold);
+    color: var(--ivory);
+  }
+  .toggle-btn.is-on {
+    background: rgba(214, 179, 106, 0.2);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  /* ================= MAIN STAGE ================= */
+  .main-stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.82fr) minmax(320px, 0.95fr);
+    gap: 12px;
+  }
+
+  /* ================= LEFT MAP PANEL ================= */
+  .map-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(165deg, rgba(13, 33, 52, 0.92) 0%, rgba(8, 22, 36, 0.96) 100%);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(245, 218, 147, 0.14);
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  .map-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(214, 179, 106, 0.16);
+    background: rgba(6, 17, 29, 0.55);
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .region-legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    color: var(--ivory-muted);
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    transition: all 0.22s ease;
+  }
+  .legend-item.radar-active {
+    color: var(--gold-bright);
+    background: rgba(214, 179, 106, 0.2);
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(245, 218, 147, 0.35);
+  }
+  .legend-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+  }
+
+  .lit-counter {
+    font-size: 12px;
+    color: var(--gold-bright);
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(31, 138, 115, 0.22);
+    border: 1px solid rgba(50, 210, 168, 0.38);
+    white-space: nowrap;
+  }
+
+  .map-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px 12px;
+    overflow: hidden;
+  }
+
+  /* Decorative Silk-Scroll Cartography SVG Backdrop */
+  .map-decor-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Radar Sonar Sweep Layer */
+  .radar-ring {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2.5px solid var(--emerald-bright);
+    box-shadow: 0 0 24px rgba(50, 210, 168, 0.65), inset 0 0 16px rgba(50, 210, 168, 0.25);
+    pointer-events: none;
+    z-index: 4;
+    transform: translate(-50%, -50%) scale(0.2);
+    opacity: 0;
+  }
+  .radar-ring.animate {
+    animation: radarPulse 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes radarPulse {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.95; }
+    100% { transform: translate(-50%, -50%) scale(12); opacity: 0; }
+  }
+
+  /* Confetti Overlay Canvas */
+  #confettiCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  /* 13x10 Cartogram Grid */
+  .china-grid-wrap {
+    position: relative;
+    z-index: 3;
+    width: min(100%, calc((100vh - 155px) * 1.28));
+    max-width: 790px;
+    aspect-ratio: 13 / 10;
+  }
+
+  .china-grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    gap: 5px;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sea-label {
+    position: absolute;
+    font-family: var(--font-serif);
+    font-size: clamp(10px, 1.1vw, 13px);
+    letter-spacing: 3px;
+    color: rgba(167, 204, 232, 0.32);
+    pointer-events: none;
+    z-index: 2;
+    font-style: italic;
+  }
+
+  /* Individual Province Tile */
+  .prov-tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9px;
+    border: 1.5px solid rgba(242, 214, 139, 0.42);
+    color: var(--ivory);
+    cursor: pointer;
+    font-family: var(--font-sans);
+    padding: 2px;
+    box-shadow:
+      0 4px 10px rgba(0, 0, 0, 0.36),
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 -2px 5px rgba(0, 0, 0, 0.24);
+    transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.2s ease, opacity 0.22s ease;
+    outline: none;
+  }
+
+  /* Region Morandi fills */
+  .prov-tile[data-region="东北"] { background: linear-gradient(150deg, var(--reg-dongbei), var(--reg-dongbei-dark)); }
+  .prov-tile[data-region="华北"] { background: linear-gradient(150deg, var(--reg-huabei), var(--reg-huabei-dark)); }
+  .prov-tile[data-region="华东"] { background: linear-gradient(150deg, var(--reg-huadong), var(--reg-huadong-dark)); }
+  .prov-tile[data-region="华中"] { background: linear-gradient(150deg, var(--reg-huazhong), var(--reg-huazhong-dark)); }
+  .prov-tile[data-region="华南"] { background: linear-gradient(150deg, var(--reg-huanan), var(--reg-huanan-dark)); }
+  .prov-tile[data-region="西南"] { background: linear-gradient(150deg, var(--reg-xinan), var(--reg-xinan-dark)); }
+  .prov-tile[data-region="西北"] { background: linear-gradient(150deg, var(--reg-xibei), var(--reg-xibei-dark)); }
+
+  .prov-tile::after {
+    content: "";
+    position: absolute;
+    inset: 2px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+  }
+
+  .prov-tile:hover {
+    transform: translateY(-2px) scale(1.06);
+    border-color: var(--gold-bright);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), 0 0 14px rgba(245, 218, 147, 0.42);
+    z-index: 12;
+  }
+
+  .prov-tile:active {
+    transform: scale(0.96);
+  }
+
+  .tile-pip {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(245, 218, 147, 0.42);
+    box-shadow: 0 0 6px rgba(245, 218, 147, 0.25);
+    transition: opacity 0.2s ease;
+  }
+
+  .tile-label {
+    display: none;
+    font-size: clamp(10px, 1.05vw, 13px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: 0.2px;
+    text-align: center;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .tile-star {
+    display: none;
+    position: absolute;
+    top: 2px;
+    right: 3px;
+    font-size: 8px;
+    color: var(--gold-bright);
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  /* Study Hint Mode ON: show muted names on unlit tiles */
+  .china-grid.show-hints .prov-tile:not(.solved) .tile-pip {
+    display: none;
+  }
+  .china-grid.show-hints .prov-tile:not(.solved) .tile-label {
+    display: block;
+    color: rgba(246, 239, 224, 0.78);
+    font-weight: 600;
+  }
+
+  /* Solved Tile: Bright Emerald-Gold Bloom */
+  .prov-tile.solved {
+    background: linear-gradient(145deg, #22927b 0%, #115a4d 100%) !important;
+    border-color: var(--gold-bright) !important;
+    box-shadow:
+      0 0 16px rgba(50, 210, 168, 0.48),
+      0 4px 12px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(245, 218, 147, 0.52);
+  }
+  .prov-tile.solved .tile-pip {
+    display: none;
+  }
+  .prov-tile.solved .tile-label {
+    display: block;
+    color: #fffdf5;
+  }
+  .prov-tile.solved .tile-star {
+    display: block;
+  }
+
+  .prov-tile.just-solved {
+    animation: tileBloom 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes tileBloom {
+    0% { transform: scale(0.92); box-shadow: 0 0 0 rgba(245, 218, 147, 0.9); }
+    45% { transform: scale(1.16); box-shadow: 0 0 28px rgba(245, 218, 147, 0.95), 0 0 42px rgba(50, 210, 168, 0.8); }
+    100% { transform: scale(1); }
+  }
+
+  /* Radar Region Filter */
+  .china-grid.radar-mode .prov-tile:not(.radar-hit) {
+    opacity: 0.28;
+    filter: saturate(0.45);
+  }
+  .prov-tile.radar-hit {
+    border-color: var(--gold-bright) !important;
+    box-shadow: 0 0 16px rgba(245, 218, 147, 0.72), inset 0 0 8px rgba(245, 218, 147, 0.3);
+    animation: radarTilePulse 1.3s ease-in-out infinite;
+    z-index: 6;
+  }
+  @keyframes radarTilePulse {
+    0%, 100% { box-shadow: 0 0 10px rgba(245, 218, 147, 0.55); }
+    50% { box-shadow: 0 0 22px rgba(245, 218, 147, 0.95), 0 0 8px rgba(50, 210, 168, 0.7); }
+  }
+
+  /* Wrong Click Shake */
+  .prov-tile.wrong-shake {
+    animation: tileShake 0.42s ease;
+    border-color: var(--coral) !important;
+    box-shadow: 0 0 18px rgba(229, 107, 111, 0.78) !important;
+    z-index: 15;
+  }
+  @keyframes tileShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-5px) rotate(-2deg); }
+    45% { transform: translateX(5px) rotate(2deg); }
+    70% { transform: translateX(-3px); }
+  }
+
+  /* Target Beacon after 2 wrong tries */
+  .prov-tile.target-beacon {
+    border-color: #ffe28a !important;
+    box-shadow: 0 0 24px rgba(255, 226, 138, 0.95), 0 0 38px rgba(50, 210, 168, 0.75) !important;
+    animation: beaconGlow 0.95s ease-in-out infinite;
+    z-index: 14;
+  }
+  @keyframes beaconGlow {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+  }
+
+  /* Floating Wrong-Click Educational Pill */
+  .wrong-pill {
+    position: absolute;
+    z-index: 25;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(175, 45, 52, 0.95);
+    border: 1px solid #ffb4b8;
+    color: #fff;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translate(-50%, -125%);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.48);
+    animation: pillFloatUp 1.55s ease forwards;
+  }
+  @keyframes pillFloatUp {
+    0% { opacity: 0; transform: translate(-50%, -95%) scale(0.9); }
+    14% { opacity: 1; transform: translate(-50%, -128%) scale(1); }
+    80% { opacity: 1; transform: translate(-50%, -140%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -160%) scale(0.96); }
+  }
+
+  /* Hover region subtle caption at bottom-left of map */
+  .map-hover-badge {
+    position: absolute;
+    left: 14px;
+    bottom: 10px;
+    z-index: 5;
+    font-size: 12px;
+    color: var(--ivory-muted);
+    background: rgba(7, 18, 30, 0.76);
+    border: 1px solid rgba(214, 179, 106, 0.22);
+    padding: 4px 10px;
+    border-radius: 999px;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+  }
+
+  /* ================= RIGHT SIDEBAR ================= */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+  }
+
+  .card {
+    background: var(--panel-card);
+    border: 1px solid var(--panel-border);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(245, 218, 147, 0.14);
+    padding: 14px 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Prompt Card */
+  .prompt-card {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    flex-shrink: 0;
+  }
+
+  .prompt-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .prompt-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    background: rgba(214, 179, 106, 0.14);
+    border: 1px solid rgba(214, 179, 106, 0.34);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .speak-again-btn {
+    border: 1px solid rgba(214, 179, 106, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ivory);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .speak-again-btn:hover {
+    background: rgba(214, 179, 106, 0.2);
+    border-color: var(--gold-bright);
+  }
+
+  .prompt-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    min-height: 126px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    background: radial-gradient(ellipse at 50% 35%, rgba(28, 63, 94, 0.58) 0%, rgba(10, 24, 38, 0.74) 100%);
+    border: 1px solid rgba(214, 179, 106, 0.2);
+    gap: 8px;
+  }
+
+  .prompt-main-title {
+    font-family: var(--font-serif);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--gold-bright);
+    text-shadow: 0 2px 14px rgba(245, 218, 147, 0.28);
+    line-height: 1.15;
+  }
+
+  .prompt-clue {
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ivory);
+    max-width: 340px;
+  }
+  .prompt-clue strong {
+    color: var(--emerald-bright);
+  }
+
+  /* Gleaming Blue Chinese License Plate Badge */
+  .license-plate {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 22px;
+    border-radius: 10px;
+    background: linear-gradient(180deg, #1b6be0 0%, #1049a8 55%, #0c3988 100%);
+    border: 3px solid #f4f7fc;
+    box-shadow:
+      0 0 0 2px #0d3a8a,
+      0 8px 20px rgba(10, 50, 130, 0.55),
+      inset 0 2px 6px rgba(255, 255, 255, 0.32);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    letter-spacing: 2px;
+  }
+  .license-plate::before,
+  .license-plate::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .license-plate::before { left: 26%; }
+  .license-plate::after { right: 26%; }
+
+  .plate-abbr {
+    font-size: 32px;
+    font-weight: 900;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+  .plate-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .plate-num {
+    font-size: 26px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
+  }
+
+  .capital-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    background: rgba(214, 179, 106, 0.14);
+    border: 1px solid rgba(245, 218, 147, 0.4);
+    font-size: 12px;
+    color: var(--gold-bright);
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  .prompt-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .radar-btn {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 9px 14px;
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(50, 210, 168, 0.55);
+    background: linear-gradient(135deg, rgba(25, 114, 96, 0.78) 0%, rgba(14, 71, 61, 0.92) 100%);
+    color: var(--ivory);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(15, 76, 66, 0.45);
+    transition: all 0.18s ease;
+  }
+  .radar-btn:hover:not(:disabled) {
+    background: linear-gradient(135deg, rgba(34, 146, 122, 0.9) 0%, rgba(18, 92, 79, 0.98) 100%);
+    border-color: var(--emerald-bright);
+    box-shadow: 0 6px 18px rgba(50, 210, 168, 0.38);
+  }
+  .radar-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .feedback-strip {
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: center;
+    background: rgba(6, 16, 28, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--ivory-muted);
+    transition: all 0.2s ease;
+  }
+  .feedback-strip.ok {
+    background: rgba(25, 118, 98, 0.32);
+    border-color: rgba(50, 210, 168, 0.55);
+    color: #9bf5dc;
+  }
+  .feedback-strip.err {
+    background: rgba(185, 58, 64, 0.28);
+    border-color: rgba(229, 107, 111, 0.55);
+    color: #ffc2c5;
+  }
+  .feedback-strip.info {
+    background: rgba(214, 179, 106, 0.18);
+    border-color: rgba(245, 218, 147, 0.48);
+    color: var(--gold-bright);
+  }
+
+  /* ================= GEO ALMANAC CARD (山河风物卡) ================= */
+  .geo-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    overflow-y: auto;
+  }
+
+  .geo-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(214, 179, 106, 0.2);
+    padding-bottom: 8px;
+  }
+  .geo-card-title {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    letter-spacing: 1px;
+  }
+  .geo-region-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  .geo-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    color: var(--ivory-dim);
+    padding: 14px 10px;
+  }
+  .geo-empty-icon {
+    font-size: 30px;
+    opacity: 0.72;
+  }
+  .geo-empty p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .geo-content {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .geo-hero-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .geo-full-name {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--ivory);
+  }
+  .geo-abbr-stamp {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 9px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, #b83d39 0%, #8f2825 100%);
+    border: 1.5px solid #f0c09a;
+    color: #fff8ee;
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 800;
+    box-shadow: 0 3px 10px rgba(143, 40, 37, 0.45);
+    white-space: nowrap;
+  }
+
+  .geo-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .geo-meta-box {
+    background: rgba(6, 16, 28, 0.56);
+    border: 1px solid rgba(214, 179, 106, 0.18);
+    border-radius: var(--radius-sm);
+    padding: 7px 10px;
+  }
+  .geo-meta-k {
+    font-size: 11px;
+    color: var(--ivory-dim);
+    margin-bottom: 2px;
+  }
+  .geo-meta-v {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--gold-bright);
+  }
+
+  .geo-detail-row {
+    background: rgba(6, 16, 28, 0.48);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    padding: 7px 10px;
+  }
+  .geo-detail-row.food {
+    border-left-color: var(--emerald-bright);
+  }
+  .geo-detail-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-bottom: 2px;
+    letter-spacing: 0.5px;
+  }
+  .geo-detail-row.food .geo-detail-label {
+    color: var(--emerald-bright);
+  }
+  .geo-detail-text {
+    font-size: 12.5px;
+    line-height: 1.5;
+    color: var(--ivory);
+  }
+
+  /* ================= OVERLAYS (START & END) ================= */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background: rgba(4, 12, 22, 0.78);
+    backdrop-filter: blur(8px);
+    transition: opacity 0.25s ease;
+  }
+  .overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+    display: none;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 560px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: linear-gradient(165deg, #10283f 0%, #091827 100%);
+    border: 1.5px solid rgba(214, 179, 106, 0.45);
+    border-radius: 22px;
+    padding: 28px 28px 24px;
+    text-align: center;
+    box-shadow:
+      0 24px 64px rgba(0, 0, 0, 0.65),
+      inset 0 1px 0 rgba(245, 218, 147, 0.26);
+  }
+
+  .end-modal-box {
+    max-width: 680px;
+  }
+
+  .compass-badge {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #24947c 0%, #104b40 68%, #0a2d28 100%);
+    border: 2.5px solid var(--gold-bright);
+    box-shadow:
+      0 0 0 5px rgba(214, 179, 106, 0.14),
+      0 10px 26px rgba(0, 0, 0, 0.48),
+      0 0 24px rgba(50, 210, 168, 0.32);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-title {
+    font-family: var(--font-serif);
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    color: var(--gold-bright);
+    margin-bottom: 4px;
+  }
+  .modal-sub {
+    font-size: 12.5px;
+    letter-spacing: 1.5px;
+    color: var(--emerald-bright);
+    text-transform: uppercase;
+    font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .modal-desc {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ivory-muted);
+    margin-bottom: 18px;
+  }
+
+  .start-mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .start-mode-card {
+    border: 1.5px solid rgba(214, 179, 106, 0.24);
+    background: rgba(7, 19, 32, 0.62);
+    border-radius: 12px;
+    padding: 11px 8px;
+    cursor: pointer;
+    color: var(--ivory-muted);
+    transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+    text-align: center;
+  }
+  .start-mode-card:hover {
+    border-color: var(--gold);
+    color: var(--ivory);
+  }
+  .start-mode-card.active {
+    border-color: var(--gold-bright);
+    background: linear-gradient(160deg, rgba(31, 138, 115, 0.34), rgba(14, 58, 50, 0.56));
+    color: var(--ivory);
+    box-shadow: 0 0 16px rgba(50, 210, 168, 0.22);
+  }
+  .start-mode-card .m-ico {
+    font-size: 20px;
+    margin-bottom: 4px;
+    display: block;
+  }
+  .start-mode-card .m-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-bottom: 3px;
+  }
+  .start-mode-card .m-hint {
+    font-size: 11.5px;
+    color: var(--ivory-dim);
+    line-height: 1.35;
+  }
+
+  /* STATIC primary CTA button — strictly NO bobbing/floating transform animation */
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 38px;
+    border-radius: 999px;
+    border: 1.5px solid var(--gold-bright);
+    background: linear-gradient(135deg, #22927b 0%, #156254 100%);
+    color: #fffdf5;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    box-shadow: 0 10px 26px rgba(15, 76, 66, 0.58), inset 0 1px 0 rgba(245, 218, 147, 0.45);
+    transition: background 0.18s ease, box-shadow 0.18s ease;
+    animation: none;
+  }
+  .primary-btn:hover {
+    background: linear-gradient(135deg, #29a98e 0%, #1a7867 100%);
+    box-shadow: 0 12px 30px rgba(50, 210, 168, 0.45), inset 0 1px 0 rgba(245, 218, 147, 0.65);
+  }
+
+  .start-tips {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+    font-size: 12px;
+    color: var(--ivory-dim);
+  }
+
+  /* ================= END SCREEN SUMMARY ================= */
+  .end-stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 9px;
+    margin: 14px 0 16px;
+  }
+  .end-stat {
+    background: rgba(6, 16, 28, 0.62);
+    border: 1px solid rgba(214, 179, 106, 0.22);
+    border-radius: 12px;
+    padding: 10px 6px;
+  }
+  .end-stat-v {
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--gold-bright);
+  }
+  .end-stat-k {
+    font-size: 11.5px;
+    color: var(--ivory-dim);
+    margin-top: 2px;
+  }
+
+  .end-body-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 1fr;
+    gap: 14px;
+    align-items: start;
+    margin-bottom: 18px;
+    text-align: left;
+  }
+
+  .mini-map-box {
+    background: rgba(6, 17, 29, 0.72);
+    border: 1px solid rgba(214, 179, 106, 0.24);
+    border-radius: 14px;
+    padding: 10px;
+  }
+  .mini-map-title {
+    font-size: 12px;
+    color: var(--gold-bright);
+    font-weight: 700;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .mini-china-grid {
+    display: grid;
+    grid-template-columns: repeat(13, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+    gap: 3px;
+    width: 100%;
+    aspect-ratio: 13 / 10;
+  }
+  .mini-tile {
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.65);
+    background: rgba(88, 120, 148, 0.28);
+    border: 1px solid rgba(214, 179, 106, 0.2);
+  }
+  .mini-tile.lit {
+    background: linear-gradient(135deg, #25a086, #146355);
+    border-color: var(--gold-bright);
+    color: #fff;
+    box-shadow: 0 0 8px rgba(50, 210, 168, 0.5);
+  }
+  .mini-tile.missed {
+    background: rgba(206, 86, 92, 0.78);
+    border-color: #ffb8bc;
+    color: #fff;
+  }
+
+  .recap-box {
+    background: rgba(6, 17, 29, 0.72);
+    border: 1px solid rgba(214, 179, 106, 0.24);
+    border-radius: 14px;
+    padding: 10px 12px;
+    max-height: 235px;
+    overflow-y: auto;
+  }
+  .recap-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-bright);
+    margin-bottom: 8px;
+  }
+  .recap-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .recap-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(229, 107, 111, 0.28);
+    font-size: 12px;
+  }
+  .recap-item strong {
+    color: var(--ivory);
+  }
+  .recap-item span {
+    color: var(--ivory-muted);
+    font-size: 11.5px;
+  }
+  .recap-perfect {
+    padding: 22px 10px;
+    text-align: center;
+    color: var(--emerald-bright);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  .end-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .secondary-btn {
+    padding: 10px 16px;
+    border-radius: 999px;
+    border: 1px solid rgba(214, 179, 106, 0.38);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ivory);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .secondary-btn:hover {
+    background: rgba(214, 179, 106, 0.2);
+    border-color: var(--gold-bright);
+    color: var(--gold-bright);
+  }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1080px) {
+    .brand-mini span { display: none; }
+    .main-stage {
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.95fr);
+    }
+  }
+
+  @media (max-width: 860px) {
+    html, body {
+      overflow-y: auto;
+      height: auto;
+    }
+    .app-shell {
+      height: auto;
+      min-height: 100vh;
+      padding: 8px 10px 20px;
+    }
+    .main-stage {
+      grid-template-columns: 1fr;
+    }
+    .china-grid-wrap {
+      width: 100%;
+      max-width: 640px;
+    }
+    .china-grid {
+      gap: 3px;
+    }
+    .prov-tile {
+      border-radius: 6px;
+    }
+    .tile-label {
+      font-size: 9.5px;
+    }
+    .end-body-grid {
+      grid-template-columns: 1fr;
+    }
+    .end-stats-row {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .start-mode-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- TOP HUD -->
+  <header class="hud-bar">
+    <div class="hud-left">
+      <a class="back-btn" href="../../index.html">← 返回大厅</a>
+      <div class="brand-mini">
+        <h1>神州版图拼拼乐</h1>
+        <span>China Geo Radar</span>
+      </div>
+    </div>
+
+    <nav class="mode-pills" aria-label="游戏模式">
+      <button class="mode-pill active" data-mode="name">📍 听名找省</button>
+      <button class="mode-pill" data-mode="plate">🏷️ 车牌简称</button>
+      <button class="mode-pill" data-mode="capital">🏛️ 省会大考</button>
+    </nav>
+
+    <div class="hud-stats">
+      <div class="stat-chip"><span class="label">进度</span><span id="hudProgress" class="val-gold">1/15</span></div>
+      <div class="stat-chip" aria-label="生命值">
+        <div class="hearts-wrap" id="hudHearts">
+          <span class="heart-icon">♥</span><span class="heart-icon">♥</span><span class="heart-icon">♥</span><span class="heart-icon">♥</span>
+        </div>
+      </div>
+      <div class="stat-chip"><span class="label">连击</span><span id="hudCombo" class="val-emerald">0</span></div>
+      <div class="stat-chip"><span class="label">得分</span><span id="hudScore" class="val-gold">0</span></div>
+    </div>
+
+    <div class="hud-toggles">
+      <button class="toggle-btn" id="hintToggleBtn" title="显示/隐藏未点亮省份名称 (快捷键 H)">🗺️ 地名提示：关</button>
+      <button class="toggle-btn is-on" id="soundToggleBtn" title="开关音效">🔊 音效</button>
+      <button class="toggle-btn is-on" id="voiceToggleBtn" title="开关语音朗读">🗣️ 朗读</button>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE -->
+  <main class="main-stage">
+    <!-- LEFT: CARTOGRAPHY MAP -->
+    <section class="map-panel" aria-label="中国34省级行政区地图">
+      <div class="map-topbar">
+        <div class="region-legend" id="regionLegend"></div>
+        <div class="lit-counter" id="litCounter">✨ 已点亮 0 / 34</div>
+      </div>
+
+      <div class="map-viewport" id="mapViewport">
+        <!-- Decorative Silk-Scroll Graticule & Compass Rose -->
+        <svg class="map-decor-svg" viewBox="0 0 1000 760" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="oceanGlow" cx="52%" cy="48%" r="55%">
+              <stop offset="0%" stop-color="#225278" stop-opacity="0.30" />
+              <stop offset="65%" stop-color="#0f2840" stop-opacity="0.08" />
+              <stop offset="100%" stop-color="#06121f" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="goldLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d6b36a" stop-opacity="0" />
+              <stop offset="50%" stop-color="#d6b36a" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#d6b36a" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <rect width="1000" height="760" fill="url(#oceanGlow)" />
+          <!-- Curved Latitude Arcs -->
+          <path d="M 30 175 Q 500 225 970 175" fill="none" stroke="url(#goldLine)" stroke-width="1" stroke-dasharray="5 6" />
+          <path d="M 30 375 Q 500 425 970 375" fill="none" stroke="url(#goldLine)" stroke-width="1" stroke-dasharray="5 6" />
+          <path d="M 30 575 Q 500 625 970 575" fill="none" stroke="url(#goldLine)" stroke-width="1" stroke-dasharray="5 6" />
+          <!-- Subtle Mountain Wave Texture bottom-left -->
+          <path d="M 20 690 Q 90 645 160 688 T 300 688 T 430 692" fill="none" stroke="rgba(214,179,106,0.12)" stroke-width="1.3" />
+          <path d="M 45 718 Q 115 678 190 715 T 330 714" fill="none" stroke="rgba(214,179,106,0.08)" stroke-width="1.1" />
+          <!-- Gilded Corner Compass Rose -->
+          <g transform="translate(88, 108)" opacity="0.46">
+            <circle cx="0" cy="0" r="42" fill="none" stroke="#d6b36a" stroke-width="1" stroke-dasharray="3 3" />
+            <circle cx="0" cy="0" r="32" fill="none" stroke="#d6b36a" stroke-width="0.8" />
+            <polygon points="0,-36 6,-6 0,-11 -6,-6" fill="#f5da93" />
+            <polygon points="0,36 6,6 0,11 -6,6" fill="#d6b36a" opacity="0.55" />
+            <polygon points="36,0 6,6 11,0 6,-6" fill="#d6b36a" opacity="0.55" />
+            <polygon points="-36,0 -6,6 -11,0 -6,-6" fill="#d6b36a" opacity="0.55" />
+            <circle cx="0" cy="0" r="4" fill="#1f8a73" stroke="#f5da93" stroke-width="1.2" />
+            <text x="0" y="-46" text-anchor="middle" fill="#f5da93" font-size="11" font-family="Georgia,serif">N</text>
+          </g>
+        </svg>
+
+        <div class="radar-ring" id="radarRing"></div>
+        <canvas id="confettiCanvas"></canvas>
+
+        <div class="china-grid-wrap" id="chinaGridWrap">
+          <!-- Soft Cartographic Sea Labels -->
+          <span class="sea-label" style="left:63.5%; top:33%;">渤海</span>
+          <span class="sea-label" style="left:70.5%; top:43.5%;">黄海</span>
+          <span class="sea-label" style="left:75%; top:63.5%;">东海</span>
+          <span class="sea-label" style="left:70.3%; top:73.5%; font-size:10px; letter-spacing:1px;">海峡</span>
+          <span class="sea-label" style="left:62%; top:92%;">南海</span>
+
+          <div class="china-grid" id="chinaGrid" role="grid" aria-label="中国省级行政区网格地图"></div>
+        </div>
+
+        <div class="map-hover-badge" id="mapHoverBadge">悬停图块查看所属地理区 · 点击作答</div>
+      </div>
+    </section>
+
+    <!-- RIGHT: PROMPT & GEO ALMANAC -->
+    <aside class="side-panel">
+      <!-- Prompt Card -->
+      <section class="card prompt-card">
+        <div class="prompt-header">
+          <span class="prompt-tag" id="promptTag">📍 听名找省 · 第 1 / 15 题</span>
+          <button class="speak-again-btn" id="speakAgainBtn" title="重新朗读题目">🗣️ 朗读</button>
+        </div>
+
+        <div class="prompt-body" id="promptBody">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <div class="prompt-actions">
+          <button class="radar-btn" id="radarBtn" title="高亮目标所在的地理大区 (快捷键 R)">
+            📡 区域雷达 <span id="radarCharges">(3)</span>
+          </button>
+        </div>
+
+        <div class="feedback-strip" id="feedbackStrip">请在左侧版图中点击对应的省级行政区</div>
+      </section>
+
+      <!-- 山河风物卡 -->
+      <section class="card geo-card" aria-label="山河风物卡">
+        <div class="geo-card-head">
+          <div class="geo-card-title">📜 山河风物卡</div>
+          <span class="geo-region-pill" id="geoRegionPill" style="display:none;"></span>
+        </div>
+
+        <div class="geo-empty" id="geoEmpty">
+          <div class="geo-empty-icon">🧭</div>
+          <p>点亮神州任意省级行政区<br />即刻解锁该省全称、简称、省会、<br />代表地标与地道美食风物志！</p>
+        </div>
+
+        <div class="geo-content" id="geoContent" style="display:none;">
+          <div class="geo-hero-row">
+            <div class="geo-full-name" id="geoFullName"></div>
+            <div class="geo-abbr-stamp" id="geoAbbrStamp"></div>
+          </div>
+
+          <div class="geo-meta-grid">
+            <div class="geo-meta-box">
+              <div class="geo-meta-k">省会 / 首府</div>
+              <div class="geo-meta-v" id="geoCapital"></div>
+            </div>
+            <div class="geo-meta-box">
+              <div class="geo-meta-k">所属地理区</div>
+              <div class="geo-meta-v" id="geoRegion"></div>
+            </div>
+          </div>
+
+          <div class="geo-detail-row">
+            <div class="geo-detail-label">🏔️ 地标风物</div>
+            <div class="geo-detail-text" id="geoLandmarks"></div>
+          </div>
+
+          <div class="geo-detail-row food">
+            <div class="geo-detail-label">🍜 地道美食</div>
+            <div class="geo-detail-text" id="geoFood"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<!-- START OVERLAY -->
+<div class="overlay" id="startOverlay">
+  <div class="modal-box">
+    <div class="compass-badge" aria-hidden="true">
+      <svg width="52" height="52" viewBox="0 0 64 64">
+        <circle cx="32" cy="32" r="27" fill="none" stroke="#f5da93" stroke-width="1.8" stroke-dasharray="4 3" />
+        <circle cx="32" cy="32" r="19" fill="none" stroke="#32d2a8" stroke-width="1.3" opacity="0.85" />
+        <polygon points="32,5 38,27 32,22 26,27" fill="#f5da93" />
+        <polygon points="32,59 38,37 32,42 26,37" fill="#d6b36a" opacity="0.6" />
+        <polygon points="59,32 37,38 42,32 37,26" fill="#d6b36a" opacity="0.72" />
+        <polygon points="5,32 27,38 22,32 27,26" fill="#d6b36a" opacity="0.72" />
+        <circle cx="32" cy="32" r="5" fill="#104b40" stroke="#f5da93" stroke-width="2" />
+      </svg>
+    </div>
+
+    <h2 class="modal-title">神州版图拼拼乐</h2>
+    <div class="modal-sub">China Geo Radar · 34省级行政区地理挑战</div>
+    <p class="modal-desc">
+      依据七大地理区与山河方位，在深海鎏金神州版图上精准定位 34 个省级行政区。
+      每点亮一地，即解锁专属山河风物志！
+    </p>
+
+    <div class="start-mode-grid" id="startModeGrid">
+      <button class="start-mode-card active" data-mode="name" type="button">
+        <span class="m-ico">📍</span>
+        <div class="m-name">听名找省</div>
+        <div class="m-hint">听省名看线索<br />精准定位版图</div>
+      </button>
+      <button class="start-mode-card" data-mode="plate" type="button">
+        <span class="m-ico">🏷️</span>
+        <div class="m-name">车牌简称</div>
+        <div class="m-hint">看蓝牌简称<br />秒识各省坐标</div>
+      </button>
+      <button class="start-mode-card" data-mode="capital" type="button">
+        <span class="m-ico">🏛️</span>
+        <div class="m-name">省会大考</div>
+        <div class="m-hint">凭省会首府<br />反推所属省份</div>
+      </button>
+    </div>
+
+    <button class="primary-btn" id="startBtn" type="button">点亮神州 ▶</button>
+
+    <div class="start-tips">
+      <span>🎯 每局 15 题 · 4 颗星心</span>
+      <span>📡 3 次区域雷达辅助</span>
+      <span>🗺️ 默认隐藏未亮地名</span>
+    </div>
+  </div>
+</div>
+
+<!-- END SUMMARY OVERLAY -->
+<div class="overlay hidden" id="endOverlay">
+  <div class="modal-box end-modal-box">
+    <h2 class="modal-title" id="endTitle">神州版图巡礼完成</h2>
+    <div class="modal-sub" id="endSub">CHINA GEO RADAR · 战绩总览</div>
+
+    <div class="end-stats-row">
+      <div class="end-stat">
+        <div class="end-stat-v" id="endLit">0/15</div>
+        <div class="end-stat-k">点亮省份</div>
+      </div>
+      <div class="end-stat">
+        <div class="end-stat-v" id="endAccuracy">0%</div>
+        <div class="end-stat-k">答题准确率</div>
+      </div>
+      <div class="end-stat">
+        <div class="end-stat-v" id="endScore">0</div>
+        <div class="end-stat-k">本局总分</div>
+      </div>
+      <div class="end-stat">
+        <div class="end-stat-v" id="endMaxCombo">0</div>
+        <div class="end-stat-k">最高连击</div>
+      </div>
+    </div>
+
+    <div class="end-body-grid">
+      <div class="mini-map-box">
+        <div class="mini-map-title">
+          <span>🗺️ 本局点亮版图</span>
+          <span id="miniMapLegend">🟢已点亮 🔴曾失误</span>
+        </div>
+        <div class="mini-china-grid" id="miniChinaGrid"></div>
+      </div>
+
+      <div class="recap-box">
+        <div class="recap-title">📌 易错省份复盘</div>
+        <div class="recap-list" id="recapList"></div>
+      </div>
+    </div>
+
+    <div class="end-actions">
+      <button class="primary-btn" id="replayBtn" type="button">再战一局 ▶</button>
+      <button class="secondary-btn" data-switch-mode="name" type="button">📍 听名找省</button>
+      <button class="secondary-btn" data-switch-mode="plate" type="button">🏷️ 车牌简称</button>
+      <button class="secondary-btn" data-switch-mode="capital" type="button">🏛️ 省会大考</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 7 CLASSIC GEOGRAPHIC REGIONS & COMPLETE 34 PROVINCIAL-LEVEL DIVISIONS
+   * Grid: 13 columns (1..13) x 10 rows (1..10), strictly unique (col, row)
+   * ===================================================================== */
+  const REGIONS = [
+    { name: '东北', color: '#527a94' },
+    { name: '华北', color: '#9b8462' },
+    { name: '华东', color: '#4e877e' },
+    { name: '华中', color: '#9e6c62' },
+    { name: '华南', color: '#a4707a' },
+    { name: '西南', color: '#618264' },
+    { name: '西北', color: '#777096' }
+  ];
+
+  const REGION_COLOR_MAP = Object.fromEntries(REGIONS.map(r => [r.name, r.color]));
+
+  const PROVINCES = [
+    // 东北 (3)
+    {
+      id: 'HL', name: '黑龙江省', short: '黑龙江', abbr: '黑', abbrFull: '黑',
+      plateCode: 'A·8821', capital: '哈尔滨', isDistinctCapital: true,
+      region: '东北', col: 12, row: 1,
+      clue: '雄鸡之冠，冰雪大世界与漠河北极村所在地，位于东北最北端',
+      landmarks: '中央大街、冰雪大世界、五大连池、镜泊湖、漠河北极村',
+      food: '锅包肉、哈尔滨红肠、铁锅炖大鹅、马迭尔冰棍'
+    },
+    {
+      id: 'JL', name: '吉林省', short: '吉林', abbr: '吉', abbrFull: '吉',
+      plateCode: 'A·6690', capital: '长春', isDistinctCapital: true,
+      region: '东北', col: 11, row: 2,
+      clue: '长白山天池与雾凇奇观闻名天下，汽车工业摇篮，位于东北中部',
+      landmarks: '长白山天池、吉林雾凇岛、净月潭、伪满皇宫博物院',
+      food: '延边冷面、锅包肉、朝鲜族打糕、白肉血肠'
+    },
+    {
+      id: 'LN', name: '辽宁省', short: '辽宁', abbr: '辽', abbrFull: '辽',
+      plateCode: 'A·5188', capital: '沈阳', isDistinctCapital: true,
+      region: '东北', col: 10, row: 3,
+      clue: '东北唯一沿海省份，东临黄海西拥渤海，老工业基地重镇',
+      landmarks: '沈阳故宫、大连星海广场、本溪水洞、盘锦红海滩',
+      food: '老边饺子、锦州烧烤、大连焖子、海肠捞饭'
+    },
+
+    // 华北 (5)
+    {
+      id: 'NM', name: '内蒙古自治区', short: '内蒙古', abbr: '蒙', abbrFull: '蒙',
+      plateCode: 'A·9012', capital: '呼和浩特', isDistinctCapital: true,
+      region: '华北', col: 7, row: 2,
+      clue: '横跨北疆的辽阔草原，呼伦贝尔风吹草低见牛羊，位于华北北部',
+      landmarks: '呼伦贝尔大草原、响沙湾、阿尔山国家森林公园、额济纳胡杨林',
+      food: '手把肉、烤全羊、咸奶茶、莜面窝窝、奶皮子'
+    },
+    {
+      id: 'BJ', name: '北京市', short: '北京', abbr: '京', abbrFull: '京',
+      plateCode: 'A·8000', capital: '北京', isDistinctCapital: false,
+      region: '华北', col: 7, row: 3,
+      clue: '中华人民共和国首都，故宫长城巍然矗立，位于华北平原北端',
+      landmarks: '天安门、故宫博物院、八达岭长城、颐和园、天坛',
+      food: '北京烤鸭、老北京炸酱面、铜锅涮肉、豆汁焦圈'
+    },
+    {
+      id: 'TJ', name: '天津市', short: '天津', abbr: '津', abbrFull: '津',
+      plateCode: 'A·6208', capital: '天津', isDistinctCapital: false,
+      region: '华北', col: 8, row: 3,
+      clue: '海河入渤海之门户，五大道风貌与曲艺相声闻名，紧邻首都东南',
+      landmarks: '天津之眼、五大道历史风貌区、古文化街、盘山',
+      food: '煎饼馃子、狗不理包子、十八街麻花、耳朵眼炸糕'
+    },
+    {
+      id: 'SX', name: '山西省', short: '山西', abbr: '晋', abbrFull: '晋',
+      plateCode: 'A·3721', capital: '太原', isDistinctCapital: true,
+      region: '华北', col: 6, row: 4,
+      clue: '表里山河、地上文物宝库，太行山以西、黄河以东的能源大省',
+      landmarks: '平遥古城、云冈石窟、五台山、悬空寺、壶口瀑布',
+      food: '山西刀削面、平遥牛肉、过油肉、老陈醋'
+    },
+    {
+      id: 'HE', name: '河北省', short: '河北', abbr: '冀', abbrFull: '冀',
+      plateCode: 'A·7355', capital: '石家庄', isDistinctCapital: true,
+      region: '华北', col: 7, row: 4,
+      clue: '燕赵大地环抱京津两市，兼具高原、平原与渤海海岸线',
+      landmarks: '承德避暑山庄、山海关、白洋淀、赵州桥、正定古城',
+      food: '驴肉火烧、正定八大碗、沧州火锅鸡、唐山棋子烧饼'
+    },
+
+    // 西北 (5)
+    {
+      id: 'XJ', name: '新疆维吾尔自治区', short: '新疆', abbr: '新', abbrFull: '新',
+      plateCode: 'A·9966', capital: '乌鲁木齐', isDistinctCapital: true,
+      region: '西北', col: 3, row: 3,
+      clue: '我国陆地面积最大的省级行政区，三山夹两盆，瓜果飘香在西北边陲',
+      landmarks: '天山天池、喀纳斯湖、吐鲁番火焰山、赛里木湖、喀什古城',
+      food: '大盘鸡、烤包子、手抓饭、羊肉串、吐鲁番葡萄'
+    },
+    {
+      id: 'GS', name: '甘肃省', short: '甘肃', abbr: '甘', abbrFull: '甘 / 陇',
+      plateCode: 'A·6180', capital: '兰州', isDistinctCapital: true,
+      region: '西北', col: 4, row: 4,
+      clue: '河西走廊宛如玉如意，丝绸之路黄金段与敦煌莫高窟所在',
+      landmarks: '敦煌莫高窟、鸣沙山月牙泉、张掖七彩丹霞、嘉峪关',
+      food: '兰州牛肉面、天水麻辣烫、手抓羊肉、甜醅子'
+    },
+    {
+      id: 'NX', name: '宁夏回族自治区', short: '宁夏', abbr: '宁', abbrFull: '宁',
+      plateCode: 'A·5066', capital: '银川', isDistinctCapital: true,
+      region: '西北', col: 5, row: 4,
+      clue: '贺兰山下黄河滋养的“塞上江南”，枸杞与沙坡头大漠奇观闻名',
+      landmarks: '沙坡头、西夏王陵、镇北堡西部影城、水洞沟',
+      food: '滩羊手抓肉、辣糊糊、羊杂碎、八宝茶、中宁枸杞'
+    },
+    {
+      id: 'QH', name: '青海省', short: '青海', abbr: '青', abbrFull: '青',
+      plateCode: 'A·7028', capital: '西宁', isDistinctCapital: true,
+      region: '西北', col: 5, row: 5,
+      clue: '三江源头“中华水塔”，坐拥中国最大内陆咸水湖与天空之镜',
+      landmarks: '青海湖、茶卡盐湖、塔尔寺、可可西里、卓尔山',
+      food: '青海酿皮、炕锅羊肉、手抓牦牛肉、老酸奶'
+    },
+    {
+      id: 'SN', name: '陕西省', short: '陕西', abbr: '陕', abbrFull: '陕 / 秦',
+      plateCode: 'A·8188', capital: '西安', isDistinctCapital: true,
+      region: '西北', col: 6, row: 5,
+      clue: '十三朝古都与秦始皇兵马俑所在地，秦岭横贯南北分界线',
+      landmarks: '秦始皇兵马俑、大雁塔、华山、西安古城墙、壶口瀑布',
+      food: '肉夹馍、羊肉泡馍、凉皮、油泼biangbiang面'
+    },
+
+    // 华中 (3)
+    {
+      id: 'HA', name: '河南省', short: '河南', abbr: '豫', abbrFull: '豫',
+      plateCode: 'A·7788', capital: '郑州', isDistinctCapital: true,
+      region: '华中', col: 7, row: 5,
+      clue: '华夏文明发源地“中原大地”，少林功夫与龙门石窟举世闻名',
+      landmarks: '龙门石窟、嵩山少林寺、清明上河园、殷墟、老君山',
+      food: '胡辣汤、河南烩面、道口烧鸡、洛阳水席'
+    },
+    {
+      id: 'HB', name: '湖北省', short: '湖北', abbr: '鄂', abbrFull: '鄂',
+      plateCode: 'A·8888', capital: '武汉', isDistinctCapital: true,
+      region: '华中', col: 7, row: 6,
+      clue: '素有“千湖之省”与“九省通衢”之称，黄鹤楼与三峡大坝坐落于此',
+      landmarks: '黄鹤楼、武当山、三峡大坝、神农架、恩施大峡谷',
+      food: '热干面、武昌鱼、排骨藕汤、潜江油焖大虾'
+    },
+    {
+      id: 'HN', name: '湖南省', short: '湖南', abbr: '湘', abbrFull: '湘',
+      plateCode: 'A·6568', capital: '长沙', isDistinctCapital: true,
+      region: '华中', col: 7, row: 7,
+      clue: '洞庭湖以南“芙蓉国”，张家界奇峰与岳麓书院蜚声中外',
+      landmarks: '张家界武陵源、岳阳楼、橘子洲、凤凰古城、南岳衡山',
+      food: '剁椒鱼头、辣椒炒肉、长沙臭豆腐、糖油粑粑'
+    },
+
+    // 华东 (8)
+    {
+      id: 'SD', name: '山东省', short: '山东', abbr: '鲁', abbrFull: '鲁',
+      plateCode: 'B·6666', capital: '济南', isDistinctCapital: true,
+      region: '华东', col: 8, row: 5,
+      clue: '齐鲁大地、孔孟之乡，五岳独尊泰山雄峙半岛，东临黄渤二海',
+      landmarks: '泰山、曲阜三孔、济南趵突泉、青岛栈桥、蓬莱阁',
+      food: '九转大肠、葱烧海参、煎饼卷大葱、淄博烧烤'
+    },
+    {
+      id: 'AH', name: '安徽省', short: '安徽', abbr: '皖', abbrFull: '皖',
+      plateCode: 'A·5320', capital: '合肥', isDistinctCapital: true,
+      region: '华东', col: 8, row: 6,
+      clue: '江淮大地、徽派水墨古村，五岳归来不看山，黄山归来不看岳',
+      landmarks: '黄山、宏村西递、九华山、天柱山、巢湖',
+      food: '臭鳜鱼、毛豆腐、淮南牛肉汤、黄山烧饼'
+    },
+    {
+      id: 'JS', name: '江苏省', short: '江苏', abbr: '苏', abbrFull: '苏',
+      plateCode: 'A·8686', capital: '南京', isDistinctCapital: true,
+      region: '华东', col: 9, row: 6,
+      clue: '水韵鱼米之乡，六朝古都金陵与苏州古典园林交相辉映，位于东海之滨',
+      landmarks: '苏州拙政园、南京中山陵与夫子庙、扬州瘦西湖、无锡太湖鼋头渚',
+      food: '盐水鸭、松鼠鳜鱼、阳澄湖大闸蟹、扬州炒饭'
+    },
+    {
+      id: 'SH', name: '上海市', short: '上海', abbr: '沪', abbrFull: '沪 / 申',
+      plateCode: 'A·9888', capital: '上海', isDistinctCapital: false,
+      region: '华东', col: 10, row: 6,
+      clue: '长江入海口的东方明珠与国际金融中心，外滩陆家嘴灯火璀璨',
+      landmarks: '外滩、东方明珠、豫园城隍庙、武康大楼、迪士尼度假区',
+      food: '生煎包、南翔小笼包、葱油拌面、本帮红烧肉'
+    },
+    {
+      id: 'JX', name: '江西省', short: '江西', abbr: '赣', abbrFull: '赣',
+      plateCode: 'A·3928', capital: '南昌', isDistinctCapital: true,
+      region: '华东', col: 8, row: 7,
+      clue: '物华天宝的红土圣地，坐拥中国最大淡水湖鄱阳湖与瓷都景德镇',
+      landmarks: '滕王阁、庐山、景德镇古窑、婺源篁岭、三清山、井冈山',
+      food: '瓦罐汤、南昌拌粉、萍乡莲花血鸭、景德镇冷粉'
+    },
+    {
+      id: 'ZJ', name: '浙江省', short: '浙江', abbr: '浙', abbrFull: '浙',
+      plateCode: 'A·8520', capital: '杭州', isDistinctCapital: true,
+      region: '华东', col: 9, row: 7,
+      clue: '诗画江南、钱塘潮涌，人间天堂西湖与乌镇水乡坐落东海之滨',
+      landmarks: '杭州西湖、乌镇、普陀山、千岛湖、雁荡山',
+      food: '西湖醋鱼、东坡肉、龙井虾仁、宁波汤圆、缙云烧饼'
+    },
+    {
+      id: 'FJ', name: '福建省', short: '福建', abbr: '闽', abbrFull: '闽',
+      plateCode: 'A·5918', capital: '福州', isDistinctCapital: true,
+      region: '华东', col: 9, row: 8,
+      clue: '八山一水一分田，武夷茶香与海上花园鼓浪屿隔海相望宝岛',
+      landmarks: '鼓浪屿、武夷山、福建土楼、福州三坊七巷、泉州清源山',
+      food: '佛跳墙、沙茶面、福州鱼丸、土笋冻、沙县拌面'
+    },
+    {
+      id: 'TW', name: '台湾省', short: '台湾', abbr: '台', abbrFull: '台',
+      plateCode: 'T·1018', capital: '台北', isDistinctCapital: true,
+      region: '华东', col: 11, row: 8,
+      clue: '祖国东南海上的宝岛明珠，日月潭碧波与阿里山云海闻名遐迩',
+      landmarks: '日月潭、阿里山、台北故宫博物院、台北101、太鲁阁峡谷',
+      food: '卤肉饭、珍珠奶茶、蚵仔煎、凤梨酥、牛肉面'
+    },
+
+    // 西南 (5)
+    {
+      id: 'XZ', name: '西藏自治区', short: '西藏', abbr: '藏', abbrFull: '藏',
+      plateCode: 'A·8848', capital: '拉萨', isDistinctCapital: true,
+      region: '西南', col: 4, row: 6,
+      clue: '世界屋脊雪域高原，珠穆朗玛峰与布达拉宫矗立在祖国西南边陲',
+      landmarks: '布达拉宫、珠穆朗玛峰、纳木错、羊卓雍错、雅鲁藏布大峡谷',
+      food: '酥油茶、青稞糌粑、藏面、甜茶、风干牦牛肉'
+    },
+    {
+      id: 'SC', name: '四川省', short: '四川', abbr: '川', abbrFull: '川 / 蜀',
+      plateCode: 'A·9626', capital: '成都', isDistinctCapital: true,
+      region: '西南', col: 5, row: 6,
+      clue: '天府之国，大熊猫的故乡，九寨沟与峨眉青城位于西南腹地',
+      landmarks: '九寨沟、都江堰、峨眉山、大熊猫繁育研究基地、稻城亚丁',
+      food: '麻辣火锅、麻婆豆腐、担担面、夫妻肺片、回锅肉'
+    },
+    {
+      id: 'CQ', name: '重庆市', short: '重庆', abbr: '渝', abbrFull: '渝',
+      plateCode: 'A·8999', capital: '重庆', isDistinctCapital: false,
+      region: '西南', col: 6, row: 6,
+      clue: '两江交汇的8D魔幻山城与雾都，轻轨穿楼与洪崖洞灯火迷人',
+      landmarks: '洪崖洞、解放碑、李子坝轻轨站、武隆天生三桥、大足石刻',
+      food: '重庆老火锅、重庆小面、酸辣粉、毛血旺、辣子鸡'
+    },
+    {
+      id: 'YN', name: '云南省', short: '云南', abbr: '云', abbrFull: '云 / 滇',
+      plateCode: 'A·7531', capital: '昆明', isDistinctCapital: true,
+      region: '西南', col: 5, row: 7,
+      clue: '彩云之南、动植物王国，四季如春的春城与丽江大理风花雪月',
+      landmarks: '丽江古城、大理洱海、玉龙雪山、石林、西双版纳、香格里拉',
+      food: '过桥米线、汽锅鸡、鲜花饼、野生菌火锅、饵块'
+    },
+    {
+      id: 'GZ', name: '贵州省', short: '贵州', abbr: '贵', abbrFull: '贵 / 黔',
+      plateCode: 'A·6088', capital: '贵阳', isDistinctCapital: true,
+      region: '西南', col: 6, row: 7,
+      clue: '多彩山地公园省，黄果树大瀑布、中国天眼与世界桥梁博物馆',
+      landmarks: '黄果树瀑布、荔波小七孔、西江千户苗寨、梵净山、中国天眼',
+      food: '酸汤鱼、肠旺面、丝娃娃、花溪牛肉粉、折耳根烤鱼'
+    },
+
+    // 华南 (5)
+    {
+      id: 'GX', name: '广西壮族自治区', short: '广西', abbr: '桂', abbrFull: '桂',
+      plateCode: 'A·5776', capital: '南宁', isDistinctCapital: true,
+      region: '华南', col: 7, row: 8,
+      clue: '桂林山水甲天下，喀斯特峰林漓江烟雨与北部湾风情位于华南西部',
+      landmarks: '桂林漓江、阳朔西街、德天跨国瀑布、北海银滩、涠洲岛',
+      food: '柳州螺蛳粉、桂林米粉、老友粉、荔浦芋扣肉'
+    },
+    {
+      id: 'GD', name: '广东省', short: '广东', abbr: '粤', abbrFull: '粤',
+      plateCode: 'A·9866', capital: '广州', isDistinctCapital: true,
+      region: '华南', col: 8, row: 8,
+      clue: '岭南经济第一大省，珠江三角洲与广式早茶功夫茶享誉海内外',
+      landmarks: '广州塔、丹霞山、开平碉楼、深圳世界之窗、长隆度假区',
+      food: '早茶虾饺烧卖、白切鸡、肠粉、潮汕牛肉火锅、双皮奶'
+    },
+    {
+      id: 'MO', name: '澳门特别行政区', short: '澳门', abbr: '澳', abbrFull: '澳',
+      plateCode: 'M·8822', capital: '澳门', isDistinctCapital: false,
+      region: '华南', col: 8, row: 9,
+      clue: '珠江口西岸的莲花宝地，中西合璧世界遗产历史城区与大三巴牌坊',
+      landmarks: '大三巴牌坊、妈阁庙、官也街、澳门旅游塔、路环渔村',
+      food: '葡式蛋挞、猪扒包、水蟹粥、杏仁饼、木糠布丁'
+    },
+    {
+      id: 'HK', name: '香港特别行政区', short: '香港', abbr: '港', abbrFull: '港',
+      plateCode: 'H·8866', capital: '香港', isDistinctCapital: false,
+      region: '华南', col: 9, row: 9,
+      clue: '珠江口东侧的东方之珠，维多利亚港璀璨夜景与国际金融贸易枢纽',
+      landmarks: '维多利亚港、太平山顶、星光大道、天坛大佛、香港迪士尼',
+      food: '港式丝袜奶茶、菠萝油、云吞面、烧鹅、鸡蛋仔'
+    },
+    {
+      id: 'HI', name: '海南省', short: '海南', abbr: '琼', abbrFull: '琼',
+      plateCode: 'A·6899', capital: '海口', isDistinctCapital: true,
+      region: '华南', col: 7, row: 10,
+      clue: '我国最南端的热带海岛省份，椰风海韵、天涯海角与文昌航天发射场',
+      landmarks: '三亚亚龙湾、天涯海角、蜈支洲岛、南海观音、文昌航天城',
+      food: '文昌鸡、椰子鸡火锅、清补凉、海南粉、糟粕醋火锅'
+    }
+  ];
+
+  const PROVINCE_MAP = Object.fromEntries(PROVINCES.map(p => [p.id, p]));
+  const TOTAL_ROUNDS = 15;
+  const MAX_HEARTS = 4;
+  const MAX_RADAR = 3;
+
+  const MODE_META = {
+    name: { label: '📍 听名找省', title: '听名找省' },
+    plate: { label: '🏷️ 车牌简称', title: '车牌简称' },
+    capital: { label: '🏛️ 省会大考', title: '省会大考' }
+  };
+
+  /* =====================================================================
+   * WEB AUDIO SYNTHESIZER (Zero External Audio Assets)
+   * ===================================================================== */
+  let audioCtx = null;
+
+  function getAudioCtx() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0, endFreq = null) {
+    if (!state.soundOn) return;
+    const ctx = getAudioCtx();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (endFreq !== null) {
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    } catch (_) {}
+  }
+
+  const sfx = {
+    click() {
+      playTone(560, 0.06, 'triangle', 0.09, 0, 340);
+    },
+    sonar() {
+      playTone(880, 0.42, 'sine', 0.13, 0, 1240);
+      playTone(1320, 0.55, 'sine', 0.07, 0.12, 1320);
+    },
+    success(combo) {
+      const shift = Math.min(combo, 6) * 28;
+      playTone(523.25 + shift, 0.16, 'triangle', 0.13, 0);
+      playTone(659.25 + shift, 0.18, 'triangle', 0.13, 0.07);
+      playTone(783.99 + shift, 0.24, 'sine', 0.14, 0.14);
+      playTone(1046.5 + shift, 0.34, 'sine', 0.11, 0.21);
+    },
+    error() {
+      playTone(195, 0.16, 'triangle', 0.14, 0, 125);
+      playTone(140, 0.2, 'sine', 0.11, 0.07, 98);
+    },
+    fanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+      notes.forEach((n, i) => playTone(n, 0.32, 'triangle', 0.12, i * 0.09));
+    }
+  };
+
+  function speakText(text) {
+    if (!state.voiceOn) return;
+    try {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'zh-CN';
+      utter.rate = 1.02;
+      utter.pitch = 1.0;
+      window.speechSynthesis.speak(utter);
+    } catch (_) {}
+  }
+
+  /* =====================================================================
+   * CONFETTI PARTICLE BURST ON MAP CANVAS
+   * ===================================================================== */
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const confettiCtx = confettiCanvas.getContext('2d');
+  let particles = [];
+  let confettiRaf = null;
+
+  function resizeConfetti() {
+    const rect = document.getElementById('mapViewport').getBoundingClientRect();
+    confettiCanvas.width = Math.max(1, Math.floor(rect.width));
+    confettiCanvas.height = Math.max(1, Math.floor(rect.height));
+  }
+
+  function burstConfetti(x, y) {
+    const colors = ['#f5da93', '#32d2a8', '#ffffff', '#d6b36a', '#64e8c4', '#ffd166'];
+    for (let i = 0; i < 34; i++) {
+      const angle = (Math.PI * 2 * i) / 34 + (Math.random() - 0.5) * 0.35;
+      const speed = 2.1 + Math.random() * 4.4;
+      particles.push({
+        x, y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.4,
+        size: 3.5 + Math.random() * 4,
+        color: colors[i % colors.length],
+        alpha: 1,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.22
+      });
+    }
+    if (!confettiRaf) animateConfetti();
+  }
+
+  function animateConfetti() {
+    confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.12;
+      p.vx *= 0.985;
+      p.alpha -= 0.022;
+      p.rot += p.vrot;
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+      confettiCtx.save();
+      confettiCtx.globalAlpha = p.alpha;
+      confettiCtx.translate(p.x, p.y);
+      confettiCtx.rotate(p.rot);
+      confettiCtx.fillStyle = p.color;
+      confettiCtx.fillRect(-p.size / 2, -p.size * 0.35, p.size, p.size * 0.7);
+      confettiCtx.restore();
+    }
+    if (particles.length > 0) {
+      confettiRaf = requestAnimationFrame(animateConfetti);
+    } else {
+      confettiRaf = null;
+    }
+  }
+
+  /* =====================================================================
+   * GAME STATE
+   * ===================================================================== */
+  const state = {
+    mode: 'name',
+    started: false,
+    locked: false,
+    queue: [],
+    roundIdx: 0,
+    hearts: MAX_HEARTS,
+    score: 0,
+    combo: 0,
+    maxCombo: 0,
+    radarLeft: MAX_RADAR,
+    radarUsedThisRound: false,
+    wrongTriesThisRound: 0,
+    totalClicks: 0,
+    correctCount: 0,
+    solvedIds: new Set(),
+    missedIds: new Set(),
+    showHints: false,
+    soundOn: true,
+    voiceOn: true
+  };
+
+  /* =====================================================================
+   * DOM REFERENCES
+   * ===================================================================== */
+  const els = {
+    chinaGrid: document.getElementById('chinaGrid'),
+    mapViewport: document.getElementById('mapViewport'),
+    regionLegend: document.getElementById('regionLegend'),
+    litCounter: document.getElementById('litCounter'),
+    mapHoverBadge: document.getElementById('mapHoverBadge'),
+    radarRing: document.getElementById('radarRing'),
+
+    hudProgress: document.getElementById('hudProgress'),
+    hudHearts: document.getElementById('hudHearts'),
+    hudCombo: document.getElementById('hudCombo'),
+    hudScore: document.getElementById('hudScore'),
+
+    hintToggleBtn: document.getElementById('hintToggleBtn'),
+    soundToggleBtn: document.getElementById('soundToggleBtn'),
+    voiceToggleBtn: document.getElementById('voiceToggleBtn'),
+
+    promptTag: document.getElementById('promptTag'),
+    promptBody: document.getElementById('promptBody'),
+    speakAgainBtn: document.getElementById('speakAgainBtn'),
+    radarBtn: document.getElementById('radarBtn'),
+    radarCharges: document.getElementById('radarCharges'),
+    feedbackStrip: document.getElementById('feedbackStrip'),
+
+    geoEmpty: document.getElementById('geoEmpty'),
+    geoContent: document.getElementById('geoContent'),
+    geoRegionPill: document.getElementById('geoRegionPill'),
+    geoFullName: document.getElementById('geoFullName'),
+    geoAbbrStamp: document.getElementById('geoAbbrStamp'),
+    geoCapital: document.getElementById('geoCapital'),
+    geoRegion: document.getElementById('geoRegion'),
+    geoLandmarks: document.getElementById('geoLandmarks'),
+    geoFood: document.getElementById('geoFood'),
+
+    startOverlay: document.getElementById('startOverlay'),
+    startBtn: document.getElementById('startBtn'),
+    endOverlay: document.getElementById('endOverlay'),
+    endTitle: document.getElementById('endTitle'),
+    endSub: document.getElementById('endSub'),
+    endLit: document.getElementById('endLit'),
+    endAccuracy: document.getElementById('endAccuracy'),
+    endScore: document.getElementById('endScore'),
+    endMaxCombo: document.getElementById('endMaxCombo'),
+    miniChinaGrid: document.getElementById('miniChinaGrid'),
+    recapList: document.getElementById('recapList'),
+    replayBtn: document.getElementById('replayBtn')
+  };
+
+  const tileEls = {};
+
+  /* =====================================================================
+   * INITIAL RENDER: REGION LEGEND & 34 PROVINCE TILES
+   * ===================================================================== */
+  function buildLegend() {
+    els.regionLegend.innerHTML = REGIONS.map(r => (
+      `<span class="legend-item" data-legend-region="${r.name}">
+        <span class="legend-dot" style="background:${r.color};"></span>${r.name}
+      </span>`
+    )).join('');
+  }
+
+  function buildMapGrid() {
+    els.chinaGrid.innerHTML = '';
+    PROVINCES.forEach(prov => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'prov-tile';
+      btn.dataset.id = prov.id;
+      btn.dataset.region = prov.region;
+      btn.style.gridColumn = String(prov.col);
+      btn.style.gridRow = String(prov.row);
+      btn.setAttribute('aria-label', `${prov.region}区域省级行政区`);
+      btn.innerHTML = `
+        <span class="tile-pip" aria-hidden="true"></span>
+        <span class="tile-label">${prov.short}</span>
+        <span class="tile-star" aria-hidden="true">★</span>
+      `;
+
+      btn.addEventListener('click', () => handleTileClick(prov, btn));
+      btn.addEventListener('mouseenter', () => {
+        if (state.solvedIds.has(prov.id)) {
+          els.mapHoverBadge.textContent = `已点亮：${prov.name}（简称：${prov.abbrFull} · 省会：${prov.capital} · ${prov.region}）`;
+        } else {
+          els.mapHoverBadge.textContent = `所属地理区：${prov.region} · 点击确认作答`;
+        }
+      });
+      btn.addEventListener('mouseleave', () => {
+        els.mapHoverBadge.textContent = '悬停图块查看所属地理区 · 点击作答';
+      });
+
+      els.chinaGrid.appendChild(btn);
+      tileEls[prov.id] = btn;
+    });
+  }
+
+  /* =====================================================================
+   * QUIZ QUEUE & ROUND FLOW
+   * ===================================================================== */
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildQueue(mode) {
+    if (mode === 'capital') {
+      // Draw from the 28 provinces/autonomous regions with distinct capital city names
+      const pool = PROVINCES.filter(p => p.isDistinctCapital);
+      return shuffle(pool).slice(0, TOTAL_ROUNDS);
+    }
+    return shuffle(PROVINCES).slice(0, TOTAL_ROUNDS);
+  }
+
+  function currentTarget() {
+    return state.queue[state.roundIdx] || null;
+  }
+
+  function syncModeUI(mode) {
+    state.mode = mode;
+    document.querySelectorAll('.mode-pill').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === mode);
+    });
+    document.querySelectorAll('.start-mode-card').forEach(card => {
+      card.classList.toggle('active', card.dataset.mode === mode);
+    });
+  }
+
+  function startNewGame(mode = state.mode) {
+    syncModeUI(mode);
+    state.started = true;
+    state.locked = false;
+    state.queue = buildQueue(mode);
+    state.roundIdx = 0;
+    state.hearts = MAX_HEARTS;
+    state.score = 0;
+    state.combo = 0;
+    state.maxCombo = 0;
+    state.radarLeft = MAX_RADAR;
+    state.radarUsedThisRound = false;
+    state.wrongTriesThisRound = 0;
+    state.totalClicks = 0;
+    state.correctCount = 0;
+    state.solvedIds.clear();
+    state.missedIds.clear();
+
+    // Reset all tiles visually
+    clearRadarHighlight();
+    PROVINCES.forEach(p => {
+      const t = tileEls[p.id];
+      t.classList.remove('solved', 'just-solved', 'wrong-shake', 'target-beacon', 'radar-hit');
+    });
+
+    // Reset Geo Card
+    els.geoEmpty.style.display = 'flex';
+    els.geoContent.style.display = 'none';
+    els.geoRegionPill.style.display = 'none';
+
+    els.startOverlay.classList.add('hidden');
+    els.endOverlay.classList.add('hidden');
+
+    updateHUD();
+    renderCurrentRound();
+    resizeConfetti();
+  }
+
+  function updateHUD() {
+    const shownRound = Math.min(state.roundIdx + 1, TOTAL_ROUNDS);
+    els.hudProgress.textContent = `${shownRound}/${TOTAL_ROUNDS}`;
+    els.hudCombo.textContent = String(state.combo);
+    els.hudScore.textContent = String(state.score);
+    els.litCounter.textContent = `✨ 已点亮 ${state.solvedIds.size} / ${PROVINCES.length}`;
+
+    const heartsHtml = [];
+    for (let i = 0; i < MAX_HEARTS; i++) {
+      heartsHtml.push(`<span class="heart-icon ${i >= state.hearts ? 'lost' : ''}">♥</span>`);
+    }
+    els.hudHearts.innerHTML = heartsHtml.join('');
+
+    els.radarCharges.textContent = `(${state.radarLeft})`;
+    els.radarBtn.disabled = !state.started || state.locked || state.radarLeft <= 0 || state.radarUsedThisRound;
+  }
+
+  function setFeedback(text, kind = '') {
+    els.feedbackStrip.textContent = text;
+    els.feedbackStrip.className = 'feedback-strip' + (kind ? ` ${kind}` : '');
+  }
+
+  function getSpeakPrompt(prov) {
+    if (state.mode === 'name') {
+      return `请找出 ${prov.name}`;
+    }
+    if (state.mode === 'plate') {
+      return `车牌简称 ${prov.abbr}，请找出对应省份`;
+    }
+    return `省会 ${prov.capital}，请找出所在省份`;
+  }
+
+  function renderCurrentRound() {
+    const prov = currentTarget();
+    if (!prov) {
+      finishGame(true);
+      return;
+    }
+
+    state.radarUsedThisRound = false;
+    state.wrongTriesThisRound = 0;
+    clearRadarHighlight();
+    clearBeacons();
+
+    const meta = MODE_META[state.mode];
+    els.promptTag.textContent = `${meta.label} · 第 ${state.roundIdx + 1} / ${TOTAL_ROUNDS} 题`;
+
+    if (state.mode === 'name') {
+      els.promptBody.innerHTML = `
+        <div class="prompt-main-title">${prov.name}</div>
+        <div class="prompt-clue"><strong>提示：</strong>${prov.clue}</div>
+      `;
+    } else if (state.mode === 'plate') {
+      els.promptBody.innerHTML = `
+        <div class="license-plate" aria-label="车牌 ${prov.abbr} ${prov.plateCode}">
+          <span class="plate-abbr">${prov.abbr}</span>
+          <span class="plate-dot"></span>
+          <span class="plate-num">${prov.plateCode}</span>
+        </div>
+        <div class="prompt-clue">请点击车牌简称 <strong>「${prov.abbr}」</strong> 对应的省级行政区</div>
+      `;
+    } else {
+      els.promptBody.innerHTML = `
+        <div class="capital-badge">🏛️ 省会 / 首府</div>
+        <div class="prompt-main-title">${prov.capital}</div>
+        <div class="prompt-clue">请点击 <strong>${prov.capital}</strong> 所在的省级行政区</div>
+      `;
+    }
+
+    setFeedback('请在左侧版图中点击对应的省级行政区', '');
+    updateHUD();
+    speakText(getSpeakPrompt(prov));
+  }
+
+  /* =====================================================================
+   * RADAR HINT & BEACON HELPERS
+   * ===================================================================== */
+  function clearRadarHighlight() {
+    els.chinaGrid.classList.remove('radar-mode');
+    Object.values(tileEls).forEach(t => t.classList.remove('radar-hit'));
+    document.querySelectorAll('.legend-item').forEach(el => el.classList.remove('radar-active'));
+  }
+
+  function clearBeacons() {
+    Object.values(tileEls).forEach(t => t.classList.remove('target-beacon'));
+  }
+
+  function triggerRadar() {
+    const target = currentTarget();
+    if (!target || state.locked || state.radarLeft <= 0 || state.radarUsedThisRound) return;
+
+    state.radarLeft -= 1;
+    state.radarUsedThisRound = true;
+    sfx.sonar();
+
+    // Animate radar sonar ring from target region centroid
+    const regionTiles = PROVINCES.filter(p => p.region === target.region).map(p => tileEls[p.id]);
+    const vpRect = els.mapViewport.getBoundingClientRect();
+    let avgX = vpRect.width / 2;
+    let avgY = vpRect.height / 2;
+    if (regionTiles.length > 0) {
+      let sx = 0, sy = 0;
+      regionTiles.forEach(t => {
+        const r = t.getBoundingClientRect();
+        sx += r.left - vpRect.left + r.width / 2;
+        sy += r.top - vpRect.top + r.height / 2;
+      });
+      avgX = sx / regionTiles.length;
+      avgY = sy / regionTiles.length;
+    }
+    els.radarRing.style.left = `${avgX}px`;
+    els.radarRing.style.top = `${avgY}px`;
+    els.radarRing.classList.remove('animate');
+    void els.radarRing.offsetWidth;
+    els.radarRing.classList.add('animate');
+
+    // Highlight only target geographic region
+    els.chinaGrid.classList.add('radar-mode');
+    PROVINCES.forEach(p => {
+      if (p.region === target.region) {
+        tileEls[p.id].classList.add('radar-hit');
+      }
+    });
+    const legendEl = document.querySelector(`[data-legend-region="${target.region}"]`);
+    if (legendEl) legendEl.classList.add('radar-active');
+
+    setFeedback(`📡 区域雷达锁定：【${target.region}】地区（共 ${regionTiles.length} 个省级行政区）`, 'info');
+    updateHUD();
+  }
+
+  function updateGeoCard(prov) {
+    els.geoEmpty.style.display = 'none';
+    els.geoContent.style.display = 'flex';
+    els.geoRegionPill.style.display = 'inline-block';
+    els.geoRegionPill.textContent = prov.region;
+    els.geoRegionPill.style.background = REGION_COLOR_MAP[prov.region] || '#4e877e';
+
+    els.geoFullName.textContent = prov.name;
+    els.geoAbbrStamp.textContent = prov.abbrFull;
+    els.geoCapital.textContent = prov.capital;
+    els.geoRegion.textContent = `${prov.region}地区`;
+    els.geoLandmarks.textContent = prov.landmarks;
+    els.geoFood.textContent = prov.food;
+  }
+
+  function spawnWrongPill(tileEl, prov) {
+    const vpRect = els.mapViewport.getBoundingClientRect();
+    const tRect = tileEl.getBoundingClientRect();
+    const pill = document.createElement('div');
+    pill.className = 'wrong-pill';
+    pill.textContent = `你点了：${prov.name}`;
+    pill.style.left = `${tRect.left - vpRect.left + tRect.width / 2}px`;
+    pill.style.top = `${tRect.top - vpRect.top}px`;
+    els.mapViewport.appendChild(pill);
+    setTimeout(() => pill.remove(), 1600);
+  }
+
+  /* =====================================================================
+   * TILE CLICK HANDLER
+   * ===================================================================== */
+  function handleTileClick(prov, tileEl) {
+    if (!state.started || state.locked) return;
+    const target = currentTarget();
+    if (!target) return;
+
+    // Clicking an already-solved tile from earlier round: let player inspect its card without penalty
+    if (state.solvedIds.has(prov.id) && prov.id !== target.id) {
+      sfx.click();
+      updateGeoCard(prov);
+      setFeedback(`已点亮：${prov.name}（请寻找当前考题目标）`, 'info');
+      return;
+    }
+
+    state.totalClicks += 1;
+
+    if (prov.id === target.id) {
+      // CORRECT!
+      state.locked = true;
+      state.solvedIds.add(prov.id);
+      state.correctCount += 1;
+
+      if (state.wrongTriesThisRound === 0) {
+        state.combo += 1;
+        state.maxCombo = Math.max(state.maxCombo, state.combo);
+      }
+      const gained = state.wrongTriesThisRound === 0
+        ? 100 + Math.min(state.combo - 1, 8) * 20
+        : 60;
+      state.score += gained;
+
+      clearRadarHighlight();
+      clearBeacons();
+      tileEl.classList.add('solved', 'just-solved');
+      setTimeout(() => tileEl.classList.remove('just-solved'), 600);
+
+      // Fire confetti from clicked tile center
+      const vpRect = els.mapViewport.getBoundingClientRect();
+      const tRect = tileEl.getBoundingClientRect();
+      burstConfetti(
+        tRect.left - vpRect.left + tRect.width / 2,
+        tRect.top - vpRect.top + tRect.height / 2
+      );
+
+      sfx.success(state.combo);
+      updateGeoCard(prov);
+      updateHUD();
+      setFeedback(`✨ 点亮 ${prov.name}（简称 ${prov.abbrFull} · 省会 ${prov.capital}）+${gained} 分！`, 'ok');
+
+      setTimeout(() => {
+        state.roundIdx += 1;
+        state.locked = false;
+        if (state.roundIdx >= TOTAL_ROUNDS) {
+          finishGame(true);
+        } else {
+          renderCurrentRound();
+        }
+      }, 900);
+    } else {
+      // WRONG CLICK
+      sfx.error();
+      state.combo = 0;
+      state.hearts = Math.max(0, state.hearts - 1);
+      state.wrongTriesThisRound += 1;
+      state.missedIds.add(target.id);
+
+      tileEl.classList.remove('wrong-shake');
+      void tileEl.offsetWidth;
+      tileEl.classList.add('wrong-shake');
+      setTimeout(() => tileEl.classList.remove('wrong-shake'), 460);
+
+      spawnWrongPill(tileEl, prov);
+      updateHUD();
+
+      if (state.hearts <= 0) {
+        // Out of hearts -> briefly illuminate correct target beacon & show summary
+        state.locked = true;
+        const rightTile = tileEls[target.id];
+        rightTile.classList.add('target-beacon');
+        updateGeoCard(target);
+        setFeedback(`你点了：${prov.name} · 正确位置在【${target.region}】${target.name}`, 'err');
+        setTimeout(() => finishGame(false), 1250);
+        return;
+      }
+
+      if (state.wrongTriesThisRound >= 2) {
+        // After 2 wrong tries, light up pulsing golden beacon so player never gets stuck!
+        const rightTile = tileEls[target.id];
+        rightTile.classList.add('target-beacon');
+        setFeedback(`你点了：${prov.name} · 金光信标已标出目标（${target.region}），点击继续！`, 'err');
+      } else {
+        setFeedback(`你点了：${prov.name}（${prov.region}），再想想看！可使用区域雷达提示`, 'err');
+      }
+    }
+  }
+
+  /* =====================================================================
+   * END SCREEN SUMMARY
+   * ===================================================================== */
+  function finishGame(completedAll) {
+    state.started = false;
+    state.locked = true;
+    clearRadarHighlight();
+    clearBeacons();
+    sfx.fanfare();
+
+    const accuracy = state.totalClicks > 0
+      ? Math.round((state.correctCount / state.totalClicks) * 100)
+      : 0;
+
+    els.endTitle.textContent = completedAll
+      ? (state.missedIds.size === 0 ? '🏆 神州全通 · 地图大师！' : '🗺️ 神州版图巡礼完成')
+      : '🧭 探索暂歇 · 再接再厉';
+    els.endSub.textContent = `${MODE_META[state.mode].title} · 战绩总览`;
+
+    els.endLit.textContent = `${state.solvedIds.size}/${TOTAL_ROUNDS}`;
+    els.endAccuracy.textContent = `${accuracy}%`;
+    els.endScore.textContent = String(state.score);
+    els.endMaxCombo.textContent = String(state.maxCombo);
+
+    // Build illuminated mini China map summary
+    els.miniChinaGrid.innerHTML = '';
+    PROVINCES.forEach(p => {
+      const cell = document.createElement('div');
+      cell.className = 'mini-tile';
+      if (state.missedIds.has(p.id)) {
+        cell.classList.add('missed');
+      } else if (state.solvedIds.has(p.id)) {
+        cell.classList.add('lit');
+      }
+      cell.style.gridColumn = String(p.col);
+      cell.style.gridRow = String(p.row);
+      cell.textContent = p.abbr;
+      cell.title = `${p.name}（${p.abbrFull} · ${p.capital}）`;
+      els.miniChinaGrid.appendChild(cell);
+    });
+
+    // Missed provinces recap
+    const missedArr = Array.from(state.missedIds).map(id => PROVINCE_MAP[id]).filter(Boolean);
+    if (missedArr.length === 0) {
+      els.recapList.innerHTML = `
+        <div class="recap-perfect">
+          ✨ 零失误完美通关！<br />
+          神州山河方位已尽在掌握，快去挑战其他模式吧！
+        </div>
+      `;
+    } else {
+      els.recapList.innerHTML = missedArr.map(p => (
+        `<div class="recap-item">
+          <strong>${p.name}（${p.abbrFull}）</strong>
+          <span>省会：${p.capital} · ${p.region}</span>
+        </div>`
+      )).join('');
+    }
+
+    els.endOverlay.classList.remove('hidden');
+  }
+
+  /* =====================================================================
+   * EVENT BINDINGS
+   * ===================================================================== */
+  // Mode pills in HUD
+  document.querySelectorAll('.mode-pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      const m = btn.dataset.mode;
+      if (state.started) {
+        startNewGame(m);
+      } else {
+        syncModeUI(m);
+      }
+    });
+  });
+
+  // Start overlay mode cards
+  document.querySelectorAll('.start-mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      sfx.click();
+      syncModeUI(card.dataset.mode);
+    });
+  });
+
+  // Start & Replay buttons
+  els.startBtn.addEventListener('click', () => {
+    sfx.click();
+    startNewGame(state.mode);
+  });
+
+  els.replayBtn.addEventListener('click', () => {
+    sfx.click();
+    startNewGame(state.mode);
+  });
+
+  document.querySelectorAll('[data-switch-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      sfx.click();
+      startNewGame(btn.dataset.switchMode);
+    });
+  });
+
+  // Radar button
+  els.radarBtn.addEventListener('click', triggerRadar);
+
+  // Speak again button
+  els.speakAgainBtn.addEventListener('click', () => {
+    const prov = currentTarget();
+    if (prov) {
+      sfx.click();
+      const prevVoice = state.voiceOn;
+      state.voiceOn = true;
+      speakText(getSpeakPrompt(prov));
+      state.voiceOn = prevVoice;
+    }
+  });
+
+  // Name Hint Toggle (default OFF)
+  els.hintToggleBtn.addEventListener('click', () => {
+    sfx.click();
+    state.showHints = !state.showHints;
+    els.chinaGrid.classList.toggle('show-hints', state.showHints);
+    els.hintToggleBtn.classList.toggle('is-on', state.showHints);
+    els.hintToggleBtn.textContent = state.showHints ? '🗺️ 地名提示：开' : '🗺️ 地名提示：关';
+  });
+
+  // Sound Toggle
+  els.soundToggleBtn.addEventListener('click', () => {
+    state.soundOn = !state.soundOn;
+    els.soundToggleBtn.classList.toggle('is-on', state.soundOn);
+    els.soundToggleBtn.textContent = state.soundOn ? '🔊 音效' : '🔇 静音';
+    if (state.soundOn) sfx.click();
+  });
+
+  // Voice Toggle
+  els.voiceToggleBtn.addEventListener('click', () => {
+    sfx.click();
+    state.voiceOn = !state.voiceOn;
+    els.voiceToggleBtn.classList.toggle('is-on', state.voiceOn);
+    els.voiceToggleBtn.textContent = state.voiceOn ? '🗣️ 朗读' : '🤫 关朗读';
+    if (!state.voiceOn && 'speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+    }
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (!els.startOverlay.classList.contains('hidden')) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        startNewGame(state.mode);
+      }
+      return;
+    }
+    if (!state.started) return;
+    if (e.key === 'r' || e.key === 'R') {
+      triggerRadar();
+    } else if (e.key === 'h' || e.key === 'H') {
+      els.hintToggleBtn.click();
+    }
+  });
+
+  window.addEventListener('resize', resizeConfetti);
+
+  // Boot UI
+  buildLegend();
+  buildMapGrid();
+  resizeConfetti();
+})();
+</script>
+</body>
+</html>
